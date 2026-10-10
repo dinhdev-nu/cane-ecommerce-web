@@ -65,7 +65,7 @@ export function ProductsHero() {
               <Artwork
                 asset={image}
                 box={[5.62, 5.62, 22.52, 22.52]}
-                fit="cover"
+                fit="fill"
                 eager
               />
             ) : null}

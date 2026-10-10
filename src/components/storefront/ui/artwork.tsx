@@ -26,7 +26,7 @@ export function Artwork({
   asset: ArtworkAsset;
   box: DesignBox;
   matrix?: DesignMatrix;
-  fit?: "contain" | "cover";
+  fit?: "contain" | "cover" | "fill";
   opacity?: number;
   alt?: string;
   eager?: boolean;
