@@ -106,6 +106,10 @@ cane/
 │   │   │       ├── transition/
 │   │   │       │   ├── page-transition.tsx
 │   │   │       │   └── use-page-transition.ts
+│   │   │       ├── panels/
+│   │   │       │   └── use-panel-motion.ts # GSAP presentation, interrupt/exit/reduced motion
+│   │   │       ├── buttons/
+│   │   │       │   └── use-blob-morph.ts   # SVG CTA, MorphSVG tải khi hover/focus
 │   │   │       └── eyes/
 │   │   │           ├── banner-eyes.tsx      # Hero blink; dùng cùng asset/geometry desktop và mobile
 │   │   │           ├── animated-eyes.tsx
@@ -326,7 +330,9 @@ cane/
 │   │   └── motion/                         # Chỉ storefront dùng
 │   │       ├── intro-config.ts
 │   │       ├── intro-physics.ts
-│   │       └── transition-config.ts
+│   │       ├── transition-config.ts
+│   │       ├── panel-presets.ts            # Nhịp riêng cho menu/cart/checkout
+│   │       └── shop-blob.ts                # Path gốc CANE và pose hover
 │   │
 │   └── styles/
 │       ├── storefront/

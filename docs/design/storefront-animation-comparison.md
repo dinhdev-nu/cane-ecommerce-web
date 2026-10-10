@@ -2,6 +2,8 @@
 
 Ngày kiểm tra: 10/10/2026. Tham chiếu: https://www.cravburgers.shop/menu.
 
+Cập nhật sau audit: 18 nhóm motion bên dưới đã được triển khai trong [báo cáo triển khai](storefront-motion-implementation.md). Animation tiêu đề/nội dung theo từ/dòng được người dùng để sang lượt sau. Bảng dưới giữ nguyên làm hồ sơ trạng thái trước khi sửa.
+
 Kiểm tra trực tiếp bằng Chrome ở viewport desktop 1536 × 674, CANE production `http://localhost:3001/` và `/products`. Quan sát hover/click/scroll, computed CSS và lấy mẫu transform/opacity bằng requestAnimationFrame. Các thời gian đo frame là xấp xỉ, phụ thuộc thời điểm click và tốc độ render; thời gian CSS ghi rõ lấy từ stylesheet đang áp dụng.
 
 Lượt này chỉ commit các sửa đổi đã hoàn tất ở các lượt trước và lập báo cáo; chưa triển khai thêm animation theo CRAV. Font, màu, bố cục và asset vẫn theo Figma CANE đã duyệt. Bảng dưới ghi khác biệt chuyển động, không coi màu thương hiệu khác nhau là lỗi.

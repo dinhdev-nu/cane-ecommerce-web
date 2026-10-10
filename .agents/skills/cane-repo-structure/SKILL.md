@@ -58,6 +58,8 @@ Ví dụ với Landing: `src/app/(storefront)/page.tsx` ghép các section; hero
 
 Taste the Goodness được dùng ở Landing và Products nên thuộc `components/storefront/sections/`. Section có nghiệp vụ vẫn thuộc feature; không chuyển section riêng của một trang sang shared chỉ vì muốn rút ngắn page. Data/config chỉ của một section nằm cạnh section đó; dùng cùng dữ liệu cho desktop/mobile khi nội dung giống nhau.
 
+Motion của panel thuộc `components/storefront/motion/panels/`, pose SVG của nút thuộc `motion/buttons/`; nhịp/easing và path thuần nằm trong `lib/motion/`. `StorefrontDialog` ghép presentation với hook bàn phím/focus; `ui-shell` sở hữu panel active và các panel đang đóng, giữ scroll lock đến hết exit. Label cuộn dùng chung thuộc `ui/`, chạy bằng CSS. Với GSAP `matchMedia`, callback tạo tween sau setup phải dùng context của chính media query để cleanup và reduced motion hoạt động đúng; tránh lồng ngược context cha vào context media.
+
 ## Ranh giới storefront, admin và phần dùng chung
 
 - Không import trực tiếp giữa `features/storefront/*` và `features/admin/*`, hoặc dùng UI có style của khu vực này trong khu vực kia. Nếu cần chia sẻ, rút hợp đồng hoặc logic trung tính xuống module dùng chung phù hợp.
