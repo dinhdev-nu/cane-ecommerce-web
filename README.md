@@ -1,36 +1,48 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# CANE storefront
 
-## Getting Started
+Next.js 16.4.0, React 19.3, TypeScript, CSS Modules và Tailwind 4. Hai route từ Figma đã duyệt:
 
-First, run the development server:
+- `/`: **CANE — Landing — Bản chỉnh sửa**, node `259:5`.
+- `/products`: **CANE-products-Bản chỉnh sửa**, node `470:874`.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
+## Chạy local
+
+Yêu cầu Node.js 22 và pnpm 10.10.0.
+
+```sh
+pnpm install
 pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Mở [Landing](http://localhost:3000) hoặc [Products](http://localhost:3000/products). Kiểm tra production:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```sh
+pnpm build
+pnpm start --port 3001
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Kiểm tra
 
-## Learn More
+```sh
+pnpm lint
+pnpm exec tsc --noEmit
+pnpm test:unit
+node scripts/design/check-storefront-assets.mjs
+```
 
-To learn more about Next.js, take a look at the following resources:
+Validator kiểm tra hash, bản lặp và file ngoài manifest. Bộ nguồn có **56 PNG, 88 SVG, 7 TTF thuộc 6 family**; không nhập lại cache Figma. Khi sửa token, chạy `node scripts/design/generate-storefront-tokens.mjs`. `prepare-gaze.mjs` sinh lại ma trận từ các SVG mắt gốc, không thêm bản sao asset.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Cấu trúc và nguồn
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+- Route ghép section; phần riêng nằm trong `src/app/(storefront)/_components/` hoặc `products/_components/`.
+- Header/footer/menu ở `src/components/storefront/layout/`; Taste dùng chung ở `components/storefront/sections/`.
+- Product Card và cart/state/dữ liệu ở `src/features/storefront/`; mắt ở `components/storefront/motion/eyes/` và `lib/motion/`.
+- Font/alias/token ở `src/config/storefront/`; reset và CSS token ở `src/styles/storefront/`.
 
-## Deploy on Vercel
+Đọc [AGENTS.md](AGENTS.md), [Cane structure skill](.agents/skills/cane-repo-structure/SKILL.md) và guide đúng phiên bản trong `node_modules/next/dist/docs/` trước khi sửa Next.js. Rule Turbopack chỉ xử lý `globals.css` bằng Tailwind; mở rộng sang mọi CSS làm mất export của CSS Modules.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+[Nguồn thiết kế](docs/storefront-design-source.md), [foundations](docs/storefront-foundations.md), [kế hoạch/kết quả](docs/storefront-fe-implementation-plan.md), [mapping](docs/design/storefront-implementation-map.md), [QA](docs/design/storefront-qa.md).
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Phạm vi hiện tại
+
+Menu, hover, mắt, cart, subtotal và điều hướng hoạt động bằng dữ liệu FE. Giỏ giữ khi chuyển route, khởi tạo lại khi reload. Checkout/API chưa nối. Ba sản phẩm chưa có giá trong Figma giữ `null`, không cộng vào subtotal. Mobile là adaptation desktop vì chưa có frame mobile chính thức. Hai intro riêng chưa tự chạy do chưa có trigger nối từ frame trang.

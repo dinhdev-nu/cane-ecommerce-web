@@ -1,25 +1,41 @@
 # Kế hoạch FE: CANE Landing và Products
 
-Ngày lập: 10/10/2026. Tài liệu này là kế hoạch triển khai; chưa thay đổi giao diện ứng dụng.
+Ngày lập và thực hiện: 10/10/2026. Hai route đã triển khai theo các công đoạn dưới đây; kết quả kiểm tra, số đo và giới hạn được ghi trong [storefront QA](design/storefront-qa.md).
 
 Mục tiêu: dựng hai route theo đúng bản Figma đã duyệt, giữ ảnh, SVG, font, bố cục và trạng thái tương tác; code tách theo trách nhiệm để chỉnh từng section và thay dữ liệu sản phẩm thuận tiện.
 
 ## Nguồn và hiện trạng
 
-| Route | Frame chính thức | Kích thước tham chiếu |
-| --- | --- | --- |
-| `/` | [CANE — Landing — Bản chỉnh sửa, 259:5](https://www.figma.com/design/qXI0HYHbujoHSgxUrLTLq0/Untitled?node-id=259-5) | 1520.8 × 10093.28 |
-| `/products` | [CANE-products-Bản chỉnh sửa, 470:874](https://www.figma.com/design/qXI0HYHbujoHSgxUrLTLq0/Untitled?node-id=470-874) | 1520.8 × 4851.28 |
+| Route       | Frame chính thức                                                                                                     | Kích thước tham chiếu |
+| ----------- | -------------------------------------------------------------------------------------------------------------------- | --------------------- |
+| `/`         | [CANE — Landing — Bản chỉnh sửa, 259:5](https://www.figma.com/design/qXI0HYHbujoHSgxUrLTLq0/Untitled?node-id=259-5)  | 1520.8 × 10093.28     |
+| `/products` | [CANE-products-Bản chỉnh sửa, 470:874](https://www.figma.com/design/qXI0HYHbujoHSgxUrLTLq0/Untitled?node-id=470-874) | 1520.8 × 4851.28      |
 
 Component tham chiếu: [Product Card, 493:4421](https://www.figma.com/design/qXI0HYHbujoHSgxUrLTLq0/Untitled?node-id=493-4421), [Prototype states, 500:3452](https://www.figma.com/design/qXI0HYHbujoHSgxUrLTLq0/Untitled?node-id=500-3452), [Add to cart, 511:11511](https://www.figma.com/design/qXI0HYHbujoHSgxUrLTLq0/Untitled?node-id=511-11511), [Cart feedback, 511:11575](https://www.figma.com/design/qXI0HYHbujoHSgxUrLTLq0/Untitled?node-id=511-11575).
 
-Repo đang dùng Next.js 16.4.0, React 19.3.0, TypeScript, Tailwind 4 và pnpm. Route `/` còn là trang mẫu; chưa có `/products`. Root layout storefront, alias asset, font local, token JSON và CSS sinh từ token đã có.
+Repo dùng Next.js 16.4.0, React 19.3.0, TypeScript, Tailwind 4 và pnpm. Đã thay trang mẫu `/`, thêm `/products`, ghép root layout storefront với font local, shell và provider theo cấu trúc tham chiếu.
 
 Bộ nguồn đã dọn có 56 PNG, 88 SVG, 7 file font thuộc 6 family. Đây là tài nguyên của toàn bộ CANE đang hiện trên canvas; hai route chỉ tải phần thực sự sử dụng. Xem [nguồn thiết kế](storefront-design-source.md), [foundations](storefront-foundations.md) và [manifest asset](design/storefront-assets.json). Snapshot `.fig` được xuất ngày 10/10/2026, không tự đồng bộ các thay đổi sau đó.
 
 Đã đối chiếu cấu trúc hai frame bằng bản `.fig` và kiểm tra Products trên giao diện Figma: hero nước mía với chữ SWEET CANE; THE BEST / OUR FINEST CANE PICKS; lưới 9 sản phẩm; Taste the Goodness; Footer. Tên layer cũ như `burger` không đủ để kết luận nội dung ảnh; kiểm tra hình đang render và node đặt ảnh.
 
-**Điểm cần hoàn tất ở công đoạn 1:** Figma MCP đang chạm hạn mức Starter. Theo skill `figma-design-to-code`, cần lấy `get_design_context` chất lượng đầy đủ kèm screenshot trước khi triển khai UI. Bản `.fig` và giao diện đang mở giúp lập kế hoạch, xác định node và asset; chưa thay thế yêu cầu context này. Bộ 729 node đã lưu chỉ là số đo có chọn lọc, không phải toàn bộ cây thiết kế hay toàn bộ override của instance.
+**Điều chỉnh nguồn được người dùng cho phép:** Figma MCP chạm hạn mức Starter; người dùng yêu cầu tiếp tục bằng browser/computer use. Đã đọc canvas/panel Figma, xuất `.fig` gốc và baseline PNG 1×, resolve component/override từ snapshot, đối chiếu từng section. Không còn chờ `get_design_context`. Bộ 729 node cũ là số đo chọn lọc, không dùng thay cho toàn cây/override.
+
+## Kết quả các công đoạn
+
+| Công đoạn           | Kết quả                                                                     |
+| ------------------- | --------------------------------------------------------------------------- |
+| 1. Nguồn/mapping    | Chốt đúng hai frame, resolve card, layer order, motion và baseline          |
+| 2. Nền tảng         | Font/token/route và CSS Modules hoạt động, cart state riêng trong provider  |
+| 3. Thành phần chung | Header variant, menu/cart, card, Footer và Taste dùng chung                 |
+| 4. Landing          | Đủ tám section, native artwork/overlap và địa danh                          |
+| 5. Products         | Hero riêng, lưới chín sản phẩm đúng thứ tự/crop                             |
+| 6. FE commerce      | Add/quantity/remove/empty/subtotal/navigation hoạt động; checkout tách tiếp |
+| 7. Responsive       | Kiểm tra 320–1920 px, không tràn ngang; mobile adaptation                   |
+| 8. Motion           | Hover/gaze/feedback đúng variant và reduced motion; intro chưa có trigger   |
+| 9. QA               | Lint/type/build, bốn unit test, validator asset và kiểm tra browser qua     |
+
+CSS xử lý hover/feedback; gaze dùng RAF + ma trận của path SVG gốc. Không cần thêm GSAP cho các transition này. Hai intro không nối từ frame trang nên chưa tự chọn/khởi chạy. Ba giá trống giữ `null`; checkout/API/persist reload không nằm trong phần FE hai màn này. Chi tiết và phép đo nằm trong [QA](design/storefront-qa.md).
 
 ## Thứ tự triển khai
 
@@ -72,16 +88,16 @@ Luồng công việc: 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8 → 9. Đối 
 
 ### 4. Dựng Landing theo từng cụm
 
-| Thứ tự | Section / node | Phần cần kiểm tra kỹ |
-| --- | --- | --- |
-| 1 | Hero `259:7` | 9 chữ vector SWEET CANE, ảnh bộ ba `282:4`, mắt/lông mày, mô tả và đồ trang trí |
-| 2 | Our Classics `259:219` | Tiêu đề, ảnh/sticker, vị trí sản phẩm, nút SHOP NOW, sóng nối section |
-| 3 | Freshly Pressed `259:41` | Mascot, tay/mắt, ribbon, mía foreground `375:565` và thứ tự lớp |
-| 4 | Crafted from Cane `259:99` | Ảnh ép mía `259:100`, mask/crop, đường cong trên/dưới |
-| 5 | Pure Goodness `259:249` | Các dòng chữ lớn, mía tím/quất, khoảng trống và ảnh chen vào chữ |
-| 6 | Take Away `259:107` | Bố cục dài, tuyến đường, các địa danh, máy bay, cây và décor |
-| 7 | Taste the Goodness `259:156` | Ảnh lifestyle, sticker chữ, CTA và sóng nối Footer |
-| 8 | Footer `259:185` | Chữ CANE lớn, cây/sản phẩm, link, copyright và social |
+| Thứ tự | Section / node               | Phần cần kiểm tra kỹ                                                            |
+| ------ | ---------------------------- | ------------------------------------------------------------------------------- |
+| 1      | Hero `259:7`                 | 9 chữ vector SWEET CANE, ảnh bộ ba `282:4`, mắt/lông mày, mô tả và đồ trang trí |
+| 2      | Our Classics `259:219`       | Tiêu đề, ảnh/sticker, vị trí sản phẩm, nút SHOP NOW, sóng nối section           |
+| 3      | Freshly Pressed `259:41`     | Mascot, tay/mắt, ribbon, mía foreground `375:565` và thứ tự lớp                 |
+| 4      | Crafted from Cane `259:99`   | Ảnh ép mía `259:100`, mask/crop, đường cong trên/dưới                           |
+| 5      | Pure Goodness `259:249`      | Các dòng chữ lớn, mía tím/quất, khoảng trống và ảnh chen vào chữ                |
+| 6      | Take Away `259:107`          | Bố cục dài, tuyến đường, các địa danh, máy bay, cây và décor                    |
+| 7      | Taste the Goodness `259:156` | Ảnh lifestyle, sticker chữ, CTA và sóng nối Footer                              |
+| 8      | Footer `259:185`             | Chữ CANE lớn, cây/sản phẩm, link, copyright và social                           |
 
 Dựng bản tĩnh trước. Chia Take Away thành nhóm nội dung/đồ họa có trách nhiệm rõ ràng vì section cao 3250 px ở bản desktop. Sau mỗi cụm, chụp và overlay với baseline trước khi chuyển tiếp.
 
@@ -143,7 +159,7 @@ Chưa xác minh frame mobile chính thức. Responsive được coi là cách th
 
 - Đọc trigger, trạng thái đầu/cuối, duration/easing, repeat và hành vi route navigation. Tách rõ hover card, gaze/mắt, chuyển section và intro theo nguồn thực tế.
 - Hai intro `584:2612` và `580:2612` đều đã duyệt; xác định cách dùng từng intro trước khi nối luồng. Tương tự, layer opacity 0 có thể thuộc trạng thái animation: chỉ bổ sung đúng asset cần thiết sau khi đã xác minh timeline, giữ yêu cầu tránh cache và bản lặp.
-- CSS cho transition đơn giản. Với timeline/gaze phức tạp, dùng GSAP + `@gsap/react`, hook `useGSAP`, refs và scope theo component; cleanup khi đổi route/unmount.
+- CSS cho transition đơn giản. Chỉ thêm GSAP + `@gsap/react` khi timeline cần orchestration; gaze hiện tại dùng RAF và ma trận variant gốc, đủ scope/cleanup mà không thêm dependency.
 - Thao tác con trỏ dùng ref và cơ chế cập nhật theo frame/`quickTo`; hạn chế render React theo mỗi lần mousemove. Đặt transform/opacity trên wrapper khi phù hợp; giữ transform bố cục riêng khỏi transform animation.
 - Có `prefers-reduced-motion`, fallback cho touch và trạng thái tĩnh ổn định khi kiểm tra ảnh. Intro không khóa trang khi asset tải lỗi hoặc khi người dùng chọn giảm chuyển động.
 
@@ -181,23 +197,23 @@ Chưa xác minh frame mobile chính thức. Responsive được coi là cách th
 
 Chỉ tạo module khi công đoạn tương ứng cần dùng. Các tên dưới đây diễn tả trách nhiệm; có thể đổi tên khi context Figma xác định cấu trúc khác.
 
-| Trách nhiệm | Vị trí |
-| --- | --- |
-| Route/root layout | `src/app/(storefront)/layout.tsx`, `page.tsx`, `products/page.tsx` |
-| Section riêng Landing | `src/app/(storefront)/_components/`: hero, our-classics, freshly-pressed, crafted-from-cane, pure-goodness, take-away |
-| Hero/catalog riêng Products | `src/app/(storefront)/products/_components/`: products-hero, products-section, product-grid |
-| Header/Footer/menu/overlay orchestration | `src/components/storefront/layout/` |
-| Taste the Goodness dùng ở hai route | `src/components/storefront/sections/taste-the-goodness-section.tsx` và CSS Module bên cạnh |
-| Button/dialog/quantity/outlined heading | `src/components/storefront/ui/` |
-| Product Card, type và fixture catalog | `src/features/storefront/catalog/components/`, `types.ts`, `products.fixture.ts` |
-| Cart UI, state và hàm thuần | `src/features/storefront/cart/` |
-| Trạng thái overlay và provider của feature | `src/features/storefront/ui-shell/` |
-| Ghép provider storefront | `src/providers/storefront/storefront-providers.tsx` |
-| Motion component/hook | `src/components/storefront/motion/{eyes,intro,transition}/` theo nhu cầu |
-| Cấu hình/toán học motion | `src/lib/motion/` |
-| Font/alias/token | Giữ `src/config/storefront/`; CSS token ở `src/styles/storefront/` |
-| Provenance/mapping/QA notes | `docs/design/`, ngoài application bundle |
-| Test logic/flow cần thiết | `tests/unit/storefront/`, `tests/e2e/storefront/` |
+| Trách nhiệm                                | Vị trí                                                                                                                |
+| ------------------------------------------ | --------------------------------------------------------------------------------------------------------------------- |
+| Route/root layout                          | `src/app/(storefront)/layout.tsx`, `page.tsx`, `products/page.tsx`                                                    |
+| Section riêng Landing                      | `src/app/(storefront)/_components/`: hero, our-classics, freshly-pressed, crafted-from-cane, pure-goodness, take-away |
+| Hero/catalog riêng Products                | `src/app/(storefront)/products/_components/`: products-hero, products-section, product-grid                           |
+| Header/Footer/menu/overlay orchestration   | `src/components/storefront/layout/`                                                                                   |
+| Taste the Goodness dùng ở hai route        | `src/components/storefront/sections/taste-the-goodness-section.tsx` và CSS Module bên cạnh                            |
+| Button/dialog/quantity/outlined heading    | `src/components/storefront/ui/`                                                                                       |
+| Product Card, type và fixture catalog      | `src/features/storefront/catalog/components/`, `types.ts`, `products.fixture.ts`                                      |
+| Cart UI, state và hàm thuần                | `src/features/storefront/cart/`                                                                                       |
+| Trạng thái overlay và provider của feature | `src/features/storefront/ui-shell/`                                                                                   |
+| Ghép provider storefront                   | `src/providers/storefront/storefront-providers.tsx`                                                                   |
+| Motion component/hook                      | `src/components/storefront/motion/{eyes,intro,transition}/` theo nhu cầu                                              |
+| Cấu hình/toán học motion                   | `src/lib/motion/`                                                                                                     |
+| Font/alias/token                           | Giữ `src/config/storefront/`; CSS token ở `src/styles/storefront/`                                                    |
+| Provenance/mapping/QA notes                | `docs/design/`, ngoài application bundle                                                                              |
+| Test logic/flow cần thiết                  | `tests/unit/storefront/`, `tests/e2e/storefront/`                                                                     |
 
 Shared section là phần mở rộng nhỏ có lý do: cả hai route dùng Taste the Goodness. Khi triển khai, cập nhật cấu trúc tham chiếu nếu bổ sung đường dẫn này. Page ghép section; feature không import ngược `app`; component không chứa đồng thời nghiệp vụ cart, HTTP và motion. CSS, state, dữ liệu và animation có module sở hữu rõ ràng.
 
@@ -209,4 +225,4 @@ Shared section là phần mở rộng nhỏ có lý do: cả hai route dùng Tas
 - `gsap-react`, `gsap-performance`: scope, refs, cleanup và transform/opacity cho motion phức tạp.
 - Tài liệu Next.js đang cài trong `node_modules/next/dist/docs/`: Server/Client Components, CSS và Image API. Đọc thêm guide đúng API trước mỗi phần triển khai có routing, caching, dynamic import hoặc browser state.
 
-Các hạng mục cần xác định ở nguồn trước khi code phần tương ứng: context MCP đầy đủ; override/variant card; thông số motion và cách dùng hai intro; frame mobile nếu có; dữ liệu commerce/BE khi mở rộng ngoài preview FE.
+Override/variant card và thông số hover/gaze/feedback đã resolve từ nguồn browser + `.fig`. Hạng mục nối tiếp: xác định trigger/cách dùng hai intro nếu muốn chạy tự động, frame mobile chính thức nếu bổ sung, giá còn trống và hợp đồng commerce/BE khi mở rộng checkout.

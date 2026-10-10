@@ -4,18 +4,18 @@ Nguồn chính thức là [file Figma CANE đã được duyệt](https://www.fi
 
 ## Vị trí và trách nhiệm
 
-| Nội dung | Vị trí |
-| --- | --- |
-| 56 PNG gốc | public/images/products/, public/images/storefront/ |
-| 88 SVG hoàn chỉnh | public/svg/products/, decorations/, icons/ |
-| 7 font và giấy phép | public/fonts/storefront/ |
-| Next font | src/config/storefront/fonts.ts |
-| Alias asset và kích thước/viewBox | src/config/storefront/assets.ts |
-| Token màu, spacing, radius, border, typography | src/config/storefront/design-tokens.json |
-| CSS token và font storefront | src/styles/storefront/tokens.css, globals.css |
-| Root layout | src/app/(storefront)/layout.tsx |
-| Manifest và số đo token/placement đã lọc | docs/design/ |
-| Sinh CSS từ token | scripts/design/generate-storefront-tokens.mjs |
+| Nội dung                                       | Vị trí                                             |
+| ---------------------------------------------- | -------------------------------------------------- |
+| 56 PNG gốc                                     | public/images/products/, public/images/storefront/ |
+| 88 SVG hoàn chỉnh                              | public/svg/products/, decorations/, icons/         |
+| 7 font và giấy phép                            | public/fonts/storefront/                           |
+| Next font                                      | src/config/storefront/fonts.ts                     |
+| Alias asset và kích thước/viewBox              | src/config/storefront/assets.ts                    |
+| Token màu, spacing, radius, border, typography | src/config/storefront/design-tokens.json           |
+| CSS token và font storefront                   | src/styles/storefront/tokens.css, globals.css      |
+| Root layout                                    | src/app/(storefront)/layout.tsx                    |
+| Manifest và số đo token/placement đã lọc       | docs/design/                                       |
+| Sinh CSS từ token                              | scripts/design/generate-storefront-tokens.mjs      |
 
 Mỗi asset giữ một file; các placement lặp dùng chung đường dẫn. Đã bỏ raw inventory, lớp ẩn, opacity 0 và mảnh SVG con xuất dư. Bitmap tham chiếu bên trong cấu trúc SVG sản phẩm không xuất riêng. Bản có nền/xóa nền hoặc khác hình dáng được giữ riêng.
 
@@ -27,12 +27,19 @@ import { storefrontAssets } from "@/config/storefront/assets";
 
 const image = storefrontAssets.products["cane-vinegar"].cutout;
 
-<Image src={image.src} width={image.width} height={image.height} alt="Giấm mía Cane" />;
+<Image
+  src={image.src}
+  width={image.width}
+  height={image.height}
+  alt="Giấm mía Cane"
+/>;
 ```
 
 SVG Light nằm ở storefrontAssets.products["cane-vinegar"].light. Các nhóm images, decorations, icons, gaze, intro và heroLetters chứa những asset còn lại. Plus và Plus Hover dùng chung một SVG.
 
 Đọc crop/paint placement trong docs/design/storefront-assets.json và số đo trong storefront-figma-nodes.json. width/height của PNG là kích thước gốc, không thay thế kích thước layout Figma. SVG dùng chung có thể có placementViewBox riêng; giữ đúng kích thước/transform của vị trí khi triển khai.
+
+Chín SVG chữ Hero đã sửa cách vẽ stroke OUTSIDE bằng path stroke trước/fill sau, giữ hình học gốc. SVG Gaze Rest có sáu path ID để component mắt tham chiếu; script `prepare-gaze.mjs` sinh ma trận variant, không tạo thêm SVG hoặc chép path vào JSX. Manifest hash cập nhật theo các sửa đổi này. Dùng `node scripts/design/check-storefront-assets.mjs` để kiểm tra hash, bản lặp và asset ngoài manifest.
 
 ## Font và token
 
