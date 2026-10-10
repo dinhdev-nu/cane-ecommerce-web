@@ -51,6 +51,17 @@ Ngày: 10/10/2026. Tham chiếu: https://www.cravburgers.shop/menu và [báo cá
 
 Reveal tiêu đề và nội dung theo từ/dòng khi vào viewport. Không thêm animation này vào các section trong lượt triển khai hiện tại.
 
+## Điều chỉnh dải Our Classics
+
+Theo phản hồi về kích thước sản phẩm ngày 10/10/2026:
+
+- Desktop: ảnh còn 90% kích thước cũ, tên 31 → 28 đơn vị Figma; khoảng cách tâm sản phẩm 301.76 → 324, nhãn sticker hạ 40 đơn vị để gần ảnh hơn. Giữ asset và màu CANE.
+- Mobile: ảnh 260 → 234px, tên 27 → 25px, gap 16 → 28px. Hai bố cục dùng chung dữ liệu chín sản phẩm; section vẫn render trên server.
+- `motion/carousel/` giữ component điều khiển và hook GSAP riêng. Dải tự trượt 36px/giây, nối vòng bằng một nhóm hiển thị lặp lại dùng cùng asset. Nhóm lặp có `aria-hidden`; link mobile không tham gia Tab.
+- Theo yêu cầu cập nhật: chỉ tự trượt nối vòng liên tục, không có nút dừng/tiếp tục và không có điều kiện pause theo hover, focus, thao tác hay overlay. Dải không đăng ký điều kiện reduced motion; các animation khác vẫn giữ xử lý preference riêng.
+- Chrome production: kiểm tra tốc độ khoảng 36px/giây và nối vòng; hover, focus và mở cart không dừng dải. Không ghi nhận warning/error. Viewport 390 × 844 và 320 × 740 không tràn ngang; đây là kiểm tra Chrome desktop, chưa phải thử trên thiết bị touch thật.
+- `pnpm lint`, `pnpm build` qua. Ảnh đối chiếu lưu ngoài repo tại `%TEMP%/cane-classics-carousel/`.
+
 ## Commit
 
 | Commit | Phần việc |
