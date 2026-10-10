@@ -60,9 +60,14 @@
   }
 }
 .heroImage {
-  margin-top: -10px;
-  max-height: 370px;
   object-fit: contain;
+}
+.heroArt {
+  position: relative;
+  width: 100%;
+  max-width: 370px;
+  aspect-ratio: 1;
+  margin: -10px auto 0;
 }
 .pureImages {
   display: flex;

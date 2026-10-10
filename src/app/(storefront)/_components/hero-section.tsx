@@ -3,6 +3,7 @@ import { storefrontAssets as a } from "@/config/storefront/assets";
 import { Artboard } from "@/components/storefront/ui/artboard";
 import { Artwork } from "@/components/storefront/ui/artwork";
 import { DesignText } from "@/components/storefront/ui/design-text";
+import { BannerEyes } from "@/components/storefront/motion/eyes/banner-eyes";
 import styles from "@/styles/storefront/sections.module.css";
 
 // Approved Figma section 259:7. Art is positioned in this section's local space.
@@ -153,30 +154,7 @@ export function HeroSection() {
           {"CANE"}
         </DesignText>
         <Artwork asset={a["images"]["hero"]} box={[441, 60, 664, 567]} eager />
-        <Artwork
-          asset={a["decorations"]["hero-eye-left"]}
-          box={[722, 241, 43.3088, 49]}
-          matrix={[0.9903, 0.1392, -0.1392, 0.9903]}
-          eager
-        />
-        <Artwork
-          asset={a["decorations"]["hero-eye-right"]}
-          box={[798, 238, 42.8381, 49]}
-          matrix={[0.9903, 0.1392, -0.1392, 0.9903]}
-          eager
-        />
-        <Artwork
-          asset={a["decorations"]["hero-brow-left"]}
-          box={[717, 204, 23.04, 20.6618]}
-          matrix={[0.9903, 0.1392, -0.1392, 0.9903]}
-          eager
-        />
-        <Artwork
-          asset={a["decorations"]["hero-brow-right"]}
-          box={[790, 195, 32.4, 25.4785]}
-          matrix={[0.9903, 0.1392, -0.1392, 0.9903]}
-          eager
-        />
+        <BannerEyes />
         <h1 className="sr-only">Sweet Cane — pressed fresh, pure cane</h1>
       </Artboard>
       <MobileHero />

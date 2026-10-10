@@ -1,6 +1,7 @@
 import Image from "next/image";
 import { storefrontAssets as a } from "@/config/storefront/assets";
 import { MobileStory } from "@/components/storefront/ui/mobile-story";
+import { BannerEyes } from "@/components/storefront/motion/eyes/banner-eyes";
 import styles from "./mobile-sections.module.css";
 export function MobileHero() {
   return (
@@ -10,15 +11,18 @@ export function MobileHero() {
         kicker="PRESSED FRESH · PURE CANE"
         as="h1"
       >
-        <Image
-          src={a.images.hero.src}
-          alt="Fresh cane juice, bottled juice and cane tea"
-          width={664}
-          height={567}
-          sizes="100vw"
-          loading="eager"
-          className={styles.heroImage}
-        />
+        <div className={styles.heroArt}>
+          <Image
+            src={a.images.hero.src}
+            alt="Fresh cane juice, bottled juice and cane tea"
+            width={a.images.hero.width}
+            height={a.images.hero.height}
+            sizes="(max-width: 410px) calc(100vw - 40px), (max-width: 767px) 370px, 1px"
+            loading="eager"
+            className={styles.heroImage}
+          />
+          <BannerEyes mobile />
+        </div>
         <p>Drinks · Tea · Snacks · More</p>
         <p>
           Pressed fresh from sun-ripened cane, our signature juice brings a
