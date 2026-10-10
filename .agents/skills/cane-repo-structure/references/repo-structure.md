@@ -107,6 +107,7 @@ cane/
 │   │   │       │   ├── page-transition.tsx
 │   │   │       │   └── use-page-transition.ts
 │   │   │       └── eyes/
+│   │   │           ├── banner-eyes.tsx      # Hero blink; dùng cùng asset/geometry desktop và mobile
 │   │   │           ├── animated-eyes.tsx
 │   │   │           └── use-eye-tracking.ts
 │   │   │
@@ -154,6 +155,7 @@ cane/
 │   │   │   │
 │   │   │   ├── checkout/
 │   │   │   │   ├── components/
+│   │   │   │   │   ├── checkout-dialog.tsx  # Concept popup theo Figma; chưa xử lý thanh toán
 │   │   │   │   │   ├── checkout-overlay.tsx
 │   │   │   │   │   ├── recipient-form.tsx
 │   │   │   │   │   ├── fulfillment-selector.tsx

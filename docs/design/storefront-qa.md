@@ -55,10 +55,10 @@ Có skip link, heading ngữ nghĩa, icon button aria-label, ảnh sản phẩm 
 
 ## Hành vi kiểm tra bằng browser
 
-- Menu: Tab từ link cuối quay về Close; Escape đóng/trả focus MENU; cleanup body scroll lock.
-- Cart thêm lặp/tăng/giảm/xóa. Giảm số lượng 1 về 0 thành giỏ rỗng. Escape đóng/trả focus floating cart.
+- Menu: Tab quay vòng giữa link và nút MENU/cart của shell; Escape đóng/trả focus MENU; cleanup body scroll lock/inert.
+- Cart thêm lặp/giảm/xóa; tăng bằng nút Add trên card, không thêm nút + ngoài mẫu Figma trong drawer. Giảm số lượng 1 về 0 xóa dòng. Escape đóng/trả focus floating cart.
 - Sáu sản phẩm có giá, mỗi loại một: **6 items, $109.00**. Bottle thêm ba: 9 items, $157.00. Giảm Bottle một/bỏ Tea: 7 items, $120.00. Thêm Cup chưa có giá: 8 items, vẫn $120.00 và có ghi chú chưa tính giá.
-- Products → Landing giữ giỏ. Reload khởi tạo lại giỏ rỗng theo phạm vi FE.
+- Products → Landing giữ giỏ. Reload khôi phục giỏ bằng Zustand persist; HTML server và lần render client đầu đều khởi tạo rỗng, sau mount mới rehydrate.
 - Feedback có thông báo screen reader, tự hết và hủy timer cũ khi thêm lặp. Nguồn: giữ 700 ms → absorb 420 ms → close sau 440 ms.
 - Add Hover gold `#E5AC51`, icon xoay 45°, 280 ms INOUT_CUBIC. Card DISSOLVE 150 ms OUT_CUBIC.
 - Classics ArrowRight, scrollLeft 0 → 80; đủ chín sản phẩm. Mobile dùng scroll snap.
@@ -69,7 +69,7 @@ Lỗi Image/scroll-behavior trong bản dev cũ đã sửa. Production không c�
 ## Code, tài nguyên và hiệu năng
 
 - `pnpm lint`, `pnpm exec tsc --noEmit`, `pnpm build`: qua. `/`, `/products`, `/_not-found` prerender static.
-- `pnpm test:unit`: bốn test qua — add lặp/bất biến, quantity không hợp lệ/xóa, subtotal/giá null, clear/state độc lập.
+- `pnpm test:unit`: tám test qua — thêm bốn test cho store instance độc lập/persist, validation dữ liệu lưu, JSON hỏng/storage bị chặn, feedback cleanup không xóa thông báo mới.
 - `node scripts/design/check-storefront-assets.mjs`: **56 PNG, 88 SVG, 7 TTF**, hash khớp, không trùng hoặc ngoài manifest.
 
 PNG dùng Next Image với slot/sizes, lazy dưới fold. Hero eager để chữ vector/mắt/brush không xuất hiện muộn hơn ảnh. SVG giữ path/viewBox; mắt tham chiếu SVG Rest hiện có, không thêm bản sao. SVG cây dừa khoảng 17.8 MB không tải vì slot thực tế dùng PNG.
@@ -81,11 +81,52 @@ PNG dùng Next Image với slot/sizes, lazy dưới fold. Hero eager để chữ
 - Chưa có frame mobile chính thức: responsive là adaptation desktop.
 - Intro `580:2612` / `584:2612` không có trigger prototype nối từ frame trang; chưa chọn intro tự chạy. Asset canvas vẫn giữ nhưng không tải vào route.
 - Cup, Raw Cane Sugar, Whole Cane Sugar có `Price — awaiting input`: giữ `priceCents: null`, không suy giá hoặc cộng như giá 0.
-- Checkout/API đặt hàng/thanh toán/persist reload là hạng mục nối tiếp. CHECKOUT disabled.
-- Social chưa có URL tài khoản chính thức: giữ icon nguồn, chưa tạo link giả.
+- Checkout concept đã triển khai đúng popup demo trong Figma. API đặt hàng/thanh toán là hạng mục nối tiếp.
+- Social dẫn tới trang chủ Instagram/Facebook/YouTube theo lựa chọn trực tiếp của người dùng; giữ icon gốc.
 
 ## Cấu trúc và commits
 
 Page ghép section, CSS riêng; cart state/tính tiền ở feature, mắt ở motion. Taste dùng chung tại `components/storefront/sections/`; địa danh dùng cùng dữ liệu desktop/mobile.
 
 Commit theo phần: nguồn/token → cart logic → CSS Modules/token → stroke vector → shared UI → gaze → Landing → Products → dữ liệu/validator → header/touch → hover/feedback → eager hero → header/badge Products → tài liệu QA/cấu trúc. Cane structure skill và tham chiếu của dự án được version riêng; các skill cục bộ khác vẫn gitignore. Chưa push hoặc publish.
+
+## Sửa sau audit giao diện — 10/10/2026
+
+Nguồn popup đối chiếu lại: menu `500:4275`, cart `500:5112`, checkout `500:6038`; Hover Info `493:3485`. Figma và screenshot prototype được đọc bằng browser/native export. Không nhập thêm cache, font, ảnh hoặc SVG vào runtime.
+
+| Vấn đề                                            | Thay đổi và bằng chứng                                                                                                                                                                                                                                              |
+| ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Header lệch giữa hai route / HOME dư khoảng trống | Một bộ padding/width/alignment. Ở viewport 1536: HOME/PRODUCTS đều X=1264.975, Y=24.3875, width=109.15; MENU X=1389.475, Y=22.8125.                                                                                                                                 |
+| Header không hiện khi cuộn lên                    | Fixed, ẩn theo hướng xuống, hiện theo hướng lên/ở đầu trang hoặc khi focus trực tiếp vào navigation; passive listener + RAF, không render React theo mỗi pixel. Mở/đóng panel giữ trạng thái header theo yêu cầu cập nhật bên dưới. |
+| SHOP NOW                                          | Không underline hoặc border CSS ở visited/hover/active/focus-visible. Audit ban đầu không tái hiện được gạch ngang; SVG oval gốc giữ nguyên.                                                                                                                        |
+| Scrollbar                                         | Ẩn scrollbar document, drawer và carousel; giữ scroll thật. Cart chỉ cuộn scrollArea, không cuộn panel lồng.                                                                                                                                                        |
+| Menu / hamburger                                  | Panel xanh 276.48 px, padding 30.72, radius 18.43, typography/tagline đúng nguồn; bỏ CLOSE dư trong panel. Ba thanh morph X, 240 ms; giữ nút CLOSE tại header.                                                                                                      |
+| Cart / FAB                                        | Panel 307.39 × 425.11, typography/tracking, row 64.64, control 30.71, checkout 44.54, đúng màu/viền/bo góc nguồn. Nút mobile 44 × 44; badge 99+ để tránh tràn.                                                                                                      |
+| Hover card                                        | Info radius 18.43, ba ô radius 13.82/nền/viền và hai pill; chỉnh tọa độ ô theo container Hover. Focus-visible phục vụ bàn phím; click chuột rồi rời card đưa opacity về 0.                                                                                          |
+| Checkout                                          | Popup concept 491.51 × 447.338; close circle, copy, tagline pill, CANE link, acknowledge button. Không gửi đơn hoặc thanh toán.                                                                                                                                     |
+| Popup/background                                  | Một backdrop xanh 30% blur 12, transition 240 ms; nội dung chính inert/scroll lock. Menu/cart cho phép dùng nút shell để đóng; checkout có scope riêng. Đóng trả focus. Không chép các frame demo full-page thành trang nền khác.                                   |
+| Zustand/persist                                   | Store factory mỗi provider, selector riêng cho quantity/feedback/actions. Persist version 1 chỉ ID/số lượng; validate/gộp dòng trùng, bỏ ID lạ/quantity sai; storage lỗi vẫn dùng giỏ memory.                                                                       |
+| Banner blink                                      | Hai mắt chớp mỗi 3000 ms, infinite; dùng SVG gốc, giữ ma trận bố cục riêng. Quan sát browser nhiều chu kỳ, scaleY xuống khoảng 0.05. Reduced motion: animation none. Mobile dùng kích thước PNG 1254 × 1254, mắt theo contain slot nên không lệch/nhảy khi ảnh tải. |
+| Social/tài liệu                                   | Link tới homepage Instagram/Facebook/YouTube theo người dùng. Cập nhật source, plan, mapping và cấu trúc tham chiếu.                                                                                                                                                |
+
+Đã kiểm tra bổ sung trong Chrome ở desktop 1536 × 674, mobile 390 × 844, 320 × 640 và màn thấp 390 × 400. Không tràn ngang. Ở màn thấp, cart nằm dưới header, chỉ list cuộn, checkout vẫn thao tác được; dialog đứng trên chrome khi vùng chạm nhau. Sáu sản phẩm $109; giảm Bottle/xóa Tea còn bốn sản phẩm $72; thêm lại và thêm Cup: bảy sản phẩm, vẫn $109 và có ghi chú giá chưa xác định. Products → Landing/reload giữ giỏ. Mở/đóng checkout ở scrollY=2081.6 giữ nguyên scrollY.
+
+Lint, TypeScript, build và tám unit test qua. Validator vẫn xác minh 56 PNG, 88 SVG, 7 font, hash khớp và không có bản lặp/asset ngoài manifest. Screenshot QA nằm ngoài repo ở `%TEMP%/cane-storefront-fixes/`. Các phép đo hiệu năng/baseline ở phần trên là từ đợt QA ban đầu; không phải benchmark mới sau Zustand.
+
+Sau khi người dùng duyệt việc commit ngày 10/10/2026, các thay đổi được chia thành commit riêng cho cart Zustand, header/overlay, blink banner, hover catalog, ảnh responsive và liên kết footer. Xem lịch sử Git và báo cáo `storefront-animation-comparison.md`.
+
+Đối chiếu blur ở ảnh prototype: `effects.radius = 12` trong Figma được chuyển thành CSS `backdrop-filter: blur(6px)` (sigma Gaussian), không truyền radius 12 trực tiếp vào CSS filter. Đo crop chữ hero trên export và prototype: sai số bình phương trung bình của sigma 6 khoảng 34.8, sigma 12 khoảng 500.9; sigma tối ưu thực nghiệm gần 5, còn khác biệt raster/antialiasing. Dùng quy đổi 6 cho backdrop/card/badge; shadow CSS vẫn dùng blur-radius gốc. Số "blur 12" ở bảng trên là giá trị nguồn Figma.
+
+Rà thêm cảnh báo Image: parent mobile Products hero luôn có position relative; sizes phản ánh section desktop/mobile và slot đang ẩn, tránh chọn ảnh viewport lớn cho variant không hiển thị.
+
+## Header theo hành vi tham khảo — 10/10/2026
+
+Theo yêu cầu người dùng sau đối chiếu CRAV, header luôn trong suốt, bỏ dải nền kem và backdrop blur khi cuộn. `SiteHeader` vẫn được gắn một lần trong layout dùng chung; hook reveal không phụ thuộc trạng thái menu/cart/checkout.
+
+Đã kiểm tra bằng Chrome trên dev và production cổng 3001:
+
+- Landing: cuộn xuống 1800 ẩn header; mở cart, chuyển checkout và đóng đều giữ header ẩn, giữ scrollY=1800. Cuộn lên 1700 hiện header; mở/đóng menu, cart và checkout giữ header hiện. Background luôn `rgba(0, 0, 0, 0)`, backdrop-filter `none`.
+- Products: chuyển route về đầu trang có header hiện; cuộn xuống 1400 ẩn header, mở/đóng cart vẫn ẩn và giữ scrollY=1400. Chỉ có một navigation chính.
+- Kiểm tra nhánh menu mở khi header đã ẩn bằng kích hoạt DOM trên dev, vì nút MENU lúc đó nằm ngoài màn hình. Mở, Tab/Shift+Tab và Escape đóng đều không kéo header hiện. Các nút header đang ẩn được loại khỏi scope Tab và khỏi mục tiêu trả focus của popup; focus trực tiếp vào navigation khi ngoài popup vẫn có thể hiện header để dùng bàn phím.
+
+Lint và production build/TypeScript qua sau thay đổi. Screenshot ngoài repo ở `%TEMP%/cane-header-review/after-transparent-header.png` và `after-cart-hidden.png`. Bản production đã được khởi động lại trên cổng 3001. Thay đổi được commit trong `808cb5e` sau khi người dùng cho phép commit.

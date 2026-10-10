@@ -23,19 +23,19 @@ Bộ nguồn đã dọn có 56 PNG, 88 SVG, 7 file font thuộc 6 family. Đây 
 
 ## Kết quả các công đoạn
 
-| Công đoạn           | Kết quả                                                                     |
-| ------------------- | --------------------------------------------------------------------------- |
-| 1. Nguồn/mapping    | Chốt đúng hai frame, resolve card, layer order, motion và baseline          |
-| 2. Nền tảng         | Font/token/route và CSS Modules hoạt động, cart state riêng trong provider  |
-| 3. Thành phần chung | Header variant, menu/cart, card, Footer và Taste dùng chung                 |
-| 4. Landing          | Đủ tám section, native artwork/overlap và địa danh                          |
-| 5. Products         | Hero riêng, lưới chín sản phẩm đúng thứ tự/crop                             |
-| 6. FE commerce      | Add/quantity/remove/empty/subtotal/navigation hoạt động; checkout tách tiếp |
-| 7. Responsive       | Kiểm tra 320–1920 px, không tràn ngang; mobile adaptation                   |
-| 8. Motion           | Hover/gaze/feedback đúng variant và reduced motion; intro chưa có trigger   |
-| 9. QA               | Lint/type/build, bốn unit test, validator asset và kiểm tra browser qua     |
+| Công đoạn           | Kết quả                                                                                     |
+| ------------------- | ------------------------------------------------------------------------------------------- |
+| 1. Nguồn/mapping    | Chốt đúng hai frame, resolve card, layer order, motion và baseline                          |
+| 2. Nền tảng         | Font/token/route và CSS Modules hoạt động, cart state riêng trong provider                  |
+| 3. Thành phần chung | Header variant, menu/cart, card, Footer và Taste dùng chung                                 |
+| 4. Landing          | Đủ tám section, native artwork/overlap và địa danh                                          |
+| 5. Products         | Hero riêng, lưới chín sản phẩm đúng thứ tự/crop                                             |
+| 6. FE commerce      | Zustand cart/persist, add/giảm/xóa/empty/subtotal/navigation và checkout concept            |
+| 7. Responsive       | Kiểm tra 320–1920 px, không tràn ngang; mobile adaptation                                   |
+| 8. Motion           | Hover/gaze/feedback, menu morph, hero blink 3 giây và reduced motion; intro chưa có trigger |
+| 9. QA               | Lint/type/build, tám unit test, validator asset và kiểm tra browser qua                     |
 
-CSS xử lý hover/feedback; gaze dùng RAF + ma trận của path SVG gốc. Không cần thêm GSAP cho các transition này. Hai intro không nối từ frame trang nên chưa tự chọn/khởi chạy. Ba giá trống giữ `null`; checkout/API/persist reload không nằm trong phần FE hai màn này. Chi tiết và phép đo nằm trong [QA](design/storefront-qa.md).
+CSS xử lý hover/feedback/blink và menu morph; gaze/header reveal dùng RAF. Hai intro không nối từ frame trang nên chưa tự chọn/khởi chạy. Ba giá trống giữ `null`; checkout concept đã triển khai đúng bản demo, API commerce là phần nối tiếp. Cart dùng Zustand và persist reload theo yêu cầu cập nhật. Chi tiết và phép đo nằm trong [QA](design/storefront-qa.md).
 
 ## Thứ tự triển khai
 
@@ -129,9 +129,9 @@ Các frame có overlap: Our Classics bắt đầu Y=673.6; Freshly Pressed Y=193
 - Menu và cart theo Prototype states: Landing menu `500:6065`, cart `500:6694`; Products menu `500:3453`, cart `500:4290`.
 - Nút thêm và feedback dùng đúng component/trạng thái đã duyệt. Badge phản ánh state thật; số “6” trong Figma dùng làm dữ liệu baseline khi kiểm tra ảnh.
 - Cart quản lý thêm sản phẩm, tăng/giảm số lượng, xóa, trạng thái rỗng và subtotal khi dữ liệu giá đã xác định. Hàm tính toán thuần nằm trong feature cart; UI tách khỏi reducer/store.
-- Provider tạo state riêng cho cây storefront, duy trì giỏ khi chuyển giữa hai route. Khởi đầu bằng React context/reducer khi đủ; chọn thư viện state khi có nhu cầu thực tế. Nếu cần persist qua reload, thêm schema/version và kiểm tra hydration.
+- Provider tạo Zustand store riêng cho cây storefront, duy trì giỏ khi chuyển giữa hai route. Persist version 1 chỉ lưu ID/số lượng, validate khi đọc và rehydrate sau mount; không lưu giá hoặc feedback.
 - Overlay có focus trap, Escape, trả focus, scroll lock, click ngoài theo thiết kế và không mở nhiều panel xung đột. Feedback thêm giỏ hỗ trợ thông báo cho screen reader.
-- Checkout đã có frame tham chiếu (`500:7412`, `500:5216`); phần form/luồng này được tách thành hạng mục nối tiếp khi chốt phạm vi checkout. Các endpoint catalog/đặt hàng/thanh toán cần hợp đồng BE riêng.
+- Checkout tham chiếu (`500:7412`, `500:5216`) là popup thông báo demo, đã triển khai. Form/endpoint đặt hàng/thanh toán cần hợp đồng BE riêng khi mở rộng commerce.
 
 **Đầu ra:** hai màn sử dụng được menu, cart và thao tác thêm hàng bằng dữ liệu FE xác định.
 

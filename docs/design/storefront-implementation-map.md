@@ -63,14 +63,15 @@ Hover đổi sang symbol riêng: ảnh 404.74 × 385.33, xuất hiện khối Pr
 ## Code đã triển khai
 
 - Catalog type/fixture: `src/features/storefront/catalog/`.
-- Cart reducer và hàm tính tổng: `src/features/storefront/cart/store.ts`, `utils.ts`.
+- Factory Zustand, validation dữ liệu persist và reducer thuần: `src/features/storefront/cart/store.ts`; tính tổng ở `utils.ts`.
 - Cart/UI provider ở feature, ghép tại `src/providers/storefront/` và root layout.
-- Hook modal/scroll lock ở `src/hooks/`; Escape, backdrop, focus trap/return, cleanup và bù scrollbar đã kiểm tra trong browser.
+- Lifecycle/focus dialog ở `components/storefront/ui/use-storefront-dialog.ts`; khóa scroll/inert nội dung ở `src/hooks/`. Native `dialog.show()` giữ nút MENU/cart ngoài panel thao tác được; checkout khóa các nút shell. Backdrop dùng chung, các panel không thay trang dưới.
+- Checkout concept ở `features/storefront/checkout/components/`; copy/geometry từ `500:6038`, không xử lý đặt hàng/thanh toán.
 - Unit test: `tests/unit/storefront/cart.test.mjs`, chạy bằng `pnpm test:unit`. Bao phủ add lặp, bất biến state, quantity không hợp lệ, xóa/clear, subtotal $109 và sản phẩm chưa có giá.
 
 Landing riêng ở `src/app/(storefront)/_components/`; Products ở `products/_components/`; shared Taste ở `src/components/storefront/sections/`; shell ở `components/storefront/layout/`; card/cart ở feature; mắt ở `components/storefront/motion/eyes/`. Scene dùng alias asset, box/matrix và typography của layer, không screenshot nền. Địa danh dùng chung dữ liệu desktop/mobile.
 
-Đã kiểm tra hai route, slot, overlap, responsive và tương tác. Checkout/API, giá còn trống và trigger intro nằm ngoài phần hoàn tất này; xem [QA](storefront-qa.md).
+Đã kiểm tra hai route, slot, overlap, responsive và tương tác; cart giữ qua reload, hero blink lặp 3 giây, header hiện khi cuộn lên. API đặt hàng/thanh toán, giá còn trống và trigger intro là phần nối tiếp; xem [QA](storefront-qa.md).
 
 ## Kết quả rà token trước khi dựng UI
 
@@ -83,4 +84,4 @@ Landing riêng ở `src/app/(storefront)/_components/`; Products ở `products/_
 | `radius.card`, `493:4351`         | 18.43 của panel cũ          | Card Default `493:4419`: 30.72; Hover lấy thuộc tính riêng |
 | `effect.card-blur`, `493:4351`    | 12 ở lớp ẩn                 | Info panel Hover `493:4389` vẫn là 12                      |
 
-Đã đổi runtime token của panel/card đúng nguồn ở bảng trên: cream 96%, green 20%, radius card 30.72, blur 12. Spacing/radius control còn lại dùng đúng slot hiện tại; không áp đồng loạt token layer ẩn. Nút Add Hover gold, xoay icon 45°/280 ms; feedback giữ 700 → absorb 420 → close 440 ms.
+Đã đổi runtime token của panel/card đúng nguồn ở bảng trên: cream 96%, green 20%, radius card 30.72, blur radius 12 của Figma ánh xạ sang CSS sigma 6 theo ảnh prototype. Spacing/radius control còn lại dùng đúng slot hiện tại; không áp đồng loạt token layer ẩn. Nút Add Hover gold, xoay icon 45°/280 ms; feedback giữ 700 → absorb 420 → close 440 ms.

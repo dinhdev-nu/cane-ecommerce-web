@@ -140,4 +140,4 @@ Bộ đã dọn có **88 SVG** dùng chung cho **307 placement**, cùng **56 PNG
 
 Các bản có nền/xóa nền và SVG minh họa/PNG chụp sản phẩm có hình khác nhau nên giữ riêng. Đã bỏ ảnh montage kiểm tra cũ khỏi repo để tránh thêm bản ảnh lặp.
 
-Đây là snapshot tại thời điểm trên, không tự đồng bộ Figma. Chưa có frame mobile chính thức được xác minh. Font và CSS vẫn gắn vào root layout (storefront); route / còn là trang mẫu Next.js. Màn hình và timeline animation chưa được triển khai trong bước nhập tài nguyên.
+Đây là snapshot tại thời điểm trên, không tự đồng bộ Figma. Hai route `/` và `/products` đã triển khai; font/CSS gắn vào root layout storefront. Menu, cart, hover card và checkout concept đã đối chiếu các variant của `500:3452`. Cart dùng Zustand và persist theo provider; mắt hero chớp lặp mỗi 3 giây theo yêu cầu người dùng. Chưa có frame mobile chính thức được xác minh; responsive là adaptation. Kết quả và giới hạn nằm trong [QA](design/storefront-qa.md).
