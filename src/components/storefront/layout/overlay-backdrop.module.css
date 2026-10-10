@@ -1,0 +1,19 @@
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 35;
+  background: rgb(27 91 53 / 30%);
+  /* Map source radius 12 to CSS sigma 6; checked against the prototype. */
+  backdrop-filter: blur(6px);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    opacity 240ms cubic-bezier(0.65, 0, 0.35, 1),
+    visibility 240ms;
+}
+.backdrop[data-open="true"] {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}

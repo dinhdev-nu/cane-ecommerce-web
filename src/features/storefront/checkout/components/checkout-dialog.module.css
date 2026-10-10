@@ -1,0 +1,105 @@
+.panel {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: 491.51px;
+  max-width: calc(100vw - 32px);
+  height: 447.338px;
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: 0;
+  border-radius: 18.43px;
+  padding: 27.65px;
+  padding-bottom: 28.65px;
+  background: var(--cane-color-cream);
+  color: var(--cane-color-green);
+  box-shadow: 0 15.36px 46.08px rgb(27 27 27 / 25%);
+  display: none;
+}
+.panel[open] {
+  display: flex;
+  flex-direction: column;
+}
+.kicker {
+  margin: 0;
+  font-size: 13.8px;
+  line-height: 20.74px;
+  letter-spacing: 2.765px;
+}
+.panel h2 {
+  margin: 8.01px 0 0;
+  font: 400 36.9px/35px var(--font-modak);
+}
+.close {
+  position: absolute;
+  top: 22.12px;
+  right: 22.12px;
+  width: 57.13px;
+  height: 57.13px;
+  border: 1px solid var(--cane-color-green);
+  border-radius: 50%;
+  background: transparent;
+  display: grid;
+  place-items: center;
+}
+.description {
+  margin: 18.71px 0 0;
+  font-size: 16.1px;
+  line-height: 22.58px;
+  color: var(--cane-color-ink);
+}
+.brand {
+  margin-top: auto;
+  padding-top: 27.65px;
+}
+.brand span {
+  display: grid;
+  place-items: center;
+  width: 209.32px;
+  height: 27.93px;
+  margin: 0 auto 27.64px;
+  border: 1px solid var(--cane-color-green);
+  border-radius: 999px;
+  font-size: 10.8px;
+  line-height: 15px;
+  letter-spacing: 4.301px;
+}
+.brand a {
+  display: grid;
+  place-items: center;
+  min-height: 78.752px;
+  border: 1px solid var(--cane-color-green);
+  border-radius: 15.36px;
+  font: 400 27.6px/27.65px var(--font-modak);
+  letter-spacing: -0.691px;
+  text-decoration: none;
+}
+.acknowledge {
+  flex-shrink: 0;
+  width: 100%;
+  min-height: 56.07px;
+  margin-top: 33.788px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--cane-color-green);
+  color: var(--cane-color-cream);
+  font-size: 16.9px;
+  line-height: 25.34px;
+  letter-spacing: 0.422px;
+}
+.acknowledge:focus-visible {
+  outline-offset: 3px;
+}
+.acknowledge:hover {
+  background: var(--cane-color-hero-green);
+}
+@media (max-width: 767px) {
+  .panel {
+    height: auto;
+    padding: 24px;
+  }
+  .brand span {
+    letter-spacing: 2px;
+  }
+}

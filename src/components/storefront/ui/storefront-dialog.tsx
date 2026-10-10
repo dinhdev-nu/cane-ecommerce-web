@@ -1,6 +1,6 @@
 "use client";
 import { useRef, type ReactNode } from "react";
-import { useModalDialog } from "@/hooks/use-modal-dialog";
+import { useStorefrontDialog } from "./use-storefront-dialog";
 export function StorefrontDialog({
   children,
   id,
@@ -17,9 +17,15 @@ export function StorefrontDialog({
   className: string;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
-  useModalDialog(ref, open, onClose);
+  useStorefrontDialog(ref, open, onClose);
   return (
-    <dialog ref={ref} id={id} aria-labelledby={labelId} className={className}>
+    <dialog
+      ref={ref}
+      id={id}
+      aria-labelledby={labelId}
+      data-state={open ? "open" : "closed"}
+      className={`storefront-dialog ${className}`}
+    >
       {children}
     </dialog>
   );

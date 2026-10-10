@@ -1,7 +1,5 @@
 "use client";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { useEffect } from "react";
 import { StorefrontDialog } from "../ui/storefront-dialog";
 import { useStorefrontUI } from "@/features/storefront/ui-shell/storefront-ui-provider";
 import styles from "./menu-overlay.module.css";
@@ -14,10 +12,6 @@ const links = [
 ];
 export function MenuOverlay() {
   const { activePanel, closePanel } = useStorefrontUI();
-  const pathname = usePathname();
-  useEffect(() => {
-    closePanel();
-  }, [pathname, closePanel]);
   return (
     <StorefrontDialog
       id="storefront-menu"
@@ -29,14 +23,6 @@ export function MenuOverlay() {
       <h2 id="menu-title" className="sr-only">
         CANE menu
       </h2>
-      <button
-        type="button"
-        className={styles.close}
-        onClick={closePanel}
-        aria-label="Close menu"
-      >
-        CLOSE ×
-      </button>
       <nav aria-label="Expanded navigation">
         {links.map((link) => (
           <Link key={link.title} href={link.href} onClick={closePanel}>

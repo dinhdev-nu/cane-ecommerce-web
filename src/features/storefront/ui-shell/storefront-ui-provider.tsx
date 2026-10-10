@@ -8,8 +8,10 @@ import {
   useState,
   type ReactNode,
 } from "react";
+import { usePathname } from "next/navigation";
+import { useOverlayBackground } from "@/hooks/use-overlay-background";
 
-export type StorefrontPanel = "menu" | "cart";
+export type StorefrontPanel = "menu" | "cart" | "checkout";
 type StorefrontUI = {
   activePanel: StorefrontPanel | null;
   openPanel: (panel: StorefrontPanel) => void;
@@ -18,11 +20,30 @@ type StorefrontUI = {
 const UIContext = createContext<StorefrontUI | null>(null);
 
 export function StorefrontUIProvider({ children }: { children: ReactNode }) {
-  const [activePanel, setActivePanel] = useState<StorefrontPanel | null>(null);
-  const openPanel = useCallback((panel: StorefrontPanel) => {
-    setActivePanel(panel);
-  }, []);
-  const closePanel = useCallback(() => setActivePanel(null), []);
+  const pathname = usePathname();
+  const [panelState, setPanelState] = useState<{
+    pathname: string;
+    panel: StorefrontPanel | null;
+  }>(() => ({ pathname, panel: null }));
+  // Transient panels belong to the route; shared cart data lives in its provider.
+  if (panelState.pathname !== pathname)
+    setPanelState({ pathname, panel: null });
+  const activePanel =
+    panelState.pathname === pathname ? panelState.panel : null;
+  useOverlayBackground(activePanel !== null, activePanel === "checkout");
+  const openPanel = useCallback(
+    (panel: StorefrontPanel) => {
+      setPanelState({ pathname, panel });
+    },
+    [pathname],
+  );
+  const closePanel = useCallback(
+    () =>
+      setPanelState((current) =>
+        current.panel === null ? current : { ...current, panel: null },
+      ),
+    [],
+  );
   const value = useMemo(
     () => ({ activePanel, openPanel, closePanel }),
     [activePanel, openPanel, closePanel],

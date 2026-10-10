@@ -28,7 +28,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             image: { src: image.src, width: image.width, height: image.height },
           }))}
         >
-          <a className="skip-link" href="#main">
+          <a className="skip-link" href="#main" data-overlay-background>
             Skip to content
           </a>
           <SiteHeader />

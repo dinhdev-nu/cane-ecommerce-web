@@ -11,7 +11,9 @@ export function FloatingCartButton() {
     <button
       type="button"
       className={styles.floating}
-      aria-label={`Open cart, ${quantity} items`}
+      data-overlay-control
+      data-cart-trigger
+      aria-label={`${activePanel === "cart" ? "Close" : "Open"} cart, ${quantity} items`}
       aria-expanded={activePanel === "cart"}
       aria-controls="storefront-cart"
       onClick={() =>
@@ -24,7 +26,9 @@ export function FloatingCartButton() {
         width={32}
         height={32}
       />
-      {quantity > 0 ? <span className={styles.badge}>{quantity}</span> : null}
+      {quantity > 0 ? (
+        <span className={styles.badge}>{quantity > 99 ? "99+" : quantity}</span>
+      ) : null}
     </button>
   );
 }

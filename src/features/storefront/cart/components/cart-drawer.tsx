@@ -14,7 +14,7 @@ import { formatPrice, getCartSummary } from "../utils";
 import styles from "./cart.module.css";
 
 export function CartDrawer() {
-  const { activePanel, closePanel } = useStorefrontUI();
+  const { activePanel, closePanel, openPanel } = useStorefrontUI();
   const lines = useCartStore((state) => state.lines);
   const quantity = useCartQuantity();
   const productsById = useCartCatalog();
@@ -34,89 +34,82 @@ export function CartDrawer() {
       <header className={styles.heading}>
         <h2 id="cart-title">YOUR CART {quantity}</h2>
         <span>TOTAL: {formatPrice(subtotalCents)}</span>
-        <button type="button" onClick={closePanel} aria-label="Close cart">
-          <Image
-            src={storefrontAssets.icons.close.src}
-            width={16}
-            height={16}
-            alt=""
-          />
-        </button>
       </header>
       <p className={styles.ready}>
         {lines.length
           ? "YOUR GOODNESS IS READY."
           : "YOUR CART IS WAITING FOR GOODNESS."}
       </p>
-      {lines.length === 0 ? (
-        <Link href="/products" onClick={closePanel} className={styles.browse}>
-          EXPLORE CANE PICKS
-        </Link>
-      ) : (
-        <ul className={styles.lines}>
-          {lines.map((line) => {
-            const product = productsById.get(line.productId);
-            if (!product) return null;
-            return (
-              <li key={line.productId} className={styles.line}>
-                <div>
-                  <h3>{product.name}</h3>
-                  <p>
-                    {product.priceCents === null
-                      ? "PRICE TO BE CONFIRMED"
-                      : formatPrice(product.priceCents)}{" "}
-                    · QTY {line.quantity}
-                  </p>
-                </div>
-                <div className={styles.controls}>
-                  <button
-                    type="button"
-                    aria-label={`Decrease ${product.name} quantity`}
-                    onClick={() =>
-                      setQuantity(line.productId, line.quantity - 1)
-                    }
-                  >
-                    −
-                  </button>
-                  <span>{line.quantity}</span>
-                  <button
-                    type="button"
-                    aria-label={`Increase ${product.name} quantity`}
-                    onClick={() =>
-                      setQuantity(line.productId, line.quantity + 1)
-                    }
-                  >
-                    +
-                  </button>
-                  <button
-                    type="button"
-                    aria-label={`Remove ${product.name}`}
-                    onClick={() => removeItem(line.productId)}
-                  >
-                    <Image
-                      src={storefrontAssets.icons.trash.src}
-                      alt=""
-                      width={17}
-                      height={17}
-                    />
-                  </button>
-                </div>
-              </li>
-            );
-          })}
-        </ul>
-      )}
-      {unpricedQuantity > 0 ? (
-        <p className={styles.pending}>
-          {unpricedQuantity} item(s) awaiting price; excluded from the total.
-        </p>
-      ) : null}
+      <div className={styles.scrollArea}>
+        {lines.length === 0 ? (
+          <Link href="/products" onClick={closePanel} className={styles.browse}>
+            EXPLORE CANE PICKS
+          </Link>
+        ) : (
+          <ul className={styles.lines}>
+            {lines.map((line) => {
+              const product = productsById.get(line.productId);
+              if (!product) return null;
+              return (
+                <li key={line.productId} className={styles.line}>
+                  <div>
+                    <h3>{product.name}</h3>
+                    <p>
+                      {product.priceCents === null
+                        ? "PRICE TO BE CONFIRMED"
+                        : formatPrice(product.priceCents).replace(
+                            /\.00$/,
+                            "",
+                          )}{" "}
+                      · QTY {line.quantity}
+                    </p>
+                  </div>
+                  <div className={styles.controls}>
+                    <button
+                      type="button"
+                      aria-label={`Decrease ${product.name} quantity`}
+                      onClick={() =>
+                        setQuantity(line.productId, line.quantity - 1)
+                      }
+                    >
+                      <Image
+                        src={storefrontAssets.icons.minus.src}
+                        alt=""
+                        width={17}
+                        height={17}
+                      />
+                    </button>
+                    <button
+                      type="button"
+                      aria-label={`Remove ${product.name}`}
+                      onClick={() => removeItem(line.productId)}
+                    >
+                      <Image
+                        src={storefrontAssets.icons.trash.src}
+                        alt=""
+                        width={17}
+                        height={17}
+                      />
+                    </button>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+        {unpricedQuantity > 0 ? (
+          <p className={styles.pending}>
+            {unpricedQuantity} item(s) awaiting price; excluded from the total.
+          </p>
+        ) : null}
+      </div>
       {lines.length > 0 ? (
         <button
           type="button"
           className={styles.checkout}
-          disabled
-          title="Checkout coming soon"
+          onClick={() => openPanel("checkout")}
+          aria-haspopup="dialog"
+          aria-controls="storefront-checkout"
         >
           CHECKOUT
         </button>

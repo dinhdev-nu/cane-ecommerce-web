@@ -1,18 +1,21 @@
 .panel {
   position: fixed;
-  inset: 98px 38.4px auto auto;
+  inset: 86.65px calc(2.525% + var(--scrollbar-gap, 0px)) auto auto;
   margin: 0;
-  width: 254px;
+  width: 276.48px;
   max-width: calc(100vw - 32px);
-  border: 1px solid var(--cane-color-border-control);
+  max-height: calc(100dvh - 110px);
+  overflow-y: auto;
+  border: 0;
   border-radius: 18.43px;
-  padding: 18.232px;
-  color: var(--cane-color-green);
-  background: rgb(246 235 214 / 96%);
-  backdrop-filter: blur(12px);
+  padding: 30.72px;
+  color: var(--cane-color-cream);
+  background: var(--cane-color-green);
+  box-shadow: 0 15.36px 46.08px rgb(27 27 27 / 25%);
+  overscroll-behavior: contain;
 }
-.panel::backdrop {
-  background: rgb(22 59 39 / 5%);
+.panel :focus-visible {
+  outline-color: var(--cane-color-lime);
 }
 .panel nav {
   display: grid;
@@ -25,37 +28,18 @@
 }
 .panel a:hover {
   color: var(--cane-color-lime);
-  -webkit-text-stroke: 1px var(--cane-color-green);
 }
 .panel p {
   font-size: 13.8px;
-  line-height: 21px;
-  border-top: 1px solid var(--cane-color-border-control);
-  margin: 20px 0 0;
-  padding-top: 12px;
-}
-.close {
-  display: block;
-  margin: 0 0 15px auto;
-  border: 0;
-  background: transparent;
-  font-size: 18px;
+  line-height: 20.74px;
+  letter-spacing: 2.765px;
+  border-top: 1px solid var(--cane-color-border-on-green);
+  margin: 23.04px 0 0;
+  padding-top: 15.25px;
 }
 @media (max-width: 767px) {
   .panel {
-    inset: 82px 16px auto auto;
-    width: 300px;
-    padding: 24px;
-  }
-  .panel nav {
-    gap: 16px;
-  }
-  .panel a {
-    font-size: 34px;
-    min-height: 44px;
-  }
-  .close {
-    min-width: 44px;
-    min-height: 44px;
+    inset: 82px 20px auto auto;
+    max-height: calc(100dvh - 100px);
   }
 }

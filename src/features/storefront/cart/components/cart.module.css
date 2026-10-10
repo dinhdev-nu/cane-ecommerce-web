@@ -2,7 +2,7 @@
   position: fixed;
   right: calc(24.576px + var(--scrollbar-gap, 0px));
   bottom: 24.96px;
-  z-index: 32;
+  z-index: 52;
   width: 62.98px;
   height: 62.98px;
   border: 1px solid var(--cane-color-border-on-green);
@@ -10,16 +10,21 @@
   background: var(--cane-color-green);
   display: grid;
   place-items: center;
+  transition: background 180ms;
 }
 .floating:hover {
   background: var(--cane-color-hero-green);
+}
+.floating:focus-visible {
+  outline-color: var(--cane-color-lime);
 }
 .badge {
   position: absolute;
   top: -4.57px;
   right: -4.57px;
-  width: 23.04px;
+  min-width: 23.04px;
   height: 23.04px;
+  padding-inline: 3px;
   border-radius: 50%;
   background: var(--cane-color-lime);
   color: var(--cane-color-green);
@@ -28,66 +33,79 @@
 }
 .panel {
   position: fixed;
-  inset: auto 24.576px 103px auto;
+  inset: auto calc(24.576px + var(--scrollbar-gap, 0px)) 103px auto;
   margin: 0;
   width: 307.39px;
   max-width: calc(100vw - 32px);
-  max-height: min(425.11px, calc(100dvh - 140px));
-  padding: 21.5px;
-  border: 1px solid var(--cane-color-border-control);
+  height: 425.11px;
+  max-height: calc(100dvh - 195px);
+  padding: 21.5px 21.5px 18.61px;
+  border: 1px solid var(--cane-color-border-on-green);
   border-radius: 21.5px;
   color: var(--cane-color-cream);
   background: var(--cane-color-green);
-  box-shadow: 0 10px 32px rgb(22 59 39 / 12%);
-  overflow: auto;
+  box-shadow: 0 15.36px 46.08px rgb(27 27 27 / 25%);
+  overflow: hidden;
 }
-.panel::backdrop {
-  background: rgb(22 59 39 / 8%);
+.panel[open] {
+  display: flex;
+  flex-direction: column;
+}
+.heading,
+.ready,
+.scrollArea,
+.checkout {
+  width: 261.6px;
+  max-width: 100%;
 }
 .panel :focus-visible {
   outline-color: var(--cane-color-lime);
+  outline-offset: 2px;
 }
 .heading {
   display: flex;
+  flex-shrink: 0;
   align-items: center;
-  gap: 8px;
+  justify-content: space-between;
+  gap: 4px;
   font-size: 13.1px;
-  line-height: 20px;
+  line-height: 19.58px;
+  white-space: nowrap;
 }
 .heading h2 {
   margin: 0;
   font: inherit;
-  flex: 1;
+  letter-spacing: 2.611px;
 }
-.heading button {
-  border: 0;
-  padding: 5px;
-  background: var(--cane-color-cream);
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
+.heading > span {
+  letter-spacing: 1.567px;
 }
 .ready {
+  flex-shrink: 0;
   font-size: 16.9px;
-  line-height: 22px;
-  margin: 8px 0 10px;
+  line-height: 21.12px;
+  margin: 5.53px 0 15.96px;
+}
+.scrollArea {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 .lines {
-  padding: 0;
+  padding: 0 18.26px 0 0;
   margin: 0;
   list-style: none;
   display: grid;
   gap: 7.97px;
-  max-height: 250px;
-  overflow: auto;
 }
 .line {
   position: relative;
   display: grid;
-  grid-template-columns: 1fr auto;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  gap: 4px 10px;
-  border: 1px solid var(--cane-color-border-control);
+  gap: 4px 8px;
+  border: 1px solid var(--cane-color-border-subtle);
   border-radius: 15.36px;
   background: var(--cane-color-cream);
   color: var(--cane-color-green);
@@ -98,18 +116,19 @@
   margin: 0;
   font-size: 15.4px;
   font-weight: 400;
-  line-height: 20px;
+  line-height: 19.2px;
   text-transform: uppercase;
 }
 .line p {
   margin: 0;
   font-size: 13.1px;
-  line-height: 20px;
+  line-height: 19.58px;
+  letter-spacing: 0.326px;
 }
 .controls {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 6.9px;
 }
 .controls button {
   display: grid;
@@ -118,37 +137,41 @@
   border-radius: 50%;
   background: var(--cane-color-ink);
   color: var(--cane-color-cream);
-  width: 25px;
-  height: 25px;
-  font-size: 20px;
+  width: 30.71px;
+  height: 30.71px;
 }
-.controls span {
-  display: none;
+.controls button:hover {
+  background: var(--cane-color-green);
 }
 .pending {
-  font-size: 16px;
+  font-size: 13.1px;
+  line-height: 19.58px;
   margin: 12px 0 0;
 }
 .browse {
   display: block;
   border-radius: 30px;
   padding: 12px;
-  background: var(--cane-color-green);
-  color: white;
+  background: var(--cane-color-cream);
+  color: var(--cane-color-green);
   text-align: center;
   text-decoration: none;
   font-size: 20px;
 }
 .checkout {
-  width: 100%;
+  flex-shrink: 0;
   min-height: 44.54px;
-  margin-top: 16px;
+  margin-top: 15.35px;
   border: 0;
   border-radius: 30px;
   background: var(--cane-color-cream);
   color: var(--cane-color-green);
   font-size: 15.4px;
-  cursor: not-allowed;
+  line-height: 23px;
+  letter-spacing: 0.384px;
+}
+.checkout:hover {
+  background: var(--cane-color-lime);
 }
 .feedback {
   position: fixed;
@@ -193,35 +216,39 @@
   .panel {
     right: 16px;
     bottom: 88px;
-    width: 360px;
-    padding: 20px;
-  }
-  .heading,
-  .line p {
-    font-size: 16px;
-  }
-  .heading button {
-    min-width: 44px;
-    min-height: 44px;
-  }
-  .line h3 {
-    font-size: 20px;
-    line-height: 25px;
-  }
-  .line {
-    padding: 14px 0;
+    max-height: calc(100dvh - 180px);
+    padding: 18px;
   }
   .controls button {
     width: 44px;
     height: 44px;
   }
-  .controls {
-    grid-column: 1 / -1;
-    justify-content: flex-end;
+  .lines {
+    padding-right: 0;
   }
-  .ready {
-    font-size: 21px;
-    line-height: 27px;
+  .line {
+    grid-template-columns: minmax(0, 1fr) auto;
+    padding-inline: 9px;
+    gap: 5px;
+  }
+  .controls {
+    gap: 5px;
+  }
+  .controls button {
+    width: 44px;
+    height: 44px;
+  }
+  .heading h2 {
+    letter-spacing: 1.8px;
+  }
+  .heading > span {
+    letter-spacing: 1px;
+  }
+  .line p {
+    overflow-wrap: anywhere;
+  }
+  .scrollArea {
+    scroll-padding: 6px;
   }
   .feedback {
     right: 100px;

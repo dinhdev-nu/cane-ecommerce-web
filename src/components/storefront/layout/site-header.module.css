@@ -1,13 +1,22 @@
 .header {
-  position: absolute;
-  inset: 0 0 auto;
-  z-index: 30;
+  position: fixed;
+  inset: 0 var(--scrollbar-gap, 0px) auto 0;
+  z-index: 50;
   height: var(--cane-size-header);
-  padding: 14.35px 1.8464% 14.35px 2.525%;
+  padding: 14.35px 2.525%;
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
   color: var(--cane-color-green);
+  transition: transform 240ms cubic-bezier(0.65, 0, 0.35, 1);
+  pointer-events: none;
+}
+.header[data-hidden="true"] {
+  transform: translateY(-110%);
+}
+.logo,
+.actions {
+  pointer-events: auto;
 }
 .logo {
   font: 400 61.4px/61.44px var(--font-modak);
@@ -18,14 +27,8 @@
 .actions {
   display: flex;
   gap: 15.35px;
-  padding-top: 11.02px;
-  align-items: center;
-}
-.productsHeader {
-  padding-right: 2.525%;
-}
-.productsHeader .actions {
   padding-top: 8.47px;
+  align-items: center;
 }
 .route,
 .menu {
@@ -44,12 +47,6 @@
   width: 109.152px;
   height: 45.36px;
 }
-.home {
-  width: 98.852px;
-  height: 45.3px;
-  justify-content: flex-start;
-  padding-left: 24.58px;
-}
 .menu {
   color: var(--cane-color-ink);
   background: transparent;
@@ -58,9 +55,42 @@
   width: 107.758px;
   height: 48.5px;
 }
-.menu img {
+.menuIcon {
+  position: relative;
+  flex: 0 0 18.43px;
   width: 18.43px;
   height: 18.43px;
+}
+.menuIcon span {
+  position: absolute;
+  left: 0;
+  width: 18.43px;
+  height: 2.3px;
+  border-radius: 1px;
+  background: currentColor;
+  transition:
+    transform 240ms cubic-bezier(0.65, 0, 0.35, 1),
+    opacity 180ms;
+}
+.menuIcon span:nth-child(1) {
+  top: 3.07px;
+}
+.menuIcon span:nth-child(2) {
+  top: 8.07px;
+  width: 12.89px;
+}
+.menuIcon span:nth-child(3) {
+  top: 13.07px;
+}
+.menuIcon[data-open="true"] span:nth-child(1) {
+  transform: translateY(5px) rotate(45deg);
+}
+.menuIcon[data-open="true"] span:nth-child(2) {
+  transform: scaleX(0);
+  opacity: 0;
+}
+.menuIcon[data-open="true"] span:nth-child(3) {
+  transform: translateY(-5px) rotate(-45deg);
 }
 .route:hover {
   background: var(--cane-color-hero-green);
@@ -82,24 +112,33 @@
     gap: 8px;
     padding-top: 3px;
   }
-  .productsHeader {
-    padding-right: 20px;
-  }
-  .productsHeader .actions {
-    padding-top: 3px;
-  }
   .route,
-  .menu,
-  .home {
+  .menu {
     font-size: 17px;
     line-height: 24px;
     padding: 7px 13px;
     min-height: 44px;
-    width: auto;
+    width: 94px;
     height: 44px;
     justify-content: center;
   }
   .menu {
     gap: 7px;
+  }
+}
+@media (max-width: 360px) {
+  .header {
+    padding-inline: 16px;
+  }
+  .logo {
+    font-size: 36px;
+  }
+  .route {
+    width: 78px;
+    padding-inline: 8px;
+  }
+  .menu {
+    width: 86px;
+    padding-inline: 8px;
   }
 }
