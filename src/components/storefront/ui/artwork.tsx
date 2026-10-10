@@ -22,6 +22,7 @@ export function Artwork({
   eager = false,
   className,
   radius = 0,
+  sizes,
 }: {
   asset: ArtworkAsset;
   box: DesignBox;
@@ -32,6 +33,7 @@ export function Artwork({
   eager?: boolean;
   className?: string;
   radius?: number;
+  sizes?: string;
 }) {
   const vb = asset.viewBox;
   // Exported SVG bounds include the outside stroke; preserve the original local coordinate space.
@@ -71,7 +73,7 @@ export function Artwork({
           src={asset.src}
           alt={alt}
           fill
-          sizes={`${Math.ceil((box[2] / 1520.8) * 100)}vw`}
+          sizes={sizes ?? `${Math.ceil((box[2] / 1520.8) * 100)}vw`}
           loading={eager ? "eager" : "lazy"}
           fetchPriority={eager ? "high" : undefined}
           style={{ objectFit: fit }}

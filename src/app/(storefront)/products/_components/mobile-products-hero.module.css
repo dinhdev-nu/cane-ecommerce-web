@@ -1,10 +1,10 @@
 .hero {
   display: none;
+  position: relative;
 }
 @media (max-width: 767px) {
   .hero {
     display: block;
-    position: relative;
     height: 380px;
     overflow: hidden;
     background: #bad1bf;

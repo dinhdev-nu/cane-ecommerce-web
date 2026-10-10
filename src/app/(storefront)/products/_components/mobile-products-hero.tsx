@@ -8,7 +8,7 @@ export function MobileProductsHero() {
         src={a.images["menu-hero"].src}
         alt=""
         fill
-        sizes="100vw"
+        sizes="(max-width: 767px) 100vw, 1px"
         loading="eager"
         style={{ objectFit: "cover" }}
       />

@@ -10,7 +10,7 @@ export function MobileCrafted() {
         alt="Fresh purple cane being pressed into juice"
         width={1774}
         height={887}
-        sizes="100vw"
+        sizes="(max-width: 767px) calc(100vw - 40px), 1px"
         className={styles.pressImage}
       />
     </MobileStory>
