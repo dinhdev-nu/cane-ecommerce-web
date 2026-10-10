@@ -43,7 +43,7 @@ export function DesignText({
   outline?: string;
   outlineWidth?: number;
   align?: CSSProperties["textAlign"];
-  as?: "p" | "h1" | "h2" | "span";
+  as?: "p" | "h1" | "h2" | "h3" | "span";
   className?: string;
 }) {
   return (

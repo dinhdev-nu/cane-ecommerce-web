@@ -1,44 +1,7 @@
 import Image from "next/image";
 import { MobileStory } from "@/components/storefront/ui/mobile-story";
-import { storefrontAssets as a } from "@/config/storefront/assets";
+import { journeyDestinations } from "./journey-destinations";
 import styles from "./mobile-take-away.module.css";
-const destinations = [
-  {
-    name: "SA PA",
-    place: a.images["cane-06-sa-pa"],
-    product: a.images["take-away-sa-pa-product"],
-  },
-  {
-    name: "HÀ NỘI",
-    place: a.images["cane-06-ha-noi"],
-    product: a.images["take-away-ha-noi-product"],
-  },
-  {
-    name: "HUẾ",
-    place: a.images["cane-06-hue"],
-    product: a.images["take-away-hue-product"],
-  },
-  {
-    name: "ĐÀ NẴNG",
-    place: a.images["cane-06-da-nang"],
-    product: a.images["take-away-da-nang-product"],
-  },
-  {
-    name: "NHA TRANG",
-    place: a.images["cane-06-nha-trang"],
-    product: a.images["sugar-cubes-and-leaves"],
-  },
-  {
-    name: "TP. HỒ CHÍ MINH",
-    place: a.images["cane-06-tp-ho-chi-minh"],
-    product: a.images["take-away-ho-chi-minh-product"],
-  },
-  {
-    name: "CẦN THƠ",
-    place: a.images["cane-06-can-tho"],
-    product: a.images["take-away-can-tho-product"],
-  },
-];
 export function MobileTakeAway() {
   return (
     <MobileStory
@@ -53,7 +16,7 @@ export function MobileTakeAway() {
         <br />A little sunshine, ready to go.
       </p>
       <ol className={styles.destinations}>
-        {destinations.map((item) => (
+        {journeyDestinations.map((item) => (
           <li key={item.name}>
             <h3>{item.name}</h3>
             <div className={styles.pictures}>

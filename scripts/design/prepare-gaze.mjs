@@ -94,7 +94,7 @@ await writeFile(
 );
 await writeFile(
   new URL("src/lib/motion/gaze.ts", root),
-  `// Generated from Figma gaze variants 626:5744–626:5753. Run scripts/design/prepare-gaze.mjs.\nexport const gazePathIds = ${JSON.stringify(ids)} as const;\nexport const gazeMatrices = ${JSON.stringify(matrices, null, 2)} as const;\nexport type GazeState = keyof typeof gazeMatrices;\n`,
+  `// Generated from Figma gaze variants 626:5744–626:5753. Run scripts/design/prepare-gaze.mjs.\nexport const gazePathIds = [\n${ids.map((id) => `  ${JSON.stringify(id)},`).join("\n")}\n] as const;\nexport const gazeMatrices = {\n${states.map((state) => `  ${state}: [\n${matrices[state].map((matrix) => `    [${matrix.join(", ")}],`).join("\n")}\n  ],`).join("\n")}\n} as const;\nexport type GazeState = keyof typeof gazeMatrices;\n`,
 );
 const manifestFile = new URL("docs/design/storefront-assets.json", root);
 const manifest = JSON.parse(await readFile(manifestFile, "utf8"));
