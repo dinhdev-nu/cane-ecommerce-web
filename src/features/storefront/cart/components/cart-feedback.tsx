@@ -1,9 +1,10 @@
 "use client";
 import { useEffect } from "react";
-import { useCart, useCartActions } from "../cart-provider";
+import { useCartStore, useCartCatalog, useCartActions } from "../cart-provider";
 import styles from "./cart.module.css";
 export function CartFeedback() {
-  const { feedback, productsById } = useCart();
+  const feedback = useCartStore((state) => state.feedback);
+  const productsById = useCartCatalog();
   const { dismissFeedback } = useCartActions();
   useEffect(() => {
     if (!feedback) return;

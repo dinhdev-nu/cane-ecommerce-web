@@ -4,14 +4,24 @@ import Link from "next/link";
 import { storefrontAssets } from "@/config/storefront/assets";
 import { StorefrontDialog } from "@/components/storefront/ui/storefront-dialog";
 import { useStorefrontUI } from "@/features/storefront/ui-shell/storefront-ui-provider";
-import { useCart, useCartActions } from "../cart-provider";
-import { formatPrice } from "../utils";
+import {
+  useCartStore,
+  useCartQuantity,
+  useCartCatalog,
+  useCartActions,
+} from "../cart-provider";
+import { formatPrice, getCartSummary } from "../utils";
 import styles from "./cart.module.css";
 
 export function CartDrawer() {
   const { activePanel, closePanel } = useStorefrontUI();
-  const { lines, quantity, subtotalCents, unpricedQuantity, productsById } =
-    useCart();
+  const lines = useCartStore((state) => state.lines);
+  const quantity = useCartQuantity();
+  const productsById = useCartCatalog();
+  const { subtotalCents, unpricedQuantity } = getCartSummary(
+    lines,
+    productsById,
+  );
   const { setQuantity, removeItem } = useCartActions();
   return (
     <StorefrontDialog

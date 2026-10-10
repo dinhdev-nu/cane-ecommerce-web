@@ -2,10 +2,10 @@
 import Image from "next/image";
 import { storefrontAssets } from "@/config/storefront/assets";
 import { useStorefrontUI } from "@/features/storefront/ui-shell/storefront-ui-provider";
-import { useCart } from "../cart-provider";
+import { useCartQuantity } from "../cart-provider";
 import styles from "./cart.module.css";
 export function FloatingCartButton() {
-  const { quantity } = useCart();
+  const quantity = useCartQuantity();
   const { openPanel, activePanel, closePanel } = useStorefrontUI();
   return (
     <button
