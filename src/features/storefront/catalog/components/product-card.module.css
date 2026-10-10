@@ -16,7 +16,7 @@
       white 0% 50%
     )
     0 0 / 16.666667% 100%;
-  transition: opacity 0.15s cubic-bezier(0.33, 1, 0.68, 1);
+  transition: opacity 400ms cubic-bezier(0.4, 0, 0.2, 1);
 }
 .image {
   position: absolute;
@@ -24,7 +24,7 @@
   top: 14.2857%;
   width: 83.3248%;
   height: 68.0033%;
-  transition: transform 0.15s cubic-bezier(0.33, 1, 0.68, 1);
+  transition: transform 700ms cubic-bezier(0.4, 0, 0.2, 1);
 }
 .caption {
   position: absolute;
@@ -53,20 +53,18 @@
   border-radius: 50%;
   display: grid;
   place-items: center;
-  transition: background 0.28s cubic-bezier(0.65, 0, 0.35, 1);
+  transition:
+    background-color 400ms cubic-bezier(0.4, 0, 0.2, 1),
+    transform 400ms cubic-bezier(0.4, 0, 0.2, 1);
 }
 .add img {
   width: 66.6667%;
   height: 66.6667%;
-  transition: transform 0.28s cubic-bezier(0.65, 0, 0.35, 1);
 }
 .add:hover,
 .add:focus-visible {
   background: var(--cane-color-gold);
-}
-.add:hover img,
-.add:focus-visible img {
-  transform: rotate(45deg);
+  transform: rotate(115deg) scale(1.1);
 }
 .info {
   position: absolute;
@@ -75,6 +73,7 @@
   right: 6.6667%;
   height: 46.5774%;
   opacity: 0;
+  transform: translateY(3.3333cqw);
   pointer-events: none;
   background: var(--cane-color-card-glass);
   border: 1px solid var(--cane-color-border-subtle);
@@ -82,7 +81,9 @@
   backdrop-filter: blur(6px);
   font-size: 5.989cqw;
   line-height: 8.9985cqw;
-  transition: opacity 0.15s cubic-bezier(0.33, 1, 0.68, 1);
+  transition:
+    opacity 400ms cubic-bezier(0.45, 0.85, 0.34, 1.12),
+    transform 400ms cubic-bezier(0.45, 0.85, 0.34, 1.12);
 }
 .infoTitle {
   position: absolute;
@@ -146,16 +147,26 @@
   }
   .card:hover .info {
     opacity: 1;
+    transform: translateY(0);
   }
 }
 .card:has(.add:focus-visible) .info {
   opacity: 1;
+  transform: translateY(0);
 }
 .card:has(.add:focus-visible) .checker {
   opacity: 0;
 }
 .card:has(.add:focus-visible) .image {
   transform: scale(1.054);
+}
+@media (prefers-reduced-motion: reduce) {
+  .info,
+  .card:hover .image,
+  .card:has(.add:focus-visible) .image,
+  .add:is(:hover, :focus-visible) {
+    transform: none;
+  }
 }
 @media (max-width: 767px) {
   .add {
