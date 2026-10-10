@@ -2,21 +2,31 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: center / 100% 100% no-repeat;
+  background: transparent;
   color: white;
   text-decoration: none;
   border: 0;
-  transition:
-    transform 0.15s ease,
-    filter 0.15s ease;
+}
+.mobile {
+  position: relative;
+  display: inline-flex;
+  width: 180px;
+  height: 76px;
+  font-size: 26px;
+}
+.shape {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.label {
+  position: relative;
 }
 .link:visited,
 .link:hover,
 .link:active,
 .link:focus-visible {
   text-decoration: none;
-}
-.link:hover {
-  filter: brightness(1.12);
-  transform: rotate(-3deg);
 }

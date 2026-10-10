@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { ShopLink } from "../ui/shop-link";
 import Image from "next/image";
 import { MobileStory } from "../ui/mobile-story";
 import { storefrontAssets as a } from "@/config/storefront/assets";
@@ -27,9 +27,7 @@ export function MobileTasteTheGoodness() {
         <br />
         IN EVERY SIP AND BITE.
       </p>
-      <Link className={styles.cta} href="/products">
-        SHOP NOW
-      </Link>
+      <ShopLink />
     </MobileStory>
   );
 }

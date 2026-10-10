@@ -19,16 +19,3 @@
   paint-order: stroke fill;
   transform: rotate(-8deg);
 }
-.cta {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  background: var(--cane-color-green);
-  color: white;
-  border: 2px solid white;
-  border-radius: 50%;
-  min-width: 170px;
-  min-height: 68px;
-  font-size: 26px;
-  text-decoration: none;
-}
