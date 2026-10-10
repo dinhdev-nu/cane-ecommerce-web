@@ -7,3 +7,14 @@ This version has breaking changes — APIs, conventions, and file structure may 
 This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
 
 <!-- END:nextjs-agent-rules -->
+
+## Cane project structure
+
+Khi thêm, sửa, refactor hoặc review code trong repo này, đọc và áp dụng skill
+[`cane-repo-structure`](.agents/skills/cane-repo-structure/SKILL.md), cùng
+[cấu trúc tham chiếu](.agents/skills/cane-repo-structure/references/repo-structure.md).
+
+Ưu tiên đặt code đúng file/thư mục theo mục đích và tách các trách nhiệm độc lập;
+không gom cả màn hình, nghiệp vụ, API, state và animation vào một file.
+Cấu trúc tham chiếu được phép mở rộng hoặc điều chỉnh khi công việc thực tế cần.
+Chỉ tạo file/thư mục cần dùng và cập nhật hướng dẫn khi thay đổi kiến trúc có ý nghĩa.

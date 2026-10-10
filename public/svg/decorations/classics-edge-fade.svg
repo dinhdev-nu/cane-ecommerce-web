@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1520.800049" height="615" viewBox="0 0 1520.800049 615" fill="none">
+<defs><linearGradient id="gradient-0" gradientUnits="userSpaceOnUse" x1="0" y1="307.5" x2="1520.800048828125" y2="307.5"><stop offset="0" stop-color="#f6ebd6" stop-opacity="1"/><stop offset="0.10000000149011612" stop-color="#f6ebd6" stop-opacity="0"/><stop offset="0.8999999761581421" stop-color="#f6ebd6" stop-opacity="0"/><stop offset="1" stop-color="#f6ebd6" stop-opacity="1"/></linearGradient></defs>
+<g data-figma-node="350:298" transform="matrix(1 0 0 1 0 0)" opacity="1"><path d="M0 0L1520.800048828125 0L1520.800048828125 479C1472 499 1390 560 1279 560C1180 579 1101 526 983 508C871 493 712 572 588 588C480 608 379 516 293 512C222 503 95 570 0 615L0 0Z" fill-rule="nonzero" fill="url(#gradient-0)" fill-opacity="1"/></g>
+</svg>

@@ -1,0 +1,119 @@
+{
+  "downloadedAt": "2026-10-09T13:35:24.139Z",
+  "files": [
+    {
+      "path": "/fonts/storefront/barlow-condensed/BarlowCondensed-Bold.ttf",
+      "source": "https://raw.githubusercontent.com/google/fonts/main/ofl/barlowcondensed/BarlowCondensed-Bold.ttf",
+      "bytes": 109912,
+      "sha256": "e476562ec9c1e16cf16475895b511f08c804f438cc9a9f80a44ea50a0eeb5b65"
+    },
+    {
+      "path": "/fonts/storefront/barlow-condensed/BarlowCondensed-ExtraBold.ttf",
+      "source": "https://raw.githubusercontent.com/google/fonts/main/ofl/barlowcondensed/BarlowCondensed-ExtraBold.ttf",
+      "bytes": 110296,
+      "sha256": "724c9c25952d5f4a2d87185d9767aa006144c5f0d944dc05bf7d5d603551c260"
+    },
+    {
+      "path": "/fonts/storefront/barlow-condensed/METADATA.pb",
+      "source": "https://raw.githubusercontent.com/google/fonts/main/ofl/barlowcondensed/METADATA.pb",
+      "bytes": 5571,
+      "sha256": "fdb9c7b3c0c2c1069bc0193f0b72fb95efef36dc155c281e307da71b7dcfc558"
+    },
+    {
+      "path": "/fonts/storefront/barlow-condensed/OFL.txt",
+      "source": "https://raw.githubusercontent.com/google/fonts/main/ofl/barlowcondensed/OFL.txt",
+      "bytes": 4377,
+      "sha256": "186d750eb496a4c17a76385f82be6aea2ac1cf2de074a811d63786cf374ea73f"
+    },
+    {
+      "path": "/fonts/storefront/caveat-brush/CaveatBrush-Regular.ttf",
+      "source": "https://raw.githubusercontent.com/google/fonts/main/ofl/caveatbrush/CaveatBrush-Regular.ttf",
+      "bytes": 295568,
+      "sha256": "e565bd7bffd895ca64f8d1cb77c816b9b38d9c010246386a07c9648592f6f282"
+    },
+    {
+      "path": "/fonts/storefront/caveat-brush/METADATA.pb",
+      "source": "https://raw.githubusercontent.com/google/fonts/main/ofl/caveatbrush/METADATA.pb",
+      "bytes": 524,
+      "sha256": "82196d71ac0a4e73e84a41c56cddbbc02938fee505e9687930d69715f4c4543c"
+    },
+    {
+      "path": "/fonts/storefront/caveat-brush/OFL.txt",
+      "source": "https://raw.githubusercontent.com/google/fonts/main/ofl/caveatbrush/OFL.txt",
+      "bytes": 4444,
+      "sha256": "21b54eb0d7513524798a00dfbaf99a02c003a0012a728cc5f0e02d24c50482fb"
+    },
+    {
+      "path": "/fonts/storefront/chewy/Chewy-Regular.ttf",
+      "source": "https://raw.githubusercontent.com/google/fonts/main/apache/chewy/Chewy-Regular.ttf",
+      "bytes": 41248,
+      "sha256": "7cf75ea288f82fd20badea8ab4da7a656a96a7277c170811e813b3d3d6294147"
+    },
+    {
+      "path": "/fonts/storefront/chewy/LICENSE.txt",
+      "source": "https://raw.githubusercontent.com/google/fonts/main/apache/chewy/LICENSE.txt",
+      "bytes": 11358,
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+    },
+    {
+      "path": "/fonts/storefront/chewy/METADATA.pb",
+      "source": "https://raw.githubusercontent.com/google/fonts/main/apache/chewy/METADATA.pb",
+      "bytes": 495,
+      "sha256": "8ca62d847f739fa84c1793c9a6a37316cd972a75035cafba894620bb6eab0f10"
+    },
+    {
+      "path": "/fonts/storefront/lilita-one/LilitaOne-Regular.ttf",
+      "source": "https://raw.githubusercontent.com/google/fonts/main/ofl/lilitaone/LilitaOne-Regular.ttf",
+      "bytes": 28092,
+      "sha256": "f5b641c45c69d772ee4eda687bc9fda411d5cad6b0b45371491da4580cbc8d59"
+    },
+    {
+      "path": "/fonts/storefront/lilita-one/METADATA.pb",
+      "source": "https://raw.githubusercontent.com/google/fonts/main/ofl/lilitaone/METADATA.pb",
+      "bytes": 616,
+      "sha256": "e580e1c3c344299b94e7ac05dc578b5f7d3253b37a0bae7ff3e91c9f7a8c47bd"
+    },
+    {
+      "path": "/fonts/storefront/lilita-one/OFL.txt",
+      "source": "https://raw.githubusercontent.com/google/fonts/main/ofl/lilitaone/OFL.txt",
+      "bytes": 4392,
+      "sha256": "255d5debbb80eb2ea762644311f266a279e8778f00156655a516e2b7781a63e1"
+    },
+    {
+      "path": "/fonts/storefront/modak/METADATA.pb",
+      "source": "https://raw.githubusercontent.com/google/fonts/main/ofl/modak/METADATA.pb",
+      "bytes": 507,
+      "sha256": "ab93073936072cf959b72f220499bb42053e5971e924c541ff383c033aecb50f"
+    },
+    {
+      "path": "/fonts/storefront/modak/Modak-Regular.ttf",
+      "source": "https://raw.githubusercontent.com/google/fonts/main/ofl/modak/Modak-Regular.ttf",
+      "bytes": 650188,
+      "sha256": "9a96ba056ddcbb7d0c937c52f744ff5d71004a97689b1fd2cdbd678f314db245"
+    },
+    {
+      "path": "/fonts/storefront/modak/OFL.txt",
+      "source": "https://raw.githubusercontent.com/google/fonts/main/ofl/modak/OFL.txt",
+      "bytes": 4346,
+      "sha256": "5fb0694694dc307d1eb0121689395e634b6329ff545acc53f55ad66a716b3cf1"
+    },
+    {
+      "path": "/fonts/storefront/mouse-memoirs/METADATA.pb",
+      "source": "https://raw.githubusercontent.com/google/fonts/main/ofl/mousememoirs/METADATA.pb",
+      "bytes": 674,
+      "sha256": "0eb7a987fb7233559695f5b4eff6715c35a1a35bb7fe921e37fc6a9295b17829"
+    },
+    {
+      "path": "/fonts/storefront/mouse-memoirs/MouseMemoirs-Regular.ttf",
+      "source": "https://raw.githubusercontent.com/google/fonts/main/ofl/mousememoirs/MouseMemoirs-Regular.ttf",
+      "bytes": 55932,
+      "sha256": "1bb7f4baccb46375c5692327af8313fdc242b9e6a584d43c637357a3de998834"
+    },
+    {
+      "path": "/fonts/storefront/mouse-memoirs/OFL.txt",
+      "source": "https://raw.githubusercontent.com/google/fonts/main/ofl/mousememoirs/OFL.txt",
+      "bytes": 4528,
+      "sha256": "81d6c3788a6b641cb9f543389d9d5c0cd3bf94fbb5639be19c102b9274c34291"
+    }
+  ]
+}

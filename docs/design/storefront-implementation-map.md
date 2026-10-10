@@ -1,0 +1,83 @@
+# Bản đồ triển khai storefront
+
+Cập nhật 10/10/2026. Nguồn: file Figma `qXI0HYHbujoHSgxUrLTLq0`, bản `.fig` đã xuất, component gốc và ảnh PNG 1× mới xuất từ canvas. Đây là kết quả chuẩn bị công đoạn 1, không phải xác nhận hai màn đã được triển khai.
+
+Figma MCP trả lỗi hạn mức Starter. Ngày 10/10/2026, người dùng yêu cầu dùng browser/computer use để tiếp tục. Nguồn triển khai được thay bằng canvas Figma đọc qua browser, bản `.fig` gốc và PNG 1× xuất từ đúng hai frame. Các số đo local được đối chiếu với panel thiết kế và baseline; không còn chờ MCP. Kế hoạch đầy đủ vẫn ở [storefront-fe-implementation-plan.md](../storefront-fe-implementation-plan.md).
+
+## Frame và section
+
+| Route / section | Node | Kích thước frame | Mốc Y trong trang |
+| --- | --- | --- | --- |
+| Landing | `259:5` | 1520.8 × 10093.28 | 0 |
+| Hero | `259:7` | 1520.8 × 673.6 | 36 |
+| Our Classics | `259:219` | 1520.8 × 1492.79 | 673.6 |
+| Freshly Pressed | `259:41` | 1520.8 × 1235 | 1935.99 |
+| Crafted from Cane | `259:99` | 1520.8 × 797 | 3035.99 |
+| Pure Goodness | `259:249` | 1444 × 910.8223 | 3775.1589 |
+| Take Away | `259:107` | 1520.8 × 3250 | 4731.7998 |
+| Taste the Goodness | `259:156` | 1520.8 × 1111.48 | 7981.8008 |
+| Footer | `259:185` | 1520.8 × 1000 | 9093.28125 |
+| Products | `470:874` | 1520.8 × 4851.28 | 0 |
+| Products hero | `470:876` | 1520.8 × 673.6 | 0 |
+| Catalog | `470:953` | 1520.8 × 2273.55 | 665.92 |
+| Taste the Goodness | `470:1677` | 1520.8 × 1111.48 | 2739.7998 |
+| Footer | `470:1712` | 1520.8 × 1000 | 3851.2798 |
+
+Một số frame và phần tử vượt ra ngoài parent; khi dựng flow phải giữ các vùng overlap, crop và z-index. Pure Goodness có X=38.4004. Foreground mía của Freshly Pressed là sibling `375:565`, không nằm trong chính frame `259:41`.
+
+## Lưới Products và component Card
+
+Lưới `470:962` rộng 1444, X=38.4 trong catalog, Y=476.44. Ba cột có mốc X=0 / 491.5734 / 983.1467. Mỗi card thật rộng khoảng 460.8534, cao 537.6; cách hàng 568.32, tương ứng khoảng trống 30.72.
+
+Các frame bọc card cao 599.04 có padding trên 61.44. Instance thật lấy nội dung từ symbol trong component set `493:4421`. Tính layout theo hình nhìn thấy và override của instance; thứ tự native node không phải thứ tự mảng hiển thị.
+
+| Thứ tự | Sản phẩm | Wrapper trong Products | Default / Hover | Giá trong nguồn |
+| --- | --- | --- | --- | --- |
+| 1 | Cane Juice · Bottle | `470:963` | `493:3515` / `493:3516` | $16 |
+| 2 | Cane Juice · Cup | `470:1606` | `493:3628` / `493:3629` | Để trống |
+| 3 | Cane Tea | `470:1105` | `493:3741` / `493:3742` | $21 |
+| 4 | Cane Candy | `470:1176` | `493:3854` / `493:3855` | $15 |
+| 5 | Cane Syrup | `470:1247` | `493:3967` / `493:3968` | $19 |
+| 6 | Cane Molasses | `470:1318` | `493:4080` / `493:4081` | $20 |
+| 7 | Raw Cane Sugar | `470:1464` | `493:4193` / `493:4194` | Để trống |
+| 8 | Whole Cane Sugar | `470:1535` | `493:4306` / `493:4307` | Để trống |
+| 9 | Cane Vinegar | `470:1034` | `493:4419` / `493:4420` | $18 |
+
+Ba node giá trống mang tên `Price — awaiting input`: `493:3558`, `493:4123`, `493:4236`. Giữ `priceCents: null`; không đưa chúng vào subtotal như sản phẩm có giá 0. Sáu sản phẩm có giá, mỗi sản phẩm số lượng 1, khớp cart prototype **$109.00**.
+
+Card chai mặc định có nền trắng, radius 30.72. Checker gồm các rectangle gốc: ô 38.4042 × 46.08, màu #1b5b35; cả dải bắt đầu Y=222.7305, cao 92.15. Đây là primitive hình học trong Figma, không phải ảnh sản phẩm.
+
+Slot ảnh `493:3440` dùng PNG xóa nền, `imageScaleMode: FIT`, khung 384 × 365.59. Khung ngoài của ảnh bắt đầu X=30.72, Y=76.8; cần cộng thêm transform của các parent khi tính vị trí cuối. Dòng tên/giá bắt đầu X=30.72, Y=442.39.
+
+Hover đổi sang symbol riêng: ảnh 404.74 × 385.33, xuất hiện khối Product Info có nền cream opacity 0.96 và background blur 12. Bản Default có khối này opacity 0. Transition của instance: ON_HOVER/MOUSE_LEAVE → DISSOLVE 150 ms → OUT_CUBIC. Radius và các thuộc tính khác của Hover phải lấy từ chính variant; không suy từ Default.
+
+## Asset và baseline
+
+- Các ảnh, SVG và font runtime tiếp tục dùng alias/bộ nguồn hiện có trong `public/`; không thêm screenshot vào runtime.
+- Ảnh Products 1× mới xuất: 1521 × 4852. Ảnh Landing 1× mới xuất: 1521 × 10094. Lưu tại thư mục QA tạm ngoài repo: `%TEMP%/cane-storefront-qa/figma-products.png` và `figma-landing.png`.
+- Ảnh crop QA được tạo từ hai baseline trên, phục vụ quan sát theo section; không phải asset triển khai.
+- Products hero: ảnh ở `470:877`, décor ở `470:879`, tiêu đề `470:881`, sóng `470:883`. Các tên layer kế thừa như `burger` cần đối chiếu hình thật.
+- Manifest 729 node là subset số đo. Instance `493:4433` trỏ tới symbol `493:3515`; ảnh/crop/variant cần resolve từ component, không chỉ duyệt descendants trực tiếp của frame Products.
+
+## Code nền đã chuẩn bị
+
+- Catalog type/fixture: `src/features/storefront/catalog/`.
+- Cart reducer và hàm tính tổng: `src/features/storefront/cart/store.ts`, `utils.ts`.
+- Cart/UI provider và phần ghép provider đặt theo feature/cấu trúc tham chiếu; chưa gắn vào root layout cho tới bước dựng UI.
+- Hook hành vi modal/scroll lock ở `src/hooks/`; xử lý Escape, backdrop, khôi phục focus, cleanup listener và bù scrollbar. Cần kiểm tra trong browser khi ghép menu/cart thật.
+- Unit test: `tests/unit/storefront/cart.test.mjs`, chạy bằng `pnpm test:unit`. Bao phủ add lặp, bất biến state, quantity không hợp lệ, xóa/clear, subtotal $109 và sản phẩm chưa có giá.
+
+Các phần còn cần hoàn tất: mapping toàn bộ slot ảnh/SVG/typography của mỗi section, kiểm tra token hiện tại với layer/variant thật, toàn bộ UI hai route, responsive, menu/cart hiển thị, motion và đối chiếu hình render ứng dụng với baseline.
+
+## Kết quả rà token trước khi dựng UI
+
+18 tham chiếu token hiện trỏ vào layer ẩn/opacity 0. Một số là kiểu cũ, một số vẫn có kiểu tương ứng ở variant Hover. Chưa áp chúng đồng loạt vào component.
+
+| Token hiện tại / nguồn | Hiện trạng | Nguồn cần dùng khi triển khai |
+| --- | --- | --- |
+| `color.card-glass`, `493:4351` | White opacity 0.85 ở lớp ẩn | Info panel Hover `493:4389`: cream #f6ebd6 opacity 0.96 |
+| `color.border-subtle`, `493:4351` | Ink opacity 0.10 ở lớp ẩn | Info panel Hover `493:4389`: green #1b5b35 opacity 0.20 |
+| `radius.card`, `493:4351` | 18.43 của panel cũ | Card Default `493:4419`: 30.72; Hover lấy thuộc tính riêng |
+| `effect.card-blur`, `493:4351` | 12 ở lớp ẩn | Info panel Hover `493:4389` vẫn là 12 |
+
+Các spacing/radius còn lại cần retarget theo đúng control hoặc panel đang hiển thị. Kết quả này chỉ là audit; token runtime chưa được đổi để tránh áp sai vai trò.

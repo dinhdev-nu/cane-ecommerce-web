@@ -1,0 +1,564 @@
+{
+  "color": {
+    "cream": {
+      "value": "#f6ebd6",
+      "nodes": [
+        "259:5"
+      ]
+    },
+    "ink": {
+      "value": "#163b27",
+      "nodes": [
+        "259:167"
+      ]
+    },
+    "green": {
+      "value": "#1b5b35",
+      "nodes": [
+        "259:162"
+      ]
+    },
+    "hero-green": {
+      "value": "#155336",
+      "nodes": [
+        "296:2782"
+      ]
+    },
+    "classics-green": {
+      "value": "#114f38",
+      "nodes": [
+        "259:222"
+      ]
+    },
+    "forest": {
+      "value": "#005236",
+      "nodes": [
+        "421:120"
+      ]
+    },
+    "sticker-green": {
+      "value": "#07492f",
+      "nodes": [
+        "330:75"
+      ]
+    },
+    "lime": {
+      "value": "#d0df46",
+      "nodes": [
+        "259:40"
+      ]
+    },
+    "sticker-lime": {
+      "value": "#e8ef66",
+      "nodes": [
+        "334:24"
+      ]
+    },
+    "gold": {
+      "value": "#e5ac51",
+      "nodes": [
+        "470:881"
+      ]
+    },
+    "sunshine": {
+      "value": "#ffd750",
+      "nodes": [
+        "584:2617"
+      ]
+    },
+    "warm-cream": {
+      "value": "#fff5df",
+      "nodes": [
+        "375:567"
+      ]
+    },
+    "intro-lime": {
+      "value": "#cbce41",
+      "nodes": [
+        "304:10"
+      ]
+    },
+    "intro-light": {
+      "value": "#dee95a",
+      "nodes": [
+        "259:107"
+      ]
+    },
+    "white": {
+      "value": "#ffffff",
+      "nodes": [
+        "259:5"
+      ]
+    },
+    "border-subtle": {
+      "value": "rgb(22 59 39 / 10%)",
+      "nodes": [
+        "493:4351"
+      ]
+    },
+    "border-control": {
+      "value": "rgb(22 59 39 / 20%)",
+      "nodes": [
+        "259:312"
+      ]
+    },
+    "border-on-green": {
+      "value": "rgb(246 235 214 / 15%)",
+      "nodes": [
+        "500:3443"
+      ]
+    },
+    "card-glass": {
+      "value": "rgb(255 255 255 / 85%)",
+      "nodes": [
+        "493:4351"
+      ]
+    }
+  },
+  "spacing": {
+    "3": {
+      "value": "3px",
+      "nodes": [
+        "500:3450"
+      ]
+    },
+    "6": {
+      "value": "6px",
+      "nodes": [
+        "259:44"
+      ]
+    },
+    "8": {
+      "value": "8px",
+      "nodes": [
+        "259:44"
+      ]
+    },
+    "12": {
+      "value": "12px",
+      "nodes": [
+        "330:36"
+      ]
+    },
+    "43": {
+      "value": "43px",
+      "nodes": [
+        "259:187"
+      ]
+    },
+    "6-9": {
+      "value": "6.9px",
+      "nodes": [
+        "500:5128"
+      ]
+    },
+    "9-2": {
+      "value": "9.2px",
+      "nodes": [
+        "493:3447"
+      ]
+    },
+    "9-22": {
+      "value": "9.22px",
+      "nodes": [
+        "259:312"
+      ]
+    },
+    "15-15": {
+      "value": "15.15px",
+      "nodes": [
+        "500:5122"
+      ]
+    },
+    "15-16": {
+      "value": "15.16px",
+      "nodes": [
+        "259:295"
+      ]
+    },
+    "15-35": {
+      "value": "15.35px",
+      "nodes": [
+        "461:146"
+      ]
+    },
+    "15-36": {
+      "value": "15.36px",
+      "nodes": [
+        "259:186"
+      ]
+    },
+    "18-232": {
+      "value": "18.232px",
+      "nodes": [
+        "493:3447"
+      ]
+    },
+    "22-104": {
+      "value": "22.104px",
+      "nodes": [
+        "259:312"
+      ]
+    },
+    "24-576": {
+      "value": "24.576px",
+      "nodes": [
+        "259:308"
+      ]
+    },
+    "27-648": {
+      "value": "27.648px",
+      "nodes": [
+        "470:1408"
+      ]
+    },
+    "30-7": {
+      "value": "30.7px",
+      "nodes": [
+        "259:219"
+      ]
+    },
+    "30-72": {
+      "value": "30.72px",
+      "nodes": [
+        "493:3432"
+      ]
+    },
+    "38-4": {
+      "value": "38.4px",
+      "nodes": [
+        "259:41"
+      ]
+    },
+    "61-44": {
+      "value": "61.44px",
+      "nodes": [
+        "432:93"
+      ]
+    },
+    "navigation-gap": {
+      "value": "15.35px",
+      "nodes": [
+        "259:307"
+      ]
+    },
+    "menu-gap": {
+      "value": "9.22px",
+      "nodes": [
+        "259:312"
+      ]
+    },
+    "menu-x": {
+      "value": "22.104px",
+      "nodes": [
+        "259:312"
+      ]
+    },
+    "menu-y": {
+      "value": "8.28px",
+      "nodes": [
+        "259:312"
+      ]
+    },
+    "card-gap": {
+      "value": "9.2px",
+      "nodes": [
+        "493:4351"
+      ]
+    },
+    "card-x": {
+      "value": "18.232px",
+      "nodes": [
+        "493:4351"
+      ]
+    },
+    "card-y": {
+      "value": "15.16px",
+      "nodes": [
+        "493:4351"
+      ]
+    },
+    "action-x": {
+      "value": "24.576px",
+      "nodes": [
+        "470:1431"
+      ]
+    },
+    "action-y": {
+      "value": "15.36px",
+      "nodes": [
+        "470:1431"
+      ]
+    }
+  },
+  "radius": {
+    "2": {
+      "value": "2px",
+      "nodes": [
+        "500:3452"
+      ]
+    },
+    "5": {
+      "value": "5px",
+      "nodes": [
+        "493:4421"
+      ]
+    },
+    "18": {
+      "value": "18px",
+      "nodes": [
+        "360:375"
+      ]
+    },
+    "38": {
+      "value": "38px",
+      "nodes": [
+        "259:177"
+      ]
+    },
+    "13-82": {
+      "value": "13.82px",
+      "nodes": [
+        "493:3454"
+      ]
+    },
+    "15-36": {
+      "value": "15.36px",
+      "nodes": [
+        "470:1427"
+      ]
+    },
+    "16-15": {
+      "value": "16.15px",
+      "nodes": [
+        "449:178"
+      ]
+    },
+    "18-43": {
+      "value": "18.43px",
+      "nodes": [
+        "470:1407"
+      ]
+    },
+    "21-5": {
+      "value": "21.5px",
+      "nodes": [
+        "500:5112"
+      ]
+    },
+    "30-72": {
+      "value": "30.72px",
+      "nodes": [
+        "493:4433"
+      ]
+    },
+    "67-97": {
+      "value": "67.97px",
+      "nodes": [
+        "500:6525"
+      ]
+    },
+    "92-16": {
+      "value": "92.16px",
+      "nodes": [
+        "500:6524"
+      ]
+    },
+    "pill": {
+      "value": "9999px",
+      "nodes": [
+        "259:312",
+        "500:3443"
+      ],
+      "note": "Figma sentinel 26843500; CSS clamps an oversized radius to the element bounds."
+    },
+    "card": {
+      "value": "18.43px",
+      "nodes": [
+        "493:4351"
+      ]
+    }
+  },
+  "border": {
+    "control": {
+      "value": "1px",
+      "nodes": [
+        "259:312"
+      ]
+    },
+    "logo-outline": {
+      "value": "5px",
+      "nodes": [
+        "259:306"
+      ]
+    },
+    "classics-outline": {
+      "value": "15.36px",
+      "nodes": [
+        "259:230"
+      ]
+    }
+  },
+  "typography": {
+    "navigation-size": {
+      "value": "20px",
+      "nodes": [
+        "259:310"
+      ]
+    },
+    "navigation-line-height": {
+      "value": "29.95px",
+      "nodes": [
+        "259:310"
+      ]
+    },
+    "navigation-tracking": {
+      "value": "0.499px",
+      "nodes": [
+        "259:310"
+      ]
+    },
+    "logo-size": {
+      "value": "61.4px",
+      "nodes": [
+        "259:306"
+      ]
+    },
+    "logo-line-height": {
+      "value": "61.44px",
+      "nodes": [
+        "259:306"
+      ]
+    },
+    "logo-tracking": {
+      "value": "0px",
+      "nodes": [
+        "259:306"
+      ]
+    },
+    "body-size": {
+      "value": "27.6px",
+      "nodes": [
+        "264:26"
+      ]
+    },
+    "body-line-height": {
+      "value": "27.65px",
+      "nodes": [
+        "264:26"
+      ]
+    },
+    "body-tracking": {
+      "value": "0px",
+      "nodes": [
+        "264:26"
+      ]
+    },
+    "ribbon-size": {
+      "value": "32px",
+      "nodes": [
+        "259:45"
+      ]
+    },
+    "ribbon-line-height": {
+      "value": "38px",
+      "nodes": [
+        "259:45"
+      ]
+    },
+    "ribbon-tracking": {
+      "value": "0.5px",
+      "nodes": [
+        "259:45"
+      ]
+    },
+    "classics-size": {
+      "value": "38px",
+      "nodes": [
+        "259:230"
+      ]
+    },
+    "classics-line-height": {
+      "value": "48px",
+      "nodes": [
+        "259:230"
+      ]
+    },
+    "classics-tracking": {
+      "value": "0px",
+      "nodes": [
+        "259:230"
+      ]
+    },
+    "sticker-size": {
+      "value": "32px",
+      "nodes": [
+        "330:75"
+      ]
+    },
+    "sticker-line-height": {
+      "value": "29.7143px",
+      "nodes": [
+        "330:75"
+      ]
+    },
+    "sticker-tracking": {
+      "value": "0px",
+      "nodes": [
+        "330:75"
+      ]
+    },
+    "brush-size": {
+      "value": "45px",
+      "nodes": [
+        "365:448"
+      ]
+    },
+    "brush-line-height": {
+      "value": "48px",
+      "nodes": [
+        "365:448"
+      ]
+    },
+    "brush-tracking": {
+      "value": "0px",
+      "nodes": [
+        "365:448"
+      ]
+    }
+  },
+  "size": {
+    "desktop": {
+      "value": "1520.8px",
+      "nodes": [
+        "259:5"
+      ]
+    },
+    "header": {
+      "value": "92.14px",
+      "nodes": [
+        "259:304"
+      ]
+    },
+    "cart": {
+      "value": "62.98px",
+      "nodes": [
+        "500:3443"
+      ]
+    },
+    "cart-badge": {
+      "value": "23.04px",
+      "nodes": [
+        "500:3450"
+      ]
+    }
+  },
+  "effect": {
+    "card-blur": {
+      "value": "12px",
+      "nodes": [
+        "493:4351"
+      ]
+    }
+  }
+}

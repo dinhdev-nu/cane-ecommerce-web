@@ -1,0 +1,33 @@
+{
+  "sample": "Nước mía Giấm Trà Kẹo Syrup Mật Đường nguyên chất",
+  "fonts": [
+    {
+      "font": "BarlowCondensed-Bold.ttf",
+      "missingVietnameseSampleGlyphs": ""
+    },
+    {
+      "font": "BarlowCondensed-ExtraBold.ttf",
+      "missingVietnameseSampleGlyphs": ""
+    },
+    {
+      "font": "CaveatBrush-Regular.ttf",
+      "missingVietnameseSampleGlyphs": "ưấậớờ"
+    },
+    {
+      "font": "Chewy-Regular.ttf",
+      "missingVietnameseSampleGlyphs": "Đưấậẹớờ"
+    },
+    {
+      "font": "LilitaOne-Regular.ttf",
+      "missingVietnameseSampleGlyphs": "Đưấậẹớờ"
+    },
+    {
+      "font": "Modak-Regular.ttf",
+      "missingVietnameseSampleGlyphs": "ưấậẹớờ"
+    },
+    {
+      "font": "MouseMemoirs-Regular.ttf",
+      "missingVietnameseSampleGlyphs": "ưấậẹớờ"
+    }
+  ]
+}

@@ -1,0 +1,143 @@
+# Nguồn thiết kế và tài nguyên storefront Cane
+
+Canvas được kiểm tra lại ngày **10/10/2026**. Chỉ giữ asset của các layer CANE đang hiển thị; loại lớp ẩn, opacity 0, các mảnh con xuất dư và bản lặp. Hướng dẫn sử dụng: [Storefront foundations](storefront-foundations.md).
+
+## Bản Figma dùng làm nguồn
+
+File do người dùng cung cấp: [Untitled — Cane storefront](https://www.figma.com/design/qXI0HYHbujoHSgxUrLTLq0/Untitled?node-id=0-1).
+
+- File key: `qXI0HYHbujoHSgxUrLTLq0`.
+- Page: `Page 1`, node `0:1`.
+- **Người dùng xác nhận tất cả thiết kế và tài nguyên mang tên CANE trong file này đều đã được duyệt.** Đây là nguồn thiết kế chính thức của storefront Cane, bao gồm các màn hình, component, prototype, intro, ảnh và SVG mang tên CANE.
+- Hai frame **Bản chỉnh sửa** dưới đây là mốc triển khai Landing và Products. Trạng thái phê duyệt dựa trên xác nhận trực tiếp của người dùng; không phụ thuộc checkbox `Ready for dev` trong Figma.
+- `CRAV — All Screens` (`600:2612`) là bộ tham chiếu. Chỉ dùng các phần được kế thừa vào frame Cane; không lấy màn hình CRAV làm giao diện Cane.
+
+| Mục đích | Frame / component | Node nguồn | Kích thước đã đọc |
+| --- | --- | --- | --- |
+| Trang chủ `/` | CANE — Landing — Bản chỉnh sửa | [259:5](https://www.figma.com/design/qXI0HYHbujoHSgxUrLTLq0/Untitled?node-id=259-5) | 1520.8 × 10093.28 |
+| Trang sản phẩm `/products` | CANE-products-Bản chỉnh sửa | [470:874](https://www.figma.com/design/qXI0HYHbujoHSgxUrLTLq0/Untitled?node-id=470-874) | 1520.8 × 4851.28 |
+| Card sản phẩm | CANE / Product Card | [493:4421](https://www.figma.com/design/qXI0HYHbujoHSgxUrLTLq0/Untitled?node-id=493-4421) | 9 sản phẩm, mỗi sản phẩm có Default và Hover |
+| Menu, cart, checkout | CANE — Prototype states | [500:3452](https://www.figma.com/design/qXI0HYHbujoHSgxUrLTLq0/Untitled?node-id=500-3452) | Có trạng thái mở trên cả Landing và Products |
+| Thêm vào giỏ | CANE — Add to cart components | [511:11511](https://www.figma.com/design/qXI0HYHbujoHSgxUrLTLq0/Untitled?node-id=511-11511) | Add to cart + Cart feedback |
+| Phản hồi thêm vào giỏ | CANE — Add to cart feedback | [511:11575](https://www.figma.com/design/qXI0HYHbujoHSgxUrLTLq0/Untitled?node-id=511-11575) | Added to cart / Viewport overlay |
+
+Các trạng thái overlay:
+
+| Trạng thái | Landing | Products |
+| --- | --- | --- |
+| Menu mở | `500:6065` | `500:3453` |
+| Cart mở | `500:6694` | `500:4290` |
+| Checkout mở | `500:7412` | `500:5216` |
+
+Landing gồm Hero, Our Classics, Freshly Pressed, Crafted from Cane, Pure Goodness, Take Away, Taste the Goodness và Footer. Có header và floating cart riêng.
+
+## Font sẽ dùng
+
+Thông tin dưới đây đọc từ bảng Typography của các layer cụ thể, không suy đoán từ hình dáng chữ.
+
+| Font | Style / weight | Vai trò đã xác minh | Layer minh chứng |
+| --- | --- | --- | --- |
+| **Mouse Memoirs** | Regular / 400 | Điều hướng, mô tả Hero, tên sản phẩm | PRODUCTS `259:310`: 20 px / line-height 29.95; mô tả Hero `264:26`: 27.6 / 27.65; Cane Vinegar `493:4347`: 43 / 64.5 |
+| **Modak** | Regular / 400 | Logo CANE và chữ trang trí | Logo header `259:306`: 61.4 / 61.44; PURE `304:13`: 43 / 38.7 |
+| **Barlow Condensed** | Bold / 700; ExtraBold / 800 | Tên sản phẩm tiếng Việt và ribbon | `330:39`; GOODNESS IN EVERY SIP `259:45`: 32 / 38 |
+| **Lilita One** | Regular / 400 | OUR CLASSICS và nhãn NEW | `259:230`: 38 / 48; `330:61` |
+| **Chewy** | Regular / 400 | Sticker chữ | `330:75`: 32 / 29.7143 |
+| **Caveat Brush** | Regular / 400 | Tiêu đề viết tay | `365:448`: 45 / 48 |
+
+Nhóm tiêu đề Hero `259:9` mang tên `SWEET CANE — Mouse Memoirs / Chữ nhấp nhô`; chữ được tách thành từng layer. Khi triển khai cần giữ bố cục từng chữ và biến đổi của chúng.
+
+Nguồn font chính thức: [Mouse Memoirs trên Google Fonts repository](https://github.com/google/fonts/tree/main/ofl/mousememoirs), [Modak trên Google Fonts repository](https://github.com/google/fonts/tree/main/ofl/modak). Metadata xác nhận cả hai là font Regular 400, giấy phép OFL: [Mouse Memoirs metadata](https://raw.githubusercontent.com/google/fonts/main/ofl/mousememoirs/METADATA.pb), [Modak metadata](https://raw.githubusercontent.com/google/fonts/main/ofl/modak/METADATA.pb).
+
+Đã self-host **7 file font, 6 family** tại `public/fonts/storefront/`, kèm metadata và giấy phép gốc. Chewy dùng Apache 2.0; năm family còn lại dùng OFL. Cấu hình `next/font/local` ở `src/config/storefront/fonts.ts`; chỉ layout storefront import. SHA-256 và URL nguồn từng file nằm ở [font-sources.json](design/font-sources.json). Các số đo trên là minh chứng layer, không phải kích thước áp dụng đồng loạt cho mọi breakpoint.
+
+Đã kiểm tra cmap của cả 7 font bằng chuỗi tên sản phẩm tiếng Việt. Hai weight của Barlow Condensed đủ glyph trong mẫu; các font trang trí còn thiếu một số dấu. CSS đặt Barlow Condensed trong chuỗi fallback. Kết quả cụ thể: [font-glyph-coverage.json](design/font-glyph-coverage.json). Khi triển khai text, giữ đúng family/weight đã gán cho layer và kiểm tra các chữ có dấu.
+
+## Ảnh sản phẩm
+
+Nguồn chung: [CANE — Assets sản phẩm, 572:7130](https://www.figma.com/design/qXI0HYHbujoHSgxUrLTLq0/Untitled?node-id=572-7130).
+
+**Chọn bộ sản phẩm xóa nền cho card và ảnh chi tiết.** Card Cane Vinegar đang dùng layer `Giấm mía · Cane Vinegar — Xóa nền` (`493:4344`). Bộ có nền được lưu riêng làm tham chiếu. Bộ SVG Light là tài nguyên vector thay thế; chưa xác minh được toàn bộ card đã chuyển sang bộ này.
+
+| Tên file đề xuất | Sản phẩm | Node xóa nền | SVG Light tương ứng |
+| --- | --- | --- | --- |
+| `cane-juice-bottle` | Nước mía chai | `258:2` | `570:2613` |
+| `cane-vinegar` | Giấm mía | `258:3` | `570:2614` |
+| `cane-tea` | Trà mía | `258:4` | `570:2615` |
+| `cane-candy` | Kẹo mía | `258:5` | `570:2616` |
+| `cane-syrup` | Syrup mía | `258:6` | `570:2617` |
+| `cane-molasses` | Mật mía | `258:7` | `570:2618` |
+| `raw-cane-sugar` | Đường mía thô | `258:8` | `570:2619` |
+| `whole-cane-sugar` | Đường mía nguyên chất | `258:9` | `570:2620` |
+| `cane-juice-cup` | Nước mía ly | `258:10` | `570:2621` |
+
+- Bộ xóa nền: [257:3](https://www.figma.com/design/qXI0HYHbujoHSgxUrLTLq0/Untitled?node-id=257-3).
+- Bộ có nền/tham chiếu: [255:2](https://www.figma.com/design/qXI0HYHbujoHSgxUrLTLq0/Untitled?node-id=255-2).
+- Bộ SVG Light: [570:2612](https://www.figma.com/design/qXI0HYHbujoHSgxUrLTLq0/Untitled?node-id=570-2612), gồm 9 asset có tiền tố 01–09.
+- Ảnh đã nhập ở `public/images/products/`. Giữ nguyên byte ảnh gốc, alpha và độ phân giải; tên file có hậu tố hash để phân biệt biến thể.
+- Cả 9 SVG Light đã được xuất trực tiếp bằng Figma vào `public/svg/products/`, giữ nguyên viewBox và nội dung export.
+
+## Ảnh của các section
+
+Ưu tiên export layer đang đặt trong Landing/Products để giữ đúng crop, mask và compositing. Các nhóm Assets là nguồn đối chiếu, không mặc định thay layer đang dùng bằng mọi biến thể trong nhóm.
+
+| Vùng | Tài nguyên xác định | Node / nhóm nguồn |
+| --- | --- | --- |
+| Hero | Bộ ba nước mía tươi cao cấp | Layer đang dùng `282:4`; nhóm Hero / Bộ ba `415:1061`, asset `415:459` |
+| Our Classics | Generated products 1 và 2 | Nhóm `356:2`; assets `356:3`, `356:14` |
+| Freshly Pressed | Mía trái/phải, mascot cập nhật | Nhóm `367:467`; mía trái `366:463`, phải `366:464`, mascot `414:6` |
+| Foreground overlay | Mía hai bên đang hiển thị | Nhóm `375:565`; layer trái `367:472`, phải `367:473` |
+| Crafted from Cane | Cảnh ép mía | Asset `366:466`; layer trong trang `259:100` — CANE / press |
+| Pure Goodness | Mía tím, quất/tắc | Nhóm `389:59`; assets `389:60`, `389:64` |
+| Take Away | Sa Pa, Hà Nội, Huế, Đà Nẵng, Nha Trang, TP.HCM, Cần Thơ; cây dừa, cây tán tròn, bát đường | Nhóm `449:108`; các khung `449:110`, `449:113`, `449:116`, `449:119`, `449:122`, `449:125`, `449:128`, `449:131`, `449:134`, `449:137` |
+| Taste the Goodness | Người uống nước mía | Nhóm Lifestyle `436:372`; asset `436:280` |
+| Taste the Goodness / Footer | Đường viên và lá mía | Asset `436:282` trong nhóm Lifestyle |
+
+Ảnh section đã lưu ở `public/images/storefront/`. Dùng alias trong `src/config/storefront/assets.ts` để lấy đường dẫn và kích thước. Bộ đã lọc gồm **56 PNG** trong màn hình và nhóm Assets CANE đang hiển thị. Các layer/crop sử dụng ảnh nằm ở [storefront-assets.json](design/storefront-assets.json).
+
+## SVG sẽ dùng
+
+| Mục đích | Nguồn | Cách dùng |
+| --- | --- | --- |
+| Mắt và lông mày Hero | CANE — Banner — Face SVG `613:5799` | Export riêng 4 bộ phận để giữ khả năng animation |
+| Mắt Hero trái / phải | `613:5775`, `613:5777` | Vector shape tương ứng `613:5776`, `613:5778` |
+| Lông mày Hero trái / phải | `613:5779`, `613:5781` | Vector shape tương ứng `613:5780`, `613:5782` |
+| Tay Freshly Pressed | CANE — Freshly Pressed — Hands SVG `613:5800` | Giữ các phần độc lập phục vụ animation |
+| Mắt Freshly Pressed | Hover eyes `626:6088`; bộ Gaze `626:5754` | Có Rest, Center và 8 hướng nhìn; kiểm tra cấu trúc từng variant khi triển khai |
+| Sóng chuyển section | Our Classics `334:58`; Taste the Goodness `432:91`; các layer SVG trong section | Export vector từ chính frame Cane |
+| Cây dừa | CANE-06-Cay-dua — SVG vector `479:2` | Có PNG đối chiếu `479:67`; dùng SVG nếu khớp bản trong section |
+| Décor Take Away | Décor — Mây / Cỏ / Đá — SVG `449:201` | Giữ các phần cần chuyển động tách riêng |
+| Máy bay Take Away | Layer đang dùng `453:242`; nguồn `449:192` | Dùng phần đã kế thừa trong Cane |
+| Cart, dấu cộng, social icons | Cart SVG `500:3444`; dấu cộng mẫu card `638:283`; Follow us `421:131` | Export icon gốc thay vì lấy icon gần giống từ thư viện khác |
+
+Bộ CRAV Face & Hands (`612:5132`) là nguồn tham chiếu của các phần đã được kế thừa. Đối với Hero và Freshly Pressed, ưu tiên node mang tên CANE trong trang chính.
+
+SVG nằm trong `public/svg/decorations/` và `public/svg/icons/`. Giữ mắt, lông mày, tay, các chữ vector Hero và 10 trạng thái Gaze thành file riêng. Intro chỉ giữ 3 curtain, 3 cover và 2 progress vector đang hiển thị; bỏ các exit wave có opacity 0. Không giữ thêm bản ghép toàn bộ mắt/tay khi đã có các bộ phận riêng. Logo header vẫn dùng text **Modak**. Máy bay đang đặt trong Landing thực tế dùng IMAGE fill, nên được lưu dưới dạng ảnh gốc, không chuyển giả thành vector.
+
+## Intro đã được duyệt
+
+**Cả hai nhóm intro đều đã được người dùng duyệt:**
+
+| Nhóm | Node nguồn | Nội dung |
+| --- | --- | --- |
+| CANE — Intro — Jelly / Center drop | `584:2612` | Loading, Exit và Curtains |
+| CANE — Intro 2 | `580:2612` | SWEETENING… và 3 trạng thái màu |
+
+Khi triển khai, đối chiếu prototype để xác định cách phối hợp hoặc vị trí sử dụng của từng nhóm. Việc cả hai đã được duyệt không tự xác định thứ tự chạy hay trigger của chúng.
+
+## Token và số đo gốc
+
+Bản .fig mới xuất trực tiếp bằng Figma lúc **2026-10-10 02:26:00.971 UTC** có 6.446 node trong 10 root CANE; 4.728 node vượt qua kiểm tra visibility/opacity của toàn bộ tổ tiên. Phạm vi xuất asset chỉ lấy các node này và IMAGE paint đang bật.
+
+Đã bỏ inventory và snapshot cache đầy đủ. [storefront-figma-nodes.json](design/storefront-figma-nodes.json) chỉ giữ **729 node** làm nguồn số đo token hoặc placement: kích thước, transform, auto-layout, khoảng cách, bo góc, viền và typography. Token semantic đã nhập vẫn ở src/config/storefront/design-tokens.json; CSS sinh ở src/styles/storefront/tokens.css.
+
+Không ép các giá trị lẻ về thang spacing 4/8. Radius sentinel 26843500 của Figma được ánh xạ thành pill 9999px trong CSS. Viền chữ trang trí và border UI được ghi riêng trong token.
+
+## Phương pháp nhập và kiểm tra
+
+Figma MCP đã hết lượt gói Starter. Đã dùng giao diện Figma để xuất .fig mới và giải mã bằng openfig-core@0.4.1 ở công cụ tạm ngoài repo. **56 PNG** giữ nguyên byte gốc. 9 SVG Light dùng export trực tiếp của Figma; các vector khác dùng geometry của chính .fig, giữ tọa độ float32, transform, fill, stroke geometry và opacity. Manifest ghi method từng SVG.
+
+Bộ đã dọn có **88 SVG** dùng chung cho **307 placement**, cùng **56 PNG và 7 file font**. PNG được so sánh pixel RGBA; SVG so sánh render sau chuẩn hóa kích thước để gộp bản chỉ khác scale/vị trí. Mỗi placement giữ kích thước và viewBox nguồn. Những bitmap tham chiếu nằm trong cấu trúc SVG sản phẩm không xuất thêm thành PNG rời. Font được so sánh SHA-256: cả 7 file đều khác nhau và đang được dùng, gồm hai weight 700/800 của Barlow Condensed.
+
+Các bản có nền/xóa nền và SVG minh họa/PNG chụp sản phẩm có hình khác nhau nên giữ riêng. Đã bỏ ảnh montage kiểm tra cũ khỏi repo để tránh thêm bản ảnh lặp.
+
+Đây là snapshot tại thời điểm trên, không tự đồng bộ Figma. Chưa có frame mobile chính thức được xác minh. Font và CSS vẫn gắn vào root layout (storefront); route / còn là trang mẫu Next.js. Màn hình và timeline animation chưa được triển khai trong bước nhập tài nguyên.
