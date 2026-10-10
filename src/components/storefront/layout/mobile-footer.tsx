@@ -1,5 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
+import { storefrontSocialLinks } from "@/config/storefront/site";
 import { storefrontAssets as a } from "@/config/storefront/assets";
 import { Artboard } from "../ui/artboard";
 import { Artwork } from "../ui/artwork";
@@ -56,13 +57,15 @@ export function MobileFooter() {
       <div className={styles.mobileSocial}>
         <span>FOLLOW US</span>
         {(["instagram", "facebook", "youtube"] as const).map((name) => (
-          <Image
+          <a
             key={name}
-            src={a.icons[name].src}
-            alt={name}
-            width={32}
-            height={32}
-          />
+            href={storefrontSocialLinks[name]}
+            aria-label={name}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <Image src={a.icons[name].src} alt="" width={32} height={32} />
+          </a>
         ))}
       </div>
       <p className={styles.copyright}>© 2024 CANE. SWEETER TOMORROW.</p>

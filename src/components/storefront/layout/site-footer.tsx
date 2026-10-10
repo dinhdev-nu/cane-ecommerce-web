@@ -1,5 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
+import { storefrontSocialLinks } from "@/config/storefront/site";
 import { storefrontAssets as a } from "@/config/storefront/assets";
 import { Artboard } from "@/components/storefront/ui/artboard";
 import { Artwork } from "@/components/storefront/ui/artwork";
@@ -104,14 +105,15 @@ export function SiteFooter() {
         <div className={styles.social}>
           <span>FOLLOW US</span>
           {(["instagram", "facebook", "youtube"] as const).map((name) => (
-            <span key={name} aria-label={name}>
-              <Image
-                src={a.icons[name].src}
-                alt={name}
-                width={48}
-                height={48}
-              />
-            </span>
+            <a
+              key={name}
+              href={storefrontSocialLinks[name]}
+              aria-label={name}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <Image src={a.icons[name].src} alt="" width={48} height={48} />
+            </a>
           ))}
         </div>
       </Artboard>
