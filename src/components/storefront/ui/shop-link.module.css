@@ -5,9 +5,16 @@
   background: center / 100% 100% no-repeat;
   color: white;
   text-decoration: none;
+  border: 0;
   transition:
     transform 0.15s ease,
     filter 0.15s ease;
+}
+.link:visited,
+.link:hover,
+.link:active,
+.link:focus-visible {
+  text-decoration: none;
 }
 .link:hover {
   filter: brightness(1.12);

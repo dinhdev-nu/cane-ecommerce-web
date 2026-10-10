@@ -78,9 +78,10 @@
   pointer-events: none;
   background: var(--cane-color-card-glass);
   border: 1px solid var(--cane-color-border-subtle);
-  backdrop-filter: blur(12px);
+  border-radius: 4cqw;
+  backdrop-filter: blur(6px);
   font-size: 5.989cqw;
-  line-height: 9.114cqw;
+  line-height: 8.9985cqw;
   transition: opacity 0.15s cubic-bezier(0.33, 1, 0.68, 1);
 }
 .infoTitle {
@@ -99,12 +100,22 @@
 }
 .specs {
   position: absolute;
-  top: 30.451%;
-  left: 3.273%;
-  right: 3.273%;
+  top: 26.6933%;
+  left: 4.814%;
+  right: 4.814%;
   display: grid;
   grid-template-columns: repeat(3, 1fr);
+  gap: 2cqw;
   text-align: center;
+}
+.specs > div {
+  min-height: 22.308cqw;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  border: 1px solid rgb(27 91 53 / 18%);
+  border-radius: 3cqw;
+  background: var(--cane-color-cream);
 }
 .specs strong {
   display: block;
@@ -112,10 +123,19 @@
 }
 .infoFoot {
   position: absolute;
-  top: 74.273%;
-  left: 7.704%;
+  top: 72.05%;
+  left: 4.814%;
   display: flex;
-  gap: 7cqw;
+  gap: 2cqw;
+}
+.infoFoot span {
+  display: grid;
+  place-items: center;
+  min-height: 11.68cqw;
+  padding-inline: 2.5cqw;
+  border: 1px solid rgb(27 91 53 / 18%);
+  border-radius: 999px;
+  background: var(--cane-color-cream);
 }
 @media (hover: hover) and (pointer: fine) {
   .card:hover .checker {
@@ -128,8 +148,14 @@
     opacity: 1;
   }
 }
-.card:focus-within .info {
+.card:has(.add:focus-visible) .info {
   opacity: 1;
+}
+.card:has(.add:focus-visible) .checker {
+  opacity: 0;
+}
+.card:has(.add:focus-visible) .image {
+  transform: scale(1.054);
 }
 @media (max-width: 767px) {
   .add {
