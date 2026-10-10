@@ -1,17 +1,15 @@
 "use client";
 import { useEffect } from "react";
 import { useCart, useCartActions } from "../cart-provider";
-import { useStorefrontUI } from "@/features/storefront/ui-shell/storefront-ui-provider";
 import styles from "./cart.module.css";
 export function CartFeedback() {
   const { feedback, productsById } = useCart();
   const { dismissFeedback } = useCartActions();
-  const { openPanel } = useStorefrontUI();
   useEffect(() => {
     if (!feedback) return;
     const timer = window.setTimeout(
       () => dismissFeedback(feedback.sequence),
-      3000,
+      1560, // Figma: hold 700 ms, absorb 420 ms, then close after 440 ms.
     );
     return () => window.clearTimeout(timer);
   }, [feedback, dismissFeedback]);
@@ -19,18 +17,12 @@ export function CartFeedback() {
     <div role="status" aria-live="polite" className={styles.feedback}>
       {feedback ? (
         <>
-          <span>
+          <span key={`announcement-${feedback.sequence}`} className="sr-only">
             {productsById.get(feedback.productId)?.name} added to cart
           </span>
-          <button
-            type="button"
-            onClick={() => {
-              openPanel("cart");
-              dismissFeedback(feedback.sequence);
-            }}
-          >
-            VIEW CART
-          </button>
+          <span key={feedback.sequence} aria-hidden className={styles.toast}>
+            ADDED TO CART
+          </span>
         </>
       ) : null}
     </div>

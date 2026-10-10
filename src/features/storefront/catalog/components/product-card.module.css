@@ -45,23 +45,28 @@
   right: 6.6667%;
   top: 5.7143%;
   width: 10%;
+  min-width: 44px;
+  min-height: 44px;
   aspect-ratio: 1;
   border: 0;
   background: var(--cane-color-lime);
   border-radius: 50%;
   display: grid;
   place-items: center;
-  transition:
-    background 0.15s ease,
-    transform 0.15s ease;
+  transition: background 0.28s cubic-bezier(0.65, 0, 0.35, 1);
 }
 .add img {
   width: 66.6667%;
   height: 66.6667%;
+  transition: transform 0.28s cubic-bezier(0.65, 0, 0.35, 1);
 }
-.add:hover {
-  background: var(--cane-color-green);
-  transform: rotate(90deg);
+.add:hover,
+.add:focus-visible {
+  background: var(--cane-color-gold);
+}
+.add:hover img,
+.add:focus-visible img {
+  transform: rotate(45deg);
 }
 .info {
   position: absolute;
