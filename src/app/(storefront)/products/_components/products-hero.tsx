@@ -24,6 +24,7 @@ export function ProductsHero() {
           asset={a["images"]["burger"]}
           box={[384, 99.84, 199.68, 199.68]}
           fit="cover"
+          eager
         />
         <DesignText
           box={[386.9, 293.29, 747, 196]}
@@ -42,6 +43,7 @@ export function ProductsHero() {
           asset={a["decorations"]["products-top-wave"]}
           box={[0, 335.31, 1520.8, 300]}
           matrix={[1, 0, 0, 1.1532]}
+          eager
         />
       </Artboard>
       <MobileProductsHero />

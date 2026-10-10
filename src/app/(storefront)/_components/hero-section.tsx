@@ -13,6 +13,7 @@ export function HeroSection() {
         <Artwork
           asset={a["decorations"]["category-brush"]}
           box={[1032, 447, 282, 76]}
+          eager
         />
         <DesignText
           box={[1059, 480.0974, 230, 40]}
@@ -52,37 +53,52 @@ export function HeroSection() {
         <Artwork
           asset={a["heroLetters"][0]}
           box={[26.9962, 248.0007, 138.9998, 260.9988]}
+          eager
         />
         <Artwork
           asset={a["heroLetters"][1]}
           box={[142.9998, 281, 174.9639, 196.4424]}
+          eager
         />
-        <Artwork asset={a["heroLetters"][2]} box={[327.9998, 301, 118, 189]} />
+        <Artwork
+          asset={a["heroLetters"][2]}
+          box={[327.9998, 301, 118, 189]}
+          eager
+        />
         <Artwork
           asset={a["heroLetters"][3]}
           box={[419.9998, 263.2411, 119.2502, 184.0361]}
           matrix={[0.9986, -0.0523, 0.0523, 0.9986]}
+          eager
         />
         <Artwork
           asset={a["heroLetters"][4]}
           box={[490.9998, 213.2385, 106, 185]}
           matrix={[0.9962, -0.0872, 0.0872, 0.9962]}
+          eager
         />
         <Artwork
           asset={a["heroLetters"][5]}
           box={[959.3455, 96, 168.9868, 275.6587]}
           matrix={[0.9659, 0.2588, -0.2588, 0.9659]}
+          eager
         />
         <Artwork
           asset={a["heroLetters"][6]}
           box={[1076.0067, 174, 168.6351, 218.0798]}
           matrix={[0.9962, 0.0872, -0.0872, 0.9962]}
+          eager
         />
-        <Artwork asset={a["heroLetters"][7]} box={[1203.9998, 140, 164, 230]} />
+        <Artwork
+          asset={a["heroLetters"][7]}
+          box={[1203.9998, 140, 164, 230]}
+          eager
+        />
         <Artwork
           asset={a["heroLetters"][8]}
           box={[1367.756, 151.7422, 145.4536, 188.6344]}
           matrix={[0.9848, 0.1736, -0.1736, 0.9848]}
+          eager
         />
         <DesignText
           box={[153.6591, 157.6383, 179, 39]}
@@ -141,21 +157,25 @@ export function HeroSection() {
           asset={a["decorations"]["hero-eye-left"]}
           box={[722, 241, 43.3088, 49]}
           matrix={[0.9903, 0.1392, -0.1392, 0.9903]}
+          eager
         />
         <Artwork
           asset={a["decorations"]["hero-eye-right"]}
           box={[798, 238, 42.8381, 49]}
           matrix={[0.9903, 0.1392, -0.1392, 0.9903]}
+          eager
         />
         <Artwork
           asset={a["decorations"]["hero-brow-left"]}
           box={[717, 204, 23.04, 20.6618]}
           matrix={[0.9903, 0.1392, -0.1392, 0.9903]}
+          eager
         />
         <Artwork
           asset={a["decorations"]["hero-brow-right"]}
           box={[790, 195, 32.4, 25.4785]}
           matrix={[0.9903, 0.1392, -0.1392, 0.9903]}
+          eager
         />
         <h1 className="sr-only">Sweet Cane — pressed fresh, pure cane</h1>
       </Artboard>
