@@ -1,0 +1,76 @@
+.heroImage,
+.productImage,
+.pressImage {
+  width: 100%;
+  height: auto;
+}
+.cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--cane-color-green);
+  color: white;
+  border: 2px solid white;
+  border-radius: 50%;
+  min-width: 170px;
+  min-height: 68px;
+  font-size: 26px;
+  text-decoration: none;
+}
+.rail {
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  gap: 16px;
+  text-align: center;
+  padding: 24px 0 14px;
+}
+.pick {
+  flex: 0 0 260px;
+  scroll-snap-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-decoration: none;
+}
+.pick img {
+  width: 260px;
+  height: 260px;
+  object-fit: contain;
+}
+.sticker {
+  font: 400 28px/1 var(--font-chewy);
+  background: var(--cane-color-sticker-lime);
+  border: 4px solid white;
+  border-radius: 15px;
+  padding: 8px 12px;
+  transform: rotate(-6deg);
+}
+.pickName {
+  font: 700 27px/1.05 var(--font-barlow-condensed);
+  max-width: 250px;
+}
+.heroMobile {
+  display: none;
+}
+@media (max-width: 767px) {
+  .heroMobile {
+    display: block;
+    padding-top: 80px;
+  }
+}
+.heroImage {
+  margin-top: -10px;
+  max-height: 370px;
+  object-fit: contain;
+}
+.pureImages {
+  display: flex;
+  gap: 15px;
+  justify-content: center;
+  align-items: center;
+}
+.pureImages img {
+  width: 45%;
+  height: auto;
+}

@@ -1,0 +1,44 @@
+.destinations {
+  padding: 0;
+  margin: 36px 0 0;
+  list-style: none;
+}
+.destinations li {
+  padding: 18px 0 30px;
+  border-left: 2px dashed var(--cane-color-green);
+}
+.destinations li:nth-child(even) {
+  border-left: 0;
+  border-right: 2px dashed var(--cane-color-green);
+}
+.destinations h3 {
+  display: inline-block;
+  margin: 0 0 10px;
+  font: 800 29px/1 var(--font-barlow-condensed);
+  transform: rotate(-5deg);
+  -webkit-text-stroke: 10px white;
+  paint-order: stroke fill;
+}
+.pictures {
+  display: flex;
+  align-items: end;
+}
+.product {
+  width: 30%;
+  height: 150px;
+  object-fit: contain;
+  margin-right: -8%;
+  z-index: 1;
+}
+.place {
+  width: 78%;
+  height: 180px;
+  object-fit: contain;
+}
+.destinations li:nth-child(even) .pictures {
+  flex-direction: row-reverse;
+}
+.destinations li:nth-child(even) .product {
+  margin-right: 0;
+  margin-left: -8%;
+}
