@@ -11,7 +11,9 @@ export function SiteHeader() {
   const { activePanel, openPanel, closePanel } = useStorefrontUI();
   const menuOpen = activePanel === "menu";
   return (
-    <header className={styles.header}>
+    <header
+      className={`${styles.header} ${pathname === "/products" ? styles.productsHeader : ""}`}
+    >
       <Link href="/" aria-label="CANE home" className={styles.logo}>
         CANE
       </Link>

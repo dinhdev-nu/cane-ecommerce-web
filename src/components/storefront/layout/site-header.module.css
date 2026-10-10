@@ -21,6 +21,12 @@
   padding-top: 11.02px;
   align-items: center;
 }
+.productsHeader {
+  padding-right: 2.525%;
+}
+.productsHeader .actions {
+  padding-top: 8.47px;
+}
 .route,
 .menu {
   font-size: 20px;
@@ -41,8 +47,11 @@
 .home {
   width: 98.852px;
   height: 45.3px;
+  justify-content: flex-start;
+  padding-left: 24.58px;
 }
 .menu {
+  color: var(--cane-color-ink);
   background: transparent;
   border: 1px solid var(--cane-color-border-control);
   gap: 9.22px;
@@ -73,6 +82,12 @@
     gap: 8px;
     padding-top: 3px;
   }
+  .productsHeader {
+    padding-right: 20px;
+  }
+  .productsHeader .actions {
+    padding-top: 3px;
+  }
   .route,
   .menu,
   .home {
@@ -82,6 +97,7 @@
     min-height: 44px;
     width: auto;
     height: 44px;
+    justify-content: center;
   }
   .menu {
     gap: 7px;
