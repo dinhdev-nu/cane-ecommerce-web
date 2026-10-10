@@ -91,9 +91,9 @@
       ]
     },
     "border-subtle": {
-      "value": "rgb(22 59 39 / 10%)",
+      "value": "rgb(27 91 53 / 20%)",
       "nodes": [
-        "493:4351"
+        "493:4389"
       ]
     },
     "border-control": {
@@ -109,9 +109,9 @@
       ]
     },
     "card-glass": {
-      "value": "rgb(255 255 255 / 85%)",
+      "value": "rgb(246 235 214 / 96%)",
       "nodes": [
-        "493:4351"
+        "493:4389"
       ]
     }
   },
@@ -373,9 +373,9 @@
       "note": "Figma sentinel 26843500; CSS clamps an oversized radius to the element bounds."
     },
     "card": {
-      "value": "18.43px",
+      "value": "30.72px",
       "nodes": [
-        "493:4351"
+        "493:4419"
       ]
     }
   },
@@ -557,7 +557,7 @@
     "card-blur": {
       "value": "12px",
       "nodes": [
-        "493:4351"
+        "493:4389"
       ]
     }
   }

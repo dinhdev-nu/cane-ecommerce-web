@@ -32,14 +32,14 @@
   --cane-color-intro-light: #dee95a;
   /* Figma 259:5 */
   --cane-color-white: #ffffff;
-  /* Figma 493:4351 */
-  --cane-color-border-subtle: rgb(22 59 39 / 10%);
+  /* Figma 493:4389 */
+  --cane-color-border-subtle: rgb(27 91 53 / 20%);
   /* Figma 259:312 */
   --cane-color-border-control: rgb(22 59 39 / 20%);
   /* Figma 500:3443 */
   --cane-color-border-on-green: rgb(246 235 214 / 15%);
-  /* Figma 493:4351 */
-  --cane-color-card-glass: rgb(255 255 255 / 85%);
+  /* Figma 493:4389 */
+  --cane-color-card-glass: rgb(246 235 214 / 96%);
   /* spacing */
   /* Figma 500:3450 */
   --cane-spacing-3: 3px;
@@ -126,8 +126,8 @@
   --cane-radius-92-16: 92.16px;
   /* Figma 259:312, 500:3443 */
   --cane-radius-pill: 9999px;
-  /* Figma 493:4351 */
-  --cane-radius-card: 18.43px;
+  /* Figma 493:4419 */
+  --cane-radius-card: 30.72px;
   /* border */
   /* Figma 259:312 */
   --cane-border-control: 1px;
@@ -188,6 +188,6 @@
   /* Figma 500:3450 */
   --cane-size-cart-badge: 23.04px;
   /* effect */
-  /* Figma 493:4351 */
+  /* Figma 493:4389 */
   --cane-effect-card-blur: 12px;
 }
