@@ -1,9 +1,18 @@
 import { MobileProductsHero } from "./mobile-products-hero";
 import { storefrontAssets as a } from "@/config/storefront/assets";
-import { Artboard } from "@/components/storefront/ui/artboard";
+import { Artboard, positionStyle } from "@/components/storefront/ui/artboard";
 import { Artwork } from "@/components/storefront/ui/artwork";
 import { DesignText } from "@/components/storefront/ui/design-text";
 import styles from "@/styles/storefront/sections.module.css";
+import heroStyles from "./products-hero.module.css";
+
+// Four translucent source badges overlap at this position (470:1453).
+const badges = [
+  { id: "470:1456", image: a.images.patty },
+  { id: "470:1458", image: null },
+  { id: "470:1460", image: a.images.tomato },
+  { id: "470:1462", image: a.images.lettuce },
+];
 
 // Approved Figma section 470:876. Art is positioned in this section's local space.
 export function ProductsHero() {
@@ -45,6 +54,23 @@ export function ProductsHero() {
           matrix={[1, 0, 0, 1.1532]}
           eager
         />
+        {badges.map(({ id, image }) => (
+          <span
+            key={id}
+            aria-hidden
+            className={heroStyles.ingredientBadge}
+            style={positionStyle([1225.11, 165.11, 33.79, 33.79])}
+          >
+            {image ? (
+              <Artwork
+                asset={image}
+                box={[5.62, 5.62, 22.52, 22.52]}
+                fit="cover"
+                eager
+              />
+            ) : null}
+          </span>
+        ))}
       </Artboard>
       <MobileProductsHero />
     </div>
