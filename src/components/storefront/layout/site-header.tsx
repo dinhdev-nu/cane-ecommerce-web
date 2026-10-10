@@ -17,7 +17,7 @@ export function SiteHeader() {
       </Link>
       <nav aria-label="Main navigation" className={styles.actions}>
         <Link
-          className={styles.route}
+          className={`${styles.route} ${pathname === "/products" ? styles.home : ""}`}
           href={pathname === "/products" ? "/" : "/products"}
         >
           {pathname === "/products" ? "HOME" : "PRODUCTS"}

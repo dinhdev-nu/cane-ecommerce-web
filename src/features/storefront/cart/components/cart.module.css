@@ -193,6 +193,10 @@
   .line p {
     font-size: 16px;
   }
+  .heading button {
+    min-width: 44px;
+    min-height: 44px;
+  }
   .line h3 {
     font-size: 20px;
     line-height: 25px;

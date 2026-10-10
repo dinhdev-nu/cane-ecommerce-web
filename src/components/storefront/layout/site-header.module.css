@@ -3,7 +3,7 @@
   inset: 0 0 auto;
   z-index: 30;
   height: var(--cane-size-header);
-  padding: 14.35px 2.525%;
+  padding: 14.35px 1.8464% 14.35px 2.525%;
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
@@ -18,7 +18,7 @@
 .actions {
   display: flex;
   gap: 15.35px;
-  padding-top: 10.225px;
+  padding-top: 11.02px;
   align-items: center;
 }
 .route,
@@ -35,13 +35,23 @@
 .route {
   background: var(--cane-color-green);
   color: var(--cane-color-cream);
-  padding: 8.28px 24.576px;
+  width: 109.152px;
+  height: 45.36px;
+}
+.home {
+  width: 98.852px;
+  height: 45.3px;
 }
 .menu {
   background: transparent;
   border: 1px solid var(--cane-color-border-control);
   gap: 9.22px;
-  padding: 8.28px 22.104px;
+  width: 107.758px;
+  height: 48.5px;
+}
+.menu img {
+  width: 18.43px;
+  height: 18.43px;
 }
 .route:hover {
   background: var(--cane-color-hero-green);
@@ -64,10 +74,14 @@
     padding-top: 3px;
   }
   .route,
-  .menu {
+  .menu,
+  .home {
     font-size: 17px;
     line-height: 24px;
     padding: 7px 13px;
+    min-height: 44px;
+    width: auto;
+    height: 44px;
   }
   .menu {
     gap: 7px;

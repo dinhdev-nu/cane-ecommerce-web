@@ -52,5 +52,10 @@
   }
   .panel a {
     font-size: 34px;
+    min-height: 44px;
+  }
+  .close {
+    min-width: 44px;
+    min-height: 44px;
   }
 }
