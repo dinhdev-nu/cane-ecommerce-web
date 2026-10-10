@@ -1,0 +1,39 @@
+.label {
+  display: inline-block;
+  position: relative;
+  overflow: clip;
+  vertical-align: middle;
+}
+.original,
+.copy {
+  display: block;
+  transition: transform 300ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+.copy {
+  position: absolute;
+  inset: 0;
+  transform: translateY(100%);
+}
+:global([data-roll-trigger]:focus-visible) .original {
+  transform: translateY(-100%);
+}
+:global([data-roll-trigger]:focus-visible) .copy {
+  transform: translateY(0);
+}
+@media (hover: hover) and (pointer: fine) {
+  :global([data-roll-trigger]:not(:disabled):hover) .original {
+    transform: translateY(-100%);
+  }
+  :global([data-roll-trigger]:not(:disabled):hover) .copy {
+    transform: translateY(0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .original,
+  .copy {
+    transform: none !important;
+  }
+  .copy {
+    visibility: hidden;
+  }
+}

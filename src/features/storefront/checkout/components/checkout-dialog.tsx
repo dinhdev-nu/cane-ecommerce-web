@@ -3,19 +3,22 @@
 import Image from "next/image";
 import Link from "next/link";
 import { StorefrontDialog } from "@/components/storefront/ui/storefront-dialog";
+import { RollingLabel } from "@/components/storefront/ui/rolling-label";
 import { storefrontAssets } from "@/config/storefront/assets";
 import { useStorefrontUI } from "@/features/storefront/ui-shell/storefront-ui-provider";
 import styles from "./checkout-dialog.module.css";
 
 /** Approved Figma concept dialog; no order or payment is submitted. */
 export function CheckoutDialog() {
-  const { activePanel, closePanel } = useStorefrontUI();
+  const { activePanel, closePanel, panelExited } = useStorefrontUI();
   return (
     <StorefrontDialog
       id="storefront-checkout"
       labelId="checkout-title"
       open={activePanel === "checkout"}
       onClose={closePanel}
+      motion="checkout"
+      onExited={() => panelExited("checkout")}
       className={styles.panel}
     >
       <p className={styles.kicker}>CANE CONCEPT</p>
@@ -40,11 +43,26 @@ export function CheckoutDialog() {
       <div className={styles.brand}>
         <span>MORE GOOD TOGETHER FROM</span>
         <Link href="/products" onClick={closePanel}>
-          CANE
+          <strong>CANE</strong>
+          <svg
+            className={styles.brandArrow}
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.5"
+          >
+            <path d="M7 17 17 7M7 7h10v10" />
+          </svg>
         </Link>
       </div>
-      <button type="button" className={styles.acknowledge} onClick={closePanel}>
-        ACKNOWLEDGE &amp; CLOSE
+      <button
+        type="button"
+        className={styles.acknowledge}
+        data-roll-trigger
+        onClick={closePanel}
+      >
+        <RollingLabel>ACKNOWLEDGE &amp; CLOSE</RollingLabel>
       </button>
     </StorefrontDialog>
   );

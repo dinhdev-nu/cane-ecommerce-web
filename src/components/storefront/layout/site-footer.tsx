@@ -8,6 +8,7 @@ import { DesignText } from "@/components/storefront/ui/design-text";
 import { DesignShape } from "@/components/storefront/ui/design-shape";
 import styles from "./site-footer.module.css";
 import { MobileFooter } from "./mobile-footer";
+import { RollingLabel } from "../ui/rolling-label";
 
 // Approved Figma Footer 259:185 / 470:1712.
 export function SiteFooter() {
@@ -97,10 +98,18 @@ export function SiteFooter() {
           {"NATURAL\nGOODNESS\nALWAYS\nWITH YOU"}
         </DesignText>
         <nav aria-label="Footer" className={styles.nav}>
-          <Link href="/">HOME</Link>
-          <Link href="/products">PRODUCTS</Link>
-          <Link href="/#pure">OUR STORY</Link>
-          <Link href="/#contact">CONTACT</Link>
+          <Link href="/" data-roll-trigger>
+            <RollingLabel>HOME</RollingLabel>
+          </Link>
+          <Link href="/products" data-roll-trigger>
+            <RollingLabel>PRODUCTS</RollingLabel>
+          </Link>
+          <Link href="/#pure" data-roll-trigger>
+            <RollingLabel>OUR STORY</RollingLabel>
+          </Link>
+          <Link href="/#contact" data-roll-trigger>
+            <RollingLabel>CONTACT</RollingLabel>
+          </Link>
         </nav>
         <div className={styles.social}>
           <span>FOLLOW US</span>

@@ -11,13 +11,15 @@ const links = [
   { title: "CONTACT", href: "/#contact" },
 ];
 export function MenuOverlay() {
-  const { activePanel, closePanel } = useStorefrontUI();
+  const { activePanel, closePanel, panelExited } = useStorefrontUI();
   return (
     <StorefrontDialog
       id="storefront-menu"
       labelId="menu-title"
       open={activePanel === "menu"}
       onClose={closePanel}
+      motion="menu"
+      onExited={() => panelExited("menu")}
       className={styles.panel}
     >
       <h2 id="menu-title" className="sr-only">

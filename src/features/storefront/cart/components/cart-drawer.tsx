@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { storefrontAssets } from "@/config/storefront/assets";
 import { StorefrontDialog } from "@/components/storefront/ui/storefront-dialog";
+import { RollingLabel } from "@/components/storefront/ui/rolling-label";
 import { useStorefrontUI } from "@/features/storefront/ui-shell/storefront-ui-provider";
 import {
   useCartStore,
@@ -14,7 +15,7 @@ import { formatPrice, getCartSummary } from "../utils";
 import styles from "./cart.module.css";
 
 export function CartDrawer() {
-  const { activePanel, closePanel, openPanel } = useStorefrontUI();
+  const { activePanel, closePanel, openPanel, panelExited } = useStorefrontUI();
   const lines = useCartStore((state) => state.lines);
   const quantity = useCartQuantity();
   const productsById = useCartCatalog();
@@ -29,6 +30,8 @@ export function CartDrawer() {
       labelId="cart-title"
       open={activePanel === "cart"}
       onClose={closePanel}
+      motion="cart"
+      onExited={() => panelExited("cart")}
       className={styles.panel}
     >
       <header className={styles.heading}>
@@ -107,11 +110,12 @@ export function CartDrawer() {
         <button
           type="button"
           className={styles.checkout}
+          data-roll-trigger
           onClick={() => openPanel("checkout")}
           aria-haspopup="dialog"
           aria-controls="storefront-checkout"
         >
-          CHECKOUT
+          <RollingLabel>CHECKOUT</RollingLabel>
         </button>
       ) : null}
     </StorefrontDialog>

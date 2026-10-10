@@ -6,15 +6,24 @@ import { Artboard } from "../ui/artboard";
 import { Artwork } from "../ui/artwork";
 import { DesignText } from "../ui/design-text";
 import styles from "./site-footer.module.css";
+import { RollingLabel } from "../ui/rolling-label";
 
 export function MobileFooter() {
   return (
     <div className={styles.mobile}>
       <nav aria-label="Footer">
-        <Link href="/">HOME</Link>
-        <Link href="/products">PRODUCTS</Link>
-        <Link href="/#pure">OUR STORY</Link>
-        <Link href="/#contact">CONTACT</Link>
+        <Link href="/" data-roll-trigger>
+          <RollingLabel>HOME</RollingLabel>
+        </Link>
+        <Link href="/products" data-roll-trigger>
+          <RollingLabel>PRODUCTS</RollingLabel>
+        </Link>
+        <Link href="/#pure" data-roll-trigger>
+          <RollingLabel>OUR STORY</RollingLabel>
+        </Link>
+        <Link href="/#contact" data-roll-trigger>
+          <RollingLabel>CONTACT</RollingLabel>
+        </Link>
       </nav>
       <p className={styles.mobileTagline}>GOODNESS TRAVELS FURTHER</p>
       <Artboard height={850}>

@@ -13,9 +13,10 @@
 }
 .nav a {
   text-decoration: none;
+  transition: color 150ms;
 }
-.nav a:hover {
-  text-decoration: underline;
+.nav a:is(:hover, :focus-visible) {
+  color: var(--cane-color-hero-green);
 }
 .social {
   position: absolute;
@@ -59,6 +60,10 @@
     min-height: 44px;
     display: flex;
     align-items: center;
+    transition: color 150ms;
+  }
+  .mobile nav a:is(:hover, :focus-visible) {
+    color: var(--cane-color-hero-green);
   }
   .mobile p {
     margin: 0 0 24px;

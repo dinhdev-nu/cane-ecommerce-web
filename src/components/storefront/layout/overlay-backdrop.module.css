@@ -8,12 +8,15 @@
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
-  transition:
-    opacity 240ms cubic-bezier(0.65, 0, 0.35, 1),
-    visibility 240ms;
+  transition: opacity 280ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 .backdrop[data-open="true"] {
   opacity: 1;
+}
+.backdrop[data-open="false"] {
+  transition-duration: 450ms;
+}
+.backdrop[data-present="true"] {
   visibility: visible;
   pointer-events: auto;
 }

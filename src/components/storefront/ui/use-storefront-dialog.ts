@@ -1,25 +1,32 @@
 "use client";
 
-import { useEffect, useRef, type RefObject } from "react";
+import {
+  useEffect,
+  useCallback,
+  useLayoutEffect,
+  useRef,
+  type RefObject,
+} from "react";
+import { usePathname } from "next/navigation";
 
 function isHiddenHeaderControl(element: HTMLElement) {
   return element.closest('header[data-hidden="true"]') !== null;
 }
 
-/** A dialog plus the shell's menu/cart toggles form one keyboard scope. */
+/** Keyboard scope is independent of the panel's GSAP presentation. */
 export function useStorefrontDialog(
   ref: RefObject<HTMLDialogElement | null>,
   open: boolean,
   onClose: () => void,
 ) {
-  const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  useEffect(() => {
+  const pathname = usePathname();
+  const previousFocus = useRef<Element | null>(null);
+  const focusFrame = useRef<number | null>(null);
+  useLayoutEffect(() => {
     const dialog = ref.current;
-    if (!dialog) return;
-    if (!open) return;
-    if (closeTimer.current !== null) clearTimeout(closeTimer.current);
+    if (!dialog || !open) return;
     const doc = dialog.ownerDocument;
-    const previousFocus = doc.activeElement;
+    previousFocus.current = doc.activeElement;
     const listeners = new AbortController();
     const controls = () =>
       Array.from(
@@ -32,14 +39,6 @@ export function useStorefrontDialog(
           !control.closest("[inert]") &&
           !isHiddenHeaderControl(control),
       );
-
-    // Non-modal native dialog: the two visible shell toggles remain operable.
-    // useOverlayBackground separately locks/inerts the content below it.
-    if (!dialog.open) dialog.show();
-    const first = dialog.querySelector<HTMLElement>(
-      "a[href], button:not([disabled])",
-    );
-    first?.focus({ preventScroll: true });
     doc.addEventListener(
       "keydown",
       (event) => {
@@ -68,34 +67,40 @@ export function useStorefrontDialog(
       },
       { signal: listeners.signal },
     );
-
-    return () => {
-      listeners.abort();
-      const duration = window.matchMedia("(prefers-reduced-motion: reduce)")
-        .matches
-        ? 0
-        : 240;
-      closeTimer.current = setTimeout(() => {
-        dialog.close();
-        if (doc.querySelector('dialog[data-state="open"][open]')) return;
-        const target =
-          previousFocus instanceof HTMLElement &&
-          previousFocus.isConnected &&
-          previousFocus.getClientRects().length &&
-          !isHiddenHeaderControl(previousFocus) &&
-          !previousFocus.closest("[inert], dialog:not([open])")
-            ? previousFocus
-            : doc.querySelector<HTMLElement>("[data-cart-trigger]");
-        target?.focus({ preventScroll: true });
-      }, duration);
-    };
+    return () => listeners.abort();
   }, [ref, open, onClose]);
-
-  useEffect(
-    () => () => {
-      if (closeTimer.current !== null) clearTimeout(closeTimer.current);
-      ref.current?.close();
-    },
-    [ref],
-  );
+  useEffect(() => {
+    if (open)
+      ref.current
+        ?.querySelector<HTMLElement>("a[href], button:not([disabled])")
+        ?.focus({ preventScroll: true });
+  }, [ref, open]);
+  const restoreFocus = useCallback(() => {
+    if (focusFrame.current !== null) cancelAnimationFrame(focusFrame.current);
+    // The provider removes inert/scroll lock before the next frame.
+    focusFrame.current = requestAnimationFrame(() => {
+      focusFrame.current = null;
+      const doc = ref.current?.ownerDocument;
+      if (!doc || doc.querySelector('dialog[data-state="open"][open]')) return;
+      const previous = previousFocus.current;
+      const target =
+        previous instanceof HTMLElement &&
+        previous.isConnected &&
+        previous.getClientRects().length > 0 &&
+        !isHiddenHeaderControl(previous) &&
+        !previous.closest("[inert], dialog:not([open])")
+          ? previous
+          : doc.querySelector<HTMLElement>("[data-cart-trigger]");
+      target?.focus({ preventScroll: true });
+    });
+  }, [ref]);
+  useLayoutEffect(() => {
+    const dialog = ref.current;
+    return () => {
+      if (focusFrame.current !== null) cancelAnimationFrame(focusFrame.current);
+      // A route change dismisses old presentation before the new page paints.
+      dialog?.close();
+    };
+  }, [ref, pathname]);
+  return restoreFocus;
 }

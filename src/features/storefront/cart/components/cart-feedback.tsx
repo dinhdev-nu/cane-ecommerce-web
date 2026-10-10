@@ -10,7 +10,7 @@ export function CartFeedback() {
     if (!feedback) return;
     const timer = window.setTimeout(
       () => dismissFeedback(feedback.sequence),
-      1560, // Figma: hold 700 ms, absorb 420 ms, then close after 440 ms.
+      2060, // CRAV entry 500ms + CANE hold 700ms, absorb 420ms, cleanup 440ms.
     );
     return () => window.clearTimeout(timer);
   }, [feedback, dismissFeedback]);

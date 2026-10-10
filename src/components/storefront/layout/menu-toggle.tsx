@@ -2,6 +2,7 @@
 
 import { useStorefrontUI } from "@/features/storefront/ui-shell/storefront-ui-provider";
 import styles from "./site-header.module.css";
+import { RollingLabel } from "../ui/rolling-label";
 
 export function MenuToggle() {
   const { activePanel, openPanel, closePanel } = useStorefrontUI();
@@ -11,11 +12,12 @@ export function MenuToggle() {
       type="button"
       className={styles.menu}
       data-overlay-control
+      data-roll-trigger
       aria-expanded={open}
       aria-controls="storefront-menu"
       onClick={() => (open ? closePanel() : openPanel("menu"))}
     >
-      <span>{open ? "CLOSE" : "MENU"}</span>
+      {open ? <span>CLOSE</span> : <RollingLabel>MENU</RollingLabel>}
       <span className={styles.menuIcon} data-open={open} aria-hidden>
         <span />
         <span />

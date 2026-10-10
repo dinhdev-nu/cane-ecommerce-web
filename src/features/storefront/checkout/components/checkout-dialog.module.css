@@ -42,6 +42,15 @@
   background: transparent;
   display: grid;
   place-items: center;
+  transition:
+    transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 180ms,
+    box-shadow 140ms;
+}
+.close:is(:hover, :focus-visible) {
+  transform: rotate(90deg) scale(1.12);
+  background: rgb(27 91 53 / 8%);
+  box-shadow: 0 0 0 3px rgb(27 91 53 / 8%);
 }
 .description {
   margin: 18.71px 0 0;
@@ -66,6 +75,8 @@
   letter-spacing: 4.301px;
 }
 .brand a {
+  position: relative;
+  overflow: hidden;
   display: grid;
   place-items: center;
   min-height: 78.752px;
@@ -74,6 +85,42 @@
   font: 400 27.6px/27.65px var(--font-modak);
   letter-spacing: -0.691px;
   text-decoration: none;
+  transition:
+    background-color 500ms,
+    border-color 500ms,
+    color 300ms;
+}
+.brand a::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, rgb(163 205 28 / 20%), transparent 65%);
+  opacity: 0;
+  transition: opacity 700ms;
+}
+.brand a strong {
+  position: relative;
+  font: inherit;
+}
+.brandArrow {
+  position: absolute;
+  top: 9px;
+  right: 9px;
+  width: 14px;
+  height: 14px;
+  opacity: 0;
+  transition: opacity 150ms;
+}
+.brand a:is(:hover, :focus-visible) {
+  background: rgb(27 91 53 / 5%);
+  border-color: var(--cane-color-hero-green);
+  color: var(--cane-color-hero-green);
+}
+.brand a:is(:hover, :focus-visible)::before {
+  opacity: 1;
+}
+.brand a:is(:hover, :focus-visible) .brandArrow {
+  opacity: 0.6;
 }
 .acknowledge {
   flex-shrink: 0;
@@ -87,6 +134,14 @@
   font-size: 16.9px;
   line-height: 25.34px;
   letter-spacing: 0.422px;
+  transition:
+    background-color 300ms,
+    color 300ms;
+}
+@media (prefers-reduced-motion: reduce) {
+  .close:is(:hover, :focus-visible) {
+    transform: none;
+  }
 }
 .acknowledge:focus-visible {
   outline-offset: 3px;

@@ -4,11 +4,12 @@ import { useStorefrontUI } from "@/features/storefront/ui-shell/storefront-ui-pr
 import styles from "./overlay-backdrop.module.css";
 
 export function OverlayBackdrop() {
-  const { activePanel, closePanel } = useStorefrontUI();
+  const { activePanel, exitingPanels, closePanel } = useStorefrontUI();
   return (
     <div
       className={styles.backdrop}
       data-open={activePanel !== null}
+      data-present={activePanel !== null || exitingPanels.length > 0}
       aria-hidden
       onClick={closePanel}
     />

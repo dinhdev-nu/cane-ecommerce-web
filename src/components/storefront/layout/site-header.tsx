@@ -4,6 +4,7 @@ import { usePathname } from "next/navigation";
 import { useRef } from "react";
 import { useHeaderReveal } from "./use-header-reveal";
 import { MenuToggle } from "./menu-toggle";
+import { RollingLabel } from "../ui/rolling-label";
 import styles from "./site-header.module.css";
 
 export function SiteHeader() {
@@ -24,9 +25,12 @@ export function SiteHeader() {
         <Link
           className={styles.route}
           data-overlay-background
+          data-roll-trigger
           href={pathname === "/products" ? "/" : "/products"}
         >
-          {pathname === "/products" ? "HOME" : "PRODUCTS"}
+          <RollingLabel>
+            {pathname === "/products" ? "HOME" : "PRODUCTS"}
+          </RollingLabel>
         </Link>
         <MenuToggle />
       </nav>
