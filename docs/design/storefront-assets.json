@@ -10717,8 +10717,8 @@
       "nodeId": "626:5744",
       "name": "State=Rest",
       "path": "/svg/decorations/gaze/gaze-rest.svg",
-      "sha256": "1a8797a6b1a9403ece1d20932ec42137ab3a7c8e84582fb0bc1cd4015b20beac",
-      "bytes": 19905,
+      "sha256": "e46b1b7abe59698c51cd26038253a5b9e4634ca496dc3ad321ad9ec117a0cdcb",
+      "bytes": 20028,
       "method": "decoded-fig-geometry",
       "viewBox": [
         0,
@@ -12741,7 +12741,7 @@
       ],
       "key": "letter-09-e",
       "path": "/svg/decorations/hero/letter-09-e.svg",
-      "sha256": "41303132048ae1edcb50dd3bb0fd034429231bc243cbd3a3d4dced8c8d272b91",
+      "sha256": "21c3921b70086dae6c41421a1c4a8870553eb40b4906a7a788172494189928b4",
       "bytes": 43792
     },
     {
@@ -12808,7 +12808,7 @@
       ],
       "key": "letter-08-n",
       "path": "/svg/decorations/hero/letter-08-n.svg",
-      "sha256": "c1ff4a906cb0c1bd0b87afc4b286f4cde65874d1e4f28d84f18e263a2cc2818b",
+      "sha256": "d7abbc43c826eabcffb2a89fed194affca9ec66045ff1854dc25e91225b7ebb2",
       "bytes": 30763
     },
     {
@@ -12875,7 +12875,7 @@
       ],
       "key": "letter-07-a",
       "path": "/svg/decorations/hero/letter-07-a.svg",
-      "sha256": "6cf343649a19c28ed8e9d0afe4677ff7e428de2258e7f92d1137cb77e4bfec00",
+      "sha256": "07197abc4a1558f9ad0b3d049d6beb2b471eb00de4eb60fe91ec3e60e6e63a45",
       "bytes": 24915
     },
     {
@@ -12942,7 +12942,7 @@
       ],
       "key": "letter-06-c",
       "path": "/svg/decorations/hero/letter-06-c.svg",
-      "sha256": "a6db62e24c515e64aa3cabc486d119b267ad2e87c4e12a79aaa81cc5a595d4cf",
+      "sha256": "c6e79d9239832e5465e91e49bf4a9e781c7be2ecfee7bea264766d2346683be9",
       "bytes": 97358
     },
     {
@@ -13009,7 +13009,7 @@
       ],
       "key": "letter-05-t",
       "path": "/svg/decorations/hero/letter-05-t.svg",
-      "sha256": "8b3b28a11338fc94d850524a6438bc889b50bb83ec2e52b277ba9a266ee732cb",
+      "sha256": "9aabe8b3c1b64e6ca95f08b30b6ebd7dcaca088880e7c90f882430331940c264",
       "bytes": 23859
     },
     {
@@ -13076,7 +13076,7 @@
       ],
       "key": "letter-04-e",
       "path": "/svg/decorations/hero/letter-04-e.svg",
-      "sha256": "54767fad49c530b8754f148b9ec25e253e871df18a15a10fb4a76b2e14a8586a",
+      "sha256": "241c876da4aa028e1192dbe1c040f1724d8aba63a30cb9a5791c766753510fae",
       "bytes": 35619
     },
     {
@@ -13143,7 +13143,7 @@
       ],
       "key": "letter-03-e",
       "path": "/svg/decorations/hero/letter-03-e.svg",
-      "sha256": "ed01dbd7dd302b93547d030f82bcc85ee45cffe60d1f7d9c6434b1f2c9d78150",
+      "sha256": "7e7486e10126351573b5fc3734067a1166e7c7c8c5c7901b834e739299d7d0a4",
       "bytes": 37619
     },
     {
@@ -13210,7 +13210,7 @@
       ],
       "key": "letter-02-w",
       "path": "/svg/decorations/hero/letter-02-w.svg",
-      "sha256": "6f97ea5f70243896fd81750a089692ffbb01da3882f178b50f6e3ea4b311c7bf",
+      "sha256": "c2d549d91defb62495e04afd41ac3d721a406303298df8d6cebd2a53435477bb",
       "bytes": 28293
     },
     {
@@ -13277,7 +13277,7 @@
       ],
       "key": "letter-01-s",
       "path": "/svg/decorations/hero/letter-01-s.svg",
-      "sha256": "1135ea99d1f0490d7c9a5d7657dee1d397edf948365f41c3addb8cfe0ca89c59",
+      "sha256": "6716b875eda1fd1a3346eadd2f63d1e45472fa5831706e87d241cf04ba2c8d4e",
       "bytes": 121164
     },
     {
