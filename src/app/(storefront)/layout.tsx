@@ -1,6 +1,11 @@
 import type { Metadata } from "next";
 import { storefrontFontVariables } from "@/config/storefront/fonts";
 import "@/styles/storefront/globals.css";
+import { StorefrontProviders } from "@/providers/storefront/storefront-providers";
+import { products } from "@/features/storefront/catalog/products.fixture";
+import { SiteHeader } from "@/components/storefront/layout/site-header";
+import { SiteFooter } from "@/components/storefront/layout/site-footer";
+import { SiteOverlays } from "@/components/storefront/layout/site-overlays";
 
 export const metadata: Metadata = {
   title: "CANE",
@@ -11,9 +16,27 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="vi"
+      data-scroll-behavior="smooth"
       className={`${storefrontFontVariables} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col">{children}</body>
+      <body>
+        <StorefrontProviders
+          products={products.map(({ id, name, priceCents, image }) => ({
+            id,
+            name,
+            priceCents,
+            image: { src: image.src, width: image.width, height: image.height },
+          }))}
+        >
+          <a className="skip-link" href="#main">
+            Skip to content
+          </a>
+          <SiteHeader />
+          {children}
+          <SiteFooter />
+          <SiteOverlays />
+        </StorefrontProviders>
+      </body>
     </html>
   );
 }

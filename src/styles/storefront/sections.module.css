@@ -1,0 +1,59 @@
+.hero {
+  z-index: 1;
+}
+.classics {
+  z-index: 4;
+}
+.classicRail {
+  position: absolute;
+  left: 0;
+  top: 50.63125cqw;
+  width: 100%;
+  height: 40.4392cqw;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+}
+.classicRail:focus-visible {
+  outline-offset: -3px;
+}
+.classicTrack {
+  position: relative;
+  width: 178.1865cqw;
+  height: 100%;
+}
+.classicItems {
+  position: absolute;
+  inset: 0;
+  transform: translateY(-50.63125cqw);
+}
+.fresh {
+  z-index: 6;
+}
+.crafted {
+  z-index: 5;
+}
+.pure {
+  z-index: 7;
+}
+.takeAway,
+.taste {
+  z-index: 1;
+}
+.productsHero {
+  z-index: 1;
+}
+
+@media (max-width: 767px) {
+  .hero,
+  .classics,
+  .fresh,
+  .crafted,
+  .pure,
+  .takeAway,
+  .taste,
+  .productsHero {
+    display: none;
+  }
+}

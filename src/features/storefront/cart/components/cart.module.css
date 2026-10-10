@@ -1,0 +1,221 @@
+.floating {
+  position: fixed;
+  right: calc(24.576px + var(--scrollbar-gap, 0px));
+  bottom: 24.96px;
+  z-index: 32;
+  width: 62.98px;
+  height: 62.98px;
+  border: 1px solid var(--cane-color-border-on-green);
+  border-radius: 50%;
+  background: var(--cane-color-green);
+  display: grid;
+  place-items: center;
+}
+.floating:hover {
+  background: var(--cane-color-hero-green);
+}
+.badge {
+  position: absolute;
+  top: -2px;
+  right: -2px;
+  width: 23.04px;
+  height: 23.04px;
+  border-radius: 50%;
+  background: var(--cane-color-lime);
+  color: var(--cane-color-green);
+  font-size: 13.8px;
+  line-height: 23.04px;
+}
+.panel {
+  position: fixed;
+  inset: auto 24.576px 103px auto;
+  margin: 0;
+  width: 307.39px;
+  max-width: calc(100vw - 32px);
+  max-height: min(425.11px, calc(100dvh - 140px));
+  padding: 21.5px;
+  border: 1px solid var(--cane-color-border-control);
+  border-radius: 21.5px;
+  color: var(--cane-color-cream);
+  background: var(--cane-color-green);
+  box-shadow: 0 10px 32px rgb(22 59 39 / 12%);
+  overflow: auto;
+}
+.panel::backdrop {
+  background: rgb(22 59 39 / 8%);
+}
+.panel :focus-visible {
+  outline-color: var(--cane-color-lime);
+}
+.heading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13.1px;
+  line-height: 20px;
+}
+.heading h2 {
+  margin: 0;
+  font: inherit;
+  flex: 1;
+}
+.heading button {
+  border: 0;
+  padding: 5px;
+  background: var(--cane-color-cream);
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+}
+.ready {
+  font-size: 16.9px;
+  line-height: 22px;
+  margin: 8px 0 10px;
+}
+.lines {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+  display: grid;
+  gap: 7.97px;
+  max-height: 250px;
+  overflow: auto;
+}
+.line {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 4px 10px;
+  border: 1px solid var(--cane-color-border-control);
+  border-radius: 15.36px;
+  background: var(--cane-color-cream);
+  color: var(--cane-color-green);
+  min-height: 64.64px;
+  padding: 10px 12px;
+}
+.line h3 {
+  margin: 0;
+  font-size: 15.4px;
+  font-weight: 400;
+  line-height: 20px;
+  text-transform: uppercase;
+}
+.line p {
+  margin: 0;
+  font-size: 13.1px;
+  line-height: 20px;
+}
+.controls {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.controls button {
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--cane-color-border-control);
+  border-radius: 50%;
+  background: var(--cane-color-ink);
+  color: var(--cane-color-cream);
+  width: 25px;
+  height: 25px;
+  font-size: 20px;
+}
+.controls span {
+  display: none;
+}
+.pending {
+  font-size: 16px;
+  margin: 12px 0 0;
+}
+.browse {
+  display: block;
+  border-radius: 30px;
+  padding: 12px;
+  background: var(--cane-color-green);
+  color: white;
+  text-align: center;
+  text-decoration: none;
+  font-size: 20px;
+}
+.checkout {
+  width: 100%;
+  min-height: 44.54px;
+  margin-top: 16px;
+  border: 0;
+  border-radius: 30px;
+  background: var(--cane-color-cream);
+  color: var(--cane-color-green);
+  font-size: 15.4px;
+  cursor: not-allowed;
+}
+.feedback {
+  position: fixed;
+  z-index: 31;
+  right: 25px;
+  bottom: 102px;
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  max-width: calc(100vw - 40px);
+  font-size: 20px;
+}
+.feedback:not(:empty) {
+  background: var(--cane-color-cream);
+  border: 1px solid var(--cane-color-border-control);
+  border-radius: 22px;
+  padding: 14px 18px;
+  box-shadow: 0 8px 24px rgb(22 59 39 / 12%);
+}
+.feedback button {
+  border: 0;
+  background: var(--cane-color-green);
+  color: white;
+  border-radius: 30px;
+  padding: 7px 12px;
+  white-space: nowrap;
+}
+@media (max-width: 767px) {
+  .floating {
+    right: 16px;
+    bottom: 16px;
+    width: 56px;
+    height: 56px;
+  }
+  .panel {
+    right: 16px;
+    bottom: 88px;
+    width: 360px;
+    padding: 20px;
+  }
+  .heading,
+  .line p {
+    font-size: 16px;
+  }
+  .line h3 {
+    font-size: 20px;
+    line-height: 25px;
+  }
+  .line {
+    padding: 14px 0;
+  }
+  .controls button {
+    width: 44px;
+    height: 44px;
+  }
+  .controls {
+    grid-column: 1 / -1;
+    justify-content: flex-end;
+  }
+  .ready {
+    font-size: 21px;
+    line-height: 27px;
+  }
+  .feedback {
+    right: 16px;
+    bottom: 88px;
+    font-size: 17px;
+    gap: 10px;
+  }
+}

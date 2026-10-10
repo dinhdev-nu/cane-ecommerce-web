@@ -7,19 +7,89 @@
   --color-cane-green: var(--cane-color-green);
   --color-cane-lime: var(--cane-color-lime);
   --color-cane-cream: var(--cane-color-cream);
-  --font-sans: var(--font-mouse-memoirs), var(--font-barlow-condensed), sans-serif;
+  --font-sans:
+    var(--font-mouse-memoirs), var(--font-barlow-condensed), sans-serif;
   --font-mono: monospace;
-  --font-cane-body: var(--font-mouse-memoirs), var(--font-barlow-condensed), sans-serif;
-  --font-cane-display: var(--font-modak), var(--font-barlow-condensed), sans-serif;
+  --font-cane-body:
+    var(--font-mouse-memoirs), var(--font-barlow-condensed), sans-serif;
+  --font-cane-display:
+    var(--font-modak), var(--font-barlow-condensed), sans-serif;
   --font-cane-condensed: var(--font-barlow-condensed), sans-serif;
-  --font-cane-brush: var(--font-caveat-brush), var(--font-barlow-condensed), cursive;
-  --font-cane-classics: var(--font-lilita-one), var(--font-barlow-condensed), sans-serif;
+  --font-cane-brush:
+    var(--font-caveat-brush), var(--font-barlow-condensed), cursive;
+  --font-cane-classics:
+    var(--font-lilita-one), var(--font-barlow-condensed), sans-serif;
   --font-cane-sticker: var(--font-chewy), var(--font-barlow-condensed), cursive;
 }
 
 body {
   background: var(--cane-color-cream);
   color: var(--cane-color-ink);
-  font-family: var(--font-mouse-memoirs), var(--font-barlow-condensed), sans-serif;
+  font-family:
+    var(--font-mouse-memoirs), var(--font-barlow-condensed), sans-serif;
   font-synthesis: none;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+body {
+  margin: 0;
+}
+button,
+a,
+input {
+  -webkit-tap-highlight-color: transparent;
+}
+button {
+  cursor: pointer;
+  font: inherit;
+}
+a {
+  color: inherit;
+}
+:focus-visible {
+  outline: 3px solid var(--cane-color-green);
+  outline-offset: 5px;
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+.storefront-main {
+  overflow: clip;
+  container-type: inline-size;
+}
+.skip-link {
+  position: fixed;
+  z-index: 100;
+  top: 8px;
+  left: 8px;
+  background: white;
+  color: var(--cane-color-green);
+  font-size: 22px;
+  padding: 12px;
+  transform: translateY(-150%);
+}
+.skip-link:focus {
+  transform: translateY(0);
+}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
 }

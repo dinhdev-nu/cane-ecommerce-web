@@ -1,0 +1,15 @@
+.link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: center / 100% 100% no-repeat;
+  color: white;
+  text-decoration: none;
+  transition:
+    transform 0.15s ease,
+    filter 0.15s ease;
+}
+.link:hover {
+  filter: brightness(1.12);
+  transform: rotate(-3deg);
+}

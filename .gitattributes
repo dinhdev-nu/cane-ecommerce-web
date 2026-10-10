@@ -1,0 +1,5 @@
+# Keep design provenance hashes stable across Windows and Linux checkouts.
+*.svg text eol=lf
+*.json text eol=lf
+*.png binary
+*.ttf binary

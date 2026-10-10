@@ -38,6 +38,38 @@ export function useModalDialog(
       { signal: listeners.signal },
     );
     dialog.addEventListener(
+      "keydown",
+      (event) => {
+        if (event.key === "Escape") {
+          event.preventDefault();
+          onClose();
+        } else if (event.key === "Tab") {
+          const controls = Array.from(
+            dialog.querySelectorAll<HTMLElement>(
+              'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex="0"]',
+            ),
+          ).filter((control) => control.getClientRects().length > 0);
+          const first = controls[0],
+            last = controls.at(-1);
+          if (!first || !last) {
+            event.preventDefault();
+            return;
+          }
+          if (
+            event.shiftKey &&
+            (doc.activeElement === first || doc.activeElement === dialog)
+          ) {
+            event.preventDefault();
+            last.focus();
+          } else if (!event.shiftKey && doc.activeElement === last) {
+            event.preventDefault();
+            first.focus();
+          }
+        }
+      },
+      { signal: listeners.signal },
+    );
+    dialog.addEventListener(
       "pointerdown",
       (event) => {
         pressedOutside = event.target === dialog && outside(event);

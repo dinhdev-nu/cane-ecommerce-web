@@ -1,0 +1,71 @@
+import Link from "next/link";
+import Image from "next/image";
+import { storefrontAssets as a } from "@/config/storefront/assets";
+import { Artboard } from "../ui/artboard";
+import { Artwork } from "../ui/artwork";
+import { DesignText } from "../ui/design-text";
+import styles from "./site-footer.module.css";
+
+export function MobileFooter() {
+  return (
+    <div className={styles.mobile}>
+      <nav aria-label="Footer">
+        <Link href="/">HOME</Link>
+        <Link href="/products">PRODUCTS</Link>
+        <Link href="/#pure">OUR STORY</Link>
+        <Link href="/#contact">CONTACT</Link>
+      </nav>
+      <p className={styles.mobileTagline}>GOODNESS TRAVELS FURTHER</p>
+      <Artboard height={850}>
+        <DesignText
+          box={[106, 375, 1308, 269]}
+          font="modak"
+          size={537.6}
+          lineHeight={268.8}
+          color="#1b5b35"
+          align="center"
+          outline="#ffffff"
+          outlineWidth={38.4}
+        >
+          CANE
+        </DesignText>
+        <Artwork
+          asset={a.images["left-dense-cane-gen-from-reference"]}
+          box={[-38, 140, 275, 550]}
+        />
+        <Artwork
+          asset={a.images["left-dense-cane-gen-from-reference"]}
+          box={[1212, 205, 275, 550]}
+          matrix={[0.9397, -0.342, 0.342, 0.9397]}
+        />
+        <Artwork
+          asset={a.products["cane-juice-cup"].cutout}
+          box={[335, 100, 160, 240]}
+        />
+        <Artwork
+          asset={a.images["sugar-cubes-and-leaves"]}
+          box={[235, 590, 245, 163]}
+        />
+        <Artwork
+          asset={a.products["cane-syrup"].cutout}
+          box={[1095, 215, 142, 213]}
+          matrix={[0.9925, 0.1219, -0.1219, 0.9925]}
+        />
+      </Artboard>
+      <p>NATURAL GOODNESS · ALWAYS WITH YOU</p>
+      <div className={styles.mobileSocial}>
+        <span>FOLLOW US</span>
+        {(["instagram", "facebook", "youtube"] as const).map((name) => (
+          <Image
+            key={name}
+            src={a.icons[name].src}
+            alt={name}
+            width={32}
+            height={32}
+          />
+        ))}
+      </div>
+      <p className={styles.copyright}>© 2024 CANE. SWEETER TOMORROW.</p>
+    </div>
+  );
+}

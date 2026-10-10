@@ -1,0 +1,7 @@
+.text {
+  margin: 0;
+  white-space: pre;
+  paint-order: stroke fill;
+  overflow: visible;
+  font-synthesis: none;
+}
