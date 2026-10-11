@@ -369,30 +369,6 @@ export const storefrontAssets = {
       "height": 1402,
       "figmaNodeId": "470:877"
     },
-    "burger": {
-      "src": "/images/storefront/burger.png",
-      "width": 239,
-      "height": 239,
-      "figmaNodeId": "470:879"
-    },
-    "patty": {
-      "src": "/images/storefront/patty.png",
-      "width": 399,
-      "height": 228,
-      "figmaNodeId": "470:1457"
-    },
-    "tomato": {
-      "src": "/images/storefront/tomato.png",
-      "width": 276,
-      "height": 244,
-      "figmaNodeId": "470:1461"
-    },
-    "lettuce": {
-      "src": "/images/storefront/lettuce.png",
-      "width": 45,
-      "height": 34,
-      "figmaNodeId": "470:1463"
-    },
     "cane-juice-bottle-with-background": {
       "src": "/images/products/cane-juice-bottle-with-background.png",
       "width": 1024,

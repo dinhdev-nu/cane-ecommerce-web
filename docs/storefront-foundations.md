@@ -6,7 +6,7 @@ Nguồn chính thức là [file Figma CANE đã được duyệt](https://www.fi
 
 | Nội dung                                       | Vị trí                                             |
 | ---------------------------------------------- | -------------------------------------------------- |
-| 56 PNG gốc                                     | public/images/products/, public/images/storefront/ |
+| 52 PNG gốc                                     | public/images/products/, public/images/storefront/ |
 | 88 SVG hoàn chỉnh                              | public/svg/products/, decorations/, icons/         |
 | 7 font và giấy phép                            | public/fonts/storefront/                           |
 | Next font                                      | src/config/storefront/fonts.ts                     |
@@ -57,10 +57,10 @@ Mỗi token có nodes làm minh chứng; bộ số đo đã thu gọn còn 729 n
 
 ## Bộ tài nguyên sau khi dọn
 
-- 56 PNG giữ nguyên byte gốc; không còn bản trùng pixel.
+- 52 PNG giữ nguyên byte gốc; không còn bản trùng pixel. Đã xóa 4 PNG badge của Products theo yêu cầu ngày 11/10/2026: mặt cười, thịt, cà chua và xà lách.
 - 88 SVG dùng chung cho 307 placement; đã kiểm tra render để gộp các bản khác scale/vị trí.
 - 7 font, 6 họ font; hai weight Barlow Condensed có nội dung khác nhau.
 - 10 Gaze, 3 curtain, 3 cover, 2 progress vector và 9 chữ Hero.
-- Kiểm tra ngày 10/10/2026: đủ 144 alias, không có file mồ côi hoặc trùng hash; SHA-256, kích thước, render SVG và nguồn font hợp lệ. pnpm lint và pnpm build đều thành công, gồm kiểm tra TypeScript.
+- Bộ tài nguyên hiện tại có 140 PNG/SVG trong manifest, không có file mồ côi hoặc trùng hash; SHA-256 được kiểm tra bằng `check-storefront-assets.mjs`. Bản kiểm tra ban đầu ngày 10/10/2026 có 144 PNG/SVG trước khi xóa 4 badge.
 
 Tổng PNG/SVG khoảng 110,1 MB, chủ yếu là ảnh PNG gốc và SVG cây dừa nhiều đường vector. Đây là bộ nguồn có trên canvas; tối ưu dung lượng phục vụ web là bước riêng khi triển khai màn hình. Không import manifest/số đo vào client bundle.

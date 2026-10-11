@@ -53,6 +53,7 @@ Hover đổi sang symbol riêng: ảnh 404.74 × 385.33, xuất hiện khối Pr
 
 ## Asset và baseline
 
+- Cập nhật 11/10/2026 theo yêu cầu người dùng: bỏ mặt cười và toàn bộ cụm badge nguyên liệu ở Products hero trên desktop/mobile; đã xóa 4 PNG tương ứng, alias, manifest entry, dữ liệu và CSS badge. Ảnh Figma/baseline cũ vẫn là nguồn lịch sử trước thay đổi này.
 - Các ảnh, SVG và font runtime tiếp tục dùng alias/bộ nguồn hiện có trong `public/`; không thêm screenshot vào runtime.
 - Ảnh Products 1× mới xuất: 1521 × 4852. Ảnh Landing 1× mới xuất: 1521 × 10094. Lưu tại thư mục QA tạm ngoài repo: `%TEMP%/cane-storefront-qa/figma-products.png` và `figma-landing.png`.
 - Ảnh crop QA được tạo từ hai baseline trên, phục vụ quan sát theo section; không phải asset triển khai.
