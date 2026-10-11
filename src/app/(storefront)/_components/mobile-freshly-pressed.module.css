@@ -1,0 +1,82 @@
+.fresh {
+  isolation: isolate;
+  background: #005634;
+  --story-padding-top: var(--cane-fresh-padding-top);
+  --story-padding-bottom: var(--cane-fresh-padding-bottom);
+}
+.fresh > p {
+  position: relative;
+  z-index: 3;
+  font-size: clamp(1rem, 3.4vw, 2rem);
+}
+.freshBackground {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  z-index: -1;
+  pointer-events: none;
+}
+.heading {
+  position: relative;
+  z-index: 1;
+  width: var(--cane-fresh-heading-width);
+  margin: var(--cane-fresh-heading-gap) auto 0;
+}
+.curvedHeading {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.stage {
+  position: relative;
+  z-index: 2;
+  margin-top: calc(-1 * var(--cane-fresh-stage-overlap));
+}
+.mascot {
+  position: relative;
+  width: var(--cane-fresh-mascot-width);
+  margin: 0 auto;
+}
+/* Keep the mascot, hands and eyes in the same original coordinate system. */
+.mascot > section {
+  width: 158.42%;
+  margin-left: -29.21%;
+}
+.benefits {
+  position: var(--cane-fresh-benefits-position);
+  top: var(--cane-fresh-benefits-top);
+  display: grid;
+  grid-template-columns: var(--cane-fresh-benefits-columns);
+  justify-content: space-between;
+  width: 100%;
+  margin: var(--cane-fresh-benefits-margin) auto 0;
+  gap: 4vw;
+}
+.benefits p {
+  font: 400 var(--cane-fresh-benefits-font)/1.05 var(--font-caveat-brush);
+  white-space: nowrap;
+  margin: 0;
+}
+.benefits img {
+  width: 65%;
+  height: auto;
+  margin: 2vw auto 0;
+}
+.sideCane {
+  position: absolute;
+  z-index: 0;
+  width: var(--cane-fresh-cane-width);
+  height: auto;
+  top: 0;
+  left: var(--cane-fresh-cane-inset);
+  transform: rotate(8deg);
+  pointer-events: none;
+}
+.sideCaneRight {
+  left: auto;
+  right: var(--cane-fresh-cane-inset);
+  transform: rotate(-8deg);
+}

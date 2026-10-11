@@ -1,4 +1,4 @@
-import styles from "./mobile-sections.module.css";
+import styles from "./mobile-freshly-pressed.module.css";
 // Original Figma glyph placement, shared by wide and compact headings.
 export const freshTitleRows = [
   [
@@ -28,7 +28,7 @@ export const freshTitleRows = [
 ] as const;
 export function FreshlyPressedHeading() {
   return (
-    <h2 aria-label="Sweet that feels good">
+    <h2 className={styles.heading} aria-label="Sweet that feels good">
       <svg
         className={styles.curvedHeading}
         viewBox="-10 -10 690 420"

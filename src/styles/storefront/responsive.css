@@ -34,6 +34,19 @@
   );
   --cane-classic-image-height: 30vw;
   --cane-classic-name-size: max(1rem, 4vw);
+  --cane-fresh-padding-top: 8vw;
+  --cane-fresh-padding-bottom: 4vw;
+  --cane-fresh-heading-width: 90%;
+  --cane-fresh-heading-gap: 6vw;
+  --cane-fresh-stage-overlap: 10vw;
+  --cane-fresh-mascot-width: 100%;
+  --cane-fresh-benefits-position: relative;
+  --cane-fresh-benefits-top: auto;
+  --cane-fresh-benefits-columns: repeat(2, minmax(0, 1fr));
+  --cane-fresh-benefits-margin: 1vw;
+  --cane-fresh-benefits-font: clamp(1.125rem, 5vw, 2rem);
+  --cane-fresh-cane-width: 32vw;
+  --cane-fresh-cane-inset: -14vw;
   --cane-carousel-edge-width: clamp(1rem, 8vw, 4rem);
   --cane-carousel-edge-blur: clamp(2px, 0.6vw, 6px);
   --cane-footer-link-size: clamp(1.125rem, 5vw, 3.2rem);
@@ -85,6 +98,19 @@
 }
 @media (min-width: 48rem) {
   :root {
+    --cane-fresh-padding-top: 6vw;
+    --cane-fresh-padding-bottom: 3vw;
+    --cane-fresh-heading-width: 64%;
+    --cane-fresh-heading-gap: 3vw;
+    --cane-fresh-stage-overlap: 6vw;
+    --cane-fresh-mascot-width: 72%;
+    --cane-fresh-benefits-position: absolute;
+    --cane-fresh-benefits-top: 66%;
+    --cane-fresh-benefits-columns: 21% 21%;
+    --cane-fresh-benefits-margin: 0px;
+    --cane-fresh-benefits-font: clamp(1.125rem, 2.6vw, 1.75rem);
+    --cane-fresh-cane-width: 34vw;
+    --cane-fresh-cane-inset: -16vw;
     --cane-catalog-columns: 2;
     --cane-catalog-width: calc(100% - 2 * var(--cane-gutter));
   }
