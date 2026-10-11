@@ -1,9 +1,10 @@
 import { storefrontAssets as a } from "@/config/storefront/assets";
 import { ResponsiveArtwork } from "@/components/storefront/ui/responsive-artwork";
 import styles from "./mobile-products-hero.module.css";
+import { productsHeroContent } from "./products-hero-content";
 export function MobileProductsHero() {
   return (
-    <section className={styles.hero} aria-label="Sweet Cane products">
+    <section className={styles.hero} aria-label={productsHeroContent.label}>
       <ResponsiveArtwork
         asset={a.images["menu-hero"]}
         className={styles.background}
@@ -11,7 +12,13 @@ export function MobileProductsHero() {
         sizes="(min-width: 1025px) 1px, 100vw"
       />
       <div className={styles.content}>
-        <h1>SWEET CANE</h1>
+        <ResponsiveArtwork
+          asset={a.images["products-hero-smile"]}
+          className={styles.smile}
+          sizes="(min-width: 1025px) 1px, 25vw"
+          eager
+        />
+        <h1>{productsHeroContent.headline}</h1>
       </div>
       <ResponsiveArtwork
         asset={a.decorations["products-top-wave"]}

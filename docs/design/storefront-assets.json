@@ -8528,6 +8528,110 @@
         "eb6d4046306e1c2d67e71722b922e68063447b64"
       ],
       "pixelSha256": "2d623ed5184032489674f423f0109ed1c3fd2f271deccaa867272106f3b751d3"
+    },
+    {
+      "hash": "c6fd084bf25aa2aeaaf862209be912fa8288943a",
+      "name": "products-hero-smile",
+      "nodes": [
+        {
+          "id": "470:879",
+          "name": "burger",
+          "paintIndex": 0,
+          "visible": true,
+          "opacity": 1,
+          "scaleMode": "STRETCH",
+          "transform": {
+            "m00": 1,
+            "m01": 0,
+            "m02": 0,
+            "m10": 0,
+            "m11": 1,
+            "m12": 0
+          },
+          "originalWidth": 239,
+          "originalHeight": 239,
+          "layerSize": {
+            "x": 199.67999267578125,
+            "y": 199.67999267578125
+          }
+        },
+        {
+          "id": "500:3458",
+          "name": "burger",
+          "paintIndex": 0,
+          "visible": true,
+          "opacity": 1,
+          "scaleMode": "STRETCH",
+          "transform": {
+            "m00": 1,
+            "m01": 0,
+            "m02": 0,
+            "m10": 0,
+            "m11": 1,
+            "m12": 0
+          },
+          "originalWidth": 239,
+          "originalHeight": 239,
+          "layerSize": {
+            "x": 199.67999267578125,
+            "y": 199.67999267578125
+          }
+        },
+        {
+          "id": "500:4295",
+          "name": "burger",
+          "paintIndex": 0,
+          "visible": true,
+          "opacity": 1,
+          "scaleMode": "STRETCH",
+          "transform": {
+            "m00": 1,
+            "m01": 0,
+            "m02": 0,
+            "m10": 0,
+            "m11": 1,
+            "m12": 0
+          },
+          "originalWidth": 239,
+          "originalHeight": 239,
+          "layerSize": {
+            "x": 199.67999267578125,
+            "y": 199.67999267578125
+          }
+        },
+        {
+          "id": "500:5221",
+          "name": "burger",
+          "paintIndex": 0,
+          "visible": true,
+          "opacity": 1,
+          "scaleMode": "STRETCH",
+          "transform": {
+            "m00": 1,
+            "m01": 0,
+            "m02": 0,
+            "m10": 0,
+            "m11": 1,
+            "m12": 0
+          },
+          "originalWidth": 239,
+          "originalHeight": 239,
+          "layerSize": {
+            "x": 199.67999267578125,
+            "y": 199.67999267578125
+          }
+        }
+      ],
+      "path": "/images/storefront/products-hero-smile.png",
+      "bytes": 26807,
+      "sha256": "0b876112c8289ea48b75a4ffceb4fead7c90c14b0fd0d443e38ff40de06a5f9f",
+      "width": 239,
+      "height": 239,
+      "hasAlpha": true,
+      "figmaImageHashes": [
+        "c6fd084bf25aa2aeaaf862209be912fa8288943a"
+      ],
+      "pixelSha256": "b6abd79a4da2393f26761a2a89fc03210eb974ab7899df3234cfe1ae9b14cecc"
     }
   ],
   "svgs": [

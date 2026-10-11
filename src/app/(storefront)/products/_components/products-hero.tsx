@@ -1,4 +1,5 @@
 import { MobileProductsHero } from "./mobile-products-hero";
+import { productsHeroContent } from "./products-hero-content";
 import { storefrontAssets as a } from "@/config/storefront/assets";
 import { Artboard } from "@/components/storefront/ui/artboard";
 import { Artwork } from "@/components/storefront/ui/artwork";
@@ -11,7 +12,7 @@ export function ProductsHero() {
     <div id="productsHero">
       <Artboard
         height={665.92}
-        label="Sweet Cane products"
+        label={productsHeroContent.label}
         className={styles.productsHero}
         background="#bad1bf"
       >
@@ -21,18 +22,23 @@ export function ProductsHero() {
           sizes="(min-width: 768px) 100vw, 1px"
           eager
         />
+        <Artwork
+          asset={a.images["products-hero-smile"]}
+          box={[185, 99.84, 199.68, 199.68]}
+          eager
+        />
         <DesignText
-          box={[386.9, 293.29, 747, 196]}
+          box={[270.4, 160, 980, 323]}
           font="mouse"
-          size={230.4}
-          lineHeight={195.84}
+          size={190}
+          lineHeight={161.5}
           color="#e5ac51"
           align="center"
           outline="#ffffff"
-          outlineWidth={15.36}
+          outlineWidth={8}
           as="h1"
         >
-          {"SWEET CANE"}
+          {productsHeroContent.headline}
         </DesignText>
         <Artwork
           asset={a["decorations"]["products-top-wave"]}

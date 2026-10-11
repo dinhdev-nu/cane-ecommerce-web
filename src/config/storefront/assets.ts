@@ -165,6 +165,12 @@ export const storefrontAssets = {
     }
   },
   "images": {
+    "products-hero-smile": {
+      "src": "/images/storefront/products-hero-smile.png",
+      "width": 239,
+      "height": 239,
+      "figmaNodeId": "470:879"
+    },
     "hero": {
       "src": "/images/storefront/hero-trio.png",
       "width": 1254,

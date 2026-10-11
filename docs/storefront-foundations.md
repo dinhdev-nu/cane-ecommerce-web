@@ -6,7 +6,7 @@ Nguồn chính thức là [file Figma CANE đã được duyệt](https://www.fi
 
 | Nội dung                                       | Vị trí                                             |
 | ---------------------------------------------- | -------------------------------------------------- |
-| 52 PNG gốc                                     | public/images/products/, public/images/storefront/ |
+| 53 PNG gốc                                     | public/images/products/, public/images/storefront/ |
 | 88 SVG hoàn chỉnh                              | public/svg/products/, decorations/, icons/         |
 | 7 font và giấy phép                            | public/fonts/storefront/                           |
 | Next font                                      | src/config/storefront/fonts.ts                     |
@@ -57,10 +57,12 @@ Mỗi token có nodes làm minh chứng; bộ số đo đã thu gọn còn 729 n
 
 ## Bộ tài nguyên sau khi dọn
 
-- 52 PNG giữ nguyên byte gốc; không còn bản trùng pixel. Đã xóa 4 PNG badge của Products theo yêu cầu ngày 11/10/2026: mặt cười, thịt, cà chua và xà lách.
+- 53 PNG giữ nguyên byte gốc; không còn bản trùng pixel. Đã xóa 3 PNG badge nguyên liệu của Products ngày 11/10/2026: thịt, cà chua và xà lách; mặt cười được lấy lại theo yêu cầu tiếp theo.
 - 88 SVG dùng chung cho 307 placement; đã kiểm tra render để gộp các bản khác scale/vị trí.
 - 7 font, 6 họ font; hai weight Barlow Condensed có nội dung khác nhau.
 - 10 Gaze, 3 curtain, 3 cover, 2 progress vector và 9 chữ Hero.
-- Bộ tài nguyên hiện tại có 140 PNG/SVG trong manifest, không có file mồ côi hoặc trùng hash; SHA-256 được kiểm tra bằng `check-storefront-assets.mjs`. Bản kiểm tra ban đầu ngày 10/10/2026 có 144 PNG/SVG trước khi xóa 4 badge.
+- Bộ tài nguyên hiện tại có 141 PNG/SVG trong manifest, không có file mồ côi hoặc trùng hash; SHA-256 được kiểm tra bằng `check-storefront-assets.mjs`. Bản kiểm tra ban đầu ngày 10/10/2026 có 144 PNG/SVG trước khi xóa 4 badge và khôi phục lại mặt cười.
 
 Tổng PNG/SVG khoảng 110,1 MB, chủ yếu là ảnh PNG gốc và SVG cây dừa nhiều đường vector. Đây là bộ nguồn có trên canvas; tối ưu dung lượng phục vụ web là bước riêng khi triển khai màn hình. Không import manifest/số đo vào client bundle.
+
+- 11/10/2026: lấy lại mặt cười Products từ Figma node `470:879`, byte/hash khớp ảnh gốc; tên rõ mục đích `products-hero-smile.png`. Ba badge nguyên liệu vẫn đã xóa.

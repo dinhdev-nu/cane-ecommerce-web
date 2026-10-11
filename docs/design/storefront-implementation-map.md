@@ -86,3 +86,5 @@ Landing riêng ở `src/app/(storefront)/_components/`; Products ở `products/_
 | `effect.card-blur`, `493:4351`    | 12 ở lớp ẩn                 | Info panel Hover `493:4389` vẫn là 12                      |
 
 Đã đổi runtime token của panel/card đúng nguồn ở bảng trên: cream 96%, green 20%, radius card 30.72, blur radius 12 của Figma ánh xạ sang CSS sigma 6 theo ảnh prototype. Spacing/radius control còn lại dùng đúng slot hiện tại; không áp đồng loạt token layer ẩn. Nút Add Hover gold, xoay icon 45°/280 ms; feedback giữ 700 → absorb 420 → close 440 ms.
+
+- 11/10/2026: theo yêu cầu tiếp theo, khôi phục riêng mặt cười Products từ node `470:879` và đổi headline thành `FRESH SIPS. / SWEET BITES.` trên desktop/mobile; giữ font Mouse Memoirs và màu CANE.
