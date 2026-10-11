@@ -3,7 +3,8 @@
   inset: 0 var(--scrollbar-gap, 0px) auto 0;
   z-index: 50;
   height: var(--cane-size-header);
-  padding: 14.35px 2.525%;
+  padding: max(var(--cane-header-y), env(safe-area-inset-top))
+    var(--cane-header-x);
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
@@ -19,8 +20,9 @@
   pointer-events: auto;
 }
 .logo {
-  font: 400 61.4px/61.44px var(--font-modak);
-  -webkit-text-stroke: 10px white;
+  min-height: 44px;
+  font: 400 var(--cane-logo-size)/var(--cane-logo-line) var(--font-modak);
+  -webkit-text-stroke: var(--cane-logo-stroke) white;
   paint-order: stroke fill;
   text-decoration: none;
   transition: transform 300ms cubic-bezier(0.4, 0, 0.2, 1);
@@ -31,15 +33,15 @@
 }
 .actions {
   display: flex;
-  gap: 15.35px;
-  padding-top: 8.47px;
+  gap: var(--cane-nav-gap);
+  padding-top: var(--cane-nav-top);
   align-items: center;
 }
 .route,
 .menu {
-  font-size: 20px;
-  line-height: 29.95px;
-  letter-spacing: 0.499px;
+  font-size: var(--cane-nav-font);
+  line-height: var(--cane-nav-line);
+  letter-spacing: var(--cane-nav-tracking);
   border-radius: 9999px;
   display: flex;
   align-items: center;
@@ -49,8 +51,8 @@
 .route {
   background: var(--cane-color-green);
   color: var(--cane-color-cream);
-  width: 109.152px;
-  height: 45.36px;
+  width: var(--cane-route-width);
+  height: var(--cane-route-height);
   transition:
     background-color 300ms cubic-bezier(0.4, 0, 0.2, 1),
     transform 300ms cubic-bezier(0.4, 0, 0.2, 1);
@@ -59,9 +61,9 @@
   color: var(--cane-color-ink);
   background: transparent;
   border: 1px solid var(--cane-color-border-control);
-  gap: 9.22px;
-  width: 107.758px;
-  height: 48.5px;
+  gap: var(--cane-nav-icon-gap);
+  width: var(--cane-menu-width);
+  height: var(--cane-menu-height);
   transition:
     background-color 400ms cubic-bezier(0.4, 0, 0.2, 1),
     border-color 400ms cubic-bezier(0.4, 0, 0.2, 1),
@@ -69,15 +71,15 @@
 }
 .menuIcon {
   position: relative;
-  flex: 0 0 18.43px;
-  width: 18.43px;
-  height: 18.43px;
+  flex: 0 0 var(--cane-menu-icon-size);
+  width: var(--cane-menu-icon-size);
+  height: var(--cane-menu-icon-size);
 }
 .menuIcon span {
   position: absolute;
   left: 0;
-  width: 18.43px;
-  height: 2.3px;
+  width: 100%;
+  height: 12.48%;
   border-radius: 1px;
   background: currentColor;
   transition:
@@ -85,24 +87,24 @@
     opacity 200ms;
 }
 .menuIcon span:nth-child(1) {
-  top: 3.07px;
+  top: 16.66%;
 }
 .menuIcon span:nth-child(2) {
-  top: 8.07px;
-  width: 12.89px;
+  top: 43.79%;
+  width: 69.94%;
 }
 .menuIcon span:nth-child(3) {
-  top: 13.07px;
+  top: 70.92%;
 }
 .menuIcon[data-open="true"] span:nth-child(1) {
-  transform: translateY(5px) rotate(45deg);
+  transform: translateY(var(--cane-menu-line-gap)) rotate(45deg);
 }
 .menuIcon[data-open="true"] span:nth-child(2) {
   transform: scaleX(0);
   opacity: 0;
 }
 .menuIcon[data-open="true"] span:nth-child(3) {
-  transform: translateY(-5px) rotate(-45deg);
+  transform: translateY(calc(-1 * var(--cane-menu-line-gap))) rotate(-45deg);
 }
 .route:is(:hover, :focus-visible) {
   background: var(--cane-color-hero-green);
@@ -118,49 +120,5 @@
   .route:is(:hover, :focus-visible),
   .menu:is(:hover, :focus-visible) {
     transform: none;
-  }
-}
-@media (max-width: 767px) {
-  .header {
-    padding: 12px 20px;
-    height: 78px;
-  }
-  .logo {
-    font-size: 42px;
-    line-height: 48px;
-    -webkit-text-stroke-width: 7px;
-  }
-  .actions {
-    gap: 8px;
-    padding-top: 3px;
-  }
-  .route,
-  .menu {
-    font-size: 17px;
-    line-height: 24px;
-    padding: 7px 13px;
-    min-height: 44px;
-    width: 94px;
-    height: 44px;
-    justify-content: center;
-  }
-  .menu {
-    gap: 7px;
-  }
-}
-@media (max-width: 360px) {
-  .header {
-    padding-inline: 16px;
-  }
-  .logo {
-    font-size: 36px;
-  }
-  .route {
-    width: 78px;
-    padding-inline: 8px;
-  }
-  .menu {
-    width: 86px;
-    padding-inline: 8px;
   }
 }

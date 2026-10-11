@@ -1,10 +1,12 @@
 .floating {
   position: fixed;
-  right: calc(24.576px + var(--scrollbar-gap, 0px));
-  bottom: 24.96px;
+  right: calc(
+    var(--cane-fab-gap) + env(safe-area-inset-right) + var(--scrollbar-gap, 0px)
+  );
+  bottom: calc(var(--cane-fab-gap) + env(safe-area-inset-bottom));
   z-index: 52;
-  width: 62.98px;
-  height: 62.98px;
+  width: var(--cane-fab-size);
+  height: var(--cane-fab-size);
   border: 1px solid var(--cane-color-border-on-green);
   border-radius: 50%;
   background: var(--cane-color-green);
@@ -32,20 +34,39 @@
   line-height: 23.04px;
 }
 .panel {
+  --cart-top-clearance: var(--cane-cart-top-clearance);
   position: fixed;
-  inset: auto calc(24.576px + var(--scrollbar-gap, 0px)) 103px auto;
+  inset: auto
+    calc(
+      var(--cane-fab-gap) + env(safe-area-inset-right) +
+        var(--scrollbar-gap, 0px)
+    )
+    calc(
+      var(--cane-fab-gap) + var(--cane-fab-size) + 1rem +
+        env(safe-area-inset-bottom)
+    )
+    auto;
   margin: 0;
-  width: 307.39px;
+  width: var(--cane-cart-width);
   max-width: calc(100vw - 32px);
-  height: 425.11px;
-  max-height: calc(100dvh - 195px);
-  padding: 21.5px 21.5px 18.61px;
+  height: auto;
+  max-height: min(
+    425.11px,
+    calc(
+      100dvh - var(--cane-fab-gap) - var(--cane-fab-size) - 1rem -
+        env(safe-area-inset-bottom) - var(--cart-top-clearance)
+    )
+  );
+  padding: var(--cane-cart-padding);
   border: 1px solid var(--cane-color-border-on-green);
   border-radius: 21.5px;
   color: var(--cane-color-cream);
   background: var(--cane-color-green);
   box-shadow: 0 15.36px 46.08px rgb(27 27 27 / 25%);
   overflow: hidden;
+}
+:global(body:has(header[data-hidden="true"])) .panel {
+  --cart-top-clearance: 1rem;
 }
 .panel[open] {
   display: flex;
@@ -55,7 +76,7 @@
 .ready,
 .scrollArea,
 .checkout {
-  width: 261.6px;
+  width: 100%;
   max-width: 100%;
 }
 .panel :focus-visible {
@@ -87,13 +108,13 @@
   margin: 5.53px 0 15.96px;
 }
 .scrollArea {
-  flex: 1;
+  flex: 0 1 auto;
   min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
 }
 .lines {
-  padding: 0 18.26px 0 0;
+  padding: 0;
   margin: 0;
   list-style: none;
   display: grid;
@@ -137,8 +158,8 @@
   border-radius: 50%;
   background: var(--cane-color-ink);
   color: var(--cane-color-cream);
-  width: 30.71px;
-  height: 30.71px;
+  width: var(--cane-cart-control);
+  height: var(--cane-cart-control);
   transition:
     background-color 100ms,
     transform 100ms;
@@ -167,7 +188,7 @@
 .checkout {
   flex-shrink: 0;
   min-height: 44.54px;
-  margin-top: 15.35px;
+  margin-top: var(--cane-cart-action-gap);
   border: 0;
   border-radius: 30px;
   background: var(--cane-color-cream);
@@ -185,8 +206,14 @@
 .feedback {
   position: fixed;
   z-index: 31;
-  right: calc(116.576px + var(--scrollbar-gap, 0px));
-  bottom: 33.96px;
+  right: calc(
+    var(--cane-fab-gap) + var(--cane-fab-size) + 1.75rem +
+      env(safe-area-inset-right) + var(--scrollbar-gap, 0px)
+  );
+  bottom: calc(
+    var(--cane-fab-gap) + (var(--cane-fab-size) - 47px) / 2 +
+      env(safe-area-inset-bottom)
+  );
   pointer-events: none;
 }
 .toast {
@@ -199,8 +226,8 @@
   border-radius: 30px;
   font-size: 16.9px;
   line-height: 19px;
-  --absorb-x: 127px;
-  --absorb-y: 1.5px;
+  --absorb-x: calc(94px + var(--cane-fab-size) / 2);
+  --absorb-y: 0px;
   animation: feedback 1.62s cubic-bezier(0.65, 0, 0.35, 1) forwards;
 }
 @keyframes feedback {
@@ -220,59 +247,6 @@
       scale(0.007576, 0.021277);
   }
 }
-@media (max-width: 767px) {
-  .floating {
-    right: 16px;
-    bottom: 16px;
-    width: 56px;
-    height: 56px;
-  }
-  .panel {
-    right: 16px;
-    bottom: 88px;
-    max-height: calc(100dvh - 180px);
-    padding: 18px;
-  }
-  .controls button {
-    width: 44px;
-    height: 44px;
-  }
-  .lines {
-    padding-right: 0;
-  }
-  .line {
-    grid-template-columns: minmax(0, 1fr) auto;
-    padding-inline: 9px;
-    gap: 5px;
-  }
-  .controls {
-    gap: 5px;
-  }
-  .controls button {
-    width: 44px;
-    height: 44px;
-  }
-  .heading h2 {
-    letter-spacing: 1.8px;
-  }
-  .heading > span {
-    letter-spacing: 1px;
-  }
-  .line p {
-    overflow-wrap: anywhere;
-  }
-  .scrollArea {
-    scroll-padding: 6px;
-  }
-  .feedback {
-    right: 100px;
-    bottom: 20.5px;
-  }
-  .toast {
-    --absorb-x: 122px;
-    --absorb-y: 0px;
-  }
-}
 @media (prefers-reduced-motion: reduce) {
   .toast {
     animation: none !important;
@@ -280,4 +254,13 @@
   .controls button:active {
     transform: none;
   }
+}
+.line > div {
+  min-width: 0;
+}
+.line p {
+  overflow-wrap: anywhere;
+}
+.scrollArea {
+  scroll-padding: 0.375rem;
 }

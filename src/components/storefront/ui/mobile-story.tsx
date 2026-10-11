@@ -7,6 +7,7 @@ export function MobileStory({
   tone = "cream",
   as: Tag = "h2",
   id,
+  className = "",
 }: {
   title?: string;
   kicker?: string;
@@ -14,9 +15,10 @@ export function MobileStory({
   tone?: "cream" | "green" | "lime";
   as?: "h1" | "h2";
   id?: string;
+  className?: string;
 }) {
   return (
-    <section id={id} className={`${styles.story} ${styles[tone]}`}>
+    <section id={id} className={`${styles.story} ${styles[tone]} ${className}`}>
       {kicker ? <p className={styles.kicker}>{kicker}</p> : null}
       {title ? <Tag className={styles.title}>{title}</Tag> : null}
       {children}

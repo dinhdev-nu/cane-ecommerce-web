@@ -13,6 +13,24 @@ function isHiddenHeaderControl(element: HTMLElement) {
   return element.closest('header[data-hidden="true"]') !== null;
 }
 
+function revealDialogControl(target: HTMLElement, dialog: HTMLDialogElement) {
+  // Reveal inside each scroll container, without moving the page under the overlay.
+  for (
+    let parent = target.parentElement;
+    parent && dialog.contains(parent);
+    parent = parent.parentElement
+  ) {
+    if (!/(auto|scroll)/.test(getComputedStyle(parent).overflowY)) continue;
+    const bounds = parent.getBoundingClientRect();
+    const control = target.getBoundingClientRect();
+    const top = bounds.top + parent.clientTop;
+    const bottom = top + parent.clientHeight;
+    if (control.top < top) parent.scrollTop -= top - control.top;
+    else if (control.bottom > bottom)
+      parent.scrollTop += control.bottom - bottom;
+  }
+}
+
 /** Keyboard scope is independent of the panel's GSAP presentation. */
 export function useStorefrontDialog(
   ref: RefObject<HTMLDialogElement | null>,
@@ -54,7 +72,10 @@ export function useStorefrontDialog(
               : index - 1
             : (index + 1) % targets.length;
           event.preventDefault();
-          targets[next]?.focus({ preventScroll: true });
+          const target = targets[next];
+          target?.focus({ preventScroll: true });
+          if (target && dialog.contains(target))
+            revealDialogControl(target, dialog);
         }
       },
       { signal: listeners.signal },

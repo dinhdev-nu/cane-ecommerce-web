@@ -25,8 +25,7 @@ export function MobileFooter() {
           <RollingLabel>CONTACT</RollingLabel>
         </Link>
       </nav>
-      <p className={styles.mobileTagline}>GOODNESS TRAVELS FURTHER</p>
-      <Artboard height={850}>
+      <Artboard height={850} className={styles.mobileArt}>
         <DesignText
           box={[106, 375, 1308, 269]}
           font="modak"
@@ -61,8 +60,20 @@ export function MobileFooter() {
           box={[1095, 215, 142, 213]}
           matrix={[0.9925, 0.1219, -0.1219, 0.9925]}
         />
+        <Artwork
+          asset={a.images["peeled-cane-segments-gen-from-reference"]}
+          box={[325, 700, 200, 125]}
+        />
+        <Artwork
+          asset={a.images["sugar-cubes-and-leaves"]}
+          box={[1120, 580, 300, 200]}
+        />
+        <Artwork
+          asset={a.products["cane-syrup"].cutout}
+          box={[175, 560, 142, 213]}
+          matrix={[0.9877, -0.1564, 0.1564, 0.9877]}
+        />
       </Artboard>
-      <p>NATURAL GOODNESS · ALWAYS WITH YOU</p>
       <div className={styles.mobileSocial}>
         <span>FOLLOW US</span>
         {(["instagram", "facebook", "youtube"] as const).map((name) => (

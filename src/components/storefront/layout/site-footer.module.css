@@ -32,61 +32,73 @@
   width: 3.1562cqw;
   height: 3.1562cqw;
 }
-.mobile {
-  display: none;
+.art {
+  display: var(--cane-layout-artboard);
 }
-@media (max-width: 767px) {
-  .art {
-    display: none;
-  }
-  .mobile {
-    display: block;
-    overflow: clip;
-    padding: 30px 20px 24px;
-    text-align: center;
-    color: var(--cane-color-forest);
-  }
-  .mobile nav {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 12px 24px;
-    padding-bottom: 24px;
-    border-bottom: 1px solid #45b894;
-    font-size: 24px;
-  }
-  .mobile nav a {
-    text-decoration: none;
-    min-height: 44px;
-    display: flex;
-    align-items: center;
-    transition: color 150ms;
-  }
-  .mobile nav a:is(:hover, :focus-visible) {
-    color: var(--cane-color-hero-green);
-  }
-  .mobile p {
-    margin: 0 0 24px;
-    font-size: 23px;
-  }
-  .mobile .mobileTagline {
-    margin: 24px 0 0;
-    font-size: 28px;
-  }
-  .mobileSocial {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 18px;
-    margin: 24px 0;
-    font-size: 22px;
-  }
-  .mobileSocial img {
-    width: 32px;
-    height: 32px;
-  }
-  .mobile .copyright {
-    margin: 32px 0 0;
-    font-size: 19px;
-  }
+.nav a,
+.social a {
+  min-width: 44px;
+  min-height: 44px;
+  display: grid;
+  place-items: center;
+}
+.mobile {
+  display: var(--cane-layout-flow);
+  overflow: clip;
+  padding: var(--cane-section-space) var(--cane-gutter) 6vw;
+  text-align: center;
+  color: var(--cane-color-forest);
+}
+.mobile nav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 2vw var(--cane-footer-link-gap);
+  font: 400 var(--cane-footer-link-size)/1.5 var(--font-mouse-memoirs);
+  max-width: var(--cane-content-width);
+  margin: auto;
+}
+.mobile nav a {
+  text-decoration: none;
+  min-height: 44px;
+  min-width: 44px;
+  display: grid;
+  place-items: center;
+  white-space: nowrap;
+  transition: color 150ms;
+}
+.mobile nav a:is(:hover, :focus-visible) {
+  color: var(--cane-color-hero-green);
+}
+.mobile p {
+  margin: 0 0 4vw;
+  font-size: var(--cane-body-size);
+}
+.mobileArt {
+  max-width: 100%;
+  margin: 0 auto;
+  border-bottom: 1px solid #45b894;
+}
+.mobileSocial {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 3vw;
+  margin: 6vw 0;
+  font-size: var(--cane-body-size);
+}
+.mobileSocial a {
+  width: max(44px, 8vw);
+  height: max(44px, 8vw);
+  display: grid;
+  place-items: center;
+}
+.mobileSocial img {
+  width: max(32px, 6vw);
+  height: max(32px, 6vw);
+}
+.mobile .copyright {
+  margin: 4vw 0 0;
+  font-size: var(--cane-body-size);
 }

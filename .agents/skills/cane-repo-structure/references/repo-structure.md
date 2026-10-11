@@ -338,6 +338,7 @@ cane/
 │       ├── storefront/
 │       │   ├── globals.css                 # Reset + token + base, chỉ import ở (storefront)/layout
 │       │   ├── tokens.css
+│       │   ├── responsive.css             # Breakpoint + biến co giãn chung; CSS Module tiêu thụ biến
 │       │   └── storefront.module.css
 │       └── admin/
 │           ├── globals.css                 # Reset/base admin (+ CSS thư viện nếu có), chỉ import ở admin/layout
@@ -375,3 +376,12 @@ cane/
 ├── README.md
 └── [lockfile của package manager đã chọn]
 ```
+
+### Responsive storefront hiện tại
+
+- `src/styles/storefront/responsive.css` là nguồn breakpoint bố cục chung: mobile mặc định, catalog hai cột từ 768px, artboard desktop và catalog ba cột từ 1025px. Gom spacing, cỡ chữ và kích thước shell/panel tại đây; tránh thêm breakpoint riêng trong từng section.
+- Các component `mobile-*` và `MobileStory` là trình bày compact cho cả phone/tablet, dùng lại asset/data của desktop. Chỉ đổi presentation đang hiển thị, không bỏ nội dung hoặc ảnh đã duyệt; giữ edge fade của Classics.
+- Với Landing compact, co giãn tỷ lệ theo viewport như CRAV đến 1024px, kể cả màn hình ngang; kiểm tra thêm 800×360, 844×390, 1024×1366 và 1366×1024. Từ 1025px dùng lại artboard rộng, không suy ra layout chỉ từ tên thiết bị.
+- `MobileStory` nhận spacing riêng qua biến CSS `--story-padding-top`, `--story-padding-bottom`, `--story-gutter` và cỡ tiêu đề `--story-heading-size`. Section thiết lập biến trong CSS Module của mình; không ghi đè trực tiếp padding cùng độ ưu tiên rồi phụ thuộc thứ tự CSS production. Kích thước CTA/header/menu dùng biến chung trong `responsive.css`.
+- `ResponsiveArtwork` dành cho ảnh/SVG trong flow với tỷ lệ gốc; `Artwork`/`Artboard` dành cho nhóm tọa độ Figma. CSS Module của section quản lý cách xếp lại nhóm ảnh.
+- Product card giữ Server Component; tương tác mở thông tin bằng chạm/bàn phím nằm trong `features/storefront/catalog/components/product-info.tsx`. State cart vẫn ở feature cart.

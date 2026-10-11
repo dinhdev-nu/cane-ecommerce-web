@@ -10,9 +10,9 @@
 .mobile {
   position: relative;
   display: inline-flex;
-  width: 180px;
-  height: 76px;
-  font-size: 26px;
+  width: var(--cane-shop-width);
+  height: var(--cane-shop-height);
+  font-size: var(--cane-shop-font);
 }
 .shape {
   position: absolute;

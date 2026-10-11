@@ -1,0 +1,144 @@
+/* One layout policy: compact <1025px; a second catalog column at 768px.
+   Components consume variables instead of maintaining separate breakpoints. */
+:root {
+  --cane-layout-artboard: none;
+  --cane-layout-flow: block;
+  --cane-gutter: max(0.75rem, 4vw);
+  --cane-section-space: 16vw;
+  --cane-content-width: 100%;
+  --cane-heading-size: clamp(4.5rem, 24vw, 15.36rem);
+  --cane-heading-line: 0.78;
+  --cane-kicker-size: clamp(1.25rem, 6.5vw, 4.16rem);
+  --cane-body-size: clamp(1rem, 5vw, 3.2rem);
+  --cane-outline: max(0.25rem, 1.2vw);
+  --cane-copy-width: 84vw;
+  --cane-copy-gap: 4vw;
+  --cane-title-gap: 6vw;
+  --cane-shop-width: clamp(8rem, 36vw, 23.04rem);
+  --cane-shop-height: clamp(3rem, 15.5vw, 9.92rem);
+  --cane-shop-font: clamp(1.125rem, 5vw, 3.2rem);
+  --cane-hero-height: 200vw;
+  --cane-hero-heading-top: 40vw;
+  --cane-hero-title-size: 26vw;
+  --cane-hero-brand-size: 20vw;
+  --cane-hero-brand-offset: 6vw;
+  --cane-classics-kicker-size: 8vw;
+  --cane-classics-heading-line: 0.75;
+  --cane-classics-copy-width: 80vw;
+  --cane-classics-intro-gap: 6vw;
+  --cane-classics-media-gap: 8vw;
+  --cane-classics-rail-space: 2vw;
+  --cane-classic-card-gap: 8vw;
+  --cane-classic-card-width: calc(
+    (100vw - 2 * var(--cane-gutter) - var(--cane-classic-card-gap)) / 2
+  );
+  --cane-classic-image-height: 30vw;
+  --cane-classic-name-size: max(1rem, 4vw);
+  --cane-carousel-edge-width: clamp(1rem, 8vw, 4rem);
+  --cane-carousel-edge-blur: clamp(2px, 0.6vw, 6px);
+  --cane-footer-link-size: clamp(1.125rem, 5vw, 3.2rem);
+  --cane-footer-link-gap: 5vw;
+  --cane-size-header: max(5rem, 20vw);
+  --cane-header-x: var(--cane-gutter);
+  --cane-header-y: 4vw;
+  --cane-logo-size: max(2.25rem, 10.6vw);
+  --cane-logo-line: 0.95;
+  --cane-logo-stroke: max(0.1875rem, 1vw);
+  --cane-nav-gap: 3vw;
+  --cane-nav-top: 0.1875rem;
+  --cane-nav-font: max(1rem, 5vw);
+  --cane-nav-line: 1;
+  --cane-nav-tracking: 0.1vw;
+  --cane-nav-icon-gap: 2.3vw;
+  --cane-route-width: max(4.875rem, 20vw);
+  --cane-menu-width: max(5.375rem, 21vw);
+  --cane-route-height: max(2.75rem, 10vw);
+  --cane-menu-height: max(2.75rem, 10vw);
+  --cane-menu-icon-size: max(1rem, 4vw);
+  --cane-menu-line-gap: calc(var(--cane-menu-icon-size) * 0.2713);
+  --cane-menu-panel-width: calc(100vw - 2 * var(--cane-gutter));
+  --cane-menu-panel-top: calc(var(--cane-size-header) + 0.125rem);
+  --cane-menu-panel-padding: 6.5vw;
+  --cane-menu-item-size: max(2rem, 8vw);
+  --cane-menu-item-gap: 2.4vw;
+  --cane-menu-caption-size: max(0.8125rem, 3.5vw);
+  --cane-menu-caption-gap: 6vw;
+  --cane-menu-caption-tracking: 0.71vw;
+  --cane-panel-radius: max(1rem, 4vw);
+  --cane-fab-size: 3.5rem;
+  --cane-fab-gap: 1rem;
+  --cane-cart-width: min(26rem, calc(100vw - 2 * var(--cane-fab-gap)));
+  --cane-cart-padding: clamp(0.75rem, 3svh, 1.125rem);
+  --cane-cart-action-gap: clamp(0.5rem, 3svh, 0.9594rem);
+  --cane-cart-top-clearance: calc(
+    max(var(--cane-header-y), env(safe-area-inset-top)) +
+      var(--cane-nav-top) + var(--cane-menu-height) + 1rem
+  );
+  --cane-cart-control: 2.75rem;
+  --cane-checkout-height: fit-content;
+  --cane-checkout-padding: 1.5rem;
+  --cane-checkout-tracking: 0.125rem;
+  --cane-catalog-columns: 1;
+  --cane-catalog-gap: clamp(1.5rem, 3vw, 2rem);
+  --cane-catalog-width: min(29rem, calc(100% - 2 * var(--cane-gutter)));
+  --cane-catalog-bottom: 0px;
+}
+@media (min-width: 48rem) {
+  :root {
+    --cane-catalog-columns: 2;
+    --cane-catalog-width: calc(100% - 2 * var(--cane-gutter));
+  }
+}
+@media (min-width: 64.0625rem) {
+  :root {
+    --cane-layout-artboard: block;
+    --cane-layout-flow: none;
+    --cane-size-header: 92.14px;
+    --cane-header-x: 2.525%;
+    --cane-header-y: 14.35px;
+    --cane-logo-size: 61.4px;
+    --cane-logo-line: 61.44px;
+    --cane-logo-stroke: 10px;
+    --cane-nav-gap: 15.35px;
+    --cane-nav-top: 8.47px;
+    --cane-nav-font: 20px;
+    --cane-nav-line: 29.95px;
+    --cane-nav-tracking: 0.499px;
+    --cane-nav-icon-gap: 9.22px;
+    --cane-route-width: 109.152px;
+    --cane-menu-width: 107.758px;
+    --cane-route-height: 45.36px;
+    --cane-menu-height: 48.5px;
+    --cane-menu-icon-size: 18.43px;
+    --cane-menu-line-gap: 5px;
+    --cane-menu-panel-width: 276.48px;
+    --cane-menu-panel-top: 86.65px;
+    --cane-menu-panel-padding: 30.72px;
+    --cane-menu-item-size: 36.9px;
+    --cane-menu-item-gap: 9.2px;
+    --cane-menu-caption-size: 13.8px;
+    --cane-menu-caption-gap: 23.04px;
+    --cane-menu-caption-tracking: 2.765px;
+    --cane-panel-radius: 18.43px;
+    --cane-fab-size: 62.98px;
+    --cane-fab-gap: 24.576px;
+    --cane-cart-width: 307.39px;
+    --cane-cart-padding: 21.5px;
+    --cane-cart-action-gap: 15.35px;
+    --cane-cart-top-clearance: 1rem;
+    --cane-cart-control: 30.71px;
+    --cane-checkout-height: 447.338px;
+    --cane-checkout-padding: 27.65px;
+    --cane-checkout-tracking: 4.301px;
+    --cane-catalog-columns: 3;
+    --cane-catalog-gap: 2.02cqw;
+    --cane-catalog-width: 94.95%;
+    --cane-catalog-bottom: -9.09cqw;
+  }
+}
+/* Input capability is independent of viewport width, including touch laptops. */
+@media (pointer: coarse) {
+  :root {
+    --cane-cart-control: 2.75rem;
+  }
+}

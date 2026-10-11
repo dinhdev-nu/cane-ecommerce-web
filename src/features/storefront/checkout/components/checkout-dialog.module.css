@@ -4,14 +4,14 @@
   margin: auto;
   width: 491.51px;
   max-width: calc(100vw - 32px);
-  height: 447.338px;
+  height: var(--cane-checkout-height);
   max-height: calc(100dvh - 32px);
   overflow-y: auto;
   overscroll-behavior: contain;
   border: 0;
   border-radius: 18.43px;
-  padding: 27.65px;
-  padding-bottom: 28.65px;
+  padding: var(--cane-checkout-padding);
+  padding-bottom: var(--cane-checkout-padding);
   background: var(--cane-color-cream);
   color: var(--cane-color-green);
   box-shadow: 0 15.36px 46.08px rgb(27 27 27 / 25%);
@@ -72,7 +72,7 @@
   border-radius: 999px;
   font-size: 10.8px;
   line-height: 15px;
-  letter-spacing: 4.301px;
+  letter-spacing: var(--cane-checkout-tracking);
 }
 .brand a {
   position: relative;
@@ -149,12 +149,17 @@
 .acknowledge:hover {
   background: var(--cane-color-hero-green);
 }
-@media (max-width: 767px) {
-  .panel {
-    height: auto;
-    padding: 24px;
-  }
-  .brand span {
-    letter-spacing: 2px;
-  }
+.panel > * {
+  flex-shrink: 0;
+}
+.kicker,
+.panel h2 {
+  padding-right: 3.5rem;
+}
+.panel h2 {
+  font-size: clamp(1.9rem, 8vw, 2.30625rem);
+  overflow-wrap: anywhere;
+}
+.brand span {
+  max-width: 100%;
 }

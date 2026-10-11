@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "./tokens.css";
+@import "./responsive.css";
 
 @theme inline {
   --color-background: var(--cane-color-cream);
