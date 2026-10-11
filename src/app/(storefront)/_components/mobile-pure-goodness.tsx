@@ -1,29 +1,35 @@
-import Image from "next/image";
 import { MobileStory } from "@/components/storefront/ui/mobile-story";
+import { ResponsiveArtwork } from "@/components/storefront/ui/responsive-artwork";
 import { storefrontAssets as a } from "@/config/storefront/assets";
 import styles from "./mobile-sections.module.css";
+const ingredients = [
+  { image: a.images["purple-cane"], alt: "Purple cane" },
+  { image: a.images["take-away-da-nang-product"], alt: "Cane juice" },
+  { image: a.images.kumquat, alt: "Fresh kumquat" },
+  { image: a.images["our-classics-product-02"], alt: "Whole cane sugar" },
+];
 export function MobilePureGoodness() {
   return (
-    <MobileStory
-      kicker="PURE GOODNESS"
-      title={"EVERY STEM\nFULL OF\nNATURAL\nGOODNESS"}
-      id="story-mobile"
-    >
-      <div className={styles.pureImages}>
-        <Image
-          src={a.images["purple-cane"].src}
-          alt="Purple cane"
-          width={330}
-          height={247}
-          sizes="45vw"
-        />
-        <Image
-          src={a.images["our-classics-product-02"].src}
-          alt="Whole cane sugar"
-          width={307}
-          height={175}
-          sizes="45vw"
-        />
+    <MobileStory kicker="PURE GOODNESS" id="story-mobile">
+      <div className={styles.pureArt}>
+        <h2 className={styles.pureTitle}>
+          EVERY STEM
+          <br />
+          FULL OF
+          <br />
+          NATURAL
+          <br />
+          GOODNESS
+        </h2>
+        {ingredients.map((item) => (
+          <ResponsiveArtwork
+            key={item.alt}
+            asset={item.image}
+            alt={item.alt}
+            className={styles.pureImage}
+            sizes="(min-width: 1025px) 1px, 36vw"
+          />
+        ))}
       </div>
     </MobileStory>
   );

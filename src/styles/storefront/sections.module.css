@@ -40,14 +40,16 @@
   z-index: 1;
 }
 
+.hero,
+.classics,
+.fresh,
+.crafted,
+.pure,
+.takeAway,
+.taste {
+  display: var(--cane-layout-artboard);
+}
 @media (max-width: 767px) {
-  .hero,
-  .classics,
-  .fresh,
-  .crafted,
-  .pure,
-  .takeAway,
-  .taste,
   .productsHero {
     display: none;
   }

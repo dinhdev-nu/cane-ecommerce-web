@@ -1,25 +1,19 @@
 import { ShopLink } from "../ui/shop-link";
-import Image from "next/image";
+import { ResponsiveArtwork } from "../ui/responsive-artwork";
 import { MobileStory } from "../ui/mobile-story";
 import { storefrontAssets as a } from "@/config/storefront/assets";
 import styles from "./mobile-taste-the-goodness.module.css";
 export function MobileTasteTheGoodness() {
   return (
-    <MobileStory kicker="TAKE A BRIGHTER DAY" title={"TASTE THE\nGOODNESS"}>
-      <div className={styles.photo}>
-        <Image
-          src={a.images["lifestyle-drinking"].src}
-          alt="Enjoying fresh cane juice"
-          width={585}
-          height={650}
-          sizes="90vw"
-        />
-        <span>
-          SWEET PEOPLE
-          <br />
-          HAPPIER DAYS
-        </span>
-      </div>
+    <MobileStory
+      kicker="TAKE A BRIGHTER DAY"
+      title={"TASTE THE\nGOODNESS"}
+      className={styles.story}
+    >
+      <ResponsiveArtwork
+        asset={a.decorations["taste-wave"]}
+        className={styles.wave}
+      />
       <p>
         PURE FLAVOR. REAL BENEFITS.
         <br />
@@ -28,6 +22,35 @@ export function MobileTasteTheGoodness() {
         IN EVERY SIP AND BITE.
       </p>
       <ShopLink />
+      <div className={styles.photo}>
+        <ResponsiveArtwork
+          asset={a.images["lifestyle-drinking"]}
+          alt="Enjoying fresh cane juice"
+          className={styles.mainPhoto}
+        />
+        <span className={styles.people}>
+          SWEET PEOPLE
+          <br />
+          HAPPIER DAYS
+        </span>
+        <span className={styles.drink}>
+          MORE
+          <br />
+          THAN A DRINK
+        </span>
+        <ResponsiveArtwork
+          asset={a.images["purple-cane"]}
+          className={styles.cane}
+        />
+        <ResponsiveArtwork
+          asset={a.images["sugar-and-leaves-gen"]}
+          className={styles.leaves}
+        />
+        <ResponsiveArtwork
+          asset={a.images["sugar-cubes-and-leaves"]}
+          className={styles.cubes}
+        />
+      </div>
     </MobileStory>
   );
 }

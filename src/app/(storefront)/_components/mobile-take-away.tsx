@@ -1,5 +1,6 @@
-import Image from "next/image";
 import { MobileStory } from "@/components/storefront/ui/mobile-story";
+import { ResponsiveArtwork } from "@/components/storefront/ui/responsive-artwork";
+import { storefrontAssets as a } from "@/config/storefront/assets";
 import { journeyDestinations } from "./journey-destinations";
 import styles from "./mobile-take-away.module.css";
 export function MobileTakeAway() {
@@ -7,39 +8,94 @@ export function MobileTakeAway() {
     <MobileStory
       tone="lime"
       kicker="TAKE AWAY"
-      title={"GOODNESS THAT\nTRAVELS WITH YOU"}
+      title={"GOODNESS THAT\nTRAVELS WITH\nYOU"}
       id="travel-mobile"
+      className={styles.story}
     >
+      <ResponsiveArtwork
+        asset={a.decorations["take-away-top-wave"]}
+        className={styles.wave}
+      />
       <p>
         Fresh cane juice, tea, candy, and pure flavor treats, packed with care
         for wherever your day takes you.
         <br />A little sunshine, ready to go.
       </p>
-      <ol className={styles.destinations}>
-        {journeyDestinations.map((item) => (
-          <li key={item.name}>
-            <h3>{item.name}</h3>
-            <div className={styles.pictures}>
-              <Image
-                src={item.product.src}
-                alt=""
-                width={item.product.width}
-                height={item.product.height}
-                sizes="30vw"
-                className={styles.product}
+      <div className={styles.journey}>
+        <svg
+          className={styles.route}
+          viewBox="0 0 2 100"
+          preserveAspectRatio="none"
+          aria-hidden="true"
+        >
+          <path
+            d="M1 0 V100"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1"
+            strokeDasharray="3 5"
+            vectorEffect="non-scaling-stroke"
+          />
+        </svg>
+        <ResponsiveArtwork
+          asset={a.images.plane}
+          className={styles.plane}
+          sizes="(min-width: 1025px) 1px, 17vw"
+        />
+        <ol className={styles.destinations}>
+          {journeyDestinations.map((item, index) => (
+            <li key={item.name}>
+              <h3>{item.name}</h3>
+              <div className={styles.pictures}>
+                <ResponsiveArtwork
+                  asset={item.product}
+                  className={styles.product}
+                  sizes="(min-width: 1025px) 1px, 30vw"
+                />
+                <ResponsiveArtwork
+                  asset={item.place}
+                  alt={item.name}
+                  className={styles.place}
+                  sizes="(min-width: 1025px) 1px, 78vw"
+                />
+                {item.desktop.extra ? (
+                  <ResponsiveArtwork
+                    asset={item.desktop.extra.asset}
+                    className={styles.extra}
+                    sizes="(min-width: 1025px) 1px, 25vw"
+                  />
+                ) : null}
+              </div>
+              <ResponsiveArtwork
+                asset={a.decorations["take-away-cloud"]}
+                className={styles.cloud}
               />
-              <Image
-                src={item.place.src}
-                alt={item.name}
-                width={item.place.width}
-                height={item.place.height}
-                sizes="70vw"
-                className={styles.place}
+              <ResponsiveArtwork
+                asset={
+                  index % 2
+                    ? a.images["cane-06-cay-tan-tron"]
+                    : a.images["cane-06-cay-dua"]
+                }
+                className={styles.tree}
+                sizes="(min-width: 1025px) 1px, 80px"
               />
-            </div>
-          </li>
-        ))}
-      </ol>
+              <div className={styles.ground}>
+                <ResponsiveArtwork asset={a.decorations["take-away-grass"]} />
+                <ResponsiveArtwork asset={a.decorations["take-away-rock"]} />
+                <ResponsiveArtwork
+                  asset={
+                    a.decorations[
+                      index % 2
+                        ? "take-away-grass-light"
+                        : "take-away-grass-dark"
+                    ]
+                  }
+                />
+              </div>
+            </li>
+          ))}
+        </ol>
+      </div>
     </MobileStory>
   );
 }

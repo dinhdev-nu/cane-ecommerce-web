@@ -1,44 +1,125 @@
+.story {
+  --story-heading-size: 20vw;
+  --story-padding-top: 30vw;
+  --story-padding-bottom: 12vw;
+}
+.wave {
+  position: absolute;
+  top: -1px;
+  left: -2.06%;
+  width: 102.06%;
+  max-width: none;
+  height: auto;
+  pointer-events: none;
+}
+.plane {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 17vw;
+  height: auto;
+  margin: 0 auto 8vw;
+}
+.journey {
+  position: relative;
+  margin: 16vw auto 0;
+  width: 100%;
+}
 .destinations {
+  position: relative;
+  z-index: 1;
   padding: 0;
-  margin: 36px 0 0;
+  margin: 0;
   list-style: none;
 }
-.destinations li {
-  padding: 18px 0 30px;
-  border-left: 2px dashed var(--cane-color-green);
+.route {
+  position: absolute;
+  top: 8vw;
+  bottom: 32vw;
+  left: 50%;
+  width: 1.5vw;
+  height: calc(100% - 40vw);
+  transform: translateX(-50%);
+  opacity: 0.45;
+  pointer-events: none;
+  color: var(--cane-color-green);
 }
-.destinations li:nth-child(even) {
-  border-left: 0;
-  border-right: 2px dashed var(--cane-color-green);
+.destinations li {
+  position: relative;
+  padding: 12vw 0 20vw;
 }
 .destinations h3 {
   display: inline-block;
-  margin: 0 0 10px;
-  font: 800 29px/1 var(--font-barlow-condensed);
+  position: relative;
+  z-index: 1;
+  margin: 0 0 4vw;
+  font: 800 max(1.5rem, 8vw)/1 var(--font-barlow-condensed);
   transform: rotate(-5deg);
-  -webkit-text-stroke: 10px white;
+  background: var(--cane-color-intro-light);
+  -webkit-text-stroke: var(--cane-outline) white;
   paint-order: stroke fill;
 }
 .pictures {
-  display: flex;
-  align-items: end;
+  position: relative;
+  display: grid;
+  place-items: center;
 }
 .product {
+  position: absolute;
+  left: 4%;
+  bottom: 2%;
   width: 30%;
-  height: 150px;
+  height: 36vw;
   object-fit: contain;
-  margin-right: -8%;
   z-index: 1;
 }
 .place {
+  grid-area: 1 / 1;
   width: 78%;
-  height: 180px;
+  height: 52vw;
   object-fit: contain;
 }
-.destinations li:nth-child(even) .pictures {
-  flex-direction: row-reverse;
+.extra {
+  position: absolute;
+  width: 25%;
+  height: auto;
+  bottom: -5%;
+  left: 22%;
+  z-index: 2;
 }
-.destinations li:nth-child(even) .product {
-  margin-right: 0;
-  margin-left: -8%;
+.cloud {
+  position: absolute;
+  width: 12vw;
+  height: auto;
+  right: 0;
+  top: 4vw;
+  pointer-events: none;
+}
+.tree {
+  position: absolute;
+  width: 9vw;
+  height: auto;
+  left: -2%;
+  bottom: 2%;
+  pointer-events: none;
+}
+.destinations li:nth-of-type(even) .tree {
+  left: auto;
+  right: -2%;
+}
+.destinations li:nth-of-type(even) .cloud {
+  left: 0;
+  right: auto;
+}
+.ground {
+  display: flex;
+  justify-content: center;
+  align-items: end;
+  gap: 4vw;
+  position: relative;
+  margin-top: 4vw;
+}
+.ground img {
+  width: 5vw;
+  height: auto;
 }

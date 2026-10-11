@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { AutoplayRail } from "@/components/storefront/motion/carousel/autoplay-rail";
 import { classicProducts } from "./classic-products";
+import { ResponsiveArtwork } from "@/components/storefront/ui/responsive-artwork";
 import styles from "./mobile-sections.module.css";
 
 function Products({ repeated = false }: { repeated?: boolean }) {
@@ -12,13 +13,16 @@ function Products({ repeated = false }: { repeated?: boolean }) {
       key={pick.id}
       tabIndex={repeated ? -1 : undefined}
     >
-      <span className={styles.sticker}>{pick.sticker.replaceAll("\n", " ")}</span>
+      <span className={styles.sticker}>
+        <ResponsiveArtwork asset={pick.stickerAsset} />
+        <span>{pick.sticker}</span>
+      </span>
       <Image
         src={pick.image.src}
         alt=""
         width={pick.image.width}
         height={pick.image.height}
-        sizes="234px"
+        sizes="(min-width: 1025px) 1px, 42vw"
       />
       <span className={styles.pickName}>{pick.name}</span>
     </Link>
