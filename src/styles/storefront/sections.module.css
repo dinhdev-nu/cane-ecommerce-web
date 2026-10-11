@@ -46,11 +46,7 @@
 .crafted,
 .pure,
 .takeAway,
-.taste {
+.taste,
+.productsHero {
   display: var(--cane-layout-artboard);
-}
-@media (max-width: 767px) {
-  .productsHero {
-    display: none;
-  }
 }

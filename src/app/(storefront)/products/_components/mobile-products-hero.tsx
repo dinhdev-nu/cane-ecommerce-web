@@ -1,32 +1,22 @@
-import Image from "next/image";
 import { storefrontAssets as a } from "@/config/storefront/assets";
+import { ResponsiveArtwork } from "@/components/storefront/ui/responsive-artwork";
 import styles from "./mobile-products-hero.module.css";
 export function MobileProductsHero() {
   return (
     <section className={styles.hero} aria-label="Sweet Cane products">
-      <Image
-        src={a.images["menu-hero"].src}
-        alt=""
-        fill
-        sizes="(max-width: 767px) 100vw, 1px"
-        loading="eager"
-        style={{ objectFit: "cover" }}
+      <ResponsiveArtwork
+        asset={a.images["menu-hero"]}
+        className={styles.background}
+        eager
+        sizes="(min-width: 1025px) 1px, 100vw"
       />
-      <Image
-        className={styles.smile}
-        src={a.images.burger.src}
-        alt=""
-        width={110}
-        height={110}
-      />
-      <h1>SWEET CANE</h1>
-      <Image
+      <div className={styles.content}>
+        <h1>SWEET CANE</h1>
+      </div>
+      <ResponsiveArtwork
+        asset={a.decorations["products-top-wave"]}
         className={styles.wave}
-        src={a.decorations["products-top-wave"].src}
-        alt=""
-        width={1521}
-        height={300}
-        unoptimized
+        eager
       />
     </section>
   );

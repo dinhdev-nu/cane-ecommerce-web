@@ -1,6 +1,7 @@
 import Image from "next/image";
 import type { Product } from "../types";
 import { AddToCartButton } from "./add-to-cart-button";
+import { ProductInfo } from "./product-info";
 import styles from "./product-card.module.css";
 
 /** Default / Hover variants from Figma CANE / Product Card (493:4421). */
@@ -20,7 +21,7 @@ export function ProductCard({ product }: { product: Product }) {
           src={product.image.src}
           alt={product.name}
           fill
-          sizes="(max-width: 767px) 80vw, (max-width: 1023px) 40vw, 27vw"
+          sizes="(max-width: 767px) 80vw, (max-width: 1024px) 40vw, 27vw"
           style={{ objectFit: "contain" }}
         />
       </div>
@@ -29,30 +30,15 @@ export function ProductCard({ product }: { product: Product }) {
         {product.priceCents !== null ? (
           <span>${product.priceCents / 100}</span>
         ) : (
-          <span className="sr-only">Price to be confirmed</span>
+          <span className={styles.pendingPrice}>Price to be confirmed</span>
         )}
       </div>
-      <div className={styles.info} aria-hidden>
-        <div className={styles.infoTitle}>
-          <span>PRODUCT INFO</span>
-          <span>CANE</span>
-        </div>
-        <div className={styles.specs}>
-          <div>
-            SOURCE<strong>CANE</strong>
-          </div>
-          <div>
-            FORMAT<strong>{product.format}</strong>
-          </div>
-          <div>
-            USE<strong>{product.use}</strong>
-          </div>
-        </div>
-        <div className={styles.infoFoot}>
-          <span>CANE RANGE</span>
-          <span>MORE GOOD</span>
-        </div>
-      </div>
+      <ProductInfo
+        id={product.id}
+        name={product.name}
+        format={product.format}
+        use={product.use}
+      />
       <AddToCartButton id={product.id} name={product.name} />
     </article>
   );

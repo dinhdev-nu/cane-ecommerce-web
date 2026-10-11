@@ -46,6 +46,15 @@ export function ProductsSection() {
           {"9 ITEMS"}
         </DesignText>
       </Artboard>
+      <header className={styles.flowTitle}>
+        <p>THE BEST</p>
+        <h2>
+          OUR FINEST
+          <br />
+          CANE PICKS
+        </h2>
+        <span>{products.length} ITEMS</span>
+      </header>
       <div className={styles.grid}>
         {products.map((product) => (
           <ProductCard key={product.id} product={product} />

@@ -139,13 +139,13 @@
   background: var(--cane-color-cream);
 }
 @media (hover: hover) and (pointer: fine) {
-  .card:hover .checker {
+  .card:hover:not(:has(.infoToggle:focus)) .checker {
     opacity: 0;
   }
-  .card:hover .image {
+  .card:hover:not(:has(.infoToggle:focus)) .image {
     transform: scale(1.054);
   }
-  .card:hover .info {
+  .card:hover:not(:has(.infoToggle:focus)) .info {
     opacity: 1;
     transform: translateY(0);
   }
@@ -168,11 +168,37 @@
     transform: none;
   }
 }
-@media (max-width: 767px) {
-  .add {
-    width: 44px;
-    height: 44px;
-    right: 20px;
-    top: 20px;
-  }
+.caption h3 {
+  min-width: 0;
+}
+.caption > span {
+  flex-shrink: 0;
+}
+.caption:has(.pendingPrice) {
+  flex-wrap: wrap;
+  gap: 0;
+}
+.caption .pendingPrice {
+  font-size: clamp(0.9rem, 4cqw, 1.2rem);
+  line-height: 1.2;
+  width: 100%;
+}
+.infoToggle {
+  position: absolute;
+  top: 5.7143%;
+  left: 6.6667%;
+  min-height: 44px;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--cane-color-border-subtle);
+  border-radius: 999px;
+  background: var(--cane-color-cream);
+  color: var(--cane-color-green);
+  font-size: clamp(0.9rem, 4cqw, 1.2rem);
+}
+.info[data-open="true"] {
+  opacity: 1;
+  transform: translateY(0);
+}
+.card:has(.info[data-open="true"]) .checker {
+  opacity: 0;
 }
