@@ -11,6 +11,10 @@
 /.agents/skills/cane-repo-structure/references/*
 !/.agents/skills/cane-repo-structure/references/repo-structure.md
 
+#Docs
+/docs/*
+/.playwright-cli
+
 # dependencies
 /node_modules
 /.pnp
