@@ -12,7 +12,7 @@ export default function ProductsPage() {
     <main id="main" tabIndex={-1} className="storefront-main">
       <ProductsHero />
       <ProductsSection />
-      <TasteTheGoodnessSection />
+      <TasteTheGoodnessSection precedingSection="catalog" />
     </main>
   );
 }

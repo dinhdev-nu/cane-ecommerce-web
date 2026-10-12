@@ -3,17 +3,19 @@ import { ResponsiveArtwork } from "../ui/responsive-artwork";
 import { MobileStory } from "../ui/mobile-story";
 import { storefrontAssets as a } from "@/config/storefront/assets";
 import styles from "./mobile-taste-the-goodness.module.css";
-export function MobileTasteTheGoodness() {
+export function MobileTasteTheGoodness({ withWave = true }: { withWave?: boolean }) {
   return (
     <MobileStory
       kicker="TAKE A BRIGHTER DAY"
       title={"TASTE THE\nGOODNESS"}
-      className={styles.story}
+      className={`${styles.story} ${withWave ? "" : styles.catalogJoin}`}
     >
-      <ResponsiveArtwork
-        asset={a.decorations["taste-wave"]}
-        className={styles.wave}
-      />
+      {withWave && (
+        <ResponsiveArtwork
+          asset={a.decorations["taste-wave"]}
+          className={styles.wave}
+        />
+      )}
       <p>
         PURE FLAVOR. REAL BENEFITS.
         <br />

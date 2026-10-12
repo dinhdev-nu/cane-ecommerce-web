@@ -10,7 +10,7 @@ const ingredients = [
 ];
 export function MobilePureGoodness() {
   return (
-    <MobileStory kicker="PURE GOODNESS" id="story-mobile">
+    <MobileStory kicker="PURE GOODNESS" id="story-mobile" className={styles.pure}>
       <div className={styles.pureArt}>
         <h2 className={styles.pureTitle}>
           EVERY STEM

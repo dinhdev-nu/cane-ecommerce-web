@@ -4,7 +4,7 @@
     calc(var(--cane-header-x) + var(--scrollbar-gap, 0px)) auto auto;
   margin: 0;
   width: var(--cane-menu-panel-width);
-  max-width: calc(100vw - 32px);
+  max-width: calc(100vw - 2 * var(--cane-header-x));
   max-height: calc(
     100dvh - var(--cane-menu-panel-top) - 1rem - env(safe-area-inset-bottom)
   );

@@ -26,6 +26,7 @@ export function CraftedFromCaneSection() {
         <Artwork
           asset={a["decorations"]["crafted-bottom-wave"]}
           box={[0, 677, 1520.8, 125.4292]}
+          className={styles.craftedBottomWave}
         />
       </Artboard>
       <MobileCrafted />

@@ -4,9 +4,9 @@
   z-index: 50;
   height: var(--cane-size-header);
   padding: max(var(--cane-header-y), env(safe-area-inset-top))
-    var(--cane-header-x);
+    var(--cane-header-x) var(--cane-header-y);
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
   color: var(--cane-color-green);
   transition: transform 240ms cubic-bezier(0.65, 0, 0.35, 1);
@@ -21,6 +21,8 @@
 }
 .logo {
   min-height: 44px;
+  display: flex;
+  align-items: center;
   font: 400 var(--cane-logo-size)/var(--cane-logo-line) var(--font-modak);
   -webkit-text-stroke: var(--cane-logo-stroke) white;
   paint-order: stroke fill;
@@ -39,6 +41,8 @@
 }
 .route,
 .menu {
+  flex-shrink: 0;
+  white-space: nowrap;
   font-size: var(--cane-nav-font);
   line-height: var(--cane-nav-line);
   letter-spacing: var(--cane-nav-tracking);
@@ -114,6 +118,11 @@
   background: rgb(255 255 255 / 35%);
   border-color: var(--cane-color-green);
   transform: scale(1.05);
+}
+.menu[aria-expanded="true"] {
+  background: var(--cane-color-green);
+  border-color: var(--cane-color-green);
+  color: var(--cane-color-cream);
 }
 @media (prefers-reduced-motion: reduce) {
   .logo:is(:hover, :focus-visible),

@@ -13,10 +13,7 @@ export function MobileFreshlyPressed() {
       kicker="GOODNESS IN EVERY SIP"
       className={styles.fresh}
     >
-      <ResponsiveArtwork
-        asset={a.decorations["freshly-pressed-background"]}
-        className={styles.freshBackground}
-      />
+      <div className={styles.freshBackground} aria-hidden="true" />
       <FreshlyPressedHeading />
       <ResponsiveArtwork
         asset={a.images["cane-left"]}

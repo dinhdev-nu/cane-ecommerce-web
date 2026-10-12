@@ -6,18 +6,18 @@
     var(--story-gutter, var(--cane-gutter))
     var(--story-padding-bottom, var(--cane-section-space));
   text-align: center;
-  overflow: clip;
+  overflow: var(--story-overflow, clip);
 }
 .cream {
-  background: var(--cane-color-cream);
+  background: var(--story-background, var(--cane-color-cream));
   color: var(--cane-color-green);
 }
 .green {
-  background: var(--cane-color-forest);
+  background: var(--story-background, var(--cane-color-forest));
   color: var(--cane-color-warm-cream);
 }
 .lime {
-  background: var(--cane-color-intro-light);
+  background: var(--story-background, var(--cane-color-intro-light));
   color: var(--cane-color-green);
 }
 .title {

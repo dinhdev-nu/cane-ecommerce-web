@@ -17,10 +17,6 @@ export function OurClassicsSection() {
         label="Our classics"
         className={styles.classics}
       >
-        <Artwork
-          asset={a["decorations"]["our-classics-transition"]}
-          box={[0, 1130, 1520.8, 400]}
-        />
         <DesignText
           box={[478.8, 58, 533, 209]}
           font="modak"

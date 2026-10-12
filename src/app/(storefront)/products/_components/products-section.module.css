@@ -2,7 +2,9 @@
   position: relative;
   z-index: 3;
   container-type: inline-size;
-  margin-bottom: var(--cane-catalog-bottom);
+  /* The catalog covers the hero wave's filled edge, as on CRAV /menu. */
+  margin-top: -0.5vw;
+  background: var(--cane-color-cream);
 }
 .title {
   z-index: 1;
@@ -11,7 +13,7 @@
 .flowTitle {
   display: var(--cane-layout-flow);
   width: calc(100% - 2 * var(--cane-gutter));
-  margin: 2rem auto 2.5rem;
+  margin: 1.5rem auto 2.5rem;
 }
 .flowTitle p {
   display: inline-block;

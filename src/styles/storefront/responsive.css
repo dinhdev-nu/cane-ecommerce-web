@@ -34,7 +34,7 @@
   );
   --cane-classic-image-height: 30vw;
   --cane-classic-name-size: max(1rem, 4vw);
-  --cane-fresh-padding-top: 8vw;
+  --cane-fresh-padding-top: 22vw;
   --cane-fresh-padding-bottom: 4vw;
   --cane-fresh-heading-width: 90%;
   --cane-fresh-heading-gap: 6vw;
@@ -45,37 +45,53 @@
   --cane-fresh-benefits-columns: repeat(2, minmax(0, 1fr));
   --cane-fresh-benefits-margin: 1vw;
   --cane-fresh-benefits-font: clamp(1.125rem, 5vw, 2rem);
-  --cane-fresh-cane-width: 32vw;
-  --cane-fresh-cane-inset: -14vw;
+  --cane-fresh-cane-width: 38vw;
+  --cane-fresh-cane-inset: -23vw;
+  --cane-fresh-cane-top: 10vw;
+  --cane-photo-overlap: 7vw;
   --cane-carousel-edge-width: clamp(1rem, 8vw, 4rem);
   --cane-carousel-edge-blur: clamp(2px, 0.6vw, 6px);
   --cane-footer-link-size: clamp(1.125rem, 5vw, 3.2rem);
   --cane-footer-link-gap: 5vw;
-  --cane-size-header: max(5rem, 20vw);
+  /* Match CRAV's compact proportions while retaining 44px controls. */
+  --cane-header-content-height: max(
+    2.75rem,
+    var(--cane-logo-size),
+    var(--cane-menu-height)
+  );
+  --cane-size-header: calc(
+    max(var(--cane-header-y), env(safe-area-inset-top)) +
+      var(--cane-header-content-height) + var(--cane-header-y)
+  );
   --cane-header-x: var(--cane-gutter);
   --cane-header-y: 4vw;
-  --cane-logo-size: max(2.25rem, 10.6vw);
-  --cane-logo-line: 0.95;
-  --cane-logo-stroke: max(0.1875rem, 1vw);
+  --cane-logo-size: max(2rem, 10vw);
+  --cane-logo-line: 1;
+  --cane-logo-stroke: clamp(0.1875rem, 1vw, 0.3125rem);
   --cane-nav-gap: 3vw;
-  --cane-nav-top: 0.1875rem;
-  --cane-nav-font: max(1rem, 5vw);
+  --cane-nav-top: 0px;
+  --cane-nav-font: max(1rem, 4vw);
   --cane-nav-line: 1;
-  --cane-nav-tracking: 0.1vw;
-  --cane-nav-icon-gap: 2.3vw;
+  --cane-nav-tracking: 0.025em;
+  --cane-nav-icon-gap: 2vw;
   --cane-route-width: max(4.875rem, 20vw);
   --cane-menu-width: max(5.375rem, 21vw);
-  --cane-route-height: max(2.75rem, 10vw);
-  --cane-menu-height: max(2.75rem, 10vw);
-  --cane-menu-icon-size: max(1rem, 4vw);
+  --cane-route-height: max(2.75rem, 9.6vw);
+  --cane-menu-height: max(2.75rem, 10.3vw);
+  --cane-menu-icon-size: max(1rem, 3.5vw);
   --cane-menu-line-gap: calc(var(--cane-menu-icon-size) * 0.2713);
-  --cane-menu-panel-width: calc(100vw - 2 * var(--cane-gutter));
-  --cane-menu-panel-top: calc(var(--cane-size-header) + 0.125rem);
-  --cane-menu-panel-padding: 6.5vw;
-  --cane-menu-item-size: max(2rem, 8vw);
-  --cane-menu-item-gap: 2.4vw;
+  --cane-menu-panel-width: 91vw;
+  --cane-menu-panel-gap: 6vw;
+  --cane-menu-panel-top: calc(
+    max(var(--cane-header-y), env(safe-area-inset-top)) +
+      (var(--cane-header-content-height) + var(--cane-menu-height)) / 2 +
+      var(--cane-menu-panel-gap)
+  );
+  --cane-menu-panel-padding: 6vw;
+  --cane-menu-item-size: max(1.5rem, 8vw);
+  --cane-menu-item-gap: 2vw;
   --cane-menu-caption-size: max(0.8125rem, 3.5vw);
-  --cane-menu-caption-gap: 6vw;
+  --cane-menu-caption-gap: 4vw;
   --cane-menu-caption-tracking: 0.71vw;
   --cane-panel-radius: max(1rem, 4vw);
   --cane-fab-size: 3.5rem;
@@ -94,11 +110,10 @@
   --cane-catalog-columns: 1;
   --cane-catalog-gap: clamp(1.5rem, 3vw, 2rem);
   --cane-catalog-width: min(29rem, calc(100% - 2 * var(--cane-gutter)));
-  --cane-catalog-bottom: 0px;
 }
 @media (min-width: 48rem) {
   :root {
-    --cane-fresh-padding-top: 6vw;
+    --cane-fresh-padding-top: 18vw;
     --cane-fresh-padding-bottom: 3vw;
     --cane-fresh-heading-width: 64%;
     --cane-fresh-heading-gap: 3vw;
@@ -109,8 +124,9 @@
     --cane-fresh-benefits-columns: 21% 21%;
     --cane-fresh-benefits-margin: 0px;
     --cane-fresh-benefits-font: clamp(1.125rem, 2.6vw, 1.75rem);
-    --cane-fresh-cane-width: 34vw;
-    --cane-fresh-cane-inset: -16vw;
+    --cane-fresh-cane-width: 40vw;
+    --cane-fresh-cane-inset: -25vw;
+    --cane-fresh-cane-top: 8vw;
     --cane-catalog-columns: 2;
     --cane-catalog-width: calc(100% - 2 * var(--cane-gutter));
   }
@@ -119,32 +135,27 @@
   :root {
     --cane-layout-artboard: block;
     --cane-layout-flow: none;
-    --cane-size-header: 92.14px;
-    --cane-header-x: 2.525%;
-    --cane-header-y: 14.35px;
-    --cane-logo-size: 61.4px;
-    --cane-logo-line: 61.44px;
-    --cane-logo-stroke: 10px;
-    --cane-nav-gap: 15.35px;
-    --cane-nav-top: 8.47px;
-    --cane-nav-font: 20px;
-    --cane-nav-line: 29.95px;
-    --cane-nav-tracking: 0.499px;
-    --cane-nav-icon-gap: 9.22px;
-    --cane-route-width: 109.152px;
-    --cane-menu-width: 107.758px;
-    --cane-route-height: 45.36px;
-    --cane-menu-height: 48.5px;
-    --cane-menu-icon-size: 18.43px;
-    --cane-menu-line-gap: 5px;
-    --cane-menu-panel-width: 276.48px;
-    --cane-menu-panel-top: 86.65px;
-    --cane-menu-panel-padding: 30.72px;
-    --cane-menu-item-size: 36.9px;
-    --cane-menu-item-gap: 9.2px;
-    --cane-menu-caption-size: 13.8px;
-    --cane-menu-caption-gap: 23.04px;
-    --cane-menu-caption-tracking: 2.765px;
+    --cane-header-x: 2.5vw;
+    --cane-header-y: 1vw;
+    --cane-logo-size: 4vw;
+    --cane-logo-stroke: 0.3125rem;
+    --cane-nav-gap: 1vw;
+    --cane-nav-font: max(1rem, 1.3vw);
+    --cane-nav-line: 1.5;
+    --cane-nav-icon-gap: max(0.375rem, 0.6vw);
+    --cane-route-width: max(5.375rem, 7.1vw);
+    --cane-menu-width: max(5.375rem, 7.02vw);
+    --cane-route-height: max(2.75rem, 2.95vw);
+    --cane-menu-height: max(2.75rem, 3.15vw);
+    --cane-menu-icon-size: max(1rem, 1.2vw);
+    --cane-menu-panel-width: max(15rem, 18vw);
+    --cane-menu-panel-gap: 1vw;
+    --cane-menu-panel-padding: 2vw;
+    --cane-menu-item-size: max(1.5rem, 2.4vw);
+    --cane-menu-item-gap: 0.6vw;
+    --cane-menu-caption-size: max(0.8125rem, 0.9vw);
+    --cane-menu-caption-gap: 1.5vw;
+    --cane-menu-caption-tracking: 0.2em;
     --cane-panel-radius: 18.43px;
     --cane-fab-size: 62.98px;
     --cane-fab-gap: 24.576px;
@@ -159,7 +170,6 @@
     --cane-catalog-columns: 3;
     --cane-catalog-gap: 2.02cqw;
     --cane-catalog-width: 94.95%;
-    --cane-catalog-bottom: -9.09cqw;
   }
 }
 /* Input capability is independent of viewport width, including touch laptops. */

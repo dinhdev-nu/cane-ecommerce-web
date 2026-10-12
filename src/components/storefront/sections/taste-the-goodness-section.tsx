@@ -7,126 +7,135 @@ import { ShopLink } from "@/components/storefront/ui/shop-link";
 import styles from "@/styles/storefront/sections.module.css";
 
 // Approved Figma section 259:156. Art is positioned in this section's local space.
-export function TasteTheGoodnessSection() {
+export function TasteTheGoodnessSection({
+  precedingSection = "take-away",
+}: {
+  precedingSection?: "take-away" | "catalog";
+}) {
+  const fromCatalog = precedingSection === "catalog";
   return (
     <div id="taste">
       <Artboard
-        height={1111.48}
+        height={fromCatalog ? 941.48 : 1111.48}
         label="Taste the goodness"
-        className={styles.taste}
+        className={`${styles.taste} ${fromCatalog ? styles.tasteFromCatalog : ""}`}
         background="#f6ebd6"
       >
-        <Artwork
-          asset={a["decorations"]["taste-wave"]}
-          box={[0, 0, 1520.8, 300]}
-        />
-        <DesignText
-          box={[70, 353.48, 361, 39]}
-          matrix={[0.9925, -0.1219, 0.1219, 0.9925]}
-          font="modak"
-          size={35.5862}
-          lineHeight={38.71}
-          color="#1b5b35"
-          align="left"
-          outline="#ffffff"
-          outlineWidth={15.36}
-        >
-          {"TAKE A BRIGHTER DAY"}
-        </DesignText>
-        <DesignText
-          box={[70, 426.48, 536, 346]}
-          font="mouse"
-          size={193.262}
-          lineHeight={172.8}
-          color="#1b5b35"
-          align="left"
-          outline="#ffffff"
-          outlineWidth={15.36}
-          as="h2"
-        >
-          {"TASTE THE\nGOODNESS"}
-        </DesignText>
-        <DesignText
-          box={[70, 798.48, 218, 31]}
-          font="mouse"
-          size={27.6}
-          lineHeight={30.41}
-          color="#163b27"
-          align="left"
-        >
-          {"PURE FLAVOR. REAL BENEFITS."}
-        </DesignText>
-        <DesignText
-          box={[70, 829.48, 253, 31]}
-          font="mouse"
-          size={27.6}
-          lineHeight={30.41}
-          color="#163b27"
-          align="left"
-        >
-          {"MORE GOOD TOGETHER FROM CANE"}
-        </DesignText>
-        <DesignText
-          box={[70, 860.48, 144, 31]}
-          font="mouse"
-          size={22.9425}
-          lineHeight={30.41}
-          color="#163b27"
-          align="left"
-        >
-          {"IN EVERY SIP AND BITE."}
-        </DesignText>
-        <Artwork
-          asset={a["images"]["purple-cane"]}
-          box={[563, 779.4865, 375, 300]}
-          matrix={[0.9781, -0.2079, 0.2079, 0.9781]}
-          fit="cover"
-        />
-        <Artwork
-          asset={a["images"]["lifestyle-drinking"]}
-          box={[700, 370.6687, 585, 650]}
-          matrix={[0.9945, -0.1045, 0.1045, 0.9945]}
-          fit="cover"
-          radius={38}
-        />
-        <Artwork
-          asset={a["images"]["sugar-and-leaves-gen"]}
-          box={[1200, 617.5196, 360, 365]}
-          fit="cover"
-        />
-        <Artwork
-          asset={a["images"]["sugar-cubes-and-leaves"]}
-          box={[911, 896.5196, 265, 177]}
-        />
-        <DesignText
-          box={[606, 508.6325, 202, 100]}
-          matrix={[0.9903, -0.1392, 0.1392, 0.9903]}
-          font="mouse"
-          size={60}
-          lineHeight={58}
-          color="#005236"
-          align="center"
-          outline="#ffffff"
-          outlineWidth={19}
-        >
-          {"SWEET\nPEOPLE\nHAPPIER\nDAYS"}
-        </DesignText>
-        <DesignText
-          box={[1175, 518.6014, 288, 106.0936]}
-          matrix={[0.9903, -0.1392, 0.1392, 0.9903]}
-          font="mouse"
-          size={66}
-          lineHeight={65}
-          color="#005236"
-          align="center"
-          outline="#ffffff"
-          outlineWidth={19}
-        >
-          {"MORE\nTHAN A DRINK"}
-        </DesignText>
-        <ShopLink box={[70, 921.48, 203.23, 87.55]} />
+        {!fromCatalog && (
+          <Artwork
+            asset={a["decorations"]["taste-wave"]}
+            box={[0, 0, 1520.8, 300]}
+          />
+        )}
+        <div className={styles.tasteContent}>
+          <DesignText
+            box={[70, 353.48, 361, 39]}
+            matrix={[0.9925, -0.1219, 0.1219, 0.9925]}
+            font="modak"
+            size={35.5862}
+            lineHeight={38.71}
+            color="#1b5b35"
+            align="left"
+            outline="#ffffff"
+            outlineWidth={15.36}
+          >
+            {"TAKE A BRIGHTER DAY"}
+          </DesignText>
+          <DesignText
+            box={[70, 426.48, 536, 346]}
+            font="mouse"
+            size={193.262}
+            lineHeight={172.8}
+            color="#1b5b35"
+            align="left"
+            outline="#ffffff"
+            outlineWidth={15.36}
+            as="h2"
+          >
+            {"TASTE THE\nGOODNESS"}
+          </DesignText>
+          <DesignText
+            box={[70, 798.48, 218, 31]}
+            font="mouse"
+            size={27.6}
+            lineHeight={30.41}
+            color="#163b27"
+            align="left"
+          >
+            {"PURE FLAVOR. REAL BENEFITS."}
+          </DesignText>
+          <DesignText
+            box={[70, 829.48, 253, 31]}
+            font="mouse"
+            size={27.6}
+            lineHeight={30.41}
+            color="#163b27"
+            align="left"
+          >
+            {"MORE GOOD TOGETHER FROM CANE"}
+          </DesignText>
+          <DesignText
+            box={[70, 860.48, 144, 31]}
+            font="mouse"
+            size={22.9425}
+            lineHeight={30.41}
+            color="#163b27"
+            align="left"
+          >
+            {"IN EVERY SIP AND BITE."}
+          </DesignText>
+          <Artwork
+            asset={a["images"]["purple-cane"]}
+            box={[563, 779.4865, 375, 300]}
+            matrix={[0.9781, -0.2079, 0.2079, 0.9781]}
+            fit="cover"
+          />
+          <Artwork
+            asset={a["images"]["lifestyle-drinking"]}
+            box={[700, 370.6687, 585, 650]}
+            matrix={[0.9945, -0.1045, 0.1045, 0.9945]}
+            fit="cover"
+            radius={38}
+          />
+          <Artwork
+            asset={a["images"]["sugar-and-leaves-gen"]}
+            box={[1200, 617.5196, 360, 365]}
+            fit="cover"
+          />
+          <Artwork
+            asset={a["images"]["sugar-cubes-and-leaves"]}
+            box={[911, 896.5196, 265, 177]}
+          />
+          <DesignText
+            box={[606, 508.6325, 202, 100]}
+            matrix={[0.9903, -0.1392, 0.1392, 0.9903]}
+            font="mouse"
+            size={60}
+            lineHeight={58}
+            color="#005236"
+            align="center"
+            outline="#ffffff"
+            outlineWidth={19}
+          >
+            {"SWEET\nPEOPLE\nHAPPIER\nDAYS"}
+          </DesignText>
+          <DesignText
+            box={[1175, 518.6014, 288, 106.0936]}
+            matrix={[0.9903, -0.1392, 0.1392, 0.9903]}
+            font="mouse"
+            size={66}
+            lineHeight={65}
+            color="#005236"
+            align="center"
+            outline="#ffffff"
+            outlineWidth={19}
+          >
+            {"MORE\nTHAN A DRINK"}
+          </DesignText>
+          <ShopLink box={[70, 921.48, 203.23, 87.55]} />
+        </div>
       </Artboard>
-      <MobileTasteTheGoodness />
+      <MobileTasteTheGoodness withWave={!fromCatalog} />
     </div>
   );
 }

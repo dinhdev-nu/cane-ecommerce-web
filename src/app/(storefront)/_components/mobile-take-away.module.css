@@ -1,7 +1,7 @@
 .story {
   --story-heading-size: 20vw;
   --story-padding-top: 30vw;
-  --story-padding-bottom: 12vw;
+  --story-padding-bottom: 6vw;
 }
 .wave {
   position: absolute;
@@ -35,10 +35,10 @@
 .route {
   position: absolute;
   top: 8vw;
-  bottom: 32vw;
+  bottom: 16vw;
   left: 50%;
   width: 1.5vw;
-  height: calc(100% - 40vw);
+  height: calc(100% - 24vw);
   transform: translateX(-50%);
   opacity: 0.45;
   pointer-events: none;
@@ -47,6 +47,9 @@
 .destinations li {
   position: relative;
   padding: 12vw 0 20vw;
+}
+.destinations li:last-child {
+  padding-bottom: 4vw;
 }
 .destinations h3 {
   display: inline-block;

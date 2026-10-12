@@ -26,8 +26,20 @@
 .fresh {
   z-index: 6;
 }
+.freshBackdrop {
+  /* Fresh owns the upper contour; Crafted owns the wave over the photo. */
+  clip-path: inset(-1cqw 0 0);
+}
 .crafted {
   z-index: 5;
+}
+.craftedBottomWave::after {
+  /* Cover subpixel rounding where the photo and SVG fill end together. */
+  content: "";
+  position: absolute;
+  inset: auto 0 calc(0.357cqw - 1px);
+  height: 2px;
+  background: var(--cane-color-cream);
 }
 .pure {
   z-index: 7;
@@ -38,6 +50,14 @@
 }
 .productsHero {
   z-index: 1;
+}
+.tasteContent {
+  position: absolute;
+  inset: 0;
+}
+.tasteFromCatalog .tasteContent {
+  /* Remove the unused transition space while keeping the artwork together. */
+  transform: translateY(-11.17833cqw);
 }
 
 .hero,

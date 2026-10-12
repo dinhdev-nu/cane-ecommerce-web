@@ -53,10 +53,6 @@ export function MobileClassics() {
           />
         </div>
       </div>
-      <ResponsiveArtwork
-        asset={a.decorations["our-classics-transition"]}
-        className={styles.classicsWave}
-      />
     </MobileStory>
   );
 }

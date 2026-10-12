@@ -16,7 +16,8 @@ export function FreshlyPressedSection() {
       <Artboard height={1100} label="Freshly pressed" className={styles.fresh}>
         <Artwork
           asset={a["decorations"]["freshly-pressed-background"]}
-          box={[0, 0, 1520.8, 1171.1115]}
+          box={[0, 0, 1520.8, 1100]}
+          className={styles.freshBackdrop}
         />
         <DesignShape
           box={[588.5339, 137.1946, 360, 52]}

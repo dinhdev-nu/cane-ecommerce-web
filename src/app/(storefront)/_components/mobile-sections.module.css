@@ -109,7 +109,7 @@
   text-wrap: pretty;
 }
 .classics {
-  --story-padding-bottom: 0px;
+  --story-padding-bottom: 16vw;
 }
 .classicsIntro {
   display: grid;
@@ -260,19 +260,15 @@
   -webkit-mask-image: linear-gradient(to left, black, transparent);
   mask-image: linear-gradient(to left, black, transparent);
 }
-.classicsWave {
-  display: block;
-  width: calc(100% + 2 * var(--cane-gutter));
-  max-width: none;
-  margin-left: calc(-1 * var(--cane-gutter));
-  margin-top: var(--cane-classics-rail-space);
-  height: auto;
-  pointer-events: none;
-}
 .crafted {
   --story-padding-top: 0px;
   --story-padding-bottom: 0px;
   --story-gutter: 0px;
+  --story-overflow: visible;
+  position: relative;
+  z-index: 1;
+  /* Both waves stay attached to the image as its lower edge enters Pure. */
+  margin-bottom: calc(-1 * var(--cane-photo-overlap));
 }
 .pressImage {
   width: 100%;
@@ -294,10 +290,17 @@
   /* The exported wave has 5.43 design pixels of transparent bottom padding. */
   bottom: calc(-0.357vw - 1px);
 }
+.pure {
+  --story-background: transparent;
+  --story-padding-top: 14vw;
+  --story-padding-bottom: 14vw;
+  position: relative;
+  z-index: 2;
+}
 .pureArt {
   position: relative;
   max-width: 100%;
-  margin: 10vw auto 4vw;
+  margin: 10vw auto 0;
 }
 .pureTitle {
   font: 400 var(--cane-heading-size)/0.85 var(--font-mouse-memoirs);
