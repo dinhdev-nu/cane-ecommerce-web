@@ -20,6 +20,7 @@ export function CheckoutDialog() {
       motion="checkout"
       onExited={() => panelExited("checkout")}
       className={styles.panel}
+      showScrollHint
     >
       <p className={styles.kicker}>CANE CONCEPT</p>
       <h2 id="checkout-title">CHECKOUT</h2>

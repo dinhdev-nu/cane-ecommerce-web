@@ -1,0 +1,42 @@
+.end {
+  flex-shrink: 0;
+  height: 1px;
+  margin-top: -1px;
+  pointer-events: none;
+}
+.hint {
+  position: sticky;
+  bottom: calc(-1 * var(--panel-scroll-padding));
+  z-index: 1;
+  flex-shrink: 0;
+  height: 0;
+  pointer-events: none;
+  visibility: hidden;
+}
+.hint[data-visible="true"] {
+  visibility: visible;
+}
+.label {
+  position: absolute;
+  inset: auto calc(-1 * var(--panel-scroll-padding)) 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 42px;
+  padding: 18px 0 8px;
+  background: linear-gradient(
+    to bottom,
+    transparent,
+    var(--panel-scroll-surface) 55%
+  );
+  color: inherit;
+  font-size: 11px;
+  line-height: 16px;
+  letter-spacing: 1px;
+  white-space: nowrap;
+}
+.label svg {
+  width: 16px;
+  height: 16px;
+}

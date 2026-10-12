@@ -86,6 +86,7 @@
 .heading {
   display: flex;
   flex-shrink: 0;
+  margin-bottom: 5.53px;
   align-items: center;
   justify-content: space-between;
   gap: 4px;
@@ -105,7 +106,7 @@
   flex-shrink: 0;
   font-size: 16.9px;
   line-height: 21.12px;
-  margin: 5.53px 0 15.96px;
+  margin: 0 0 15.96px;
 }
 .scrollArea {
   flex: 0 1 auto;

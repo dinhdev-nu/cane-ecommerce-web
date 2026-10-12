@@ -34,11 +34,11 @@ export function CartDrawer() {
       onExited={() => panelExited("cart")}
       className={styles.panel}
     >
+      <header className={styles.heading}>
+        <h2 id="cart-title">YOUR CART {quantity}</h2>
+        <span>TOTAL: {formatPrice(subtotalCents)}</span>
+      </header>
       <div className={styles.scrollArea}>
-        <header className={styles.heading}>
-          <h2 id="cart-title">YOUR CART {quantity}</h2>
-          <span>TOTAL: {formatPrice(subtotalCents)}</span>
-        </header>
         <p className={styles.ready}>
           {lines.length
             ? "YOUR GOODNESS IS READY."

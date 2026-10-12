@@ -1,4 +1,6 @@
 .panel {
+  --panel-scroll-surface: var(--cane-color-green);
+  --panel-scroll-padding: var(--cane-menu-panel-padding);
   position: fixed;
   inset: var(--cane-menu-panel-top)
     calc(var(--cane-header-x) + var(--scrollbar-gap, 0px)) auto auto;

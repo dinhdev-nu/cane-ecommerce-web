@@ -1,4 +1,6 @@
 .panel {
+  --panel-scroll-surface: var(--cane-color-cream);
+  --panel-scroll-padding: var(--cane-checkout-padding);
   position: fixed;
   inset: 0;
   margin: auto;

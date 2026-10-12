@@ -21,6 +21,7 @@ export function MenuOverlay() {
       motion="menu"
       onExited={() => panelExited("menu")}
       className={styles.panel}
+      showScrollHint
     >
       <h2 id="menu-title" className="sr-only">
         CANE menu

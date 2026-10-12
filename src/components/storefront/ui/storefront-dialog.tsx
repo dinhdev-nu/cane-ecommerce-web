@@ -3,6 +3,7 @@ import { useCallback, useRef, type ReactNode } from "react";
 import { usePanelMotion } from "../motion/panels/use-panel-motion";
 import type { PanelMotionVariant } from "@/lib/motion/panel-presets";
 import { useStorefrontDialog } from "./use-storefront-dialog";
+import { PanelScrollHint } from "./panel-scroll-hint";
 export function StorefrontDialog({
   children,
   id,
@@ -12,6 +13,7 @@ export function StorefrontDialog({
   className,
   motion,
   onExited,
+  showScrollHint = false,
 }: {
   children: ReactNode;
   id: string;
@@ -21,6 +23,7 @@ export function StorefrontDialog({
   className: string;
   motion: PanelMotionVariant;
   onExited: () => void;
+  showScrollHint?: boolean;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   const restoreFocus = useStorefrontDialog(ref, open, onClose);
@@ -39,6 +42,7 @@ export function StorefrontDialog({
       className={`storefront-dialog ${className}`}
     >
       {children}
+      {showScrollHint ? <PanelScrollHint scrollRef={ref} active={open} /> : null}
     </dialog>
   );
 }
