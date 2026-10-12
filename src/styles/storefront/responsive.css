@@ -53,9 +53,8 @@
   --cane-carousel-edge-blur: clamp(2px, 0.6vw, 6px);
   --cane-footer-link-size: clamp(1.125rem, 5vw, 3.2rem);
   --cane-footer-link-gap: 5vw;
-  /* Match CRAV's compact proportions while retaining 44px controls. */
+  /* CRAV's visible header proportions; touch targets expand in the module. */
   --cane-header-content-height: max(
-    2.75rem,
     var(--cane-logo-size),
     var(--cane-menu-height)
   );
@@ -63,23 +62,32 @@
     max(var(--cane-header-y), env(safe-area-inset-top)) +
       var(--cane-header-content-height) + var(--cane-header-y)
   );
-  --cane-header-x: var(--cane-gutter);
+  --cane-header-x: 4vw;
   --cane-header-y: 4vw;
-  --cane-logo-size: max(2rem, 10vw);
+  --cane-logo-size: 10vw;
   --cane-logo-line: 1;
-  --cane-logo-stroke: clamp(0.1875rem, 1vw, 0.3125rem);
+  --cane-logo-stroke: 5px;
   --cane-nav-gap: 3vw;
-  --cane-nav-top: 0px;
-  --cane-nav-font: max(1rem, 4vw);
-  --cane-nav-line: 1;
+  --cane-nav-font: 4vw;
+  --cane-nav-line: 1.5;
   --cane-nav-tracking: 0.025em;
   --cane-nav-icon-gap: 2vw;
-  --cane-route-width: max(4.875rem, 20vw);
-  --cane-menu-width: max(5.375rem, 21vw);
-  --cane-route-height: max(2.75rem, 9.6vw);
-  --cane-menu-height: max(2.75rem, 10.3vw);
-  --cane-menu-icon-size: max(1rem, 3.5vw);
-  --cane-menu-line-gap: calc(var(--cane-menu-icon-size) * 0.2713);
+  --cane-nav-padding-y: 1.8vw;
+  --cane-route-padding-x: 5vw;
+  --cane-menu-padding-x: 4vw;
+  --cane-menu-border: 0.4vw;
+  --cane-route-height: calc(
+    var(--cane-nav-font) * var(--cane-nav-line) +
+      2 * var(--cane-nav-padding-y)
+  );
+  --cane-menu-height: calc(
+    var(--cane-route-height) + 2 * var(--cane-menu-border)
+  );
+  --cane-menu-icon-size: 3.5vw;
+  --cane-menu-line-height: 0.5vw;
+  --cane-menu-line-gap: calc(
+    (var(--cane-menu-icon-size) - var(--cane-menu-line-height)) / 2
+  );
   --cane-menu-panel-width: 91vw;
   --cane-menu-panel-gap: 6vw;
   --cane-menu-panel-top: calc(
@@ -101,7 +109,7 @@
   --cane-cart-action-gap: clamp(0.5rem, 3svh, 0.9594rem);
   --cane-cart-top-clearance: calc(
     max(var(--cane-header-y), env(safe-area-inset-top)) +
-      var(--cane-nav-top) + var(--cane-menu-height) + 1rem
+      var(--cane-menu-height) + 1rem
   );
   --cane-cart-control: 2.75rem;
   --cane-checkout-height: fit-content;
@@ -138,16 +146,15 @@
     --cane-header-x: 2.5vw;
     --cane-header-y: 1vw;
     --cane-logo-size: 4vw;
-    --cane-logo-stroke: 0.3125rem;
     --cane-nav-gap: 1vw;
-    --cane-nav-font: max(1rem, 1.3vw);
-    --cane-nav-line: 1.5;
-    --cane-nav-icon-gap: max(0.375rem, 0.6vw);
-    --cane-route-width: max(5.375rem, 7.1vw);
-    --cane-menu-width: max(5.375rem, 7.02vw);
-    --cane-route-height: max(2.75rem, 2.95vw);
-    --cane-menu-height: max(2.75rem, 3.15vw);
-    --cane-menu-icon-size: max(1rem, 1.2vw);
+    --cane-nav-font: 1.3vw;
+    --cane-nav-icon-gap: 0.6vw;
+    --cane-nav-padding-y: 0.5vw;
+    --cane-route-padding-x: 1.6vw;
+    --cane-menu-padding-x: 1.4vw;
+    --cane-menu-border: 0.15vw;
+    --cane-menu-icon-size: 1.2vw;
+    --cane-menu-line-height: 0.15vw;
     --cane-menu-panel-width: max(15rem, 18vw);
     --cane-menu-panel-gap: 1vw;
     --cane-menu-panel-padding: 2vw;
