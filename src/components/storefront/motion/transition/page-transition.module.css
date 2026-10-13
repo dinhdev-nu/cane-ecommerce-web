@@ -21,11 +21,11 @@
 }
 
 .lime {
-  fill: var(--cane-color-lime, #d0df46);
+  fill: var(--cane-color-intro-lime, #cbce41);
 }
 
-.cream {
-  fill: var(--cane-color-cream, #f6ebd6);
+.light {
+  fill: var(--cane-color-intro-light, #dee95a);
 }
 
 .label {
@@ -33,9 +33,10 @@
   inset: 0;
   display: grid;
   place-items: center;
-  color: var(--cane-color-ink, #163b27);
-  font-family: var(--font-modak), sans-serif;
-  font-size: clamp(42px, 7.5vw, 120px);
+  color: var(--cane-color-green, #1b5b35);
+  font-family: var(--font-mouse-memoirs), sans-serif;
+  font-size: clamp(42px, 8.5vw, 130px);
+  letter-spacing: 0.04em;
   line-height: 1;
   opacity: 0;
   visibility: hidden;

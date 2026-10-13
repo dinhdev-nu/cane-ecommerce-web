@@ -12,7 +12,7 @@ export function PageTransition() {
 
   return (
     <div ref={ref} className={styles.curtain} aria-hidden="true">
-      {[styles.green, styles.lime, styles.cream].map((color, index) => (
+      {[styles.green, styles.lime, styles.light].map((color, index) => (
         <svg
           key={color}
           className={styles.wave}
@@ -28,7 +28,7 @@ export function PageTransition() {
         </svg>
       ))}
       <div className={styles.label} data-transition-label>
-        Refreshing...
+        SWEETENING…
       </div>
     </div>
   );

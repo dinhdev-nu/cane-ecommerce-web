@@ -5,12 +5,12 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { InertiaPlugin } from "gsap/InertiaPlugin";
 
 gsap.registerPlugin(ScrollTrigger, InertiaPlugin);
-const entered = new WeakSet<Element>();
 
 /** All moving targets are children of the positioned artwork. */
 export function createArtMotion(
   root: HTMLElement,
   contextSafe: (fn: () => void) => () => void,
+  entered: WeakSet<Element>,
 ) {
   const cleanups: (() => void)[] = [];
   const letterBoxes = Array.from(

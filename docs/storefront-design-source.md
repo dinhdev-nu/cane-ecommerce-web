@@ -122,7 +122,33 @@ SVG nằm trong `public/svg/decorations/` và `public/svg/icons/`. Giữ mắt, 
 | CANE — Intro — Jelly / Center drop | `584:2612` | Loading, Exit và Curtains |
 | CANE — Intro 2 | `580:2612` | SWEETENING… và 3 trạng thái màu |
 
-Khi triển khai, đối chiếu prototype để xác định cách phối hợp hoặc vị trí sử dụng của từng nhóm. Việc cả hai đã được duyệt không tự xác định thứ tự chạy hay trigger của chúng.
+Người dùng đã xác định trigger: Intro 1 cho lần load tài liệu, Intro 2 cho điều hướng giữa hai trang. Ngày 2026-10-13, bản sao `.fig` mới được xuất qua Chrome vì Figma MCP hết quota. Timeline chính thức của Intro 1 dài 4,5 giây; quỹ đạo, góc xoay, contact flex/jelly, caption và progress được đọc từ KEYFRAME_TRACK trong file, không phỏng đoán từ ảnh tĩnh.
+
+## Runtime intro
+
+Intro 1 có chín sản phẩm rơi vào điểm chung, bật/lăn ra hai tầng, 36 trạng thái contact-flex và tám caption. Các trạng thái jelly trong Figma thực tế dùng IMAGE fill: PNG được giữ nguyên byte, tổng khoảng 598 KB; không thay bằng squash toàn cụm. Matrix tĩnh và delta transform được ghép quanh đúng pivot; HOLD chuyển trạng thái tại mốc, không crossfade. Cụm sản phẩm được thu nhỏ 15% theo yêu cầu người dùng, giữ tọa độ/quỹ đạo nguồn và clip frame. Intro 2 dùng Mouse Memoirs `SWEETENING…`, ba màu xanh/gold/light lime và nền cuối `#dee95a`.
+
+Browser CRAV và source module `83138` (loader), `82148` (transition), `55334` (readiness), `59598` (reveal) xác minh curtain và gate animation. Leave hoàn tất trước router push; enter chỉ chạy sau commit của pathname. Cane thêm điều kiện đúng main đích, Activity đang hiện và scope đã hydrate; không chấp nhận main của trang cũ khi route mới chưa tồn tại.
+
+| Thao tác | Intro | Animation nội dung |
+| --- | --- | --- |
+| Mở/reload `/` hoặc `/products` | Intro 1, một lần mỗi document | Đợi intro release |
+| Link giữa hai route | Intro 2 cover/reveal | Hydrate sau curtain, entrance sau reveal |
+| Back/Forward | Bỏ qua curtain như logic back của CRAV | Effect của route được kích hoạt lại |
+| Cùng route/search, anchor, modified click, external/download link | Điều hướng native | Không replay route vì anchor |
+| Cuộn tiến/lùi trong một lượt vào trang | Không intro | Entrance một lần; scrub/parallax/journey đảo theo scroll |
+| Resize qua breakpoint | Không intro | Bộ nhớ entrance giữ qua lần rebuild |
+| Reduced motion/không-JS | Không intro động | Nội dung tĩnh đầy đủ |
+
+`motion/intro` tách presentation, renderer và lifecycle. `lib/motion/intro-keyframes.json` giữ dữ liệu nguồn; sampler thuần giữ easing và keyframe, GSAP chạy một clock chung. `config/storefront/intro-assets.json` giữ alias/hash/node của các ảnh contact-flex. `scripts/design/import-intro-motion.mjs` tái xuất từ bản sao Figma (parser openfig-core chạy ngoài bundle). `route-motion` phối hợp document/route hold với entrance và Lenis; reset transition không được bỏ gate của intro đầu còn chạy. Chỉ khóa `inert` sau marker hydration của nội dung, tránh thay đổi route HTML đang stream.
+
+Prepaint bật gate trước paint và bỏ nó sau 8 giây nếu controller không khởi tạo. Controller giới hạn mỗi batch decode ảnh/font ở 2,5 giây, có fail-open 10 giây nếu readiness đứng. Ảnh hero của page được tìm sau hydration; bỏ qua layout responsive đang ẩn và ảnh dưới viewport. Transition giới hạn chờ ảnh critical ở 1,6 giây sau commit, nhưng luôn đợi main đích và hydration. Router bị kẹt 6,5 giây sẽ được phục hồi bằng document navigation phía sau curtain, tránh mở màn để lộ Home. Tab chuyển background không làm mất curtain đang đợi trang. Hoàn tất/preference change trả scroll/focus; timer, observer, listener, RAF và GSAP context đều có cleanup.
+
+Next Activity có thể giữ DOM route cũ. Readiness phải gồm visible destination và hydration; bộ nhớ reveal thuộc lần activation hiện tại để route quay lại không giữ hidden style hoặc bỏ mất entrance. Artifact QA nằm ngoài repo trong thư mục phiên Codex.
+
+Kiểm chứng nền tảng: lint, production build; unit test kiểm tra keyframe, HOLD, cubic progress, gate và Activity. Browser đối chiếu timeline Figma, load trực tiếp Products, route lặp lại với đủ chín card, Back/Forward, reduced motion và không-JS. Chặn JS chunks xác minh watchdog trả nội dung tĩnh sau khoảng 8 giây. Artifact QA nằm ngoài repo trong thư mục phiên Codex.
+
+Chrome QA ngày 2026-10-13: trace từng frame của cả hai chiều và mạng trễ 2,2 giây không có frame revealing chứa main của trang cũ. Reduced motion không tải 36 ảnh jelly; sau intro các SVG image bỏ href. 33 unit test và validator hash đều đạt. Đo production ở viewport 1536 × 674 có p95 khoảng 18,4 ms/frame; vẫn có nhịp 108–198 ms lúc khởi tạo hoặc bắt đầu entrance. Đây là số đo của máy local, chưa phải cam kết 60 fps trên mọi thiết bị. Chrome connector không hỗ trợ CPU Profiler nên chưa xác định chính xác call stack của các nhịp này.
 
 ## Token và số đo gốc
 

@@ -6,12 +6,12 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import styles from "./text-motion.module.css";
 
 gsap.registerPlugin(SplitText, ScrollTrigger);
-const completed = new WeakSet<Element>();
 
 /** Animate inner text only: the approved Figma matrix stays on its parent. */
 export function createTextMotion(
   root: HTMLElement,
   contextSafe: (fn: () => void) => () => void,
+  completed: WeakSet<Element>,
 ) {
   const waiting: (HTMLElement | SVGElement)[] = [];
   root

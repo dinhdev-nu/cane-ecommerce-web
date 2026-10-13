@@ -18,24 +18,17 @@ import {
   type TransitionDestination,
 } from "./transition-navigation";
 import { holdRouteMotion, releaseRouteMotion } from "./route-motion";
+import { getReadyDestinationPage } from "./page-readiness";
+import { getPageCriticalImages } from "../scene/page-images";
 
 gsap.registerPlugin(useGSAP);
 
 type TransitionController = { commit: (pathname: string) => void };
 type PendingNavigation = TransitionDestination & { pushed: boolean };
 
-function hasVisiblePage(pathname: string) {
-  const marked = Array.from(
-    document.querySelectorAll<HTMLElement>("[data-page-path]"),
-  ).filter((page) => page.dataset.pagePath === pathname);
-  // Activity retains previous route DOM, so only visible content can be ready.
-  const candidates = marked.length
-    ? marked
-    : Array.from(document.querySelectorAll<HTMLElement>("main"));
-  return candidates.some((page) =>
-    page.getClientRects().length > 0 &&
-    (!marked.length || page.dataset.motionReady === "true"),
-  );
+function isDestinationPageReady(pathname: string, allowPendingImages = false) {
+  const page = getReadyDestinationPage(pathname, document.querySelectorAll<HTMLElement>("[data-page-path]"));
+  return Boolean(page && (allowPendingImages || getPageCriticalImages(page).every(image => image.complete)));
 }
 
 export function usePageTransition(ref: RefObject<HTMLDivElement | null>) {
@@ -62,8 +55,10 @@ export function usePageTransition(ref: RefObject<HTMLDivElement | null>) {
           let timeline: gsap.core.Timeline | null = null;
           let pending: PendingNavigation | null = null;
           let timeout = 0;
+          let navigationTimeout = 0;
           let readyFrame = 0;
           let observer: MutationObserver | null = null;
+          let imageReadyCheck: (() => void) | null = null;
           let disposed = false;
           let sequence = 0;
 
@@ -72,12 +67,18 @@ export function usePageTransition(ref: RefObject<HTMLDivElement | null>) {
             cancelAnimationFrame(readyFrame);
             observer?.disconnect();
             observer = null;
+            if (imageReadyCheck) {
+              document.removeEventListener("load", imageReadyCheck, true);
+              document.removeEventListener("error", imageReadyCheck, true);
+              imageReadyCheck = null;
+            }
             readyFrame = 0;
           };
 
           const reset = contextSafe(() => {
             sequence += 1;
             stopWaiting();
+            window.clearTimeout(navigationTimeout);
             timeline?.kill();
             timeline = null;
             pending = null;
@@ -89,8 +90,9 @@ export function usePageTransition(ref: RefObject<HTMLDivElement | null>) {
           });
 
           const uncover = contextSafe(() => {
-            if (disposed || !pending) return;
+            if (disposed || !pending || root.dataset.transitionStage === "revealing") return;
             stopWaiting();
+            window.clearTimeout(navigationTimeout);
             timeline?.kill();
             root.dataset.transitionStage = "revealing";
             timeline = gsap.timeline({ onComplete: () => reset() });
@@ -125,35 +127,50 @@ export function usePageTransition(ref: RefObject<HTMLDivElement | null>) {
             stopWaiting();
             const expectedPath = pending.pathname;
             const activeSequence = sequence;
+            let allowPendingImages = false;
+            const check = () => {
+              if (!disposed && activeSequence === sequence && pending &&
+                isDestinationPageReady(expectedPath, allowPendingImages)) uncover();
+            };
             // Two frames allow the new Activity to become visible after commit.
             readyFrame = requestAnimationFrame(() => {
               readyFrame = requestAnimationFrame(() => {
                 if (disposed || activeSequence !== sequence || !pending) return;
-                if (hasVisiblePage(expectedPath)) uncover();
+                if (isDestinationPageReady(expectedPath)) uncover();
                 else {
-                  observer = new MutationObserver(() => {
-                    if (hasVisiblePage(expectedPath)) uncover();
-                  });
+                  observer = new MutationObserver(check);
                   observer.observe(document.body, {
                     childList: true,
                     subtree: true,
                     attributes: true,
                     attributeFilter: ["style", "hidden", "data-page-path", "data-motion-ready"],
                   });
+                  imageReadyCheck = check;
+                  document.addEventListener("load", check, true);
+                  document.addEventListener("error", check, true);
+                  check();
                 }
               });
             });
-            // A route error or loading fallback must never leave a closed curtain.
-            timeout = window.setTimeout(uncover, timing.contentTimeout);
+            // Bound artwork waiting, never route waiting: an old main is not a fallback.
+            timeout = window.setTimeout(() => {
+              allowPendingImages = true;
+              check();
+            }, timing.contentTimeout);
           });
 
           const navigate = contextSafe(() => {
             if (disposed || !pending) return;
             pending.pushed = true;
             root.dataset.transitionStage = "waiting";
+            window.clearTimeout(navigationTimeout);
+            // Recover a stalled client router with a document navigation behind
+            // the closed curtain instead of uncovering the outgoing page.
+            navigationTimeout = window.setTimeout(() => {
+              if (pending) window.location.assign(pending.href);
+            }, timing.navigationTimeout);
             try {
               router.push(pending.href);
-              waitForPage();
             } catch {
               reset();
             }
@@ -189,10 +206,9 @@ export function usePageTransition(ref: RefObject<HTMLDivElement | null>) {
               { scale: 1, autoAlpha: 1, y: 0, duration: timing.labelEnter, ease: "back.out(2)" },
               timing.coverSides + 2 * timing.stagger - timing.labelExit,
             );
-            timeout = window.setTimeout(() => {
+            navigationTimeout = window.setTimeout(() => {
               // A throttled renderer must not drop the user's click before push.
               if (pending && !pending.pushed) timeline?.progress(1);
-              else uncover();
             }, timing.navigationTimeout);
           });
 
@@ -235,11 +251,7 @@ export function usePageTransition(ref: RefObject<HTMLDivElement | null>) {
           window.addEventListener("popstate", () => reset(), { signal: listeners.signal });
           window.addEventListener("pagehide", () => reset(), { signal: listeners.signal });
           document.addEventListener("visibilitychange", () => {
-            if (document.hidden && pending) {
-              const unfinished = pending;
-              reset();
-              if (!unfinished.pushed) router.push(unfinished.href);
-            }
+            if (document.hidden && pending && !pending.pushed) timeline?.progress(1);
           }, { signal: listeners.signal });
 
           return () => {

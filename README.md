@@ -30,7 +30,7 @@ pnpm test:unit
 node scripts/design/check-storefront-assets.mjs
 ```
 
-Validator kiểm tra hash, bản lặp và file ngoài manifest. Bộ nguồn có **56 PNG, 88 SVG, 7 TTF thuộc 6 family**; không nhập lại cache Figma. Khi sửa token, chạy `node scripts/design/generate-storefront-tokens.mjs`. `prepare-gaze.mjs` sinh lại ma trận từ các SVG mắt gốc, không thêm bản sao asset.
+Validator kiểm tra hash, bản lặp và file ngoài manifest. Bộ nguồn hiện có **89 PNG (36 trạng thái jelly của intro), 88 SVG, 7 TTF thuộc 6 family**; không nhập lại cache Figma. Khi sửa token, chạy `node scripts/design/generate-storefront-tokens.mjs`. `prepare-gaze.mjs` sinh lại ma trận từ các SVG mắt gốc, không thêm bản sao asset.
 
 ## Cấu trúc và nguồn
 
@@ -45,4 +45,8 @@ Validator kiểm tra hash, bản lặp và file ngoài manifest. Bộ nguồn c�
 
 ## Phạm vi hiện tại
 
-Menu, hover, mắt, cart, subtotal và điều hướng hoạt động bằng dữ liệu FE. Giỏ giữ khi chuyển route, khởi tạo lại khi reload. Checkout/API chưa nối. Ba sản phẩm chưa có giá trong Figma giữ `null`, không cộng vào subtotal. Mobile là adaptation desktop vì chưa có frame mobile chính thức. Hai intro riêng chưa tự chạy do chưa có trigger nối từ frame trang.
+Menu, hover, mắt, cart, subtotal và điều hướng hoạt động bằng dữ liệu FE. Giỏ giữ khi chuyển route và lưu các dòng sản phẩm khi reload. Checkout/API chưa nối. Ba sản phẩm chưa có giá trong Figma giữ `null`, không cộng vào subtotal. Mobile là adaptation desktop vì chưa có frame mobile chính thức.
+
+Intro 1 chạy mỗi lần mở/reload tài liệu; Intro 2 chạy khi nhấn liên kết giữa `/` và `/products`. Nội dung hydrate phía sau curtain nhưng entrance chỉ bắt đầu sau khi intro kết thúc. Back/Forward và anchor cùng trang đi trực tiếp theo CRAV; reveal chạy một lần mỗi lượt vào route, scrub/parallax đảo chiều theo scroll. Reduced motion và không-JS giữ toàn bộ nội dung tĩnh. Chi tiết ở [intro lifecycle](docs/storefront-design-source.md#runtime-intro).
+
+Keyframe và trạng thái jelly của Intro 1 lấy từ bản `.fig` gốc. `scripts/design/import-intro-motion.mjs` sinh lại dữ liệu chuyển động và manifest có hash nguồn; parser chỉ dùng lúc nhập thiết kế, không thuộc bundle ứng dụng.

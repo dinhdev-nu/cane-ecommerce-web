@@ -7,8 +7,6 @@ import { useGSAP } from "@gsap/react";
 import { afterRouteTransition } from "@/components/storefront/motion/transition/route-motion";
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
-// Activity can recreate controller state while retaining the same card DOM.
-const revealedCards = new WeakSet<HTMLElement>();
 
 /** Receives server-rendered cards; only the grid's reveal controller is client-side. */
 export function ProductGridMotion({
@@ -27,7 +25,8 @@ export function ProductGridMotion({
       const cards = Array.from(
         grid.querySelectorAll<HTMLElement>("[data-product-reveal]"),
       );
-      const revealed = revealedCards;
+      // Replay on a new visit, but reveal each card only once while scrolling this visit.
+      const revealed = new WeakSet<HTMLElement>();
       // A completed batch tween can restore its hidden baseline during Activity cleanup.
       // These two inline properties belong exclusively to this reveal controller.
       cards.forEach((card) => {

@@ -7,7 +7,7 @@ export function MotionPrepaint() {
       type={typeof window === "undefined" ? "text/javascript" : "text/plain"}
       suppressHydrationWarning
       dangerouslySetInnerHTML={{
-        __html: `document.documentElement.setAttribute('data-storefront-motion','pending');setTimeout(function(){document.documentElement.removeAttribute('data-storefront-motion')},8000);`,
+        __html: `var caneHtml=document.documentElement;caneHtml.setAttribute('data-storefront-motion','pending');if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches){caneHtml.setAttribute('data-initial-intro','pending')}setTimeout(function(){caneHtml.removeAttribute('data-storefront-motion');if(!document.querySelector('[data-initial-intro-ready]')){caneHtml.removeAttribute('data-initial-intro');document.dispatchEvent(new Event('storefront:route-motion-release'))}},8000);`,
       }}
     />
   );

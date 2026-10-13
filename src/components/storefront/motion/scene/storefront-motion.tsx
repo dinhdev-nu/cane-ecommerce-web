@@ -21,6 +21,10 @@ export function StorefrontMotion({ children }: { children: ReactNode }) {
       const page = root.closest<HTMLElement>("[data-page-path]");
       if (page && isRouteMotionHeld(root)) page.dataset.routeMotionPending = "true";
       const media = gsap.matchMedia();
+      // A route activation replays entrances; breakpoint changes keep completed reveals.
+      // Next Activity can retain the DOM while recreating this effect on return.
+      const completedText = new WeakSet<Element>();
+      const enteredArt = new WeakSet<Element>();
       let initialized = false;
       media.add(storefrontMotionMedia, (context, contextSafe) => {
         if (!context.conditions?.motion || !contextSafe) {
@@ -32,8 +36,8 @@ export function StorefrontMotion({ children }: { children: ReactNode }) {
         let cleanupArt = () => {};
         let cancelRefresh = () => {};
         const cancelWait = afterRouteTransition(root, safe(() => {
-          cleanupText = createTextMotion(root, safe);
-          cleanupArt = createArtMotion(root, safe);
+          cleanupText = createTextMotion(root, safe, completedText);
+          cleanupArt = createArtMotion(root, safe, enteredArt);
           if (!initialized) cancelRefresh = requestMotionRefresh();
           initialized = true;
           if (page) delete page.dataset.routeMotionPending;

@@ -7,6 +7,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Lenis from "lenis";
 import { usePathname } from "next/navigation";
 import { useStorefrontUI } from "@/features/storefront/ui-shell/storefront-ui-provider";
+import { isVisualMotionLocked, MOTION_HOLD_EVENT, MOTION_RELEASE_EVENT } from "../transition/route-motion";
 
 gsap.registerPlugin(useGSAP, ScrollTrigger);
 
@@ -30,7 +31,7 @@ export function SmoothScroll() {
   const lockedRef = useRef(locked);
   useEffect(() => {
     lockedRef.current = locked;
-    if (locked) instance.current?.stop();
+    if (locked || isVisualMotionLocked()) instance.current?.stop();
     else {
       instance.current?.start();
       const queued = queuedAnchor.current;
@@ -60,7 +61,13 @@ export function SmoothScroll() {
           Boolean(node.closest("dialog, [data-lenis-prevent]")),
       });
       instance.current = lenis;
-      if (lockedRef.current) lenis.stop();
+      const syncLock = () => {
+        if (lockedRef.current || isVisualMotionLocked()) lenis.stop();
+        else lenis.start();
+      };
+      syncLock();
+      document.addEventListener(MOTION_HOLD_EVENT, syncLock);
+      document.addEventListener(MOTION_RELEASE_EVENT, syncLock);
       const tick = (time: number) => lenis.raf(time * 1000);
       gsap.ticker.add(tick);
       lenis.on("scroll", ScrollTrigger.update);
@@ -101,6 +108,8 @@ export function SmoothScroll() {
       };
       document.addEventListener("click", click, true);
       return () => {
+        document.removeEventListener(MOTION_HOLD_EVENT, syncLock);
+        document.removeEventListener(MOTION_RELEASE_EVENT, syncLock);
         document.removeEventListener("click", click, true);
         gsap.ticker.remove(tick);
         lenis.off("scroll", ScrollTrigger.update);

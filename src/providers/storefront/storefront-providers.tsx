@@ -9,6 +9,7 @@ import { StorefrontUIProvider } from "@/features/storefront/ui-shell/storefront-
 import { SmoothScroll } from "@/components/storefront/motion/scroll/smooth-scroll";
 import { PageTransition } from "@/components/storefront/motion/transition/page-transition";
 import { IngredientCursor } from "@/components/storefront/motion/cursor/ingredient-cursor";
+import { InitialIntro } from "@/components/storefront/motion/intro/initial-intro";
 
 export function StorefrontProviders({
   children,
@@ -21,6 +22,7 @@ export function StorefrontProviders({
     <StorefrontUIProvider>
       <CartProvider products={products}>
         <SmoothScroll />
+        <InitialIntro />
         <PageTransition />
         <IngredientCursor />
         {children}
