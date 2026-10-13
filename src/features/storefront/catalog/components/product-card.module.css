@@ -61,7 +61,6 @@
   width: 66.6667%;
   height: 66.6667%;
 }
-.add:hover,
 .add:focus-visible {
   background: var(--cane-color-gold);
   transform: rotate(115deg) scale(1.1);
@@ -139,6 +138,10 @@
   background: var(--cane-color-cream);
 }
 @media (hover: hover) and (pointer: fine) {
+  .add:hover {
+    background: var(--cane-color-gold);
+    transform: rotate(115deg) scale(1.1);
+  }
   .card:hover:not(:has(.infoToggle:focus)) .checker {
     opacity: 0;
   }
@@ -161,8 +164,14 @@
   transform: scale(1.054);
 }
 @media (prefers-reduced-motion: reduce) {
+  .checker,
+  .image,
+  .add,
+  .info {
+    transition: none;
+  }
   .info,
-  .card:hover .image,
+  .card:hover:not(:has(.infoToggle:focus)) .image,
   .card:has(.add:focus-visible) .image,
   .add:is(:hover, :focus-visible) {
     transform: none;

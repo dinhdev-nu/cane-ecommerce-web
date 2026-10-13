@@ -16,7 +16,7 @@ export function MobileTasteTheGoodness({ withWave = true }: { withWave?: boolean
           className={styles.wave}
         />
       )}
-      <p>
+      <p data-motion="lines">
         PURE FLAVOR. REAL BENEFITS.
         <br />
         MORE GOOD TOGETHER FROM CANE

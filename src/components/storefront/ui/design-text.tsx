@@ -30,6 +30,7 @@ export function DesignText({
   align = "left",
   as: Tag = "p",
   className = "",
+  motion,
 }: {
   children: string;
   box: DesignBox;
@@ -45,6 +46,7 @@ export function DesignText({
   align?: CSSProperties["textAlign"];
   as?: "p" | "h1" | "h2" | "h3" | "span";
   className?: string;
+  motion?: "pop" | "chars" | "lines" | "none";
 }) {
   return (
     <Tag
@@ -63,7 +65,16 @@ export function DesignText({
           : undefined,
       }}
     >
-      {children}
+      <span
+        className={styles.content}
+        data-motion={
+          motion === "none"
+            ? undefined
+            : (motion ?? (size >= 90 || outline ? "pop" : "lines"))
+        }
+      >
+        {children}
+      </span>
     </Tag>
   );
 }

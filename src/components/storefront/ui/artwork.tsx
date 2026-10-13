@@ -1,4 +1,6 @@
 import Image from "next/image";
+import { WaveSurface } from "../motion/waves/wave-surface";
+import { wavePaths, type WaveSource } from "@/lib/motion/wave-paths";
 import {
   designUnit,
   positionStyle,
@@ -23,6 +25,7 @@ export function Artwork({
   className,
   radius = 0,
   sizes,
+  motion = "none",
 }: {
   asset: ArtworkAsset;
   box: DesignBox;
@@ -34,11 +37,14 @@ export function Artwork({
   className?: string;
   radius?: number;
   sizes?: string;
+  motion?: "hero" | "letter" | "inertia" | "parallax" | "none";
 }) {
   const vb = asset.viewBox;
   // Exported SVG bounds include the outside stroke; preserve the original local coordinate space.
   return (
     <span
+      data-motion={motion === "none" ? undefined : motion}
+      data-motion-child={motion === "none" ? undefined : true}
       className={className}
       style={{
         ...positionStyle(box, matrix),
@@ -49,7 +55,19 @@ export function Artwork({
       }}
       aria-hidden={alt ? undefined : true}
     >
-      {vb ? (
+      {asset.src in wavePaths ? (
+        <WaveSurface
+          src={asset.src as WaveSource}
+          style={{
+            position: "absolute",
+            left: designUnit(vb?.[0] ?? 0),
+            top: designUnit(vb?.[1] ?? 0),
+            width: designUnit(vb?.[2] ?? box[2]),
+            height: designUnit(vb?.[3] ?? box[3]),
+            maxWidth: "none",
+          }}
+        />
+      ) : vb ? (
         // SVGs retain fractional Figma bounds. Raster optimization and integer intrinsic sizes would distort this coordinate space.
         // eslint-disable-next-line @next/next/no-img-element
         <img

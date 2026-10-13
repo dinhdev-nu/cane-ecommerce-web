@@ -20,13 +20,13 @@ export function MobileClassics() {
   return (
     <MobileStory className={styles.classics}>
       <div className={styles.classicsIntro}>
-        <p className={styles.classicsKicker}>OUR CLASSICS</p>
-        <h2 className={styles.classicsHeading}>
+        <p className={styles.classicsKicker} data-motion="pop">OUR CLASSICS</p>
+        <h2 className={styles.classicsHeading} data-motion="pop">
           FRESH · JUICY
           <br />
           PURE CANE
         </h2>
-        <p className={styles.classicsCopy}>
+        <p className={styles.classicsCopy} data-motion="lines">
           Freshly pressed cane juice, golden syrup, tea and naturally sweet treats
           — made for everyday refreshment.
         </p>
@@ -38,7 +38,7 @@ export function MobileClassics() {
         {highlights.map((item) => (
           <div key={item.name}>
             <span className={styles.new}>NEW</span>
-            <ResponsiveArtwork asset={item.image} />
+            <ResponsiveArtwork asset={item.image} motion="inertia"/>
             <h3>{item.name}</h3>
             <p>{item.copy}</p>
           </div>

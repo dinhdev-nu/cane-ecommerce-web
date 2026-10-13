@@ -73,18 +73,22 @@ export function PureGoodnessSection() {
         </DesignText>
         <Artwork
           asset={a["images"]["take-away-da-nang-product"]}
+          motion="parallax"
           box={[1093.4004, 233.1413, 276.48, 243.9]}
         />
         <Artwork
           asset={a["images"]["kumquat"]}
+          motion="parallax"
           box={[188.4004, 548.0002, 280, 210]}
         />
         <Artwork
           asset={a["images"]["our-classics-product-02"]}
+          motion="parallax"
           box={[1058.4004, 620.4213, 307.2, 175.44]}
         />
         <Artwork
           asset={a["images"]["purple-cane"]}
+          motion="parallax"
           box={[223.4004, -25, 330, 247.5]}
         />
         <h2 className="sr-only">Every stem full of natural goodness</h2>

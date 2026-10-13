@@ -38,13 +38,13 @@ const parts = [
 ] as const;
 
 /** Original eye/brow SVGs, positioned relative to the approved 664 × 567 hero. */
-export function BannerEyes({ mobile = false }: { mobile?: boolean }) {
+export function BannerEyes({ mobile = false, contained = false }: { mobile?: boolean; contained?: boolean }) {
   return (
     <svg
       viewBox={mobile ? "0 0 567 567" : "0 0 664 567"}
       aria-hidden
       className={styles.eyes}
-      style={mobile ? undefined : positionStyle([441, 60, 664, 567])}
+      style={mobile || contained ? undefined : positionStyle([441, 60, 664, 567])}
     >
       {parts.map(({ asset, x, y, width, height, blink }) => (
         <g

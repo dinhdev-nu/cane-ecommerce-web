@@ -77,6 +77,7 @@ export function OurClassicsSection() {
         </DesignText>
         <Artwork
           asset={a["images"]["take-away-ho-chi-minh-product"]}
+          motion="inertia"
           box={[77.9998, 290.3493, 205.9446, 284.1]}
           matrix={[0.9962, -0.0872, 0.0872, 0.9962]}
         />
@@ -121,6 +122,7 @@ export function OurClassicsSection() {
         </DesignText>
         <Artwork
           asset={a["images"]["our-classics-product-01"]}
+          motion="inertia"
           box={[1234.6098, 290.3211, 224.4865, 289.6157]}
           matrix={[0.9962, 0.0872, -0.0872, 0.9962]}
         />

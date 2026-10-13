@@ -1,6 +1,6 @@
 import { MobileHero } from "./mobile-hero";
 import { storefrontAssets as a } from "@/config/storefront/assets";
-import { Artboard } from "@/components/storefront/ui/artboard";
+import { Artboard, positionStyle } from "@/components/storefront/ui/artboard";
 import { Artwork } from "@/components/storefront/ui/artwork";
 import { DesignText } from "@/components/storefront/ui/design-text";
 import { BannerEyes } from "@/components/storefront/motion/eyes/banner-eyes";
@@ -11,22 +11,25 @@ export function HeroSection() {
   return (
     <div id="hero">
       <Artboard height={673.6} label="Sweet Cane" className={styles.hero}>
-        <Artwork
-          asset={a["decorations"]["category-brush"]}
-          box={[1032, 447, 282, 76]}
-          eager
-        />
-        <DesignText
-          box={[1059, 480.0974, 230, 40]}
-          matrix={[0.9903, -0.1392, 0.1392, 0.9903]}
-          font="mouse"
-          size={30}
-          lineHeight={40}
-          color="#155336"
-          align="left"
-        >
-          {"Drinks · Tea · Snacks · More"}
-        </DesignText>
+        <div data-motion="badge" style={positionStyle([1032, 447, 282, 76])}>
+          <Artwork
+            asset={a["decorations"]["category-brush"]}
+            box={[0, 0, 282, 76]}
+            eager
+          />
+          <DesignText
+            box={[27, 33.0974, 230, 40]}
+            matrix={[0.9903, -0.1392, 0.1392, 0.9903]}
+            font="mouse"
+            size={30}
+            lineHeight={40}
+            color="#155336"
+            align="left"
+            motion="none"
+          >
+            {"Drinks · Tea · Snacks · More"}
+          </DesignText>
+        </div>
         <DesignText
           box={[39.4, 595.14, 302, 83]}
           font="mouse"
@@ -53,50 +56,59 @@ export function HeroSection() {
         </DesignText>
         <Artwork
           asset={a["heroLetters"][0]}
+          motion="letter"
           box={[26.9962, 248.0007, 138.9998, 260.9988]}
           eager
         />
         <Artwork
           asset={a["heroLetters"][1]}
+          motion="letter"
           box={[142.9998, 281, 174.9639, 196.4424]}
           eager
         />
         <Artwork
           asset={a["heroLetters"][2]}
+          motion="letter"
           box={[327.9998, 301, 118, 189]}
           eager
         />
         <Artwork
           asset={a["heroLetters"][3]}
+          motion="letter"
           box={[419.9998, 263.2411, 119.2502, 184.0361]}
           matrix={[0.9986, -0.0523, 0.0523, 0.9986]}
           eager
         />
         <Artwork
           asset={a["heroLetters"][4]}
+          motion="letter"
           box={[490.9998, 213.2385, 106, 185]}
           matrix={[0.9962, -0.0872, 0.0872, 0.9962]}
           eager
         />
         <Artwork
           asset={a["heroLetters"][5]}
+          motion="letter"
           box={[959.3455, 96, 168.9868, 275.6587]}
           matrix={[0.9659, 0.2588, -0.2588, 0.9659]}
           eager
         />
         <Artwork
           asset={a["heroLetters"][6]}
+          motion="letter"
           box={[1076.0067, 174, 168.6351, 218.0798]}
           matrix={[0.9962, 0.0872, -0.0872, 0.9962]}
           eager
         />
         <Artwork
           asset={a["heroLetters"][7]}
+          motion="letter"
           box={[1203.9998, 140, 164, 230]}
           eager
         />
         <Artwork
           asset={a["heroLetters"][8]}
+          motion="letter"
           box={[1367.756, 151.7422, 145.4536, 188.6344]}
           matrix={[0.9848, 0.1736, -0.1736, 0.9848]}
           eager
@@ -153,8 +165,10 @@ export function HeroSection() {
         >
           {"CANE"}
         </DesignText>
-        <Artwork asset={a["images"]["hero"]} box={[441, 60, 664, 567]} eager />
-        <BannerEyes />
+        <div data-motion="hero" style={positionStyle([441, 60, 664, 567])}>
+          <Artwork asset={a["images"]["hero"]} box={[0, 0, 664, 567]} eager />
+          <BannerEyes contained />
+        </div>
         <h1 className="sr-only">Sweet Cane — pressed fresh, pure cane</h1>
       </Artboard>
       <MobileHero />

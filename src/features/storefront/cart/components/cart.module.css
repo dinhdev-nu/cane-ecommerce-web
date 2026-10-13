@@ -204,54 +204,7 @@
 .checkout:hover {
   background: var(--cane-color-lime);
 }
-.feedback {
-  position: fixed;
-  z-index: 31;
-  right: calc(
-    var(--cane-fab-gap) + var(--cane-fab-size) + 1.75rem +
-      env(safe-area-inset-right) + var(--scrollbar-gap, 0px)
-  );
-  bottom: calc(
-    var(--cane-fab-gap) + (var(--cane-fab-size) - 47px) / 2 +
-      env(safe-area-inset-bottom)
-  );
-  pointer-events: none;
-}
-.toast {
-  display: grid;
-  place-items: center;
-  width: 132px;
-  height: 47px;
-  background: var(--cane-color-green);
-  color: var(--cane-color-cream);
-  border-radius: 30px;
-  font-size: 16.9px;
-  line-height: 19px;
-  --absorb-x: calc(94px + var(--cane-fab-size) / 2);
-  --absorb-y: 0px;
-  animation: feedback 1.62s cubic-bezier(0.65, 0, 0.35, 1) forwards;
-}
-@keyframes feedback {
-  0% {
-    opacity: 0;
-    transform: translate(15.36px, 0) scale(0.9);
-    animation-timing-function: cubic-bezier(0, 0, 0.2, 1);
-  }
-  30.8642%,
-  74.0741% {
-    opacity: 1;
-    transform: translate(0, 0) scale(1);
-  }
-  100% {
-    opacity: 0;
-    transform: translate(var(--absorb-x), var(--absorb-y))
-      scale(0.007576, 0.021277);
-  }
-}
 @media (prefers-reduced-motion: reduce) {
-  .toast {
-    animation: none !important;
-  }
   .controls button:active {
     transform: none;
   }

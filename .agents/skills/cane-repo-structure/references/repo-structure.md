@@ -110,6 +110,13 @@ cane/
 │   │   │       │   └── use-panel-motion.ts # GSAP presentation, interrupt/exit/reduced motion
 │   │   │       ├── buttons/
 │   │   │       │   └── use-blob-morph.ts   # SVG CTA, MorphSVG tải khi hover/focus
+│   │   │       ├── scene/                 # Boundary nội dung đã hydrate, orchestration text/art
+│   │   │       ├── reveal/                # SplitText và glyph SVG; không chứa layout section
+│   │   │       ├── waves/                 # Inline SVG, contour và stretch quanh mép nối
+│   │   │       ├── stickers/              # Peel và ánh sáng CTA
+│   │   │       ├── scroll/                # Lenis, anchor và phối hợp scroll lock
+│   │   │       ├── cursor/                # Rope con trỏ desktop; không thay con trỏ native
+│   │   │       ├── carousel/              # Autoplay rail với pause/reduced motion
 │   │   │       └── eyes/
 │   │   │           ├── banner-eyes.tsx      # Hero blink; dùng cùng asset/geometry desktop và mobile
 │   │   │           ├── animated-eyes.tsx
@@ -332,6 +339,8 @@ cane/
 │   │       ├── intro-physics.ts
 │   │       ├── transition-config.ts
 │   │       ├── panel-presets.ts            # Nhịp riêng cho menu/cart/checkout
+│   │       ├── media.ts                    # Query motion đồng bộ rem breakpoint của CSS
+│   │       ├── wave-paths.ts               # Geometry SVG gốc và mép nối cố định
 │   │       └── shop-blob.ts                # Path gốc CANE và pose hover
 │   │
 │   └── styles/
@@ -385,3 +394,18 @@ cane/
 - `MobileStory` nhận spacing riêng qua biến CSS `--story-padding-top`, `--story-padding-bottom`, `--story-gutter` và cỡ tiêu đề `--story-heading-size`. Section thiết lập biến trong CSS Module của mình; không ghi đè trực tiếp padding cùng độ ưu tiên rồi phụ thuộc thứ tự CSS production. Kích thước CTA/header/menu dùng biến chung trong `responsive.css`.
 - `ResponsiveArtwork` dành cho ảnh/SVG trong flow với tỷ lệ gốc; `Artwork`/`Artboard` dành cho nhóm tọa độ Figma. CSS Module của section quản lý cách xếp lại nhóm ảnh.
 - Product card giữ Server Component; tương tác mở thông tin bằng chạm/bàn phím nằm trong `features/storefront/catalog/components/product-info.tsx`. State cart vẫn ở feature cart.
+
+### Motion storefront
+
+- Page giữ Server Component và ghép `StorefrontMotion` ngay trong `main`; footer có boundary riêng. `DesignText`, `Artwork` và các section cung cấp marker có chủ đích; controller chỉ chuyển động lớp con để giữ matrix/vị trí thiết kế trên lớp ngoài. SplitText giữ xuống dòng, tạo unit có display phù hợp và giữ accessible label đọc được.
+- `MotionPrepaint` trong head bật gate trước lần vẽ đầu; `StorefrontMotion` đánh dấu scope ready sau khi controller đã đặt trạng thái đầu. Gate dùng visibility, không đổi opacity mặc định mà GSAP `from` cần đọc. Không-JS và reduced motion hiện nội dung tĩnh; watchdog tám giây bỏ gate nếu bundle không tải. Nền và chữ của cùng nhãn hero đi trong một nhóm entrance để tránh nền ló ra trước chữ.
+- Next 16 Activity có thể giữ DOM route cũ nhưng ẩn nó. Cleanup khi Activity ngừng hoạt động; transition chỉ mở màn khi `main[data-page-path]` của route mới đang hiển thị và có `data-motion-ready`. Không dùng việc DOM tồn tại làm bằng chứng route đã sẵn sàng.
+- Route đã hydrate có thể báo ready để mở curtain, nhưng entrance đợi `motion/transition/route-motion` release sau khi curtain kết thúc. Gate tạm thời của page tránh lộ nội dung trong lúc uncover; cleanup Activity hủy callback đang chờ. Reveal catalog phải khôi phục các style do controller sở hữu trước khi bỏ qua thẻ đã xem.
+- Text reveal chỉ SplitText khi sắp vào viewport và trả lại DOM chữ gốc sau entrance; không giữ mask/ResizeObserver cho chữ đã hiện. Refresh sau hydration được gộp trong `motion/scene/refresh-motion`; không thêm refresh toàn trang mỗi lần breakpoint đổi vì GSAP matchMedia đã thực hiện việc đó.
+- `SmoothScroll`, transition và cursor chạy một lần trong storefront provider. Lenis dùng GSAP ticker, giữ touch native, dừng trong cả active/exit panel. Anchor trong panel chờ exit hoàn tất; không dùng `force` để vượt scroll lock.
+- Nội dung catalog vẫn render trên server; `ProductGridMotion` chỉ bọc server cards để reveal theo số cột CSS. Pulse nằm trong add-to-cart control, toast nằm ở cart. Journey geometry, flight và city reveal riêng của Landing ở `_components/`, không đưa vào provider.
+- Journey lấy mốc đến từ vị trí ảnh trên path gốc; reveal theo playhead đã scrub của máy bay, không theo ScrollTrigger progress chưa làm mượt. Scroll landmark dựa vào điểm neo ảnh đi qua giữa viewport; tính lại kích thước compact khi refresh và giữ mốc cuối cùng chính xác.
+- Journey desktop lấy điểm/tangent từ raw path cùng viewBox với artboard; compact nội suy đường thẳng theo chiều cao SVG đã đo. Không dùng DOM `align` của MotionPath cho các path này: breakpoint ẩn SVG trước cleanup có thể khiến matrix probes đo layout rất nặng. Chỉ cập nhật scale/kích thước khi refresh; mỗi frame dùng transform setter.
+- CSS Module giữ layout và responsive. Query JS ở `lib/motion/media.ts` dùng cùng `48rem`/`64.0625rem` với CSS, không trộn breakpoint px riêng. Wave giữ asset/path và section sở hữu nó; thay đổi contour và scale quanh mép fill nối section, không quanh phần bounds rỗng của file export.
+- Mỗi controller dùng `useGSAP`/`matchMedia`, cleanup listener, observer, RAF, timer và tween trong đúng context. `prefers-reduced-motion` trả về nội dung tĩnh đầy đủ; loop hero, wave, footer, carousel tạm dừng ngoài viewport và khi document ẩn. Touch không chạy pointer inertia/cursor.
+- Ảnh thử, browser trace và báo cáo đối chiếu lưu trong thư mục artifact của phiên Codex, ngoài codebase; không thêm chúng vào `public` hoặc bundle runtime.

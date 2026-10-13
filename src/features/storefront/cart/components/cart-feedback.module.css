@@ -1,0 +1,46 @@
+.feedback {
+  position: fixed;
+  z-index: 31;
+  right: calc(
+    var(--cane-fab-gap) + var(--cane-fab-size) + 1.75rem +
+      env(safe-area-inset-right) + var(--scrollbar-gap, 0px)
+  );
+  bottom: calc(
+    var(--cane-fab-gap) + (var(--cane-fab-size) - 47px) / 2 +
+      env(safe-area-inset-bottom)
+  );
+  pointer-events: none;
+}
+
+.toast {
+  display: grid;
+  place-items: center;
+  width: 132px;
+  height: 47px;
+  background: var(--cane-color-green);
+  color: var(--cane-color-cream);
+  border-radius: 30px;
+  font-size: 16.9px;
+  line-height: 19px;
+  animation: feedback 1.7s ease-out forwards;
+}
+
+/* 500ms entry, 700ms hold, 500ms exit; the keyed toast restarts on each add. */
+@keyframes feedback {
+  0%,
+  100% {
+    opacity: 0;
+    transform: translateX(15.36px) scale(0.9);
+  }
+  29.4118%,
+  70.5882% {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toast {
+    animation: none;
+  }
+}

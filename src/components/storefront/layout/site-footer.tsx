@@ -1,20 +1,41 @@
 import Link from "next/link";
 import Image from "next/image";
+import type { ComponentProps } from "react";
 import { storefrontSocialLinks } from "@/config/storefront/site";
 import { storefrontAssets as a } from "@/config/storefront/assets";
-import { Artboard } from "@/components/storefront/ui/artboard";
+import { Artboard, positionStyle } from "@/components/storefront/ui/artboard";
 import { Artwork } from "@/components/storefront/ui/artwork";
 import { DesignText } from "@/components/storefront/ui/design-text";
-import { DesignShape } from "@/components/storefront/ui/design-shape";
 import styles from "./site-footer.module.css";
 import { MobileFooter } from "./mobile-footer";
 import { RollingLabel } from "../ui/rolling-label";
+import { SiteFooterMotion } from "./site-footer-motion";
+
+function FooterFlightArtwork({
+  box,
+  matrix,
+  ...artwork
+}: Pick<ComponentProps<typeof Artwork>, "asset" | "box" | "matrix" | "fit">) {
+  return (
+    <span className={styles.flightViewport} aria-hidden="true">
+      <span style={positionStyle(box, matrix)}>
+        <span className={`footer-flight ${styles.flightMotion}`} data-footer-flight-motion>
+          <Artwork
+            {...artwork}
+            box={[0, 0, box[2], box[3]]}
+            className={styles.flightPresentation}
+          />
+        </span>
+      </span>
+    </span>
+  );
+}
 
 // Approved Figma Footer 259:185 / 470:1712.
 export function SiteFooter() {
   return (
-    <footer id="contact">
-      <Artboard height={1000} label="Cane footer" className={styles.art}>
+    <SiteFooterMotion>
+      <Artboard id="footer-wide-art" height={750} label="Cane footer" className={styles.art}>
         <DesignText
           box={[1129, 5.32, 328, 50]}
           font="mouse"
@@ -25,9 +46,13 @@ export function SiteFooter() {
         >
           {"GOODNESS TRAVELS FURTHER"}
         </DesignText>
-        <DesignShape box={[63, 68, 1394, 2]} color="#45b894" />
+        <span
+          data-footer-underline
+          aria-hidden="true"
+          style={{ ...positionStyle([63, 68, 1394, 2]), background: "#45b894", pointerEvents: "none" }}
+        />
         <DesignText
-          box={[106, 522, 1308, 269]}
+          box={[106, 345, 1308, 269]}
           font="modak"
           size={537.6}
           lineHeight={268.8}
@@ -35,47 +60,41 @@ export function SiteFooter() {
           align="center"
           outline="#ffffff"
           outlineWidth={38.4}
+          motion="chars"
         >
           {"CANE"}
         </DesignText>
-        <Artwork
+        <FooterFlightArtwork
           asset={a["images"]["peeled-cane-segments-gen-from-reference"]}
-          box={[325, 737, 200, 125]}
+          box={[325, 555, 200, 125]}
         />
         <Artwork
           asset={a["images"]["left-dense-cane-gen-from-reference"]}
-          box={[-38, 332, 275, 550]}
+          box={[-38, 165, 275, 550]}
+          className={styles.plant}
         />
         <Artwork
           asset={a["images"]["left-dense-cane-gen-from-reference"]}
-          box={[1212.2367, 395.6123, 275, 550]}
+          box={[1212.2367, 210, 275, 550]}
           matrix={[0.9397, -0.342, 0.342, 0.9397]}
+          className={styles.plant}
         />
-        <Artwork
+        <FooterFlightArtwork
           asset={a["products"]["cane-juice-cup"]["cutout"]}
-          box={[335, 317, 160, 240]}
+          box={[335, 125, 160, 240]}
         />
-        <Artwork
+        <FooterFlightArtwork
           asset={a["products"]["cane-syrup"]["cutout"]}
-          box={[1095, 432, 142, 213]}
+          box={[1095, 240, 142, 213]}
           matrix={[0.9925, 0.1219, -0.1219, 0.9925]}
         />
-        <Artwork
+        <FooterFlightArtwork
           asset={a["images"]["sugar-cubes-and-leaves"]}
-          box={[235, 737, 245, 163]}
-        />
-        <Artwork
-          asset={a["images"]["sugar-cubes-and-leaves"]}
-          box={[1120, 692, 300, 200]}
+          box={[1144, 506, 252, 168]}
           fit="cover"
         />
-        <Artwork
-          asset={a["products"]["cane-syrup"]["cutout"]}
-          box={[175, 692, 142, 213]}
-          matrix={[0.9877, -0.1564, 0.1564, 0.9877]}
-        />
         <DesignText
-          box={[60, 943, 264, 42]}
+          box={[100, 685, 264, 42]}
           font="mouse"
           size={27.5025}
           lineHeight={41.47}
@@ -84,20 +103,7 @@ export function SiteFooter() {
         >
           {"© 2024 CANE. SWEETER TOMORROW."}
         </DesignText>
-        <DesignText
-          box={[1037, 144.8119, 178, 248]}
-          matrix={[0.9903, -0.1392, 0.1392, 0.9903]}
-          font="mouse"
-          size={64}
-          lineHeight={62}
-          color="#005236"
-          align="center"
-          outline="#ffffff"
-          outlineWidth={8}
-        >
-          {"NATURAL\nGOODNESS\nALWAYS\nWITH YOU"}
-        </DesignText>
-        <nav aria-label="Footer" className={styles.nav}>
+        <nav aria-label="Footer" className={styles.nav} data-footer-nav>
           <Link href="/" data-roll-trigger>
             <RollingLabel>HOME</RollingLabel>
           </Link>
@@ -112,7 +118,7 @@ export function SiteFooter() {
           </Link>
         </nav>
         <div className={styles.social}>
-          <span>FOLLOW US</span>
+          <span data-motion="lines">FOLLOW US</span>
           {(["instagram", "facebook", "youtube"] as const).map((name) => (
             <a
               key={name}
@@ -127,6 +133,6 @@ export function SiteFooter() {
         </div>
       </Artboard>
       <MobileFooter />
-    </footer>
+    </SiteFooterMotion>
   );
 }

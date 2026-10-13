@@ -60,6 +60,8 @@ Taste the Goodness được dùng ở Landing và Products nên thuộc `compone
 
 Motion của panel thuộc `components/storefront/motion/panels/`, pose SVG của nút thuộc `motion/buttons/`; nhịp/easing và path thuần nằm trong `lib/motion/`. `StorefrontDialog` ghép presentation với hook bàn phím/focus; `ui-shell` sở hữu panel active và các panel đang đóng, giữ scroll lock đến hết exit. Label cuộn dùng chung thuộc `ui/`, chạy bằng CSS. Với GSAP `matchMedia`, callback tạo tween sau setup phải dùng context của chính media query để cleanup và reduced motion hoạt động đúng; tránh lồng ngược context cha vào context media.
 
+Motion nội dung dùng boundary `motion/scene/StorefrontMotion` ngay trong từng page và footer đã hydrate, nhận nội dung server qua `children`. Không SplitText toàn cây từ provider/layout trước khi route hydrate. `motion/reveal`, `waves`, `stickers`, `scroll`, `cursor` và `carousel` sở hữu cơ chế riêng; journey chỉ dùng ở Landing nên ở `_components/`. Reveal/pulse của product card vẫn do feature catalog sở hữu, feedback do cart sở hữu. Các quy tắc Activity, breakpoint và cleanup được ghi trong phần “Motion storefront” của cấu trúc tham chiếu.
+
 ## Ranh giới storefront, admin và phần dùng chung
 
 - Không import trực tiếp giữa `features/storefront/*` và `features/admin/*`, hoặc dùng UI có style của khu vực này trong khu vực kia. Nếu cần chia sẻ, rút hợp đồng hoặc logic trung tính xuống module dùng chung phù hợp.

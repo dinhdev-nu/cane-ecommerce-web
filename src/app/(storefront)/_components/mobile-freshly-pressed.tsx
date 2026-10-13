@@ -5,6 +5,7 @@ import { ResponsiveArtwork } from "@/components/storefront/ui/responsive-artwork
 import { storefrontAssets as a } from "@/config/storefront/assets";
 import { AnimatedEyes } from "@/components/storefront/motion/eyes/animated-eyes";
 import { FreshlyPressedHeading } from "./freshly-pressed-heading";
+import { WaveSurface } from "@/components/storefront/motion/waves/wave-surface";
 import styles from "./mobile-freshly-pressed.module.css";
 export function MobileFreshlyPressed() {
   return (
@@ -13,7 +14,7 @@ export function MobileFreshlyPressed() {
       kicker="GOODNESS IN EVERY SIP"
       className={styles.fresh}
     >
-      <div className={styles.freshBackground} aria-hidden="true" />
+      <div className={styles.freshBackground} aria-hidden="true"><WaveSurface src="/svg/decorations/freshly-pressed-background.svg" /></div>
       <FreshlyPressedHeading />
       <ResponsiveArtwork
         asset={a.images["cane-left"]}

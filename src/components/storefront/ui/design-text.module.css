@@ -5,3 +5,8 @@
   overflow: visible;
   font-synthesis: none;
 }
+.content {
+  display: block;
+  width: 100%;
+  white-space: inherit;
+}

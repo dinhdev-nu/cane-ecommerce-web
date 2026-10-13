@@ -1,0 +1,45 @@
+.surface {
+  --peel-amount: 0;
+  --peel-y: calc(-20% + var(--peel-amount) * 140%);
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.front {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  clip-path: polygon(
+    -20% var(--peel-y),
+    120% var(--peel-y),
+    120% 120%,
+    -20% 120%
+  );
+}
+.flap {
+  position: absolute;
+  inset: calc(-100% + 2 * var(--peel-y) - 1px) 0 auto;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform: scaleY(-1);
+  clip-path: polygon(
+    -20% -20%,
+    120% -20%,
+    120% var(--peel-y),
+    -20% var(--peel-y)
+  );
+  filter: brightness(0) invert(1) drop-shadow(0 2px 2px #0002);
+}
+.filters {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+:global(a:focus-visible) > .surface {
+  --peel-amount: 0 !important;
+}

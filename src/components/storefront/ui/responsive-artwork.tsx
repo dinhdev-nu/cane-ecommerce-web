@@ -1,5 +1,7 @@
 import Image from "next/image";
 import type { CSSProperties } from "react";
+import { WaveSurface } from "../motion/waves/wave-surface";
+import { wavePaths, type WaveSource } from "@/lib/motion/wave-paths";
 
 type Asset = {
   src: string;
@@ -15,7 +17,8 @@ export function ResponsiveArtwork({
   className,
   style,
   eager = false,
-  sizes = "(min-width: 1025px) 1px, 90vw",
+  sizes = "(min-width: 64.0625rem) 1px, 90vw",
+  motion = "none",
 }: {
   asset: Asset;
   alt?: string;
@@ -23,11 +26,21 @@ export function ResponsiveArtwork({
   style?: CSSProperties;
   eager?: boolean;
   sizes?: string;
+  motion?: "hero" | "letter" | "inertia" | "parallax" | "none";
 }) {
   const width = Math.ceil(asset.width ?? asset.viewBox?.[2] ?? 1);
   const height = Math.ceil(asset.height ?? asset.viewBox?.[3] ?? 1);
+  if (asset.src in wavePaths)
+    return (
+      <WaveSurface
+        src={asset.src as WaveSource}
+        className={className}
+        style={style}
+      />
+    );
   return (
     <Image
+      data-motion={motion === "none" ? undefined : motion}
       src={asset.src}
       width={width}
       height={height}

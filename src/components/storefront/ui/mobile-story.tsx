@@ -19,8 +19,8 @@ export function MobileStory({
 }) {
   return (
     <section id={id} className={`${styles.story} ${styles[tone]} ${className}`}>
-      {kicker ? <p className={styles.kicker}>{kicker}</p> : null}
-      {title ? <Tag className={styles.title}>{title}</Tag> : null}
+      {kicker ? <p className={styles.kicker} data-motion="pop">{kicker}</p> : null}
+      {title ? <Tag className={styles.title} data-motion="pop">{title}</Tag> : null}
       {children}
     </section>
   );

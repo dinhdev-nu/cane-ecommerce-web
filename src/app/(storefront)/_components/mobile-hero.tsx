@@ -7,20 +7,20 @@ export function MobileHero() {
   return (
     <div className={styles.heroMobile}>
       <MobileStory className={styles.heroStory}>
-        <h1 className={styles.heroWords}>SWEET CANE</h1>
+        <h1 className={styles.heroWords} data-motion="pop">SWEET CANE</h1>
         <div className={styles.heroStickers}>
-          <span>
+          <span data-motion="pop">
             PRESSED
             <br />
             FRESH
           </span>
-          <span>
+          <span data-motion="pop">
             PURE
             <br />
             CANE
           </span>
         </div>
-        <div className={styles.heroArt}>
+        <div className={styles.heroArt} data-motion="hero">
           <ResponsiveArtwork
             asset={a.images.hero}
             alt="Fresh cane juice, bottled juice and cane tea"
@@ -29,19 +29,19 @@ export function MobileHero() {
           />
           <BannerEyes mobile />
         </div>
-        <div className={styles.heroBrand} aria-hidden="true">
+        <div className={styles.heroBrand} aria-hidden="true" data-motion="chars">
           CANE
         </div>
-        <div className={styles.category}>
+        <div className={styles.category} data-motion="badge">
           <ResponsiveArtwork asset={a.decorations["category-brush"]} eager />
           <p>Drinks · Tea · Snacks · More</p>
         </div>
         <div className={styles.heroCopy}>
-          <p>
+          <p data-motion="lines">
             Pressed fresh from sun-ripened cane, our signature juice brings a
             little sunshine to every sip.
           </p>
-          <p>
+          <p data-motion="lines">
             Discover golden cane syrup, raw sugar and little sweet treats, all
             crafted from one extraordinary plant.
           </p>

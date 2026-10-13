@@ -15,6 +15,7 @@ export function ArcTitle({
 }) {
   return (
     <svg
+      data-motion="arc"
       aria-hidden
       style={{ ...positionStyle(box), overflow: "visible" }}
       viewBox={`0 0 ${box[2]} ${box[3]}`}
@@ -28,14 +29,13 @@ export function ArcTitle({
         paintOrder="stroke fill"
       >
         {glyphs.map(([char, x, y, rotation], index) => (
-          <text
-            key={index}
+          <g key={index} data-pop-glyph><text
             x={x}
             y={y}
             transform={`rotate(${(-rotation * 180) / Math.PI} ${x} ${y})`}
           >
             {char}
-          </text>
+          </text></g>
         ))}
       </g>
     </svg>

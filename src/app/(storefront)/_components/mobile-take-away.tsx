@@ -16,12 +16,12 @@ export function MobileTakeAway() {
         asset={a.decorations["take-away-top-wave"]}
         className={styles.wave}
       />
-      <p>
+      <p data-motion="lines">
         Fresh cane juice, tea, candy, and pure flavor treats, packed with care
         for wherever your day takes you.
         <br />A little sunshine, ready to go.
       </p>
-      <div className={styles.journey}>
+      <div className={styles.journey} data-mobile-journey>
         <svg
           className={styles.route}
           viewBox="0 0 2 100"
@@ -29,6 +29,7 @@ export function MobileTakeAway() {
           aria-hidden="true"
         >
           <path
+            data-mobile-journey-route
             d="M1 0 V100"
             fill="none"
             stroke="currentColor"
@@ -37,32 +38,37 @@ export function MobileTakeAway() {
             vectorEffect="non-scaling-stroke"
           />
         </svg>
-        <ResponsiveArtwork
-          asset={a.images.plane}
-          className={styles.plane}
-          sizes="(min-width: 1025px) 1px, 17vw"
-        />
+        <div className={styles.flightSpace} aria-hidden="true" />
+        {[0, 1, 2, 3].map((segment) => (
+          <span key={segment} className={styles.flight} data-mobile-flight>
+            <ResponsiveArtwork
+              asset={a.images.plane}
+              className={styles.plane}
+              sizes="(min-width: 64.0625rem) 1px, 17vw"
+            />
+          </span>
+        ))}
         <ol className={styles.destinations}>
           {journeyDestinations.map((item, index) => (
-            <li key={item.name}>
+            <li key={item.name} data-mobile-journey-stop>
               <h3>{item.name}</h3>
-              <div className={styles.pictures}>
+              <div className={styles.pictures} data-mobile-journey-anchor>
                 <ResponsiveArtwork
                   asset={item.product}
                   className={styles.product}
-                  sizes="(min-width: 1025px) 1px, 30vw"
+                  sizes="(min-width: 64.0625rem) 1px, 30vw"
                 />
                 <ResponsiveArtwork
                   asset={item.place}
                   alt={item.name}
                   className={styles.place}
-                  sizes="(min-width: 1025px) 1px, 78vw"
+                  sizes="(min-width: 64.0625rem) 1px, 78vw"
                 />
                 {item.desktop.extra ? (
                   <ResponsiveArtwork
                     asset={item.desktop.extra.asset}
                     className={styles.extra}
-                    sizes="(min-width: 1025px) 1px, 25vw"
+                    sizes="(min-width: 64.0625rem) 1px, 25vw"
                   />
                 ) : null}
               </div>
@@ -77,7 +83,7 @@ export function MobileTakeAway() {
                     : a.images["cane-06-cay-dua"]
                 }
                 className={styles.tree}
-                sizes="(min-width: 1025px) 1px, 80px"
+                sizes="(min-width: 64.0625rem) 1px, 80px"
               />
               <div className={styles.ground}>
                 <ResponsiveArtwork asset={a.decorations["take-away-grass"]} />

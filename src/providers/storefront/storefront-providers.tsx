@@ -6,6 +6,9 @@ import {
   type CartProduct,
 } from "@/features/storefront/cart/cart-provider";
 import { StorefrontUIProvider } from "@/features/storefront/ui-shell/storefront-ui-provider";
+import { SmoothScroll } from "@/components/storefront/motion/scroll/smooth-scroll";
+import { PageTransition } from "@/components/storefront/motion/transition/page-transition";
+import { IngredientCursor } from "@/components/storefront/motion/cursor/ingredient-cursor";
 
 export function StorefrontProviders({
   children,
@@ -16,7 +19,12 @@ export function StorefrontProviders({
 }) {
   return (
     <StorefrontUIProvider>
-      <CartProvider products={products}>{children}</CartProvider>
+      <CartProvider products={products}>
+        <SmoothScroll />
+        <PageTransition />
+        <IngredientCursor />
+        {children}
+      </CartProvider>
     </StorefrontUIProvider>
   );
 }

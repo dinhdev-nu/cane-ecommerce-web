@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "lenis/dist/lenis.css";
 @import "./tokens.css";
 @import "./responsive.css";
 
@@ -32,7 +33,9 @@ body {
 }
 
 html {
-  scroll-behavior: smooth;
+  /* Lenis owns animated anchors after hydration. Native hash navigation must
+     finish before it mounts, including cold URLs and browser restoration. */
+  scroll-behavior: auto;
 }
 /* Hide rails without disabling wheel, touch, keyboard or carousel scrolling. */
 * {
@@ -81,6 +84,39 @@ a {
 .storefront-main {
   overflow: clip;
   container-type: inline-size;
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-route-motion-pending],
+  [data-reveal-pending] {
+    opacity: 0;
+  }
+  [data-route-motion-pending] {
+    pointer-events: none;
+  }
+  /* Only the parsing-time script opts in. No-JS stays visible, and its eight-
+     second watchdog also releases the view if the animation bundle fails. */
+  html[data-storefront-motion="pending"]
+    [data-motion-scope]:not([data-motion-ready])
+    :is(
+      [data-motion="letter"],
+      [data-motion="hero"],
+      [data-motion="badge"],
+      [data-motion="pop"],
+      [data-motion="chars"],
+      [data-motion="lines"],
+      [data-motion="arc"],
+      [data-product-reveal],
+      [data-journey-stop],
+      [data-journey-group],
+      [data-journey-label],
+      [data-mobile-journey-stop],
+      .journey-plane,
+      [data-mobile-flight],
+      .footer-flight,
+      [data-footer-nav] a > span
+    ) {
+    visibility: hidden;
+  }
 }
 #main,
 #pure,

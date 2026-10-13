@@ -1,0 +1,51 @@
+.cursor {
+  position: fixed;
+  inset: 0;
+  z-index: 9980;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  contain: layout paint;
+}
+
+.rope {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  color: var(--cane-color-green, #1b5b35);
+}
+
+.token {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: clamp(24px, 2vw, 32px);
+  height: clamp(24px, 2vw, 32px);
+  will-change: transform;
+}
+
+.ingredient {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  border: 1px solid rgb(27 91 53 / 28%);
+  border-radius: 50%;
+  background: rgb(246 235 214 / 92%);
+  box-shadow: 0 1px 3px rgb(22 59 39 / 12%);
+}
+
+.ingredient img {
+  width: 78%;
+  height: 78%;
+  object-fit: contain;
+  user-select: none;
+}
+
+@media (width < 48rem), (pointer: coarse), (prefers-reduced-motion: reduce) {
+  .cursor {
+    display: none;
+  }
+}

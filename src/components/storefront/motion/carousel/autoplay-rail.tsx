@@ -25,7 +25,8 @@ export function AutoplayRail({
         ref={railRef}
         className={styles.viewport}
         role="region"
-        aria-label="Our classics; automatically scrolling products"
+        aria-label="Our classics"
+        tabIndex={0}
       >
         <div className={styles.track}>
           <div ref={groupRef} className={`${styles.group} ${groupClassName}`}>

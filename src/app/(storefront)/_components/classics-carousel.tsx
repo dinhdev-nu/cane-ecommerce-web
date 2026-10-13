@@ -22,7 +22,7 @@ function Products({ repeated = false }: { repeated?: boolean }) {
         alt=""
         width={pick.image.width}
         height={pick.image.height}
-        sizes="(min-width: 1025px) 1px, 42vw"
+        sizes="(min-width: 64.0625rem) 1px, 42vw"
       />
       <span className={styles.pickName}>{pick.name}</span>
     </Link>

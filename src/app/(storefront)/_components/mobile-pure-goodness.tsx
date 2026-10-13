@@ -12,7 +12,7 @@ export function MobilePureGoodness() {
   return (
     <MobileStory kicker="PURE GOODNESS" id="story-mobile" className={styles.pure}>
       <div className={styles.pureArt}>
-        <h2 className={styles.pureTitle}>
+        <h2 className={styles.pureTitle} data-motion="pop">
           EVERY STEM
           <br />
           FULL OF
@@ -25,9 +25,10 @@ export function MobilePureGoodness() {
           <ResponsiveArtwork
             key={item.alt}
             asset={item.image}
+            motion="parallax"
             alt={item.alt}
             className={styles.pureImage}
-            sizes="(min-width: 1025px) 1px, 36vw"
+            sizes="(min-width: 64.0625rem) 1px, 36vw"
           />
         ))}
       </div>

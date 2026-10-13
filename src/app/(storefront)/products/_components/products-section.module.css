@@ -31,7 +31,7 @@
   paint-order: stroke fill;
   margin: 0 0 1rem;
 }
-.flowTitle span {
+.flowTitle > span {
   display: block;
   font-size: clamp(1.25rem, 3vw, 1.75rem);
 }

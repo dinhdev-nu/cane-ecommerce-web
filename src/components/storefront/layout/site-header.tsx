@@ -10,7 +10,7 @@ import styles from "./site-header.module.css";
 export function SiteHeader() {
   const pathname = usePathname();
   const ref = useRef<HTMLElement>(null);
-  useHeaderReveal(ref);
+  useHeaderReveal(ref, pathname);
   return (
     <header ref={ref} className={styles.header}>
       <Link

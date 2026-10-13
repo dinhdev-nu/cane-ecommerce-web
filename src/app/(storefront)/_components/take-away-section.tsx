@@ -3,15 +3,17 @@ import { storefrontAssets as a } from "@/config/storefront/assets";
 import { Artboard } from "@/components/storefront/ui/artboard";
 import { Artwork } from "@/components/storefront/ui/artwork";
 import { DesignText } from "@/components/storefront/ui/design-text";
-import { journeyDestinations } from "./journey-destinations";
+import { journeyDestinations, journeyDesktopRoute } from "./journey-destinations";
 import { JourneyStop } from "./journey-stop";
+import { JourneyMotion } from "./journey-motion";
 import styles from "@/styles/storefront/sections.module.css";
 
 // Approved Figma section 259:107. Art is positioned in this section's local space.
 export function TakeAwaySection() {
   return (
-    <div id="takeAway">
+    <JourneyMotion>
       <Artboard
+        id="travel-desktop"
         height={3250}
         label="Take away"
         className={styles.takeAway}
@@ -22,6 +24,7 @@ export function TakeAwaySection() {
           box={[427.46, 284.2603, 230.4, 243.6777]}
           matrix={[0.4464, -0.8948, 0.8948, 0.4464]}
           fit="cover"
+          className="journey-plane"
         />
         <Artwork
           asset={a["decorations"]["take-away-top-wave"]}
@@ -31,6 +34,14 @@ export function TakeAwaySection() {
           asset={a["decorations"]["take-away-route"]}
           box={[0, 0, 1520.8, 3250]}
         />
+        <svg
+          viewBox="0 0 1520.8 3250"
+          preserveAspectRatio="none"
+          aria-hidden="true"
+          style={{ position: "absolute", inset: 0, width: "100%", height: "100%", pointerEvents: "none" }}
+        >
+          <path data-journey-route d={journeyDesktopRoute} fill="none" />
+        </svg>
         <Artwork
           asset={a["decorations"]["take-away-cloud"]}
           box={[87, 1572.0811, 203.5, 73.7]}
@@ -192,6 +203,6 @@ export function TakeAwaySection() {
         ))}
       </Artboard>
       <MobileTakeAway />
-    </div>
+    </JourneyMotion>
   );
 }

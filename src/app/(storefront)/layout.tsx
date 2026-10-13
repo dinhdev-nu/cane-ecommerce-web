@@ -6,6 +6,7 @@ import { products } from "@/features/storefront/catalog/products.fixture";
 import { SiteHeader } from "@/components/storefront/layout/site-header";
 import { SiteFooter } from "@/components/storefront/layout/site-footer";
 import { SiteOverlays } from "@/components/storefront/layout/site-overlays";
+import { MotionPrepaint } from "@/components/storefront/motion/scene/motion-prepaint";
 
 export const metadata: Metadata = {
   title: "CANE",
@@ -18,7 +19,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="vi"
       data-scroll-behavior="smooth"
       className={`${storefrontFontVariables} h-full antialiased`}
+      suppressHydrationWarning
     >
+      <head>
+        <MotionPrepaint />
+      </head>
       <body>
         <StorefrontProviders
           products={products.map(({ id, name, priceCents, image }) => ({

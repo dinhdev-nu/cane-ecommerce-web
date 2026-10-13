@@ -86,12 +86,14 @@ export function TasteTheGoodnessSection({
           </DesignText>
           <Artwork
             asset={a["images"]["purple-cane"]}
+            motion="inertia"
             box={[563, 779.4865, 375, 300]}
             matrix={[0.9781, -0.2079, 0.2079, 0.9781]}
             fit="cover"
           />
           <Artwork
             asset={a["images"]["lifestyle-drinking"]}
+            motion="inertia"
             box={[700, 370.6687, 585, 650]}
             matrix={[0.9945, -0.1045, 0.1045, 0.9945]}
             fit="cover"
@@ -99,6 +101,7 @@ export function TasteTheGoodnessSection({
           />
           <Artwork
             asset={a["images"]["sugar-and-leaves-gen"]}
+            motion="inertia"
             box={[1200, 617.5196, 360, 365]}
             fit="cover"
           />

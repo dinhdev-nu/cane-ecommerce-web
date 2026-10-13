@@ -9,16 +9,16 @@ export function MobileProductsHero() {
         asset={a.images["menu-hero"]}
         className={styles.background}
         eager
-        sizes="(min-width: 1025px) 1px, 100vw"
+        sizes="(min-width: 64.0625rem) 1px, 100vw"
       />
       <div className={styles.content}>
         <ResponsiveArtwork
           asset={a.images["products-hero-smile"]}
           className={styles.smile}
-          sizes="(min-width: 1025px) 1px, 25vw"
+          sizes="(min-width: 64.0625rem) 1px, 25vw"
           eager
         />
-        <h1>{productsHeroContent.headline}</h1>
+        <h1 data-motion="pop">{productsHeroContent.headline}</h1>
       </div>
       <ResponsiveArtwork
         asset={a.decorations["products-top-wave"]}

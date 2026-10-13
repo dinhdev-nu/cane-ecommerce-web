@@ -30,6 +30,7 @@ export function FreshlyPressedHeading() {
   return (
     <h2 className={styles.heading} aria-label="Sweet that feels good">
       <svg
+        data-motion="arc"
         className={styles.curvedHeading}
         viewBox="-10 -10 690 420"
         aria-hidden
@@ -45,14 +46,13 @@ export function FreshlyPressedHeading() {
           {freshTitleRows.map((row, index) => (
             <g key={index} transform={`translate(0 ${170 + index * 176})`}>
               {row.map(([char, x, y, rotation], glyph) => (
-                <text
-                  key={glyph}
+                <g key={glyph} data-pop-glyph><text
                   x={x}
                   y={y}
                   transform={`rotate(${(-rotation * 180) / Math.PI} ${x} ${y})`}
                 >
                   {char}
-                </text>
+                </text></g>
               ))}
             </g>
           ))}

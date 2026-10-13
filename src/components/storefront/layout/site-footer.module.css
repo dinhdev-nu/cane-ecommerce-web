@@ -1,6 +1,39 @@
+.footer {
+  position: relative;
+  overflow-x: clip;
+  overflow-y: visible;
+}
 .art {
   z-index: 1;
+  overflow: visible;
+  max-width: calc((100svh - 1.5rem) * 2.0277);
+  margin-inline: auto;
+}
+.plant {
+  /* Plants sit above the logo and flying products, outside their clipping layer. */
+  z-index: 3;
+}
+.flightMotion {
+  position: absolute;
+  inset: 0;
+}
+.flightViewport {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  /* Keep the compact flight area clear of navigation and social links. */
+  clip-path: inset(5.2cqw 0 4.5cqw);
+}
+.compactFlightViewport {
+  position: absolute;
+  inset: 0;
   overflow: clip;
+  pointer-events: none;
+}
+.flightPresentation {
+  /* Size independently of GSAP flight transforms and the authored outer matrix. */
+  transform: scale(0.72);
+  transform-origin: 50% 50%;
 }
 .nav {
   position: absolute;
@@ -14,14 +47,15 @@
 .nav a {
   text-decoration: none;
   transition: color 150ms;
+  overflow: clip;
 }
 .nav a:is(:hover, :focus-visible) {
   color: var(--cane-color-hero-green);
 }
 .social {
   position: absolute;
-  top: 61.4808cqw;
-  left: 71.2783cqw;
+  top: 44.7133cqw;
+  right: max(4.1439cqw, 6.5rem);
   display: flex;
   gap: 2.5cqw;
   align-items: center;
@@ -44,8 +78,8 @@
 }
 .mobile {
   display: var(--cane-layout-flow);
-  overflow: clip;
-  padding: var(--cane-section-space) var(--cane-gutter) 6vw;
+  overflow: visible;
+  padding: clamp(20px, 3vw, 40px) var(--cane-gutter) 5.5rem;
   text-align: center;
   color: var(--cane-color-forest);
 }
@@ -54,12 +88,13 @@
   flex-wrap: wrap;
   justify-content: center;
   gap: 2vw var(--cane-footer-link-gap);
-  font: 400 var(--cane-footer-link-size)/1.5 var(--font-mouse-memoirs);
+  font: 400 min(var(--cane-footer-link-size), 2rem)/1.5 var(--font-mouse-memoirs);
   max-width: var(--cane-content-width);
   margin: auto;
 }
 .mobile nav a {
   text-decoration: none;
+  overflow: clip;
   min-height: 44px;
   min-width: 44px;
   display: grid;
@@ -75,9 +110,14 @@
   font-size: var(--cane-body-size);
 }
 .mobileArt {
-  max-width: 100%;
+  overflow: visible;
+  max-width: min(100%, max(12rem, calc((100svh - 22rem) * 2.1726)));
   margin: 0 auto;
-  border-bottom: 1px solid #45b894;
+}
+.mobileUnderline {
+  display: block;
+  height: 1px;
+  background: #45b894;
 }
 .mobileSocial {
   display: flex;
@@ -85,20 +125,22 @@
   align-items: center;
   justify-content: center;
   gap: 3vw;
-  margin: 6vw 0;
-  font-size: var(--cane-body-size);
+  margin: clamp(12px, 2vw, 24px) 0;
+  font-size: min(var(--cane-body-size), 2rem);
+  line-height: 1.2;
 }
 .mobileSocial a {
-  width: max(44px, 8vw);
-  height: max(44px, 8vw);
+  width: clamp(44px, 8vw, 56px);
+  height: clamp(44px, 8vw, 56px);
   display: grid;
   place-items: center;
 }
 .mobileSocial img {
-  width: max(32px, 6vw);
-  height: max(32px, 6vw);
+  width: clamp(32px, 6vw, 40px);
+  height: clamp(32px, 6vw, 40px);
 }
 .mobile .copyright {
-  margin: 4vw 0 0;
-  font-size: var(--cane-body-size);
+  margin: 12px 0 0;
+  font-size: min(var(--cane-body-size), 1.5rem);
+  line-height: 1.25;
 }

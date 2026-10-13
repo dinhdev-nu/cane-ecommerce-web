@@ -9,6 +9,7 @@ export function ProductCard({ product }: { product: Product }) {
   return (
     <article
       className={styles.card}
+      data-product-card
       aria-labelledby={`product-${product.id}`}
       aria-describedby={`product-${product.id}-info`}
     >

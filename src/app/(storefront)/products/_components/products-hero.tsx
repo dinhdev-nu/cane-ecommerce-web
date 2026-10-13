@@ -19,7 +19,7 @@ export function ProductsHero() {
         <Artwork
           asset={a["images"]["menu-hero"]}
           box={[0, 0, 1520.8, 673.6]}
-          sizes="(min-width: 768px) 100vw, 1px"
+          sizes="(min-width: 64.0625rem) 100vw, 1px"
           eager
         />
         <Artwork

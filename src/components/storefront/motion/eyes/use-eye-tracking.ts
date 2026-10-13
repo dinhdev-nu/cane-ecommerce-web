@@ -19,7 +19,7 @@ export function useEyeTracking(ref: RefObject<HTMLDivElement | null>) {
       area.querySelectorAll<SVGGElement>("[data-gaze-part]"),
     );
     const listeners = new AbortController();
-    let current: GazeState = "Rest";
+    let current: GazeState | null = null;
     let frame = 0,
       x = 0,
       y = 0;
@@ -32,12 +32,14 @@ export function useEyeTracking(ref: RefObject<HTMLDivElement | null>) {
         part.style.transform = `matrix(${gazeMatrices[state][i].join(",")})`;
       });
     };
+    // Effect replay must establish the same pose as the server-rendered artwork.
+    show("Rest");
     const reset = () => {
       cancelAnimationFrame(frame);
       frame = 0;
       show("Rest");
     };
-    area.addEventListener(
+    window.addEventListener(
       "pointermove",
       (event) => {
         if (event.pointerType !== "mouse" || motion.matches || !pointer.matches)
@@ -48,6 +50,7 @@ export function useEyeTracking(ref: RefObject<HTMLDivElement | null>) {
         frame = requestAnimationFrame(() => {
           frame = 0;
           const bounds = area.getBoundingClientRect();
+          if (!bounds.width || bounds.bottom < 0 || bounds.top > window.innerHeight) return;
           const localX = ((x - bounds.left) / bounds.width) * 1520.8;
           const localY = ((y - bounds.top) / bounds.height) * 1235;
           // Hit-region boundaries are taken from the original Figma Gaze stage.
@@ -58,12 +61,15 @@ export function useEyeTracking(ref: RefObject<HTMLDivElement | null>) {
       },
       { passive: true, signal: listeners.signal },
     );
-    area.addEventListener("pointerleave", reset, { signal: listeners.signal });
+    window.addEventListener("blur", reset, { signal: listeners.signal });
+    document.documentElement.addEventListener("pointerleave", reset, { signal: listeners.signal });
     motion.addEventListener("change", reset, { signal: listeners.signal });
     pointer.addEventListener("change", reset, { signal: listeners.signal });
     return () => {
       listeners.abort();
       cancelAnimationFrame(frame);
+      current = null;
+      show("Rest");
     };
   }, [ref]);
 }

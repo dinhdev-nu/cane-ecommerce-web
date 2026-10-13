@@ -13,12 +13,23 @@
   pointer-events: none;
 }
 .plane {
-  position: relative;
-  z-index: 1;
   display: block;
-  width: 17vw;
+  width: 100%;
   height: auto;
-  margin: 0 auto 8vw;
+}
+.flightSpace {
+  height: 25vw;
+}
+.flight {
+  position: absolute;
+  left: calc(50% - 8.5vw);
+  top: 0;
+  z-index: 2;
+  width: 17vw;
+  pointer-events: none;
+}
+.flight:not(:first-of-type) {
+  visibility: hidden;
 }
 .journey {
   position: relative;

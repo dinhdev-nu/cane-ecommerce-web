@@ -2,6 +2,7 @@ import { Artboard } from "@/components/storefront/ui/artboard";
 import { DesignText } from "@/components/storefront/ui/design-text";
 import { products } from "@/features/storefront/catalog/products.fixture";
 import { ProductCard } from "@/features/storefront/catalog/components/product-card";
+import { ProductGridMotion } from "@/features/storefront/catalog/components/product-grid-motion";
 import styles from "./products-section.module.css";
 // Catalog 470:953. Card wrappers include 61.44px of space above each instance.
 export function ProductsSection() {
@@ -47,19 +48,21 @@ export function ProductsSection() {
         </DesignText>
       </Artboard>
       <header className={styles.flowTitle}>
-        <p>THE BEST</p>
-        <h2>
+        <p data-motion="pop">THE BEST</p>
+        <h2 data-motion="pop">
           OUR FINEST
           <br />
           CANE PICKS
         </h2>
         <span>{products.length} ITEMS</span>
       </header>
-      <div className={styles.grid}>
+      <ProductGridMotion className={styles.grid}>
         {products.map((product) => (
-          <ProductCard key={product.id} product={product} />
+          <div key={product.id} data-product-reveal>
+            <ProductCard product={product} />
+          </div>
         ))}
-      </div>
+      </ProductGridMotion>
     </section>
   );
 }
