@@ -92,7 +92,7 @@ Nguồn chung: [CANE — Assets sản phẩm, 572:7130](https://www.figma.com/de
 | Taste the Goodness | Người uống nước mía | Nhóm Lifestyle `436:372`; asset `436:280` |
 | Taste the Goodness / Footer | Đường viên và lá mía | Asset `436:282` trong nhóm Lifestyle |
 
-Ảnh section đã lưu ở `public/images/storefront/`. Dùng alias trong `src/config/storefront/assets.ts` để lấy đường dẫn và kích thước. Bộ đã lọc gồm **56 PNG** trong màn hình và nhóm Assets CANE đang hiển thị. Các layer/crop sử dụng ảnh nằm ở [storefront-assets.json](design/storefront-assets.json).
+Ảnh section đã lưu ở `public/images/storefront/`. Dùng alias trong `src/config/storefront/assets.ts` để lấy đường dẫn và kích thước. Bộ hiện dùng gồm **53 PNG** trong màn hình và nhóm Assets CANE đang hiển thị. Các layer/crop sử dụng ảnh nằm ở [storefront-assets.json](design/storefront-assets.json).
 
 ## SVG sẽ dùng
 
@@ -126,7 +126,9 @@ Người dùng đã xác định trigger: Intro 1 cho lần load tài liệu, In
 
 ## Runtime intro
 
-Intro 1 có chín sản phẩm rơi vào điểm chung, bật/lăn ra hai tầng, 36 trạng thái contact-flex và tám caption. Các trạng thái jelly trong Figma thực tế dùng IMAGE fill: PNG được giữ nguyên byte, tổng khoảng 598 KB; không thay bằng squash toàn cụm. Matrix tĩnh và delta transform được ghép quanh đúng pivot; HOLD chuyển trạng thái tại mốc, không crossfade. Cụm sản phẩm được thu nhỏ 15% theo yêu cầu người dùng, giữ tọa độ/quỹ đạo nguồn và clip frame. Intro 2 dùng Mouse Memoirs `SWEETENING…`, ba màu xanh/gold/light lime và nền cuối `#dee95a`.
+Intro 1 có chín sản phẩm rơi vào điểm chung, bật/lăn ra hai tầng, 36 trạng thái contact-flex và tám caption. Runtime tái sử dụng chín SVG Light của sản phẩm: một vector cho mỗi instance, không chứa bitmap nhúng. Quỹ đạo, góc xoay, scale, offset và pivot contact giữ nguyên dữ liệu nguồn. HOLD chọn trạng thái tại mốc, không crossfade; renderer bù padding của frame PNG nguồn để vector giữ đúng hộp sản phẩm. Cụm sản phẩm được thu nhỏ 15% theo yêu cầu người dùng, giữ tọa độ/quỹ đạo nguồn và clip frame. Intro 2 dùng Mouse Memoirs `SWEETENING…`, ba màu xanh/gold/light lime và nền cuối `#dee95a`.
+
+**Giới hạn độ khớp jelly:** contact-flex trong Figma dùng IMAGE fill đã uốn cục bộ artwork. Bản SVG giữ squash/stretch và timing của từng contact nhưng chưa tái tạo phần cong nhãn/nắp đã bake vào PNG; không gọi đây là khớp hình dạng 100%. Bản PNG nguyên byte được giữ trong commit `d8a9920` và thư mục artifact của phiên để đối chiếu hoặc rollback. Không trace PNG thành SVG hay thêm filter/path morph đắt tiền chỉ để đổi định dạng.
 
 Browser CRAV và source module `83138` (loader), `82148` (transition), `55334` (readiness), `59598` (reveal) xác minh curtain và gate animation. Leave hoàn tất trước router push; enter chỉ chạy sau commit của pathname. Cane thêm điều kiện đúng main đích, Activity đang hiện và scope đã hydrate; không chấp nhận main của trang cũ khi route mới chưa tồn tại.
 
@@ -140,7 +142,7 @@ Browser CRAV và source module `83138` (loader), `82148` (transition), `55334` (
 | Resize qua breakpoint | Không intro | Bộ nhớ entrance giữ qua lần rebuild |
 | Reduced motion/không-JS | Không intro động | Nội dung tĩnh đầy đủ |
 
-`motion/intro` tách presentation, renderer và lifecycle. `lib/motion/intro-keyframes.json` giữ dữ liệu nguồn; sampler thuần giữ easing và keyframe, GSAP chạy một clock chung. `config/storefront/intro-assets.json` giữ alias/hash/node của các ảnh contact-flex. `scripts/design/import-intro-motion.mjs` tái xuất từ bản sao Figma (parser openfig-core chạy ngoài bundle). `route-motion` phối hợp document/route hold với entrance và Lenis; reset transition không được bỏ gate của intro đầu còn chạy. Chỉ khóa `inert` sau marker hydration của nội dung, tránh thay đổi route HTML đang stream.
+`motion/intro` tách presentation, renderer và lifecycle. `lib/motion/intro-keyframes.json` giữ dữ liệu nguồn; sampler thuần giữ easing và keyframe, GSAP chạy một clock chung. `lib/motion/intro-contact.ts` chọn contact và tính inset; `intro-transform.ts` ghép ma trận nguồn, không quản lý DOM. `config/storefront/intro.ts` ánh xạ instance Figma đến SVG có sẵn trong asset manifest. Mỗi SVG nằm trong wrapper HTML riêng để compositor xử lý transform, tránh vẽ lại toàn scene SVG. ResizeObserver cập nhật scale của frame nguồn khi kích thước stage đổi; disconnect sau intro. Renderer cache thuộc tính để tránh ghi lại transform/opacity tĩnh; không re-render React mỗi frame. `scripts/design/import-intro-motion.mjs` tái xuất track từ bản sao Figma (parser openfig-core chạy ngoài bundle); tham số thư mục cuối tùy chọn xuất PNG tham chiếu ra ngoài repo. `route-motion` phối hợp document/route hold với entrance và Lenis; reset transition không được bỏ gate của intro đầu còn chạy. Chỉ khóa `inert` sau marker hydration của nội dung, tránh thay đổi route HTML đang stream.
 
 Prepaint bật gate trước paint và bỏ nó sau 8 giây nếu controller không khởi tạo. Controller giới hạn mỗi batch decode ảnh/font ở 2,5 giây, có fail-open 10 giây nếu readiness đứng. Ảnh hero của page được tìm sau hydration; bỏ qua layout responsive đang ẩn và ảnh dưới viewport. Transition giới hạn chờ ảnh critical ở 1,6 giây sau commit, nhưng luôn đợi main đích và hydration. Router bị kẹt 6,5 giây sẽ được phục hồi bằng document navigation phía sau curtain, tránh mở màn để lộ Home. Tab chuyển background không làm mất curtain đang đợi trang. Hoàn tất/preference change trả scroll/focus; timer, observer, listener, RAF và GSAP context đều có cleanup.
 
@@ -148,7 +150,9 @@ Next Activity có thể giữ DOM route cũ. Readiness phải gồm visible dest
 
 Kiểm chứng nền tảng: lint, production build; unit test kiểm tra keyframe, HOLD, cubic progress, gate và Activity. Browser đối chiếu timeline Figma, load trực tiếp Products, route lặp lại với đủ chín card, Back/Forward, reduced motion và không-JS. Chặn JS chunks xác minh watchdog trả nội dung tĩnh sau khoảng 8 giây. Artifact QA nằm ngoài repo trong thư mục phiên Codex.
 
-Chrome QA ngày 2026-10-13: trace từng frame của cả hai chiều và mạng trễ 2,2 giây không có frame revealing chứa main của trang cũ. Reduced motion không tải 36 ảnh jelly; sau intro các SVG image bỏ href. 33 unit test và validator hash đều đạt. Đo production ở viewport 1536 × 674 có p95 khoảng 18,4 ms/frame; vẫn có nhịp 108–198 ms lúc khởi tạo hoặc bắt đầu entrance. Đây là số đo của máy local, chưa phải cam kết 60 fps trên mọi thiết bị. Chrome connector không hỗ trợ CPU Profiler nên chưa xác định chính xác call stack của các nhịp này.
+Chrome QA ngày 2026-10-13: bản nền PNG đã được kiểm tra cả hai chiều với mạng trễ 2,2 giây, không có frame revealing chứa main của trang cũ. Bản SVG kiểm tra lại load trực tiếp Home/Products ở 390, 768, 1024 và 1536 px, cả hai chiều, Back/Forward và lượt quay lại Products: đủ chín card hiện sau cuộn. Reduced motion không yêu cầu chín SVG intro; đổi preference sau đó không replay hoặc khóa nội dung. Không-JS giữ nội dung tĩnh. Sau intro các img sản phẩm bỏ src và observer resize disconnect. 37 unit test và validator hash đều đạt; đối chiếu dữ liệu sinh lại với commit nền cho thấy toàn bộ timing, track, easing và matrix không đổi.
+
+Lượt đo production không chụp screenshot/đọc layout trong lúc chạy, viewport 1536 × 674: bản SVG wrapper HTML có p95 **18,5 ms/frame**, max **125,9 ms** (248 frame, nhịp khựng ở khởi tạo); bản PNG nền có p95 18,4 ms, max 198,3 ms. Không coi khác biệt max của hai lượt là bằng chứng causal. Chín vector tải khoảng **244 KB sau gzip**, thay cho 36 PNG nguồn khoảng 598 KB; source SVG chưa nén lớn hơn (726 KB). Bản thử đặt sản phẩm trong một SVG lớn bị chậm hơn khi đo và đã được thay bằng wrapper HTML. Đây là số đo của máy local, chưa phải cam kết 60 fps trên mọi thiết bị; chuyển sang SVG không tự giải quyết mọi nhịp khựng của entrance. Chrome connector không hỗ trợ CPU Profiler nên chưa xác định chính xác call stack của các nhịp này.
 
 ## Token và số đo gốc
 
@@ -160,9 +164,9 @@ Không ép các giá trị lẻ về thang spacing 4/8. Radius sentinel 26843500
 
 ## Phương pháp nhập và kiểm tra
 
-Figma MCP đã hết lượt gói Starter. Đã dùng giao diện Figma để xuất .fig mới và giải mã bằng openfig-core@0.4.1 ở công cụ tạm ngoài repo. **56 PNG** giữ nguyên byte gốc. 9 SVG Light dùng export trực tiếp của Figma; các vector khác dùng geometry của chính .fig, giữ tọa độ float32, transform, fill, stroke geometry và opacity. Manifest ghi method từng SVG.
+Figma MCP đã hết lượt gói Starter. Đã dùng giao diện Figma để xuất .fig mới và giải mã bằng openfig-core@0.4.1 ở công cụ tạm ngoài repo. **53 PNG** đang dùng giữ nguyên byte gốc. 9 SVG Light dùng export trực tiếp của Figma; các vector khác dùng geometry của chính .fig, giữ tọa độ float32, transform, fill, stroke geometry và opacity. Manifest ghi method từng SVG.
 
-Bộ đã dọn có **88 SVG** dùng chung cho **307 placement**, cùng **56 PNG và 7 file font**. PNG được so sánh pixel RGBA; SVG so sánh render sau chuẩn hóa kích thước để gộp bản chỉ khác scale/vị trí. Mỗi placement giữ kích thước và viewBox nguồn. Những bitmap tham chiếu nằm trong cấu trúc SVG sản phẩm không xuất thêm thành PNG rời. Font được so sánh SHA-256: cả 7 file đều khác nhau và đang được dùng, gồm hai weight 700/800 của Barlow Condensed.
+Bộ đã dọn có **88 SVG** dùng chung cho **307 placement** trong manifest cùng chín instance intro, cùng **53 PNG và 7 file font**. PNG được so sánh pixel RGBA; SVG so sánh render sau chuẩn hóa kích thước để gộp bản chỉ khác scale/vị trí. Mỗi placement giữ kích thước và viewBox nguồn. Những bitmap tham chiếu nằm trong cấu trúc SVG sản phẩm không xuất thêm thành PNG rời; riêng chín SVG Light của intro không có IMAGE/bitmap nhúng, được validator kiểm tra. Font được so sánh SHA-256: cả 7 file đều khác nhau và đang được dùng, gồm hai weight 700/800 của Barlow Condensed.
 
 Các bản có nền/xóa nền và SVG minh họa/PNG chụp sản phẩm có hình khác nhau nên giữ riêng. Đã bỏ ảnh montage kiểm tra cũ khỏi repo để tránh thêm bản ảnh lặp.
 

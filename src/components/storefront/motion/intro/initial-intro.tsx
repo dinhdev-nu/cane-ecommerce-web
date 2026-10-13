@@ -18,36 +18,40 @@ export function InitialIntro() {
           <path className={color} data-intro-curtain={index} d={transitionWavePath({ left: 101, right: 101, center: 101 }, "top")} />
         </svg>
       ))}
-      <svg className={styles.stage} viewBox={`0 0 ${design.width} ${design.height}`} aria-hidden="true">
-        <defs><clipPath id="cane-intro-frame"><rect width={design.width} height={design.height} /></clipPath></defs>
-        {/* Scale around the composition center; retain all source coordinates and pivots. */}
-        <g transform="translate(768 244.64) scale(0.85) translate(-768 -244.64)" clipPath="url(#cane-intro-frame)">
-          <g data-intro-node={design.cluster.id}>
-            {design.confetti.map(item => (
-              <g key={item.id} data-intro-node={item.id} opacity="0">
-                <ellipse cx={item.width / 2} cy={item.height / 2} rx={item.width / 2} ry={item.height / 2} fill={item.color} />
-              </g>
-            ))}
-            {design.products.map(product => (
-              <g key={product.id} data-intro-node={product.id} data-intro-product={product.id} opacity="0">
-                {product.states.map(state => (
-                  <g key={state.id} data-intro-node={state.id} opacity="0">
-                    <image data-intro-asset={state.asset} width={state.width} height={state.height} />
+      <div className={styles.stage} data-intro-stage aria-hidden="true">
+        <div className={styles.design} data-intro-design>
+          {/* HTML wrappers let each vector composite independently during source motion. */}
+          <div className={styles.composition}>
+            <div className={styles.cluster} data-intro-node={design.cluster.id} style={{ width: design.cluster.width, height: design.cluster.height }}>
+              <svg className={styles.confetti} width={design.cluster.width} height={design.cluster.height} viewBox={`0 0 ${design.cluster.width} ${design.cluster.height}`}>
+                {design.confetti.map(item => (
+                  <g key={item.id} data-intro-node={item.id} opacity="0">
+                    <ellipse cx={item.width / 2} cy={item.height / 2} rx={item.width / 2} ry={item.height / 2} fill={item.color} />
                   </g>
                 ))}
-              </g>
-            ))}
-          </g>
-        </g>
-        <g data-intro-node={design.status.id} className={styles.label}>
-          {design.captions.map(caption => (
-            <g key={caption.id} data-intro-node={caption.id} opacity="0">
-              <text x={caption.width / 2} y="0" textAnchor="middle" dominantBaseline="hanging"
-                fontSize={caption.fontSize} letterSpacing={`${caption.letterSpacing}em`}>{caption.text}</text>
+              </svg>
+              {design.products.map(product => (
+                <div key={product.id} className={styles.product} data-intro-node={product.id} data-intro-product={product.id} style={{ width: product.width, height: product.height }}>
+                  <div className={styles.contact} data-intro-contact={product.id}>
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img data-intro-vector={product.id} alt="" width={product.width} height={product.height} />
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+          <svg className={styles.captions} width={design.width} height={design.height} viewBox={`0 0 ${design.width} ${design.height}`}>
+            <g data-intro-node={design.status.id} className={styles.label}>
+              {design.captions.map(caption => (
+                <g key={caption.id} data-intro-node={caption.id} opacity="0">
+                  <text x={caption.width / 2} y="0" textAnchor="middle" dominantBaseline="hanging"
+                    fontSize={caption.fontSize} letterSpacing={`${caption.letterSpacing}em`}>{caption.text}</text>
+                </g>
+              ))}
             </g>
-          ))}
-        </g>
-      </svg>
+          </svg>
+        </div>
+      </div>
       <div className={styles.progress} data-intro-progress role="progressbar" aria-label="Loading progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={0}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={storefrontAssets.intro.progress.track.src} alt="" width={1536} height={16} />

@@ -5,9 +5,7 @@ const root = new URL("../../", import.meta.url);
 const manifest = JSON.parse(
   await readFile(new URL("docs/design/storefront-assets.json", root), "utf8"),
 );
-const intro = JSON.parse(await readFile(new URL("src/config/storefront/intro-assets.json", root), "utf8"));
-const introImages = Object.values(intro.assets).map(asset => ({ ...asset, path: asset.src }));
-const entries = [...manifest.images, ...manifest.svgs, ...manifest.fonts, ...introImages];
+const entries = [...manifest.images, ...manifest.svgs, ...manifest.fonts];
 const paths = new Set(),
   hashes = new Map();
 for (const asset of entries) {
@@ -25,6 +23,11 @@ for (const asset of entries) {
     (asset.bytes !== undefined && data.length !== asset.bytes)
   )
     throw Error(`Asset differs from manifest: ${asset.path}`);
+  if (/^\/svg\/products\/\d{2}-.+-light\.svg$/.test(asset.path)) {
+    const svg = data.toString("utf8");
+    if (/<image\b|data:image\//i.test(svg) || !/<path\b/.test(svg))
+      throw Error(`Intro product must remain a real vector: ${asset.path}`);
+  }
   if (hashes.has(hash))
     throw Error(`Duplicate assets: ${asset.path} / ${hashes.get(hash)}`);
   hashes.set(hash, asset.path);
@@ -43,5 +46,5 @@ async function verifyDirectory(path) {
 for (const directory of ["/images", "/svg", "/fonts"])
   await verifyDirectory(directory);
 console.log(
-  `Verified ${manifest.images.length + introImages.length} PNG (including ${introImages.length} intro states), ${manifest.svgs.length} SVG and ${manifest.fonts.length} fonts; hashes match, no duplicates or extra assets.`,
+  `Verified ${manifest.images.length} PNG, ${manifest.svgs.length} SVG and ${manifest.fonts.length} fonts; hashes match, no duplicates or extra assets.`,
 );

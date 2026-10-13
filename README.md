@@ -30,7 +30,7 @@ pnpm test:unit
 node scripts/design/check-storefront-assets.mjs
 ```
 
-Validator kiểm tra hash, bản lặp và file ngoài manifest. Bộ nguồn hiện có **89 PNG (36 trạng thái jelly của intro), 88 SVG, 7 TTF thuộc 6 family**; không nhập lại cache Figma. Khi sửa token, chạy `node scripts/design/generate-storefront-tokens.mjs`. `prepare-gaze.mjs` sinh lại ma trận từ các SVG mắt gốc, không thêm bản sao asset.
+Validator kiểm tra hash, bản lặp và file ngoài manifest. Bộ nguồn hiện có **53 PNG, 88 SVG, 7 TTF thuộc 6 family**; intro tái sử dụng chín SVG sản phẩm, không thêm ảnh riêng. Khi sửa token, chạy `node scripts/design/generate-storefront-tokens.mjs`. `prepare-gaze.mjs` sinh lại ma trận từ các SVG mắt gốc, không thêm bản sao asset.
 
 ## Cấu trúc và nguồn
 

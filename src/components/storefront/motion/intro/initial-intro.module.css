@@ -32,6 +32,28 @@
 .intro[data-intro-assets-ready="true"] .stage {
   visibility: visible;
 }
+.design {
+  position: absolute;
+  width: 1536px;
+  height: 673.6px;
+  transform-origin: 0 0;
+}
+.composition {
+  position: absolute;
+  inset: 0;
+  transform: scale(0.85);
+  transform-origin: 768px 244.64px;
+  overflow: clip;
+}
+.cluster, .product, .contact, .confetti, .captions {
+  position: absolute;
+  inset: 0 auto auto 0;
+  transform-origin: 0 0;
+}
+.product { opacity: 0; will-change: transform; }
+.contact { width: 100%; height: 100%; will-change: transform; }
+.contact img { display: block; width: 100%; height: 100%; object-fit: fill; }
+.confetti { overflow: visible; }
 .label {
   fill: var(--cane-color-cream);
   font-family: var(--font-mouse-memoirs);

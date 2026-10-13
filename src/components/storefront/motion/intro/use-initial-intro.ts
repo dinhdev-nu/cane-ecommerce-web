@@ -4,7 +4,7 @@ import { type RefObject } from "react";
 import { useGSAP } from "@gsap/react";
 import { gsap } from "gsap";
 import { initialIntroTiming as timing, initialIntroDesign as design } from "@/lib/motion/intro-config";
-import { introAssets } from "@/config/storefront/intro";
+import { introVectors } from "@/config/storefront/intro";
 import { transitionWavePath, type WavePoints } from "@/lib/motion/transition-config";
 import { releaseRouteMotion } from "../transition/route-motion";
 import { getPageCriticalImages } from "../scene/page-images";
@@ -25,11 +25,20 @@ export function useInitialIntro(ref: RefObject<HTMLDivElement | null>) {
     }
     const media = gsap.matchMedia();
     media.add("(prefers-reduced-motion: no-preference)", (_mediaContext, safe) => {
-      if (!safe) return;
+      if (!safe || html.dataset.initialIntro !== "pending") return;
       const progress = root.querySelector<HTMLElement>("[data-intro-progress]");
-      const sprites = [...root.querySelectorAll<SVGImageElement>("[data-intro-asset]")];
+      const sprites = [...root.querySelectorAll<HTMLImageElement>("[data-intro-vector]")];
+      const spriteSource = (sprite: HTMLImageElement) => introVectors[sprite.dataset.introVector!].src;
+      const stage = root.querySelector<HTMLElement>("[data-intro-stage]")!;
+      const sourceFrame = root.querySelector<HTMLElement>("[data-intro-design]")!;
+      const resizeStage = () => {
+        sourceFrame.style.transform = `scale(${stage.getBoundingClientRect().width / design.width})`;
+      };
       const curtains = [...root.querySelectorAll<SVGPathElement>("[data-intro-curtain]")];
       if (!progress || curtains.length !== 3) return;
+      resizeStage();
+      const resizeObserver = new ResizeObserver(resizeStage);
+      resizeObserver.observe(stage);
       root.style.removeProperty("display");
       curtains.forEach(curtain => curtain.setAttribute("d", transitionWavePath({ left: 101, right: 101, center: 101 }, "top")));
       root.dataset.initialIntroReady = "true";
@@ -80,7 +89,8 @@ export function useInitialIntro(ref: RefObject<HTMLDivElement | null>) {
         assetTimers.forEach(timer => window.clearTimeout(timer));
         delete html.dataset.initialIntro;
         root.style.display = "none";
-        sprites.forEach(sprite => sprite.removeAttribute("href"));
+        sprites.forEach(sprite => sprite.removeAttribute("src"));
+        resizeObserver.disconnect();
         unlock();
         releaseRouteMotion();
       });
@@ -92,14 +102,14 @@ export function useInitialIntro(ref: RefObject<HTMLDivElement | null>) {
       timeline.to(clock, { time: design.duration, duration: design.duration, ease: "none", onUpdate: () => render(clock.time) }, 0);
 
       // Await only above-the-fold images and fonts, with a bounded fallback for failed assets.
-      const imagePromises = Object.values(introAssets).map(asset => {
+      const imagePromises = [...new Set(sprites.map(spriteSource))].map(src => {
         const image = new Image();
-        image.src = asset.src;
+        image.src = src;
         return image.decode();
       });
       // Reduced-motion visits never request these frames; release their DOM
       // references when this document's one initial intro has finished.
-      sprites.forEach(sprite => sprite.setAttribute("href", introAssets[sprite.dataset.introAsset!].src));
+      sprites.forEach(sprite => { sprite.src = spriteSource(sprite); });
       const start = safe(() => {
         if (disposed || finished) return;
         assetsReady = true;
@@ -141,6 +151,7 @@ export function useInitialIntro(ref: RefObject<HTMLDivElement | null>) {
       return () => {
         if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) finish();
         disposed = true;
+        resizeObserver.disconnect();
         unlock();
         cancelAnimationFrame(frame);
         window.clearTimeout(failOpen);

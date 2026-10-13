@@ -1,4 +1,4 @@
-// Usage: node scripts/design/import-intro-motion.mjs source.fig [openfig-core module URL]
+// Usage: node scripts/design/import-intro-motion.mjs source.fig [openfig-core module URL] [reference PNG directory]
 // The optional parser lives outside the application dependencies and bundle.
 import fs from "node:fs";
 import path from "node:path";
@@ -53,28 +53,34 @@ function frame(node) {
     tracks: tracks(node),
   };
 }
-const assetDirectory = path.resolve("public/images/storefront/intro");
-fs.mkdirSync(assetDirectory, { recursive: true });
-const assets = {};
+// Runtime uses the existing product SVGs. Optional source bitmaps are QA references only.
+const referenceDirectory = process.argv[4] && path.resolve(process.argv[4]);
+if (referenceDirectory) {
+  const repository = path.resolve(".");
+  const relative = path.relative(repository, referenceDirectory);
+  const outside = relative === ".." || relative.startsWith(".." + path.sep) || path.isAbsolute(relative);
+  if (!outside)
+    throw Error("Keep reference PNGs outside the repository.");
+  fs.mkdirSync(referenceDirectory, { recursive: true });
+}
 const productsRoot = doc.nodeMap.get("584:2947");
 const products = children("584:2947").filter(n => /Drop \d+/.test(n.name)).map(product => ({
   ...frame(product), name: product.name,
   states: children(nodeId(product)).filter(n => n.visible !== false && n.name.startsWith("Contact flex") &&
     tracks(n).opacity.some(k => k[1] > 0)).map(state => {
-    const paint = state.fillPaints.find(p => p.type === "IMAGE" && p.visible !== false);
-    if (!paint || paint.imageScaleMode !== "STRETCH") throw Error("Unsupported jelly image " + nodeId(state));
-    const hash = Buffer.from(Object.values(paint.image.hash)).toString("hex");
-    const image = doc.images.get(hash);
-    if (!image || !Buffer.from(image).subarray(0, 8).equals(Buffer.from([137,80,78,71,13,10,26,10])))
-      throw Error("Missing PNG source " + hash);
-    const key = "jelly-" + nodeId(state).replace(":", "-");
-    const src = `/images/storefront/intro/${key}.png`;
-    fs.writeFileSync(path.resolve("public" + src), image);
-    assets[key] = {
-      src, width: paint.originalImageWidth, height: paint.originalImageHeight,
-      figmaNodeId: nodeId(state), sha256: crypto.createHash("sha256").update(image).digest("hex"),
-    };
-    return { ...frame(state), asset: key };
+    const contact = frame(state);
+    if (contact.tracks.opacity.some(key => easings[key[2]] !== "hold"))
+      throw Error("Contact pose visibility must use HOLD: " + nodeId(state));
+    if (referenceDirectory) {
+      const paint = state.fillPaints.find(p => p.type === "IMAGE" && p.visible !== false);
+      if (!paint || paint.imageScaleMode !== "STRETCH") throw Error("Unsupported jelly image " + nodeId(state));
+      const hash = Buffer.from(Object.values(paint.image.hash)).toString("hex");
+      const image = doc.images.get(hash);
+      if (!image || !Buffer.from(image).subarray(0, 8).equals(Buffer.from([137,80,78,71,13,10,26,10])))
+        throw Error("Missing PNG source " + hash);
+      fs.writeFileSync(path.join(referenceDirectory, "jelly-" + nodeId(state).replace(":", "-") + ".png"), image);
+    }
+    return contact;
   }),
 }));
 const captions = children("584:3686").filter(n => n.type === "TEXT").map(node => ({
@@ -97,6 +103,5 @@ const result = {
   progress: frame(doc.nodeMap.get("584:3695")), fill: frame(doc.nodeMap.get("584:3697")),
 };
 fs.writeFileSync("src/lib/motion/intro-keyframes.json", JSON.stringify(result) + "\n");
-fs.writeFileSync("src/config/storefront/intro-assets.json", JSON.stringify({ source, assets }, null, 2) + "\n");
-console.log(JSON.stringify({ products: products.length, jellyStates: Object.keys(assets).length, duration: result.duration,
-  keyframes: JSON.stringify(result).length, assetBytes: Object.values(assets).reduce((sum,a)=>sum+fs.statSync(path.resolve("public"+a.src)).size,0) }));
+console.log(JSON.stringify({ products: products.length, contactStates: products.reduce((sum,p)=>sum+p.states.length,0),
+  duration: result.duration, keyframes: JSON.stringify(result).length, referenceDirectory: referenceDirectory || null }));

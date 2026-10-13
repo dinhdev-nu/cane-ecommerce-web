@@ -15,7 +15,7 @@ type IntroDesign = {
   exit: number;
   easings: MotionEase[];
   cluster: IntroFrame;
-  products: (IntroFrame & { states: (IntroFrame & { asset: string })[] })[];
+  products: (IntroFrame & { states: IntroFrame[] })[];
   confetti: (IntroFrame & { color: string })[];
   status: IntroFrame;
   captions: (IntroFrame & { text: string; fontSize: number; letterSpacing: number })[];

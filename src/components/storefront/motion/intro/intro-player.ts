@@ -1,26 +1,50 @@
 import { initialIntroDesign as design, type IntroFrame } from "@/lib/motion/intro-config";
 import { sampleMotionTrack } from "@/lib/motion/keyframe-track";
+import { getIntroContactFrame, getIntroContactInset } from "@/lib/motion/intro-contact";
+import { getIntroFrameMatrix } from "@/lib/motion/intro-transform";
 
 export function createIntroRenderer(root: HTMLElement) {
   const frames = [design.cluster, design.status, ...design.products,
-    ...design.products.flatMap(product => product.states), ...design.confetti, ...design.captions];
-  const targets = new Map([...root.querySelectorAll<SVGElement>("[data-intro-node]")]
+    ...design.confetti, ...design.captions];
+  const targets = new Map([...root.querySelectorAll<HTMLElement | SVGElement>("[data-intro-node]")]
     .map(element => [element.dataset.introNode, element]));
   const sample = (frame: IntroFrame, property: keyof IntroFrame["tracks"], time: number, fallback = 0) =>
     sampleMotionTrack(frame.tracks[property], time, design.easings, fallback);
   const progress = root.querySelector<HTMLElement>("[data-intro-progress]")!;
   const fill = root.querySelector<HTMLElement>("[data-intro-progress-fill]")!;
+  const attributes = new WeakMap<Element, Record<string,string>>();
+  const setAttribute = (element: HTMLElement | SVGElement, name: "opacity" | "transform", value: string) => {
+    const previous = attributes.get(element) ?? {};
+    if (previous[name] === value) return;
+    if (element instanceof SVGElement) element.setAttribute(name, value);
+    else element.style[name] = value;
+    previous[name] = value;
+    attributes.set(element, previous);
+  };
+  const contacts = design.products.map(product => ({ product,
+    element: root.querySelector<HTMLElement>(`[data-intro-contact="${product.id}"]`)!,
+  }));
+  const transform = (frame: IntroFrame, time: number, inset?: readonly number[]) => {
+    const matrix = getIntroFrameMatrix(frame, {
+      x: sample(frame,"x",time), y: sample(frame,"y",time), rotation: sample(frame,"rotation",time),
+      scaleX: sample(frame,"scaleX",time,1), scaleY: sample(frame,"scaleY",time,1),
+    }, inset);
+    return `matrix(${matrix.join(",")})`;
+  };
   return (time: number) => {
     for (const frame of frames) {
       const element = targets.get(frame.id);
       if (!element) continue;
       const opacity = sample(frame, "opacity", time, 1);
-      element.setAttribute("opacity", String(opacity));
+      setAttribute(element, "opacity", String(opacity));
       if (opacity <= 0) continue;
-      const [a,b,c,d,x,y] = frame.matrix;
-      const cx = x + a * frame.width / 2 + c * frame.height / 2;
-      const cy = y + b * frame.width / 2 + d * frame.height / 2;
-      element.setAttribute("transform", `translate(${sample(frame,"x",time)} ${sample(frame,"y",time)}) translate(${cx} ${cy}) rotate(${sample(frame,"rotation",time)*180/Math.PI}) scale(${sample(frame,"scaleX",time,1)} ${sample(frame,"scaleY",time,1)}) translate(${-cx} ${-cy}) matrix(${frame.matrix.join(" ")})`);
+      setAttribute(element, "transform", transform(frame, time));
+    }
+    for (const {product,element} of contacts) {
+      if (sample(product,"opacity",time,1) <= 0) continue;
+      const contact = getIntroContactFrame(product.states, time);
+      if (!contact) continue;
+      setAttribute(element, "transform", transform(contact,time,getIntroContactInset(contact)));
     }
     const fraction = sample(design.fill, "scaleX", time);
     fill.style.transform = `scaleX(${fraction})`;
