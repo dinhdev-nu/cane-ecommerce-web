@@ -30,7 +30,9 @@ pnpm test:unit
 node scripts/design/check-storefront-assets.mjs
 ```
 
-Validator kiểm tra hash, bản lặp và file ngoài manifest. Bộ nguồn hiện có **53 PNG, 88 SVG, 7 TTF thuộc 6 family**; intro tái sử dụng chín SVG sản phẩm, không thêm ảnh riêng. Khi sửa token, chạy `node scripts/design/generate-storefront-tokens.mjs`. `prepare-gaze.mjs` sinh lại ma trận từ các SVG mắt gốc, không thêm bản sao asset.
+Validator kiểm tra hash, bản lặp, đường dẫn thiếu, file không dùng và file ngoài manifest. Bộ nguồn hiện có **44 PNG, 68 SVG, 7 TTF thuộc 6 family**; intro tái sử dụng chín SVG sản phẩm, không thêm ảnh riêng. Chín SVG hướng nhìn là đầu vào của `prepare-gaze.mjs`; metadata và giấy phép font được giữ cùng nguồn. `public` còn **77,11 MB**, giảm 34,00 MB sau khi bỏ 34 file không dùng.
+
+Chạy `node scripts/design/audit-public-assets.mjs` để xem dung lượng, SHA-256 và nơi tham chiếu từng file. Kiểm kê đối chiếu alias với code, CSS, font và script thiết kế; khai báo trong manifest hoặc registry tự nó không được tính là sử dụng. Khóa động chưa suy ra được được giữ thận trọng và báo riêng. Khi sửa token, chạy `node scripts/design/generate-storefront-tokens.mjs`.
 
 ## Cấu trúc và nguồn
 

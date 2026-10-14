@@ -73,7 +73,7 @@ Nguồn chung: [CANE — Assets sản phẩm, 572:7130](https://www.figma.com/de
 - Bộ xóa nền: [257:3](https://www.figma.com/design/qXI0HYHbujoHSgxUrLTLq0/Untitled?node-id=257-3).
 - Bộ có nền/tham chiếu: [255:2](https://www.figma.com/design/qXI0HYHbujoHSgxUrLTLq0/Untitled?node-id=255-2).
 - Bộ SVG Light: [570:2612](https://www.figma.com/design/qXI0HYHbujoHSgxUrLTLq0/Untitled?node-id=570-2612), gồm 9 asset có tiền tố 01–09.
-- Ảnh đã nhập ở `public/images/products/`. Giữ nguyên byte ảnh gốc, alpha và độ phân giải; tên file có hậu tố hash để phân biệt biến thể.
+- Ảnh cutout đang dùng ở `public/images/products/`, giữ nguyên byte ảnh gốc, alpha và độ phân giải. Chín ảnh có nền chỉ dùng tham chiếu trong Figma đã bỏ khỏi `public` vì không có consumer trong code.
 - Cả 9 SVG Light đã được xuất trực tiếp bằng Figma vào `public/svg/products/`, giữ nguyên viewBox và nội dung export.
 
 ## Ảnh của các section
@@ -92,7 +92,7 @@ Nguồn chung: [CANE — Assets sản phẩm, 572:7130](https://www.figma.com/de
 | Taste the Goodness | Người uống nước mía | Nhóm Lifestyle `436:372`; asset `436:280` |
 | Taste the Goodness / Footer | Đường viên và lá mía | Asset `436:282` trong nhóm Lifestyle |
 
-Ảnh section đã lưu ở `public/images/storefront/`. Dùng alias trong `src/config/storefront/assets.ts` để lấy đường dẫn và kích thước. Bộ hiện dùng gồm **53 PNG** trong màn hình và nhóm Assets CANE đang hiển thị. Các layer/crop sử dụng ảnh nằm ở [storefront-assets.json](design/storefront-assets.json).
+Ảnh section đã lưu ở `public/images/storefront/`. Dùng alias trong `src/config/storefront/assets.ts` để lấy đường dẫn và kích thước. Bộ hiện dùng gồm **44 PNG** được tham chiếu trong storefront. Các layer/crop sử dụng ảnh nằm ở [storefront-assets.json](design/storefront-assets.json).
 
 ## SVG sẽ dùng
 
@@ -104,14 +104,14 @@ Nguồn chung: [CANE — Assets sản phẩm, 572:7130](https://www.figma.com/de
 | Tay Freshly Pressed | CANE — Freshly Pressed — Hands SVG `613:5800` | Giữ các phần độc lập phục vụ animation |
 | Mắt Freshly Pressed | Hover eyes `626:6088`; bộ Gaze `626:5754` | Có Rest, Center và 8 hướng nhìn; kiểm tra cấu trúc từng variant khi triển khai |
 | Sóng chuyển section | Our Classics `334:58`; Taste the Goodness `432:91`; các layer SVG trong section | Export vector từ chính frame Cane |
-| Cây dừa | CANE-06-Cay-dua — SVG vector `479:2` | Có PNG đối chiếu `479:67`; dùng SVG nếu khớp bản trong section |
+| Cây dừa | Layer `449:141`; nguồn SVG `479:2` | Trang đang dùng PNG `cane-06-cay-dua`; SVG 17,79 MB không dùng đã bỏ khỏi `public` |
 | Décor Take Away | Décor — Mây / Cỏ / Đá — SVG `449:201` | Giữ các phần cần chuyển động tách riêng |
 | Máy bay Take Away | Layer đang dùng `453:242`; nguồn `449:192` | Dùng phần đã kế thừa trong Cane |
 | Cart, dấu cộng, social icons | Cart SVG `500:3444`; dấu cộng mẫu card `638:283`; Follow us `421:131` | Export icon gốc thay vì lấy icon gần giống từ thư viện khác |
 
 Bộ CRAV Face & Hands (`612:5132`) là nguồn tham chiếu của các phần đã được kế thừa. Đối với Hero và Freshly Pressed, ưu tiên node mang tên CANE trong trang chính.
 
-SVG nằm trong `public/svg/decorations/` và `public/svg/icons/`. Giữ mắt, lông mày, tay, các chữ vector Hero và 10 trạng thái Gaze thành file riêng. Intro chỉ giữ 3 curtain, 3 cover và 2 progress vector đang hiển thị; bỏ các exit wave có opacity 0. Không giữ thêm bản ghép toàn bộ mắt/tay khi đã có các bộ phận riêng. Logo header vẫn dùng text **Modak**. Máy bay đang đặt trong Landing thực tế dùng IMAGE fill, nên được lưu dưới dạng ảnh gốc, không chuyển giả thành vector.
+SVG nằm trong `public/svg/decorations/` và `public/svg/icons/`. Giữ mắt, lông mày, tay và các chữ vector Hero riêng. Runtime mắt dùng sáu path trong `gaze-rest.svg` cùng ma trận ở `src/lib/motion/gaze.ts`; chín SVG hướng nhìn còn lại là đầu vào cần thiết để sinh lại dữ liệu bằng `prepare-gaze.mjs`. Intro chỉ tải hai progress vector; curtain/cover được dựng trực tiếp bằng path animation nên sáu bản SVG tĩnh đã bỏ. Shape của nút Shop giữ geometry inline; không cần file oval riêng. Logo header vẫn dùng text **Modak**. Máy bay trong Landing dùng IMAGE fill, được lưu dưới dạng ảnh gốc.
 
 ## Intro đã được duyệt
 
@@ -164,9 +164,11 @@ Không ép các giá trị lẻ về thang spacing 4/8. Radius sentinel 26843500
 
 ## Phương pháp nhập và kiểm tra
 
-Figma MCP đã hết lượt gói Starter. Đã dùng giao diện Figma để xuất .fig mới và giải mã bằng openfig-core@0.4.1 ở công cụ tạm ngoài repo. **53 PNG** đang dùng giữ nguyên byte gốc. 9 SVG Light dùng export trực tiếp của Figma; các vector khác dùng geometry của chính .fig, giữ tọa độ float32, transform, fill, stroke geometry và opacity. Manifest ghi method từng SVG.
+Figma MCP đã hết lượt gói Starter. Đã dùng giao diện Figma để xuất .fig mới và giải mã bằng openfig-core@0.4.1 ở công cụ tạm ngoài repo. **44 PNG** đang dùng giữ nguyên byte gốc. 9 SVG Light dùng export trực tiếp của Figma; các vector khác dùng geometry của chính .fig, giữ tọa độ float32, transform, fill, stroke geometry và opacity. Manifest ghi method từng SVG.
 
-Bộ đã dọn có **88 SVG** dùng chung cho **307 placement** trong manifest cùng chín instance intro, cùng **53 PNG và 7 file font**. PNG được so sánh pixel RGBA; SVG so sánh render sau chuẩn hóa kích thước để gộp bản chỉ khác scale/vị trí. Mỗi placement giữ kích thước và viewBox nguồn. Những bitmap tham chiếu nằm trong cấu trúc SVG sản phẩm không xuất thêm thành PNG rời; riêng chín SVG Light của intro không có IMAGE/bitmap nhúng, được validator kiểm tra. Font được so sánh SHA-256: cả 7 file đều khác nhau và đang được dùng, gồm hai weight 700/800 của Barlow Condensed.
+Bộ sau kiểm kê ngày 2026-10-14 có **68 SVG**, **240 placement** trong manifest cùng chín instance intro, **44 PNG và 7 file font**. Trong số SVG có chín bản Gaze phục vụ script sinh dữ liệu. Mỗi placement giữ kích thước và viewBox nguồn. Những bitmap tham chiếu nằm trong cấu trúc SVG sản phẩm không xuất thêm thành PNG rời; riêng chín SVG Light của intro không có IMAGE/bitmap nhúng, được validator kiểm tra. Font được so sánh SHA-256: cả 7 file đều khác nhau và đang được dùng, gồm hai weight 700/800 của Barlow Condensed.
+
+Kiểm kê trước khi dọn: 165 file, **111.099.568 byte**. Không có nhóm trùng SHA-256; cả 53 PNG không có bản trùng pixel RGBA, 93 SVG (gồm năm icon mẫu Next.js) không có bản render trùng ở kích thước chuẩn hóa 512 × 512. Đây là kiểm tra bản sao, không dùng độ giống hình ảnh để tự gộp các crop hoặc pose khác nhau. Đã bỏ **34 file, 33.994.083 byte**: chín PNG có nền, SVG cây dừa không dùng, chín sticker prototype, sáu curtain/cover tĩnh, bốn SVG/icon không dùng và năm icon mẫu Next.js. Alias, manifest và alias dư `plusHover`/Gaze đã dọn đồng bộ. `public` còn **131 file, 77.105.485 byte**; giấy phép/metadata font và đầu vào script Gaze vẫn được giữ. Báo cáo và bản lưu phục hồi nằm ngoài codebase, trong thư mục artifact phiên Codex.
 
 Các bản có nền/xóa nền và SVG minh họa/PNG chụp sản phẩm có hình khác nhau nên giữ riêng. Đã bỏ ảnh montage kiểm tra cũ khỏi repo để tránh thêm bản ảnh lặp.
 

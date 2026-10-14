@@ -1,5 +1,6 @@
 import { readFile, readdir } from "node:fs/promises";
 import { createHash } from "node:crypto";
+import { auditPublicAssets } from "./audit-public-assets.mjs";
 
 const root = new URL("../../", import.meta.url);
 const manifest = JSON.parse(
@@ -45,6 +46,16 @@ async function verifyDirectory(path) {
 }
 for (const directory of ["/images", "/svg", "/fonts"])
   await verifyDirectory(directory);
+const inventory = await auditPublicAssets();
+if (inventory.missingReferences.length)
+  throw Error(`Missing public assets: ${inventory.missingReferences.join(", ")}`);
+const unused = inventory.assets.filter((asset) => asset.status === "unused");
+if (unused.length)
+  throw Error(`Unused public assets: ${unused.map((asset) => asset.path).join(", ")}`);
+if (inventory.duplicates.length)
+  throw Error(`Duplicate public files: ${JSON.stringify(inventory.duplicates)}`);
+if (inventory.dynamicAccesses.length)
+  console.warn("Dynamic asset keys retained conservatively:", inventory.dynamicAccesses);
 console.log(
-  `Verified ${manifest.images.length} PNG, ${manifest.svgs.length} SVG and ${manifest.fonts.length} fonts; hashes match, no duplicates or extra assets.`,
+  `Verified ${manifest.images.length} PNG, ${manifest.svgs.length} SVG and ${manifest.fonts.length} fonts; hashes match, no duplicates, missing, unused or extra assets (${(inventory.bytes / 1_000_000).toFixed(2)} MB in public).`,
 );

@@ -374,60 +374,6 @@ export const storefrontAssets = {
       "width": 1122,
       "height": 1402,
       "figmaNodeId": "470:877"
-    },
-    "cane-juice-bottle-with-background": {
-      "src": "/images/products/cane-juice-bottle-with-background.png",
-      "width": 1024,
-      "height": 1536,
-      "figmaNodeId": "256:2"
-    },
-    "cane-vinegar-with-background": {
-      "src": "/images/products/cane-vinegar-with-background.png",
-      "width": 1122,
-      "height": 1402,
-      "figmaNodeId": "256:3"
-    },
-    "cane-syrup-with-background": {
-      "src": "/images/products/cane-syrup-with-background.png",
-      "width": 1122,
-      "height": 1402,
-      "figmaNodeId": "256:6"
-    },
-    "cane-candy-with-background": {
-      "src": "/images/products/cane-candy-with-background.png",
-      "width": 1122,
-      "height": 1402,
-      "figmaNodeId": "256:7"
-    },
-    "whole-cane-sugar-with-background": {
-      "src": "/images/products/whole-cane-sugar-with-background.png",
-      "width": 1122,
-      "height": 1402,
-      "figmaNodeId": "256:8"
-    },
-    "cane-tea-with-background": {
-      "src": "/images/products/cane-tea-with-background.png",
-      "width": 1122,
-      "height": 1402,
-      "figmaNodeId": "256:9"
-    },
-    "cane-juice-cup-with-background": {
-      "src": "/images/products/cane-juice-cup-with-background.png",
-      "width": 1122,
-      "height": 1402,
-      "figmaNodeId": "405:660"
-    },
-    "raw-cane-sugar-with-background": {
-      "src": "/images/products/raw-cane-sugar-with-background.png",
-      "width": 1122,
-      "height": 1402,
-      "figmaNodeId": "405:666"
-    },
-    "cane-molasses-with-background": {
-      "src": "/images/products/cane-molasses-with-background.png",
-      "width": 1122,
-      "height": 1402,
-      "figmaNodeId": "407:671"
     }
   },
   "decorations": {
@@ -491,16 +437,6 @@ export const storefrontAssets = {
       ],
       "figmaNodeId": "613:5796"
     },
-    "take-away-palm": {
-      "src": "/svg/decorations/take-away-palm.svg",
-      "viewBox": [
-        0,
-        0,
-        560,
-        599.273926
-      ],
-      "figmaNodeId": "479:2"
-    },
     "take-away-cloud": {
       "src": "/svg/decorations/take-away-cloud.svg",
       "viewBox": [
@@ -530,16 +466,6 @@ export const storefrontAssets = {
         42
       ],
       "figmaNodeId": "449:209"
-    },
-    "our-classics-transition": {
-      "src": "/svg/decorations/our-classics-transition.svg",
-      "viewBox": [
-        0,
-        0,
-        1520.800049,
-        400
-      ],
-      "figmaNodeId": "334:58"
     },
     "taste-wave": {
       "src": "/svg/decorations/taste-wave.svg",
@@ -631,16 +557,6 @@ export const storefrontAssets = {
       ],
       "figmaNodeId": "449:70"
     },
-    "oval-badge": {
-      "src": "/svg/decorations/oval-badge.svg",
-      "viewBox": [
-        0,
-        0,
-        208.922323,
-        87.550003
-      ],
-      "figmaNodeId": "432:94"
-    },
     "products-top-wave": {
       "src": "/svg/decorations/products-top-wave.svg",
       "viewBox": [
@@ -650,16 +566,6 @@ export const storefrontAssets = {
         300.000008
       ],
       "figmaNodeId": "470:883"
-    },
-    "products-intro-curve": {
-      "src": "/svg/decorations/products-intro-curve.svg",
-      "viewBox": [
-        -15.208,
-        0,
-        1551.216064,
-        680.335999
-      ],
-      "figmaNodeId": "470:1447"
     },
     "freshly-pressed-underline": {
       "src": "/svg/decorations/freshly-pressed-underline.svg",
@@ -770,96 +676,6 @@ export const storefrontAssets = {
         615
       ],
       "figmaNodeId": "350:298"
-    },
-    "sticker-prototype-01": {
-      "src": "/svg/decorations/classics/sticker-prototype-01.svg",
-      "viewBox": [
-        -8,
-        -8,
-        159.033279,
-        107.999992
-      ],
-      "figmaNodeId": "500:6373"
-    },
-    "sticker-prototype-02": {
-      "src": "/svg/decorations/classics/sticker-prototype-02.svg",
-      "viewBox": [
-        -8,
-        -8,
-        176.033279,
-        107.999992
-      ],
-      "figmaNodeId": "500:6387"
-    },
-    "sticker-prototype-03": {
-      "src": "/svg/decorations/classics/sticker-prototype-03.svg",
-      "viewBox": [
-        -8,
-        -8,
-        141.027451,
-        108
-      ],
-      "figmaNodeId": "500:6401"
-    },
-    "sticker-prototype-04": {
-      "src": "/svg/decorations/classics/sticker-prototype-04.svg",
-      "viewBox": [
-        -8,
-        -8,
-        208.035889,
-        107.999992
-      ],
-      "figmaNodeId": "500:6415"
-    },
-    "sticker-prototype-05": {
-      "src": "/svg/decorations/classics/sticker-prototype-05.svg",
-      "viewBox": [
-        -8,
-        -8,
-        147.022125,
-        68.999996
-      ],
-      "figmaNodeId": "500:6429"
-    },
-    "sticker-prototype-06": {
-      "src": "/svg/decorations/classics/sticker-prototype-06.svg",
-      "viewBox": [
-        -8,
-        -8,
-        163.033279,
-        107.999992
-      ],
-      "figmaNodeId": "500:6443"
-    },
-    "sticker-prototype-07": {
-      "src": "/svg/decorations/classics/sticker-prototype-07.svg",
-      "viewBox": [
-        -8,
-        -8,
-        158.033279,
-        107.999992
-      ],
-      "figmaNodeId": "500:6457"
-    },
-    "sticker-prototype-08": {
-      "src": "/svg/decorations/classics/sticker-prototype-08.svg",
-      "viewBox": [
-        -8,
-        -8,
-        149.033279,
-        107.999992
-      ],
-      "figmaNodeId": "500:6471"
-    },
-    "sticker-prototype-09": {
-      "src": "/svg/decorations/classics/sticker-prototype-09.svg",
-      "viewBox": [
-        -8,
-        -8,
-        208.033279,
-        107.999992
-      ],
-      "figmaNodeId": "500:6485"
     }
   },
   "icons": {
@@ -903,16 +719,6 @@ export const storefrontAssets = {
       ],
       "figmaNodeId": "500:3444"
     },
-    "menu": {
-      "src": "/svg/icons/menu.svg",
-      "viewBox": [
-        0,
-        0,
-        18.43,
-        18.43
-      ],
-      "figmaNodeId": "259:317"
-    },
     "plus": {
       "src": "/svg/icons/plus.svg",
       "viewBox": [
@@ -952,185 +758,9 @@ export const storefrontAssets = {
         24.443548
       ],
       "figmaNodeId": "500:6047"
-    },
-    "plusHover": {
-      "src": "/svg/icons/plus.svg",
-      "viewBox": [
-        0,
-        0,
-        30.720001,
-        30.720001
-      ],
-      "figmaNodeId": "511:12811"
-    }
-  },
-  "gaze": {
-    "Rest": {
-      "src": "/svg/decorations/gaze/gaze-rest.svg",
-      "viewBox": [
-        0,
-        0,
-        1520.800049,
-        1235.000031
-      ],
-      "figmaNodeId": "626:5744"
-    },
-    "Center": {
-      "src": "/svg/decorations/gaze/gaze-center.svg",
-      "viewBox": [
-        0,
-        0,
-        1520.800049,
-        1235.000031
-      ],
-      "figmaNodeId": "626:5745"
-    },
-    "UpLeft": {
-      "src": "/svg/decorations/gaze/gaze-up-left.svg",
-      "viewBox": [
-        0,
-        0,
-        1520.800049,
-        1235.000031
-      ],
-      "figmaNodeId": "626:5746"
-    },
-    "Up": {
-      "src": "/svg/decorations/gaze/gaze-up.svg",
-      "viewBox": [
-        0,
-        0,
-        1520.800049,
-        1235.000031
-      ],
-      "figmaNodeId": "626:5747"
-    },
-    "UpRight": {
-      "src": "/svg/decorations/gaze/gaze-up-right.svg",
-      "viewBox": [
-        0,
-        0,
-        1520.800049,
-        1235.000031
-      ],
-      "figmaNodeId": "626:5748"
-    },
-    "Left": {
-      "src": "/svg/decorations/gaze/gaze-left.svg",
-      "viewBox": [
-        0,
-        0,
-        1520.800049,
-        1235.000031
-      ],
-      "figmaNodeId": "626:5749"
-    },
-    "Right": {
-      "src": "/svg/decorations/gaze/gaze-right.svg",
-      "viewBox": [
-        0,
-        0,
-        1520.800049,
-        1235.000031
-      ],
-      "figmaNodeId": "626:5750"
-    },
-    "DownLeft": {
-      "src": "/svg/decorations/gaze/gaze-down-left.svg",
-      "viewBox": [
-        0,
-        0,
-        1520.800049,
-        1235.000031
-      ],
-      "figmaNodeId": "626:5751"
-    },
-    "Down": {
-      "src": "/svg/decorations/gaze/gaze-down.svg",
-      "viewBox": [
-        0,
-        0,
-        1520.800049,
-        1235.000031
-      ],
-      "figmaNodeId": "626:5752"
-    },
-    "DownRight": {
-      "src": "/svg/decorations/gaze/gaze-down-right.svg",
-      "viewBox": [
-        0,
-        0,
-        1520.800049,
-        1235.000031
-      ],
-      "figmaNodeId": "626:5753"
     }
   },
   "intro": {
-    "curtains": [
-      {
-        "src": "/svg/decorations/intro/curtain-03.svg",
-        "viewBox": [
-          -15.36,
-          -6.736,
-          1566.719971,
-          687.072021
-        ],
-        "figmaNodeId": "584:2614"
-      },
-      {
-        "src": "/svg/decorations/intro/curtain-02.svg",
-        "viewBox": [
-          -15.36,
-          -6.736,
-          1566.719971,
-          687.072021
-        ],
-        "figmaNodeId": "584:2616"
-      },
-      {
-        "src": "/svg/decorations/intro/curtain-01.svg",
-        "viewBox": [
-          -15.36,
-          -6.736,
-          1566.719971,
-          687.072021
-        ],
-        "figmaNodeId": "584:2618"
-      }
-    ],
-    "covers": [
-      {
-        "src": "/svg/decorations/intro/intro-cover-green.svg",
-        "viewBox": [
-          0,
-          0,
-          1551.216064,
-          673.599976
-        ],
-        "figmaNodeId": "580:2616"
-      },
-      {
-        "src": "/svg/decorations/intro/intro-cover-lime.svg",
-        "viewBox": [
-          0,
-          0,
-          1551.216064,
-          673.599976
-        ],
-        "figmaNodeId": "580:2623"
-      },
-      {
-        "src": "/svg/decorations/intro/intro-cover-light.svg",
-        "viewBox": [
-          0,
-          0,
-          1551.216064,
-          673.599976
-        ],
-        "figmaNodeId": "580:2630"
-      }
-    ],
     "progress": {
       "track": {
         "src": "/svg/decorations/intro/intro-progress-track.svg",

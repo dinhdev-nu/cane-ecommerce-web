@@ -1,4 +1,4 @@
-/** Neutral geometry from public/svg/decorations/oval-badge.svg (Figma 432:95).
+/** Neutral geometry retained inline from Figma 432:95.
  * The hover pose deforms the same outline in its original coordinate space. */
 export const shopBlob = {
   viewBox: "0 0 208.922323 87.550003",
