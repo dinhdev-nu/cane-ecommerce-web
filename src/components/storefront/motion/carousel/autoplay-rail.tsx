@@ -17,7 +17,8 @@ export function AutoplayRail({
 }) {
   const railRef = useRef<HTMLDivElement>(null);
   const groupRef = useRef<HTMLDivElement>(null);
-  useAutoplayRail(railRef, groupRef);
+  const trackRef = useRef<HTMLDivElement>(null);
+  useAutoplayRail(railRef, groupRef, trackRef);
 
   return (
     <div className={`${styles.root} ${className}`}>
@@ -28,7 +29,7 @@ export function AutoplayRail({
         aria-label="Our classics"
         tabIndex={0}
       >
-        <div className={styles.track}>
+        <div ref={trackRef} className={styles.track} data-autoplay-track>
           <div ref={groupRef} className={`${styles.group} ${groupClassName}`}>
             {children}
           </div>

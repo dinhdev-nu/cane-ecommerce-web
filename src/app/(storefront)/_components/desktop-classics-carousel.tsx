@@ -14,7 +14,7 @@ const lowerSticker = ([x, y, width, height]: DesignBox): DesignBox => [
   height,
 ];
 
-function Products() {
+function Products({ repeated = false }: { repeated?: boolean }) {
   return classicProducts.map((pick) => {
     const [x, y, width, height] = pick.imageBox;
     const imageBox: DesignBox = [
@@ -38,6 +38,7 @@ function Products() {
           lineHeight={29.7143}
           color="#07492f"
           align="center"
+          motion={repeated ? "none" : undefined}
         >
           {pick.sticker}
         </DesignText>
@@ -50,6 +51,7 @@ function Products() {
           weight={700}
           color="#114f38"
           align="center"
+          motion={repeated ? "none" : undefined}
         >
           {pick.name}
         </DesignText>
@@ -64,7 +66,7 @@ export function DesktopClassicsCarousel() {
       <AutoplayRail
         className={styles.classicCarousel}
         groupClassName={styles.classicGroup}
-        repeated={<Products />}
+        repeated={<Products repeated />}
       >
         <Products />
       </AutoplayRail>

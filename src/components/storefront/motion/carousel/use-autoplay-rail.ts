@@ -13,12 +13,14 @@ const SCROLL_SETTLE_MS = 200;
 export function useAutoplayRail(
   railRef: RefObject<HTMLDivElement | null>,
   groupRef: RefObject<HTMLDivElement | null>,
+  trackRef: RefObject<HTMLDivElement | null>,
 ) {
   useGSAP(
     (_, contextSafe) => {
       const rail = railRef.current;
       const group = groupRef.current;
-      if (!rail || !group || !contextSafe) return;
+      const track = trackRef.current;
+      if (!rail || !group || !track || !contextSafe) return;
       const media = gsap.matchMedia();
       media.add(storefrontMotionMedia.motion, (_, safe) => {
         if (!safe) return;
@@ -29,6 +31,19 @@ export function useAutoplayRail(
         let pointerId: number | null = null;
         let settling = false;
         let settleTimer: number | null = null;
+        let compositing = false;
+        const position = { x: 0 };
+        const setX = gsap.quickSetter(track, "x", "px");
+        const previousWillChange = track.style.willChange;
+        const pauseToNative = () => {
+          tween?.pause();
+          if (!compositing) return;
+          const offset = (position.x + rail.scrollLeft) % period;
+          compositing = false;
+          setX(0);
+          rail.scrollLeft = offset;
+          track.style.willChange = previousWillChange;
+        };
 
         const updatePlayback = () => {
           if (!tween) return;
@@ -39,14 +54,20 @@ export function useAutoplayRail(
             !settling &&
             !document.hidden
           ) {
-            // Native scrolling can change the rail while its tween is paused.
-            if (tween.paused())
+            // Transfer native input to one compositor transform when autoplay resumes.
+            if (!compositing) {
+              const offset = rail.scrollLeft % period;
+              rail.scrollLeft = 0;
+              compositing = true;
+              track.style.willChange = "transform";
               tween.totalTime(
-                (rail.scrollLeft % period) / PIXELS_PER_SECOND,
+                offset / PIXELS_PER_SECOND,
                 true,
               );
+              setX(-position.x);
+            }
             tween.resume();
-          } else tween.pause();
+          } else pauseToNative();
         };
         const waitForScroll = () => {
           settling = true;
@@ -80,11 +101,12 @@ export function useAutoplayRail(
         const measure = safe(() => {
           const width = group.offsetWidth;
           if (!width || width === period) return;
+          pauseToNative();
           const previousWidth = period || width;
           const progress = (rail.scrollLeft % previousWidth) / previousWidth;
           tween?.kill();
           period = width;
-          const position = { x: 0 };
+          position.x = 0;
           tween = gsap.to(position, {
             x: period,
             duration: period / PIXELS_PER_SECOND,
@@ -92,10 +114,11 @@ export function useAutoplayRail(
             repeat: -1,
             paused: true,
             onUpdate: () => {
-              rail.scrollLeft = position.x;
+              if (compositing) setX(-position.x);
             },
           });
-          tween.totalTime(progress * tween.duration());
+          tween.totalTime(progress * tween.duration(), true);
+          rail.scrollLeft = progress * period;
           updatePlayback();
         });
         const focusIn = () => {
@@ -136,6 +159,7 @@ export function useAutoplayRail(
           window.removeEventListener("pointercancel", pointerEnd);
           document.removeEventListener("visibilitychange", updatePlayback);
           if (settleTimer !== null) window.clearTimeout(settleTimer);
+          pauseToNative();
           tween?.kill();
         };
       });

@@ -4,6 +4,7 @@ import { gsap } from "gsap";
 import { SplitText } from "gsap/SplitText";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import styles from "./text-motion.module.css";
+import { createRevealWarmup } from "./reveal-warmup";
 
 gsap.registerPlugin(SplitText, ScrollTrigger);
 
@@ -15,6 +16,7 @@ export function createTextMotion(
   activate: (callback: () => void) => void,
 ) {
   const waiting: (HTMLElement | SVGElement)[] = [];
+  const warmup = createRevealWarmup();
   // Read every label/visibility before setting markers or creating layout-aware triggers.
   const textTargets = [...root.querySelectorAll<HTMLElement>(
       "[data-motion='pop'], [data-motion='chars'], [data-motion='lines']",
@@ -29,8 +31,20 @@ export function createTextMotion(
   textTargets.forEach(({ element, accessibleLabel }) => {
       const lines = element.dataset.motion === "lines";
       const chars = element.dataset.motion === "chars";
-      const reveal = contextSafe(() => {
-        let currentEntrance: gsap.core.Tween | undefined;
+      let prepared = false;
+      let entered = false;
+      let currentEntrance: gsap.core.Tween | undefined;
+      const play = (entrance: gsap.core.Tween) => {
+        if (!entered) return;
+        activate(() => {
+          if (currentEntrance !== entrance) return;
+          delete element.dataset.revealPending;
+          entrance.play();
+        });
+      };
+      const prepare = contextSafe(() => {
+        if (prepared || completed.has(element)) return;
+        prepared = true;
         SplitText.create(element, {
           type: lines ? "lines" : chars ? "words,chars" : "words",
           mask: lines ? "lines" : undefined,
@@ -47,7 +61,7 @@ export function createTextMotion(
             if (split.masks.length) gsap.set(split.masks, { display: "block", position: "relative" });
             const units = lines ? split.lines : chars ? split.chars : split.words;
             if (!units.length) {
-              activate(() => { delete element.dataset.revealPending; });
+              if (entered) activate(() => { delete element.dataset.revealPending; });
               return;
             }
             if (completed.has(element))
@@ -79,16 +93,20 @@ export function createTextMotion(
               },
             });
             currentEntrance = entrance;
-            activate(() => {
-              // autoSplit can replace a prepared tween during a resize behind the curtain.
-              if (currentEntrance !== entrance) return;
-              delete element.dataset.revealPending;
-              entrance.play();
-            });
+            // autoSplit may replace a prepared tween before it enters or behind a curtain.
+            play(entrance);
             return entrance;
           },
         });
       });
+      const rail = element.closest("[data-autoplay-track]")?.parentElement;
+      if (rail) warmup.add(rail, prepare);
+      const reveal = () => {
+        entered = true;
+        if (!prepared) prepare();
+        else if (currentEntrance) play(currentEntrance);
+        else activate(() => { delete element.dataset.revealPending; });
+      };
       ScrollTrigger.create({
         trigger: element,
         start: lines ? "top 95%" : "top 88%",
@@ -128,7 +146,8 @@ export function createTextMotion(
         onEnter: reveal,
       });
     });
-  return () => waiting.forEach((element) => {
-    delete element.dataset.revealPending;
-  });
+  return () => {
+    warmup.dispose();
+    waiting.forEach(element => { delete element.dataset.revealPending; });
+  };
 }

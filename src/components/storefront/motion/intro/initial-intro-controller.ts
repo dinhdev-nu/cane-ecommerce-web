@@ -20,8 +20,12 @@ export function createInitialIntro(
   const spriteSource = (sprite: HTMLImageElement) => introVectors[sprite.dataset.introVector!].src;
   const stage = root.querySelector<HTMLElement>("[data-intro-stage]")!;
   const sourceFrame = root.querySelector<HTMLElement>("[data-intro-design]")!;
+  const { render, resize } = createIntroRenderer(root);
   const resizeStage = () => {
-    sourceFrame.style.transform = `scale(${stage.getBoundingClientRect().width / design.width})`;
+    const bounds = stage.getBoundingClientRect();
+    const scale = bounds.width / design.width;
+    sourceFrame.style.transform = `scale(${scale})`;
+    resize(bounds.top, scale);
   };
   const curtains = [...root.querySelectorAll<SVGPathElement>("[data-intro-curtain]")];
   if (!progress || curtains.length !== 3) throw new Error("Incomplete initial intro markup");
@@ -64,7 +68,6 @@ export function createInitialIntro(
     unlock();
     releaseRouteMotion();
   });
-  const render = createIntroRenderer(root);
   const playback = createIntroPlayback(timing);
   render(0);
   const curtainsTimeline = gsap.timeline({ paused: true });
@@ -81,6 +84,7 @@ export function createInitialIntro(
     root.dataset.introPlaybackTime = state.time.toFixed(3);
     root.dataset.introSpeed = state.speed.toFixed(3);
     render(getIntroSourceTime(state.time, timing, design.exit, design.duration), {
+      playbackTime: state.time,
       waiting: state.waiting,
       // Ease the waiting breath out into the existing upward exit.
       holdBlend: Math.max(0, 1 - (state.time - timing.exit) / 0.25),

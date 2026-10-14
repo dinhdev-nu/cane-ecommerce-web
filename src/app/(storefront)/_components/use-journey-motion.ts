@@ -17,6 +17,7 @@ gsap.registerPlugin(useGSAP, ScrollTrigger, MotionPathPlugin, InertiaPlugin);
 const ARRIVAL_EPSILON = 0.000001;
 // Slightly less catch-up lag; destination reveals still follow the rendered plane.
 const FLIGHT_SCRUB = 0.7;
+const DESKTOP_FLIGHT_SCRUB = 0.55;
 
 function mobileAnchorTop(element: HTMLElement, journey: HTMLElement) {
   let top = element.offsetHeight / 2;
@@ -144,7 +145,7 @@ export function useJourneyMotion(ref: RefObject<HTMLDivElement | null>) {
               trigger: desktop,
               start: () => `${landmarks[0].position * designScale()} center`,
               end: () => `${landmarks[landmarks.length - 1].position * designScale()} center`,
-              scrub: FLIGHT_SCRUB,
+              scrub: DESKTOP_FLIGHT_SCRUB,
               onRefreshInit: () => { scale = designScale(); },
               onRefresh: () => renderFlight(playhead.progress, true),
             },

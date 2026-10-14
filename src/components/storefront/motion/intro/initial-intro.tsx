@@ -2,7 +2,7 @@
 
 import { useRef } from "react";
 import { storefrontAssets } from "@/config/storefront/assets";
-import { initialIntroMarkup as design } from "@/lib/motion/intro-config";
+import { initialIntroMarkup as design, initialIntroViewport as viewport } from "@/lib/motion/intro-config";
 import { transitionWavePath } from "@/lib/motion/transition-config";
 import { useInitialIntro } from "./use-initial-intro";
 import styles from "./initial-intro.module.css";
@@ -21,23 +21,18 @@ export function InitialIntro() {
       <div className={styles.stage} data-intro-stage aria-hidden="true">
         <div className={styles.design} data-intro-design>
           {/* HTML wrappers let each vector composite independently during source motion. */}
-          <div className={styles.composition}>
+          <div className={styles.composition} style={{ transform: `scale(${viewport.compositionScale})`, transformOrigin: `${viewport.originX}px ${viewport.originY}px` }}>
             <div className={styles.cluster} data-intro-node={design.cluster.id} style={{ width: design.cluster.width, height: design.cluster.height }}>
-              <svg className={styles.confetti} width={design.cluster.width} height={design.cluster.height} viewBox={`0 0 ${design.cluster.width} ${design.cluster.height}`}>
-                {design.confetti.map(item => (
-                  <g key={item.id} data-intro-node={item.id} opacity="0">
-                    <ellipse cx={item.width / 2} cy={item.height / 2} rx={item.width / 2} ry={item.height / 2} fill={item.color} />
-                  </g>
-                ))}
-              </svg>
-              {design.products.map(product => (
-                <div key={product.id} className={styles.product} data-intro-node={product.id} data-intro-product={product.id} style={{ width: product.width, height: product.height }}>
-                  <div className={styles.contact} data-intro-contact={product.id}>
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img data-intro-vector={product.id} alt="" width={product.width} height={product.height} />
+              <div className={styles.hop} data-intro-hop>
+                {design.products.map(product => (
+                  <div key={product.id} className={styles.product} data-intro-node={product.id} data-intro-product={product.id} style={{ width: product.width, height: product.height }}>
+                    <div className={styles.contact} data-intro-contact={product.id}>
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img data-intro-vector={product.id} alt="" width={product.width} height={product.height} />
+                    </div>
                   </div>
-                </div>
-              ))}
+                ))}
+              </div>
             </div>
           </div>
           <svg className={styles.captions} width={design.width} height={design.height} viewBox={`0 0 ${design.width} ${design.height}`}>

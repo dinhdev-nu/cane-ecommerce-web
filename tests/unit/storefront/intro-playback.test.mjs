@@ -4,14 +4,16 @@ import { readFileSync } from "node:fs";
 import { createIntroPlayback, getIntroSourceTime } from "../../../src/lib/motion/intro-playback.ts";
 import { sampleMotionTrack } from "../../../src/lib/motion/keyframe-track.ts";
 
-const timing = { duration: 3.6, exit: 2.5, dropEnd: 2.24, sourceDropEnd: 2.52, liftDuration: 0.75 };
+const revealScale = (3.6 - 2.84) / 1.34;
+const timing = { duration: 3.6, exit: 2.84, dropEnd: 2.24, sourceDropEnd: 2.52,
+  hopStart: 2.34, sourceSettled: 2.86, liftDuration: 0.75 * revealScale, sourceLiftDuration: 0.75 };
 
 test("ready pages keep the nominal 3.6-second intro and complete the curtain", () => {
   const playback = createIntroPlayback(timing);
   let state, elapsed = 0;
   do { state = playback.advance(1/120, true); elapsed += 1/120; } while (!state.finished);
-  assert.ok(Math.abs(elapsed - 3.6) < 0.02);
-  assert.equal(state.time, 3.6);
+  assert.ok(Math.abs(elapsed - timing.duration) < 0.02);
+  assert.equal(state.time, timing.duration);
   assert.equal(state.revealStarted, true);
 });
 
@@ -47,29 +49,32 @@ test("retiming keeps every phase ordered and velocity continuous at joins", () =
   const sample = time => getIntroSourceTime(time,timing,3.12,4.5);
   assert.equal(sample(0), 0);
   assert.ok(Math.abs(sample(timing.dropEnd) - 2.52) < 1e-10);
+  assert.equal(sample(timing.hopStart), timing.sourceSettled);
   assert.equal(sample(timing.exit), 3.12);
   assert.equal(sample(timing.duration), 4.5);
   let previous = 0;
-  for (let time=0; time<=3.6; time+=0.001) {
+  for (let time=0; time<=timing.duration; time+=0.001) {
     const value = sample(time);
     assert.ok(value >= previous, `source clock reverses at ${time}`);
     previous = value;
   }
-  for (const join of [timing.dropEnd,timing.exit,timing.exit + timing.liftDuration]) {
-    const delta = 1e-5;
+  for (const join of [timing.dropEnd,timing.hopStart,timing.exit,timing.exit + timing.liftDuration]) {
+    const delta = 1e-6;
     const left = (sample(join)-sample(join-delta))/delta;
     const right = (sample(join+delta)-sample(join))/delta;
     assert.ok(Math.abs(left-right) < 0.001);
   }
 });
 
-test("the collective lift stays visible for its full authored 750ms before the invisible tail is shortened", () => {
+test("retiming reaches the complete archived upward exit before the curtain finishes", () => {
   const source = JSON.parse(readFileSync(new URL("../../../src/lib/motion/intro-keyframes.json",import.meta.url)));
   const liftEnd = source.cluster.tracks.y.at(-1)[0];
-  assert.ok(Math.abs(liftEnd - source.exit - timing.liftDuration) < 1e-10);
-  for (const elapsed of [0,0.15,0.3,0.45,0.6,0.7,0.75]) {
+  assert.ok(Math.abs(liftEnd - source.exit - timing.sourceLiftDuration) < 1e-10);
+  for (const fraction of [0,0.2,0.4,0.6,0.8,1]) {
+    const elapsed = fraction * timing.liftDuration;
     const time = getIntroSourceTime(timing.exit + elapsed,timing,source.exit,source.duration);
-    assert.ok(Math.abs(time - (source.exit + elapsed)) < 1e-10);
+    assert.ok(time >= source.exit && time <= liftEnd + 1e-10);
+    if (fraction === 1) assert.ok(Math.abs(time - liftEnd) < 1e-10);
     const opacity = sampleMotionTrack(source.cluster.tracks.opacity,time,source.easings);
     const y = sampleMotionTrack(source.cluster.tracks.y,time,source.easings);
     if (elapsed > 0 && elapsed < timing.liftDuration) {
