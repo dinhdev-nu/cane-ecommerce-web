@@ -30,6 +30,7 @@ export const initialIntroTiming = {
   dropEnd: 2.24,
   sourceDropEnd: 2.52,
   exit: 2.5,
+  liftDuration: 0.75,
   curtainSides: 0.68,
   curtainCenter: 0.9,
   curtainStagger: 0.1,

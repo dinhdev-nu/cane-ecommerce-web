@@ -1,8 +1,10 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { readFileSync } from "node:fs";
 import { createIntroPlayback, getIntroSourceTime } from "../../../src/lib/motion/intro-playback.ts";
+import { sampleMotionTrack } from "../../../src/lib/motion/keyframe-track.ts";
 
-const timing = { duration: 3.6, exit: 2.5, dropEnd: 2.24, sourceDropEnd: 2.52 };
+const timing = { duration: 3.6, exit: 2.5, dropEnd: 2.24, sourceDropEnd: 2.52, liftDuration: 0.75 };
 
 test("ready pages keep the nominal 3.6-second intro and complete the curtain", () => {
   const playback = createIntroPlayback(timing);
@@ -53,11 +55,27 @@ test("retiming keeps every phase ordered and velocity continuous at joins", () =
     assert.ok(value >= previous, `source clock reverses at ${time}`);
     previous = value;
   }
-  for (const join of [timing.dropEnd,timing.exit]) {
+  for (const join of [timing.dropEnd,timing.exit,timing.exit + timing.liftDuration]) {
     const delta = 1e-5;
     const left = (sample(join)-sample(join-delta))/delta;
     const right = (sample(join+delta)-sample(join))/delta;
     assert.ok(Math.abs(left-right) < 0.001);
+  }
+});
+
+test("the collective lift stays visible for its full authored 750ms before the invisible tail is shortened", () => {
+  const source = JSON.parse(readFileSync(new URL("../../../src/lib/motion/intro-keyframes.json",import.meta.url)));
+  const liftEnd = source.cluster.tracks.y.at(-1)[0];
+  assert.ok(Math.abs(liftEnd - source.exit - timing.liftDuration) < 1e-10);
+  for (const elapsed of [0,0.15,0.3,0.45,0.6,0.7,0.75]) {
+    const time = getIntroSourceTime(timing.exit + elapsed,timing,source.exit,source.duration);
+    assert.ok(Math.abs(time - (source.exit + elapsed)) < 1e-10);
+    const opacity = sampleMotionTrack(source.cluster.tracks.opacity,time,source.easings);
+    const y = sampleMotionTrack(source.cluster.tracks.y,time,source.easings);
+    if (elapsed > 0 && elapsed < timing.liftDuration) {
+      assert.ok(opacity > 0, `collective lift vanished after ${elapsed}s`);
+      assert.ok(y < 0, `collective lift did not move up after ${elapsed}s`);
+    }
   }
 });
 
