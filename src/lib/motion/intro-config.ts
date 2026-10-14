@@ -26,11 +26,15 @@ export type IntroDesign = {
 /** Small SSR schema, generated with the tracks by the Figma importer. */
 export const initialIntroMarkup = markup;
 export const initialIntroTiming = {
-  exit: markup.exit,
-  curtainSides: 0.8,
-  curtainCenter: 1.1,
-  curtainStagger: 0.12,
+  duration: 3.6,
+  dropEnd: 2.24,
+  sourceDropEnd: 2.52,
+  exit: 2.5,
+  curtainSides: 0.68,
+  curtainCenter: 0.9,
+  curtainStagger: 0.1,
   assetTimeout: 2500,
+  pageAssetTimeout: 6000,
   failOpen: 10000,
 } as const;
 

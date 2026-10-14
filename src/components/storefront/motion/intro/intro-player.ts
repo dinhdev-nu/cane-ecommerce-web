@@ -3,6 +3,7 @@ import type { IntroFrame } from "@/lib/motion/intro-config";
 import { sampleMotionTrack } from "@/lib/motion/keyframe-track";
 import { getIntroContactFrame, getIntroContactInset } from "@/lib/motion/intro-contact";
 import { getIntroFrameMatrix } from "@/lib/motion/intro-transform";
+import { createIntroContactBlend, getIntroJellyMatrix } from "@/lib/motion/intro-jelly";
 
 export function createIntroRenderer(root: HTMLElement) {
   const frames = [design.cluster, design.status, ...design.products,
@@ -26,30 +27,38 @@ export function createIntroRenderer(root: HTMLElement) {
     element: root.querySelector<HTMLElement>(`[data-intro-contact="${product.id}"]`)!,
     // Contact padding is static source geometry, not a per-frame calculation.
     insets: new Map(product.states.map(state => [state, getIntroContactInset(state)])),
+    blend: createIntroContactBlend(product.states),
   }));
-  const transform = (frame: IntroFrame, time: number, inset?: readonly number[]) => {
-    const matrix = getIntroFrameMatrix(frame, {
+  const matrix = (frame: IntroFrame, time: number, inset?: readonly number[]) =>
+    getIntroFrameMatrix(frame, {
       x: sample(frame,"x",time), y: sample(frame,"y",time), rotation: sample(frame,"rotation",time),
       scaleX: sample(frame,"scaleX",time,1), scaleY: sample(frame,"scaleY",time,1),
     }, inset);
-    return `matrix(${matrix.join(",")})`;
-  };
-  return (time: number) => {
+  return (time: number, options = { waiting: 0, holdBlend: 0, ready: true }) => {
     for (const frame of frames) {
       const element = targets.get(frame.id);
       if (!element) continue;
       const opacity = sample(frame, "opacity", time, 1);
       setAttribute(element, "opacity", String(opacity));
       if (opacity <= 0) continue;
-      setAttribute(element, "transform", transform(frame, time));
+      const values = matrix(frame, time);
+      if (frame === design.cluster && options.waiting > 0) {
+        values[5] -= 1.6 * (1 - Math.cos(options.waiting * Math.PI * 2 / 1.6))
+          * (1 - Math.exp(-options.waiting * 4)) * options.holdBlend;
+      }
+      setAttribute(element, "transform", `matrix(${values.join(",")})`);
     }
-    for (const {product,element,insets} of contacts) {
+    for (const {product,element,insets,blend} of contacts) {
       if (sample(product,"opacity",time,1) <= 0) continue;
       const contact = getIntroContactFrame(product.states, time);
       if (!contact) continue;
-      setAttribute(element, "transform", transform(contact,time,insets.get(contact)));
+      const pose = blend(time);
+      const from = matrix(pose.from,time,insets.get(pose.from));
+      const to = pose.mix > 0 ? matrix(pose.to,time,insets.get(pose.to)) : from;
+      const values = getIntroJellyMatrix(from,to,pose.mix,product.width,product.height);
+      setAttribute(element, "transform", `matrix(${values.join(",")})`);
     }
-    const fraction = sample(design.fill, "scaleX", time);
+    const fraction = Math.min(options.ready ? 1 : 0.94, sample(design.fill, "scaleX", time));
     fill.style.transform = `scaleX(${fraction})`;
     progress.style.opacity = String(sample(design.progress, "opacity", time, 1));
     progress.style.transform = `translateY(${sample(design.progress, "y", time) / design.progress.height * 100}%)`;

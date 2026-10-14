@@ -36,6 +36,7 @@ export function useInitialIntro(ref: RefObject<HTMLDivElement | null>) {
         if (html.dataset.initialIntro === "pending") return;
         // The prepaint watchdog can release while this chunk is still in flight.
         disposed = true;
+        cleanup?.();
         unlock();
       };
       document.addEventListener(MOTION_RELEASE_EVENT, onRelease);

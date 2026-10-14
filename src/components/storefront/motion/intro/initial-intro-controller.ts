@@ -3,9 +3,10 @@ import { initialIntroTiming as timing } from "@/lib/motion/intro-config";
 import { initialIntroDesign as design } from "@/lib/motion/intro-data";
 import { introVectors } from "@/config/storefront/intro";
 import { transitionWavePath, type WavePoints } from "@/lib/motion/transition-config";
+import { createIntroPlayback, getIntroSourceTime } from "@/lib/motion/intro-playback";
 import { releaseRouteMotion } from "../transition/route-motion";
-import { getPageCriticalImages } from "../scene/page-images";
 import { createIntroRenderer } from "./intro-player";
+import { watchIntroPageReadiness } from "./intro-page-readiness";
 
 /** Called inside the preference's GSAP context, after its conditional chunk loads. */
 export function createInitialIntro(
@@ -32,10 +33,8 @@ export function createInitialIntro(
   root.dataset.initialIntroReady = "true";
   let disposed = false;
   let finished = false;
-  let frame = 0;
-  let assetsReady = false;
-  let pageAssetsRequested = false;
   let pageAssetsReady = false;
+  let stopReadiness = () => {};
   const assetTimers = new Set<number>();
   const waitForAssets = (assets: Promise<unknown>[]) => {
     let timer = 0;
@@ -53,7 +52,9 @@ export function createInitialIntro(
   const finish = safe(() => {
     if (disposed || finished) return;
     finished = true;
-    cancelAnimationFrame(frame);
+    gsap.ticker.remove(tick);
+    curtainsTimeline.kill();
+    stopReadiness();
     window.clearTimeout(failOpen);
     assetTimers.forEach(timer => window.clearTimeout(timer));
     delete html.dataset.initialIntro;
@@ -64,11 +65,36 @@ export function createInitialIntro(
     releaseRouteMotion();
   });
   const render = createIntroRenderer(root);
-  const clock = { time: 0 };
+  const playback = createIntroPlayback(timing);
   render(0);
-  const timeline = gsap.timeline({ paused: true, onComplete: () => finish() });
-  const failOpen = window.setTimeout(() => timeline.progress(1), timing.failOpen);
-  timeline.to(clock, { time: design.duration, duration: design.duration, ease: "none", onUpdate: () => render(clock.time) }, 0);
+  const curtainsTimeline = gsap.timeline({ paused: true });
+  const failOpen = window.setTimeout(finish, timing.failOpen);
+  let revealing = false;
+  const tick = (_time: number, deltaTime: number) => {
+    if (disposed || finished) return;
+    const state = playback.advance(deltaTime / 1000, pageAssetsReady);
+    if (state.revealStarted && !revealing) {
+      revealing = true;
+      stopReadiness();
+    }
+    root.dataset.initialIntroStage = revealing ? "revealing" : state.waiting > 0 ? "waiting" : "playing";
+    root.dataset.introPlaybackTime = state.time.toFixed(3);
+    root.dataset.introSpeed = state.speed.toFixed(3);
+    render(getIntroSourceTime(state.time, timing, design.exit, design.duration), {
+      waiting: state.waiting,
+      // Ease the waiting breath out into the existing upward exit.
+      holdBlend: Math.max(0, 1 - (state.time - timing.exit) / 0.25),
+      ready: pageAssetsReady,
+    });
+    if (revealing) curtainsTimeline.time(Math.max(0, state.time - timing.exit));
+    if (state.finished) finish();
+  };
+  // Start readiness work while the intro's own artwork/fonts are being prepared.
+  stopReadiness = watchIntroPageReadiness(timing.pageAssetTimeout, ready => {
+    if (disposed || finished || revealing) return;
+    pageAssetsReady = ready;
+    root.dataset.introPageReady = String(ready);
+  });
 
   // Await only above-the-fold images and fonts, with a bounded fallback for failed assets.
   const imagePromises = [...new Set(sprites.map(spriteSource))].map(src => {
@@ -81,48 +107,24 @@ export function createInitialIntro(
   sprites.forEach(sprite => { sprite.src = spriteSource(sprite); });
   const start = safe(() => {
     if (disposed || finished) return;
-    assetsReady = true;
     root.dataset.introAssetsReady = "true";
-    timeline.play();
+    gsap.ticker.add(tick);
   }) as () => void;
   void waitForAssets([document.fonts.ready, ...imagePromises]).then(start);
-  timeline.addPause(timing.exit, safe(() => {
-    const continueWhenReady = () => {
-      if (disposed || finished) return;
-      const page = [...document.querySelectorAll<HTMLElement>("[data-page-path]")]
-        .find(page => page.getClientRects().length && page.dataset.motionReady === "true");
-      if (!assetsReady || !page) {
-        frame = requestAnimationFrame(continueWhenReady);
-        return;
-      }
-      // The destination may stream after the shell, so discover its artwork now.
-      if (!pageAssetsRequested) {
-        pageAssetsRequested = true;
-        void waitForAssets(getPageCriticalImages(page).map(image => image.decode()))
-          .then(() => { if (!disposed) pageAssetsReady = true; });
-      }
-      if (!pageAssetsReady) {
-        frame = requestAnimationFrame(continueWhenReady);
-        return;
-      }
-      progress.setAttribute("aria-valuenow", "100");
-      root.dataset.initialIntroStage = "revealing";
-      timeline.play();
-    };
-    continueWhenReady();
-  }) as () => void);
   [...curtains].reverse().forEach((curtain, index) => {
     const points: WavePoints = { left: 101, right: 101, center: 101 };
     const draw = () => curtain.setAttribute("d", transitionWavePath(points, "top"));
-    timeline.to(points, { left: -1, right: -1, duration: timing.curtainSides, ease: "power2.inOut" }, timing.exit + index * timing.curtainStagger)
-      .to(points, { center: -1, duration: timing.curtainCenter, ease: "power4.inOut", onUpdate: draw }, timing.exit + index * timing.curtainStagger);
+    curtainsTimeline.to(points, { left: -1, right: -1, duration: timing.curtainSides, ease: "power2.inOut" }, index * timing.curtainStagger)
+      .to(points, { center: -1, duration: timing.curtainCenter, ease: "power4.inOut", onUpdate: draw }, index * timing.curtainStagger);
   });
   return () => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) finish();
     disposed = true;
     resizeObserver.disconnect();
     unlock();
-    cancelAnimationFrame(frame);
+    gsap.ticker.remove(tick);
+    curtainsTimeline.kill();
+    stopReadiness();
     window.clearTimeout(failOpen);
     assetTimers.forEach(timer => window.clearTimeout(timer));
     delete root.dataset.initialIntroReady;

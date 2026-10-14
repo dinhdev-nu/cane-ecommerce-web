@@ -398,6 +398,7 @@ cane/
 
 ### Motion storefront
 
+- Intro đầu document dùng clock/retiming thuần ở `lib/motion/intro-playback.ts`, jelly/contact blending ở `intro-jelly.ts`, và readiness của ảnh đầu trang ở `motion/intro/intro-page-readiness.ts`. Source Figma lưu nguyên; cấu hình runtime tách riêng. Readiness bắt đầu sớm, scene giảm tốc có giới hạn khi còn tải, chuyển động chờ có cleanup và fail-open.
 - Page giữ Server Component và ghép `StorefrontMotion` ngay trong `main`; footer có boundary riêng. `DesignText`, `Artwork` và các section cung cấp marker có chủ đích; controller chỉ chuyển động lớp con để giữ matrix/vị trí thiết kế trên lớp ngoài. SplitText giữ xuống dòng, tạo unit có display phù hợp và giữ accessible label đọc được.
 - `MotionPrepaint` trong head bật gate trước lần vẽ đầu; `StorefrontMotion` đánh dấu scope ready sau khi controller đã đặt trạng thái đầu. Gate dùng visibility, không đổi opacity mặc định mà GSAP `from` cần đọc. Không-JS và reduced motion hiện nội dung tĩnh; watchdog tám giây bỏ gate nếu bundle không tải. Nền và chữ của cùng nhãn hero đi trong một nhóm entrance để tránh nền ló ra trước chữ.
 - Next 16 Activity có thể giữ DOM route cũ nhưng ẩn nó. Cleanup khi Activity ngừng hoạt động; transition chỉ mở màn khi `main[data-page-path]` của route mới đang hiển thị và có `data-motion-ready`. Không dùng việc DOM tồn tại làm bằng chứng route đã sẵn sàng.
