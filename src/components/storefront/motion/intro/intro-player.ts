@@ -1,4 +1,5 @@
-import { initialIntroDesign as design, type IntroFrame } from "@/lib/motion/intro-config";
+import { initialIntroDesign as design } from "@/lib/motion/intro-data";
+import type { IntroFrame } from "@/lib/motion/intro-config";
 import { sampleMotionTrack } from "@/lib/motion/keyframe-track";
 import { getIntroContactFrame, getIntroContactInset } from "@/lib/motion/intro-contact";
 import { getIntroFrameMatrix } from "@/lib/motion/intro-transform";
@@ -23,6 +24,8 @@ export function createIntroRenderer(root: HTMLElement) {
   };
   const contacts = design.products.map(product => ({ product,
     element: root.querySelector<HTMLElement>(`[data-intro-contact="${product.id}"]`)!,
+    // Contact padding is static source geometry, not a per-frame calculation.
+    insets: new Map(product.states.map(state => [state, getIntroContactInset(state)])),
   }));
   const transform = (frame: IntroFrame, time: number, inset?: readonly number[]) => {
     const matrix = getIntroFrameMatrix(frame, {
@@ -40,11 +43,11 @@ export function createIntroRenderer(root: HTMLElement) {
       if (opacity <= 0) continue;
       setAttribute(element, "transform", transform(frame, time));
     }
-    for (const {product,element} of contacts) {
+    for (const {product,element,insets} of contacts) {
       if (sample(product,"opacity",time,1) <= 0) continue;
       const contact = getIntroContactFrame(product.states, time);
       if (!contact) continue;
-      setAttribute(element, "transform", transform(contact,time,getIntroContactInset(contact)));
+      setAttribute(element, "transform", transform(contact,time,insets.get(contact)));
     }
     const fraction = sample(design.fill, "scaleX", time);
     fill.style.transform = `scaleX(${fraction})`;

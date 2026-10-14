@@ -1,4 +1,5 @@
 import { MobileHero } from "./mobile-hero";
+import { storefrontMotionMedia } from "@/lib/motion/media";
 import { storefrontAssets as a } from "@/config/storefront/assets";
 import { Artboard, positionStyle } from "@/components/storefront/ui/artboard";
 import { Artwork } from "@/components/storefront/ui/artwork";
@@ -13,6 +14,7 @@ export function HeroSection() {
       <Artboard height={673.6} label="Sweet Cane" className={styles.hero}>
         <div data-motion="badge" style={positionStyle([1032, 447, 282, 76])}>
           <Artwork
+            media={storefrontMotionMedia.wide}
             asset={a["decorations"]["category-brush"]}
             box={[0, 0, 282, 76]}
             eager
@@ -55,24 +57,28 @@ export function HeroSection() {
           }
         </DesignText>
         <Artwork
+          media={storefrontMotionMedia.wide}
           asset={a["heroLetters"][0]}
           motion="letter"
           box={[26.9962, 248.0007, 138.9998, 260.9988]}
           eager
         />
         <Artwork
+          media={storefrontMotionMedia.wide}
           asset={a["heroLetters"][1]}
           motion="letter"
           box={[142.9998, 281, 174.9639, 196.4424]}
           eager
         />
         <Artwork
+          media={storefrontMotionMedia.wide}
           asset={a["heroLetters"][2]}
           motion="letter"
           box={[327.9998, 301, 118, 189]}
           eager
         />
         <Artwork
+          media={storefrontMotionMedia.wide}
           asset={a["heroLetters"][3]}
           motion="letter"
           box={[419.9998, 263.2411, 119.2502, 184.0361]}
@@ -80,6 +86,7 @@ export function HeroSection() {
           eager
         />
         <Artwork
+          media={storefrontMotionMedia.wide}
           asset={a["heroLetters"][4]}
           motion="letter"
           box={[490.9998, 213.2385, 106, 185]}
@@ -87,6 +94,7 @@ export function HeroSection() {
           eager
         />
         <Artwork
+          media={storefrontMotionMedia.wide}
           asset={a["heroLetters"][5]}
           motion="letter"
           box={[959.3455, 96, 168.9868, 275.6587]}
@@ -94,6 +102,7 @@ export function HeroSection() {
           eager
         />
         <Artwork
+          media={storefrontMotionMedia.wide}
           asset={a["heroLetters"][6]}
           motion="letter"
           box={[1076.0067, 174, 168.6351, 218.0798]}
@@ -101,12 +110,14 @@ export function HeroSection() {
           eager
         />
         <Artwork
+          media={storefrontMotionMedia.wide}
           asset={a["heroLetters"][7]}
           motion="letter"
           box={[1203.9998, 140, 164, 230]}
           eager
         />
         <Artwork
+          media={storefrontMotionMedia.wide}
           asset={a["heroLetters"][8]}
           motion="letter"
           box={[1367.756, 151.7422, 145.4536, 188.6344]}
@@ -166,7 +177,7 @@ export function HeroSection() {
           {"CANE"}
         </DesignText>
         <div data-motion="hero" style={positionStyle([441, 60, 664, 567])}>
-          <Artwork asset={a["images"]["hero"]} box={[0, 0, 664, 567]} eager />
+          <Artwork asset={a["images"]["hero"]} box={[0, 0, 664, 567]} eager media={storefrontMotionMedia.wide} />
           <BannerEyes contained />
         </div>
         <h1 className="sr-only">Sweet Cane — pressed fresh, pure cane</h1>

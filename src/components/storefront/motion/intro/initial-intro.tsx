@@ -2,7 +2,7 @@
 
 import { useRef } from "react";
 import { storefrontAssets } from "@/config/storefront/assets";
-import { initialIntroDesign as design } from "@/lib/motion/intro-config";
+import { initialIntroMarkup as design } from "@/lib/motion/intro-config";
 import { transitionWavePath } from "@/lib/motion/transition-config";
 import { useInitialIntro } from "./use-initial-intro";
 import styles from "./initial-intro.module.css";

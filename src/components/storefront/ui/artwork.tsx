@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { MediaImage } from "./media-image";
 import { WaveSurface } from "../motion/waves/wave-surface";
 import { wavePaths, type WaveSource } from "@/lib/motion/wave-paths";
 import {
@@ -26,6 +27,7 @@ export function Artwork({
   radius = 0,
   sizes,
   motion = "none",
+  media,
 }: {
   asset: ArtworkAsset;
   box: DesignBox;
@@ -38,8 +40,18 @@ export function Artwork({
   radius?: number;
   sizes?: string;
   motion?: "hero" | "letter" | "inertia" | "parallax" | "none";
+  media?: string;
 }) {
   const vb = asset.viewBox;
+  const AssetImage = media ? MediaImage : Image;
+  const vectorProps = vb && {
+    src: asset.src, alt, width: Math.ceil(vb[2]), height: Math.ceil(vb[3]),
+    loading: eager ? "eager" as const : "lazy" as const, decoding: "async" as const,
+    style: {
+      position: "absolute" as const, left: designUnit(vb[0]), top: designUnit(vb[1]),
+      width: designUnit(vb[2]), height: designUnit(vb[3]), maxWidth: "none",
+    },
+  };
   // Exported SVG bounds include the outside stroke; preserve the original local coordinate space.
   return (
     <span
@@ -67,27 +79,18 @@ export function Artwork({
             maxWidth: "none",
           }}
         />
-      ) : vb ? (
+      ) : vectorProps ? media ? (
+        <MediaImage {...vectorProps} media={media} />
+      ) : (
         // SVGs retain fractional Figma bounds. Raster optimization and integer intrinsic sizes would distort this coordinate space.
         // eslint-disable-next-line @next/next/no-img-element
         <img
-          src={asset.src}
+          {...vectorProps}
           alt={alt}
-          width={Math.ceil(vb[2])}
-          height={Math.ceil(vb[3])}
-          loading={eager ? "eager" : "lazy"}
-          decoding="async"
-          style={{
-            position: "absolute",
-            left: designUnit(vb[0]),
-            top: designUnit(vb[1]),
-            width: designUnit(vb[2]),
-            height: designUnit(vb[3]),
-            maxWidth: "none",
-          }}
         />
       ) : (
-        <Image
+        <AssetImage
+          media={media!}
           src={asset.src}
           alt={alt}
           fill

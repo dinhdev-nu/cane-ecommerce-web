@@ -1,4 +1,4 @@
-import source from "./intro-keyframes.json";
+import markup from "./intro-markup.json";
 import type { MotionEase, MotionTrack } from "./keyframe-track";
 
 export type IntroFrame = {
@@ -8,7 +8,7 @@ export type IntroFrame = {
   matrix: number[];
   tracks: Partial<Record<"x" | "y" | "rotation" | "scaleX" | "scaleY" | "opacity", MotionTrack>>;
 };
-type IntroDesign = {
+export type IntroDesign = {
   width: number;
   height: number;
   duration: number;
@@ -23,10 +23,10 @@ type IntroDesign = {
   fill: IntroFrame;
 };
 
-/** Exported Figma tracks, kept independently of the document/route lifecycle. */
-export const initialIntroDesign = source as unknown as IntroDesign;
+/** Small SSR schema, generated with the tracks by the Figma importer. */
+export const initialIntroMarkup = markup;
 export const initialIntroTiming = {
-  exit: source.exit,
+  exit: markup.exit,
   curtainSides: 0.8,
   curtainCenter: 1.1,
   curtainStagger: 0.12,

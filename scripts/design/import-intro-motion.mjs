@@ -3,6 +3,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
+import { getIntroMarkup } from "./intro-markup.mjs";
 
 const input = process.argv[2];
 if (!input) throw Error("Pass the Figma local copy as the first argument.");
@@ -103,5 +104,6 @@ const result = {
   progress: frame(doc.nodeMap.get("584:3695")), fill: frame(doc.nodeMap.get("584:3697")),
 };
 fs.writeFileSync("src/lib/motion/intro-keyframes.json", JSON.stringify(result) + "\n");
+fs.writeFileSync("src/lib/motion/intro-markup.json", JSON.stringify(getIntroMarkup(result)) + "\n");
 console.log(JSON.stringify({ products: products.length, contactStates: products.reduce((sum,p)=>sum+p.states.length,0),
   duration: result.duration, keyframes: JSON.stringify(result).length, referenceDirectory: referenceDirectory || null }));

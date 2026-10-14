@@ -1,4 +1,5 @@
 import { storefrontAssets as a } from "@/config/storefront/assets";
+import { storefrontMotionMedia } from "@/lib/motion/media";
 import { MobileStory } from "@/components/storefront/ui/mobile-story";
 import { ResponsiveArtwork } from "@/components/storefront/ui/responsive-artwork";
 import { BannerEyes } from "@/components/storefront/motion/eyes/banner-eyes";
@@ -25,6 +26,7 @@ export function MobileHero() {
             asset={a.images.hero}
             alt="Fresh cane juice, bottled juice and cane tea"
             eager
+            media={storefrontMotionMedia.compact}
             className={styles.heroImage}
           />
           <BannerEyes mobile />

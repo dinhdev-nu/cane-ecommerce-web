@@ -12,22 +12,25 @@ export function createTextMotion(
   root: HTMLElement,
   contextSafe: (fn: () => void) => () => void,
   completed: WeakSet<Element>,
+  activate: (callback: () => void) => void,
 ) {
   const waiting: (HTMLElement | SVGElement)[] = [];
-  root
-    .querySelectorAll<HTMLElement>(
+  // Read every label/visibility before setting markers or creating layout-aware triggers.
+  const textTargets = [...root.querySelectorAll<HTMLElement>(
       "[data-motion='pop'], [data-motion='chars'], [data-motion='lines']",
-    )
-    .forEach((element) => {
-      if (!element.getClientRects().length) return;
-      if (completed.has(element)) return;
+    )].filter(element => element.getClientRects().length && !completed.has(element))
+    .map(element => ({ element, accessibleLabel: element.innerText.replace(/\s+/g, " ").trim() }));
+  const arcTargets = [...root.querySelectorAll<SVGElement>("[data-motion='arc']")]
+    .filter(element => element.getClientRects().length && !completed.has(element));
+  for (const element of [...textTargets.map(target => target.element), ...arcTargets]) {
+    element.dataset.revealPending = "true";
+    waiting.push(element);
+  }
+  textTargets.forEach(({ element, accessibleLabel }) => {
       const lines = element.dataset.motion === "lines";
       const chars = element.dataset.motion === "chars";
-      const accessibleLabel = element.innerText.replace(/\s+/g, " ").trim();
-      element.dataset.revealPending = "true";
-      waiting.push(element);
       const reveal = contextSafe(() => {
-        delete element.dataset.revealPending;
+        let currentEntrance: gsap.core.Tween | undefined;
         SplitText.create(element, {
           type: lines ? "lines" : chars ? "words,chars" : "words",
           mask: lines ? "lines" : undefined,
@@ -43,7 +46,10 @@ export function createTextMotion(
             // SplitText leaves spans inline; masks must retain the authored line breaks.
             if (split.masks.length) gsap.set(split.masks, { display: "block", position: "relative" });
             const units = lines ? split.lines : chars ? split.chars : split.words;
-            if (!units.length) return;
+            if (!units.length) {
+              activate(() => { delete element.dataset.revealPending; });
+              return;
+            }
             if (completed.has(element))
               return gsap.set(units, {
                 y: 0,
@@ -52,7 +58,10 @@ export function createTextMotion(
                 scale: 1,
                 opacity: 1,
               });
-            return gsap.from(units, {
+            const entrance = gsap.from(units, {
+              paused: true,
+              immediateRender: true,
+              lazy: false,
               yPercent: lines ? 100 : 0,
               y: lines ? 0 : (index: number) => 18 + (index % 4) * 7,
               rotation: lines
@@ -69,6 +78,14 @@ export function createTextMotion(
                 split.revert();
               },
             });
+            currentEntrance = entrance;
+            activate(() => {
+              // autoSplit can replace a prepared tween during a resize behind the curtain.
+              if (currentEntrance !== entrance) return;
+              delete element.dataset.revealPending;
+              entrance.play();
+            });
+            return entrance;
           },
         });
       });
@@ -79,18 +96,14 @@ export function createTextMotion(
         onEnter: reveal,
       });
     });
-  root
-    .querySelectorAll<SVGElement>("[data-motion='arc']")
-    .forEach((element) => {
-      if (!element.getClientRects().length) return;
-      if (completed.has(element)) return;
+  arcTargets.forEach((element) => {
       // Each SVG glyph already has an authored rotation. Animate its parent group.
       // SVGs can carry the same dataset marker as text containers.
-      element.dataset.revealPending = "true";
-      waiting.push(element);
       const reveal = contextSafe(() => {
-        delete element.dataset.revealPending;
-        gsap.from(element.querySelectorAll("[data-pop-glyph]"), {
+        const entrance = gsap.from(element.querySelectorAll("[data-pop-glyph]"), {
+          paused: true,
+          immediateRender: true,
+          lazy: false,
           y: 32,
           scale: 0,
           opacity: 0,
@@ -102,6 +115,10 @@ export function createTextMotion(
           onComplete: () => {
             completed.add(element);
           },
+        });
+        activate(() => {
+          delete element.dataset.revealPending;
+          entrance.play();
         });
       });
       ScrollTrigger.create({

@@ -146,7 +146,7 @@ export async function auditPublicAssets() {
   for (const file of publicFiles) {
     const url = "/" + path.relative(path.join(root,"public"),file).replaceAll("\\","/");
     const bytes = await readFile(file);
-    const fontProvenance = /\/fonts\/.*\/(OFL\.txt|LICENSE\.txt|METADATA\.pb)$/.test(url) && [...runtime.keys()].some(font => font.endsWith(".ttf") && path.posix.dirname(font) === path.posix.dirname(url));
+    const fontProvenance = /\/fonts\/.*\/(OFL\.txt|LICENSE\.txt|METADATA\.pb)$/.test(url) && [...runtime.keys()].some(font => /\.(ttf|woff2?)$/.test(font) && path.posix.dirname(font) === path.posix.dirname(url));
     rows.push({path:url,bytes:bytes.length,sha256:createHash("sha256").update(bytes).digest("hex"),
       status:runtime.has(url) ? "runtime" : tooling.has(url) ? "design-source" : fontProvenance ? "font-provenance" : "unused",
       references:[...(runtime.get(url) ?? tooling.get(url) ?? [])]});

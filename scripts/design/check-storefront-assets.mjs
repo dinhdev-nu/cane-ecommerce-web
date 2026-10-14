@@ -11,7 +11,7 @@ const paths = new Set(),
   hashes = new Map();
 for (const asset of entries) {
   if (
-    !/^\/(images|svg|fonts)\/[a-zA-Z0-9/_-]+\.(png|svg|ttf)$/.test(asset.path)
+    !/^\/(images|svg|fonts)\/[a-zA-Z0-9/_-]+\.(png|svg|ttf|woff2)$/.test(asset.path)
   )
     throw Error(`Invalid asset path: ${asset.path}`);
   if (paths.has(asset.path))
@@ -40,7 +40,7 @@ async function verifyDirectory(path) {
     const child = `${path}/${entry.name}`;
     if (entry.isDirectory()) await verifyDirectory(child);
     // Font licenses and upstream METADATA.pb files are provenance, not extra runtime assets.
-    else if (/\.(png|svg|ttf)$/i.test(entry.name) && !paths.has(child))
+    else if (/\.(png|svg|ttf|woff2)$/i.test(entry.name) && !paths.has(child))
       throw Error(`Untracked design asset: ${child}`);
   }
 }

@@ -1,0 +1,21 @@
+/** Lock only hydrated content; the route can still stream after the shell. */
+export function lockIntroInteraction() {
+  const content = new Map<HTMLElement, boolean>();
+  const lock = () => {
+    document.querySelectorAll<HTMLElement>("header, main, footer").forEach(element => {
+      const hydrated = element.matches("header") || element.dataset.motionReady === "true" ||
+        element.querySelector("[data-motion-ready]");
+      if (!hydrated || content.has(element)) return;
+      content.set(element, element.inert);
+      element.inert = true;
+    });
+  };
+  const observer = new MutationObserver(lock);
+  observer.observe(document.body, { attributes: true, subtree: true, attributeFilter: ["data-motion-ready"] });
+  lock();
+  return () => {
+    observer.disconnect();
+    content.forEach((previousInert, element) => { element.inert = previousInert; });
+    content.clear();
+  };
+}

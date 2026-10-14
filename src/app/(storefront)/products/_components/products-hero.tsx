@@ -1,4 +1,5 @@
 import { MobileProductsHero } from "./mobile-products-hero";
+import { storefrontMotionMedia } from "@/lib/motion/media";
 import { productsHeroContent } from "./products-hero-content";
 import { storefrontAssets as a } from "@/config/storefront/assets";
 import { Artboard } from "@/components/storefront/ui/artboard";
@@ -20,11 +21,13 @@ export function ProductsHero() {
           asset={a["images"]["menu-hero"]}
           box={[0, 0, 1520.8, 673.6]}
           sizes="(min-width: 64.0625rem) 100vw, 1px"
+          media={storefrontMotionMedia.wide}
           eager
         />
         <Artwork
           asset={a.images["products-hero-smile"]}
           box={[185, 99.84, 199.68, 199.68]}
+          media={storefrontMotionMedia.wide}
           eager
         />
         <DesignText

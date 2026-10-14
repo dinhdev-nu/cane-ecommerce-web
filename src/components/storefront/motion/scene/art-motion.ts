@@ -11,16 +11,23 @@ export function createArtMotion(
   root: HTMLElement,
   contextSafe: (fn: () => void) => () => void,
   entered: WeakSet<Element>,
+  activate: (callback: () => void) => void,
 ) {
   const cleanups: (() => void)[] = [];
-  const letterBoxes = Array.from(
-    root.querySelectorAll<HTMLElement>("[data-motion='letter']"),
-  ).filter(
-    (element) => element.getClientRects().length && !entered.has(element),
-  );
-  const letters = letterBoxes.map((element) => element.firstElementChild);
-  if (letters.length)
-    gsap.from(letters, {
+  // Snapshot visibility before tween/trigger setup starts writing styles.
+  const allTargets = [...root.querySelectorAll<HTMLElement>("[data-motion]")];
+  const visible = allTargets
+    .filter(element => element.getClientRects().length);
+  const targets = (motion: string) => visible.filter(element => element.dataset.motion === motion);
+  const motionChild = (element: HTMLElement) => element.firstElementChild?.tagName === "PICTURE"
+    ? element.querySelector("img") : element.firstElementChild;
+  const letterBoxes = targets("letter").filter(element => !entered.has(element));
+  const letters = letterBoxes.map(motionChild);
+  if (letters.length) {
+    const entrance = gsap.from(letters, {
+      paused: true,
+      immediateRender: true,
+      lazy: false,
       y: 32,
       scale: 0,
       opacity: 0,
@@ -29,36 +36,42 @@ export function createArtMotion(
       stagger: 0.055,
       ease: "back.out(2.35)",
       onComplete: () => letterBoxes.forEach((element) => entered.add(element)),
-      scrollTrigger: {
+    });
+    ScrollTrigger.create({
         trigger: root.querySelector("#hero"),
         start: "top 88%",
         once: true,
-      },
+        onEnter: () => activate(() => entrance.play()),
     });
-  root.querySelectorAll<HTMLElement>("[data-motion='badge']").forEach((element) => {
-    if (!element.getClientRects().length || entered.has(element)) return;
+  }
+  targets("badge").forEach((element) => {
+    if (entered.has(element)) return;
     const target = element.dataset.motionChild
-      ? element.firstElementChild
+      ? motionChild(element)
       : element;
     if (!target) return;
-    gsap.from(target, {
+    const entrance = gsap.from(target, {
+      paused: true,
+      immediateRender: true,
+      lazy: false,
       y: 24,
       scale: 0,
       opacity: 0,
       duration: 0.72,
       ease: "back.out(2.35)",
       onComplete: () => { entered.add(element); },
-      scrollTrigger: { trigger: element, start: "top 88%", once: true },
     });
+    ScrollTrigger.create({ trigger: element, start: "top 88%", once: true,
+      onEnter: () => activate(() => entrance.play()) });
   });
-  root
-    .querySelectorAll<HTMLElement>("[data-motion='hero']")
+  targets("hero")
     .forEach((element) => {
-      if (!element.getClientRects().length) return;
-      const timeline = gsap.timeline();
+      const timeline = gsap.timeline({ paused: true });
       const alreadyEntered = entered.has(element);
       if (!alreadyEntered)
         timeline.from(element, {
+          immediateRender: true,
+          lazy: false,
           scale: 0.5,
           opacity: 0,
           y: 100,
@@ -79,27 +92,28 @@ export function createArtMotion(
         trigger: element.closest("section"),
         start: "top bottom",
         end: "bottom top",
-        onToggle: (self) =>
+        onToggle: (self) => activate(() =>
           self.isActive && !document.hidden
             ? timeline.resume()
-            : timeline.pause(),
+            : timeline.pause()),
       });
       if (!trigger.isActive || document.hidden) timeline.pause();
-      const visibility = () =>
+      const visibility = () => activate(() =>
         !document.hidden && trigger.isActive
           ? timeline.resume()
-          : timeline.pause();
+          : timeline.pause());
+      visibility();
       document.addEventListener("visibilitychange", visibility);
       cleanups.push(() =>
         document.removeEventListener("visibilitychange", visibility),
       );
     });
-  root
-    .querySelectorAll<HTMLElement>("[data-motion='parallax']")
+  // Hidden responsive siblings still count in the authored parallax sequence.
+  allTargets.filter(element => element.dataset.motion === "parallax")
     .forEach((element, index) => {
-      if (!element.getClientRects().length) return;
+      if (!visible.includes(element)) return;
       const target = element.dataset.motionChild
-        ? element.firstElementChild
+        ? motionChild(element)
         : element;
       gsap.fromTo(
         target,
@@ -118,12 +132,10 @@ export function createArtMotion(
       );
     });
   if (matchMedia("(hover: hover) and (pointer: fine)").matches) {
-    root
-      .querySelectorAll<HTMLElement>("[data-motion='inertia']")
+    targets("inertia")
       .forEach((element) => {
-        if (!element.getClientRects().length) return;
         const target = element.dataset.motionChild
-          ? element.firstElementChild
+          ? motionChild(element)
           : element;
         if (!target) return;
         const baseX = Number(gsap.getProperty(target, "x")) || 0;
