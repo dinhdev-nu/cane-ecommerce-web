@@ -44,11 +44,11 @@
 }
 
 /* Paint the last covering color before the destination document hydrates. */
-:global(html[data-storefront-handoff]) .curtain {
+:global(html[data-storefront-handoff]) .curtain:not([data-transition-stage]) {
   visibility: visible;
   background: var(--cane-color-intro-light, #dee95a);
 }
-:global(html[data-storefront-handoff]) .label {
+:global(html[data-storefront-handoff]) .curtain:not([data-transition-stage]) .label {
   opacity: 1;
   visibility: visible;
 }

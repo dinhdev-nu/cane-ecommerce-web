@@ -81,7 +81,7 @@ export function usePageTransition(ref: RefObject<HTMLDivElement | null>) {
             readyFrame = 0;
           };
 
-          const reset = contextSafe(() => {
+          const reset = contextSafe((options?: { preserveHandoff: boolean }) => {
             sequence += 1;
             stopWaiting();
             window.clearTimeout(navigationTimeout);
@@ -89,11 +89,14 @@ export function usePageTransition(ref: RefObject<HTMLDivElement | null>) {
             timeline = null;
             pending = null;
             waves.forEach((wave) => wave.setAttribute("d", hiddenTransitionWave));
-            root.style.visibility = "hidden";
+            if (options?.preserveHandoff) root.style.removeProperty("visibility");
+            else root.style.visibility = "hidden";
             delete root.dataset.transitionStage;
-            delete document.documentElement.dataset.storefrontHandoff;
             gsap.set(label, { autoAlpha: 0, scale: 1, y: 0 });
-            releaseRouteMotion();
+            if (!options?.preserveHandoff) {
+              delete document.documentElement.dataset.storefrontHandoff;
+              releaseRouteMotion();
+            }
           });
 
           const uncover = contextSafe(() => {
@@ -272,7 +275,6 @@ export function usePageTransition(ref: RefObject<HTMLDivElement | null>) {
             gsap.set(label, { autoAlpha: 1, scale: 1, y: 0 });
             root.style.visibility = "visible";
             root.dataset.transitionStage = "waiting";
-            delete document.documentElement.dataset.storefrontHandoff;
             navigationTimeout = window.setTimeout(() => reset(), timing.navigationTimeout);
             waitForPage();
           }
@@ -287,7 +289,14 @@ export function usePageTransition(ref: RefObject<HTMLDivElement | null>) {
             disposed = true;
             listeners.abort();
             const unfinished = pending;
-            reset();
+            // React may replay this effect before the destination is ready.
+            // Keep the document handoff and entrance lock until reveal completes;
+            // the next setup can resume it without flashing the page underneath.
+            reset({ preserveHandoff: Boolean(
+              unfinished?.pushed &&
+              document.documentElement.dataset.storefrontHandoff === unfinished.pathname &&
+              !window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+            ) });
             if (controller.current === target) controller.current = null;
             // Preference changes should preserve the navigation that was clicked.
             if (unfinished && !unfinished.pushed &&
