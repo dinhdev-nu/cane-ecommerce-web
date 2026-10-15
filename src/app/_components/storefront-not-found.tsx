@@ -5,7 +5,7 @@ import { RollingLabel } from "@/components/storefront/ui/rolling-label";
 import { NotFoundMotion } from "./not-found-motion";
 import styles from "./storefront-not-found.module.css";
 
-// Cane-404 (772:2636). Footer artwork replaces the three product slots by request.
+// Cane-404 (772:2636), using all four floating footer ingredients by request.
 export function StorefrontNotFound() {
   return (
     <NotFoundMotion>
@@ -16,6 +16,8 @@ export function StorefrontNotFound() {
             className={styles.heading}
             data-motion="chars"
             data-motion-origin="50% 90%"
+            data-motion-variant="random"
+            data-motion-start="top 92%"
             aria-label="404 — Page not found"
           >
             404
@@ -62,6 +64,13 @@ export function StorefrontNotFound() {
           <ResponsiveArtwork
             asset={a.images["sugar-cubes-and-leaves"]}
             sizes="(min-width: 64.0625rem) 11vw, 22vw"
+            eager
+          />
+        </span>
+        <span className={styles.cane} data-not-found-flight>
+          <ResponsiveArtwork
+            asset={a.images["peeled-cane-segments-gen-from-reference"]}
+            sizes="(min-width: 48.0625rem) 12vw, 24vw"
             eager
           />
         </span>

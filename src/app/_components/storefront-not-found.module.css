@@ -79,7 +79,8 @@
 }
 .artwork {
   position: absolute;
-  inset: 0;
+  inset: 0 0 auto;
+  height: 100vh;
   z-index: 2;
   pointer-events: none;
 }
@@ -114,6 +115,13 @@
   height: 14.667vw;
   transform: rotate(20deg);
 }
+.cane {
+  bottom: 10%;
+  left: 6vw;
+  width: 24vw;
+  height: 12vw;
+  transform: rotate(-20deg);
+}
 .main[data-flight-ready] .artwork > span {
   top: auto;
   right: auto;
@@ -122,7 +130,7 @@
 }
 .main[data-flight-ready] .artwork img {
   height: auto;
-  transform: scale(1.5);
+  transform: none;
 }
 .main[data-flight-ready] .cup {
   left: 18%;
@@ -135,6 +143,15 @@
 .main[data-flight-ready] .sugar {
   left: 62%;
   width: 11vw;
+}
+.main[data-flight-ready] .cane {
+  left: 84%;
+  width: 12vw;
+}
+@media (max-width: 48rem) {
+  .main[data-flight-ready] .artwork img {
+    transform: scale(1.5);
+  }
 }
 @media (min-width: 64.0625rem) {
   .main {
@@ -184,7 +201,10 @@
     width: 11vw;
     height: 9.766vw;
   }
-  .main[data-flight-ready] .artwork img {
-    transform: none;
+  .cane {
+    top: calc(50% + 8vw);
+    left: 77%;
+    width: 12vw;
+    height: 6vw;
   }
 }

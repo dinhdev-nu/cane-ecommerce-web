@@ -7,10 +7,24 @@ Bản gốc 10/10/2026; bổ sung Contact và màu Freshly Pressed ngày 15/10/2
 Frame `772:2636` (Cane-404, 1536 × 673.6) được đọc từ layer và panel Design trên Chrome, theo xác nhận của người dùng khi Figma MCP hết hạn mức. Không chỉnh file Figma. Sau bản UI tĩnh, bổ sung motion theo yêu cầu ngày 15/10/2026, đối chiếu trực tiếp [Crav 404](https://www.cravburgers.shop/adasd) trên Chrome.
 
 - Nhóm nội dung giữa theo frame; UH-OH dùng Modak 43px, line-height 38.7px, xoay -7°; 404 dùng Mouse Memoirs 230.4px, line-height 195.8px ở 1536px. Stroke CSS desktop 1vw theo Crav, `paint-order: stroke fill`; không nhân đôi viền ngoài. Copy Mouse Memoirs 27.6px, ba dòng; CTA 16.1px, tracking 0.4px, gap 12.3px.
-- Giữ màu từ token hiện có: cream `#F6EBD6`, green `#1B5B35`, ink `#163B27`, lime `#D0DF46`. Ba ảnh cup, syrup và sugar-cubes-and-leaves dùng lại từ footer. Theo Crav, ảnh được tung từ đáy, xoay và rơi theo quỹ đạo lặp; nhánh compact giảm độ cao, xoay và thời gian. Chỉ tween transform/opacity, dừng khi document ẩn hoặc scene ngoài viewport; observer và GSAP context đều cleanup. Reduced motion/không JavaScript dùng bố trí ảnh tĩnh.
+- Giữ màu từ token hiện có: cream `#F6EBD6`, green `#1B5B35`, ink `#163B27`, lime `#D0DF46`. Theo yêu cầu bổ sung, dùng đủ bốn ảnh bay của footer: cup, syrup, sugar-cubes-and-leaves và peeled-cane-segments. Bốn làn 18/38/62/84%, rộng 10/8/11/12vw theo Crav; ảnh mobile nhân scale 1.5 ở ≤768px. Chỉ tween transform/opacity, dừng khi document ẩn hoặc scene ngoài viewport; observer và GSAP context đều cleanup. Reduced motion/không JavaScript dùng bố trí ảnh tĩnh.
 - Dùng Header/Menu thật, cursor, intro và curtain chung qua `StorefrontMotionProviders`; normal storefront bổ sung `CartProvider` như trước, 404 không có cart/footer. Nội dung vẫn là Server Component; boundary riêng chỉ điều phối motion. Chữ 404 dùng reveal ký tự có sẵn; copy dùng reveal theo dòng, trễ 0.4s. UH-OH và CTA hiện dưới màn intro như Crav; CTA dùng `RollingLabel` và màu hover theo mẫu. Không đổi nhịp intro của Cane.
 - URL không tồn tại trả `app/global-not-found.tsx` với HTTP 404/noindex. Do document này ngoài root layout thường, khi rời 404, curtain tiếp nối sang document đích bằng session marker dùng một lần, có kiểm tra URL/thời hạn và watchdog. Trang đích không chạy intro lần hai. Điều hướng giữa Landing, Products và Contact vẫn giữ router và logic hiện có.
 - QA Chrome production: desktop 1536 × 674, mobile 390 × 844, màn hình ngang 844 × 390; MENU/Escape/focus, reduced motion và không JavaScript. URL sai trả 404/noindex, ba trang chính trả 200; 404 → Products qua curtain không lặp intro. Asset check, lint, 71 unit tests và production build đạt.
+
+Đối chiếu animation bổ sung với source JavaScript công khai đang được Crav phục vụ (`0286ehihuc~da.js`):
+
+| Chuyển động | Cane sau đối chiếu |
+| --- | --- |
+| 404 bật từng ký tự | Random Y 18–40px, xoay ±16°, origin 50% 90%; 0.72s, stagger 0.055s, `back.out(2.35)`, trigger `top 92%`. Tham số opt-in của reveal chung chỉ bật ở 404. |
+| Copy theo dòng | Trễ 0.4s, 1.4s/dòng, stagger 0.15s, `power4.out`, mask từ Y 100%. |
+| Tung ảnh desktop | Rest 18vh, apex 40–70vh, lên 0.85–1.2s, rơi bằng 1.12–1.45 lần nhịp lên; xoay 220–520°, nghỉ 0.2–0.8s, stagger đầu 0.42s. |
+| Tung ảnh ≤768px | Rest 8vh, apex 16–26vh, lên 0.65–0.9s, rơi bằng 1.05–1.18 lần nhịp lên; xoay 80–180°, nghỉ 0.1–0.35s, stagger đầu 0.28s. |
+| Lặp và easing | Lấy lại cả nhịp và quỹ đạo sau mỗi lượt; Y lên/rơi `power2.out/in`, X `sine.inOut`, xoay `none`, hiện 0.16s và ẩn 0.22s. Chỉ giữ tối đa bốn timeline/wait đang hoạt động để tránh giữ lịch sử vòng lặp. |
+
+Intro, Header/Menu và chuyển trang tiếp tục dùng bản chung của Cane; không đổi timing intro hoặc motion của footer. Khác biệt có chủ đích với Crav: nội dung/màu/ảnh Cane, breakpoint bố cục chung 1025px và bản tĩnh đầy đủ khi reduced motion.
+
+QA lượt bổ sung: đủ bốn ảnh tải trên production; đo 10 giây ở tab đang hiện xác nhận từng ảnh có nhiều lượt tung với nhịp/độ cao thay đổi. Kiểm tra scale 1.5 tại 768px và scale 1 phía trên mốc này; mobile 390 × 844 không tràn ngang. Bật reduced motion giữa vòng chạy trả cả bốn ảnh về bố trí tĩnh, xóa pose inline và đặt ảnh khúc mía dưới nhóm CTA. Hover chữ CTA khớp Crav ở 300ms, `cubic-bezier(0.4, 0, 0.2, 1)`.
 
 ## Bổ sung Contact — 15/10/2026
 

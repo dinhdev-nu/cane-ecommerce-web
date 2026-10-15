@@ -36,6 +36,7 @@ export function createTextMotion(
   textTargets.forEach(({ element, accessibleLabel }) => {
       const lines = element.dataset.motion === "lines";
       const chars = element.dataset.motion === "chars";
+      const randomPop = element.dataset.motionVariant === "random";
       let prepared = false;
       let entered = false;
       let currentEntrance: gsap.core.Tween | undefined;
@@ -82,10 +83,14 @@ export function createTextMotion(
               immediateRender: true,
               lazy: false,
               yPercent: lines ? 100 : 0,
-              y: lines ? 0 : (index: number) => 18 + (index % 4) * 7,
+              y: lines ? 0 : randomPop
+                ? () => gsap.utils.random(18, 40)
+                : (index: number) => 18 + (index % 4) * 7,
               rotation: lines
                 ? 0
-                : (index: number) => [-12, 8, -6, 14][index % 4],
+                : randomPop
+                  ? () => gsap.utils.random(-16, 16)
+                  : (index: number) => [-12, 8, -6, 14][index % 4],
               scale: lines ? 1 : 0,
               opacity: lines ? 1 : 0,
               duration: lines ? 1.4 : 0.72,
@@ -116,7 +121,7 @@ export function createTextMotion(
       };
       ScrollTrigger.create({
         trigger: element,
-        start: lines ? "top 95%" : "top 88%",
+        start: element.dataset.motionStart || (lines ? "top 95%" : "top 88%"),
         once: true,
         onEnter: reveal,
       });

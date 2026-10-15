@@ -19,73 +19,71 @@ export function NotFoundMotion({ children }: { children: ReactNode }) {
     const page = root.current;
     if (!page) return;
     const media = gsap.matchMedia();
-    media.add(storefrontMotionMedia, (context) => {
+    media.add({ ...storefrontMotionMedia, mobile: "(max-width: 48rem)" }, (context, contextSafe) => {
       // Keep the authored artwork visible in reduced motion and without JavaScript.
-      if (!context.conditions?.motion) return;
-      const compact = Boolean(context.conditions.compact);
+      if (!context.conditions?.motion || !contextSafe) return;
+      const mobile = Boolean(context.conditions.mobile);
       const images = [...page.querySelectorAll<HTMLElement>("[data-not-found-flight]")];
-      let width = page.clientWidth;
-      let height = page.clientHeight;
-      const resize = new ResizeObserver(([entry]) => {
-        width = entry.borderBoxSize[0]?.inlineSize ?? page.clientWidth;
-        height = entry.borderBoxSize[0]?.blockSize ?? page.clientHeight;
-      });
-      resize.observe(page);
       const random = gsap.utils.random;
-      const rest = () => height * (compact ? 0.08 : 0.18);
-      const loops = images.map((image, index) => {
-        const up = compact ? random(0.65, 0.9) : random(0.85, 1.2);
-        const down = up * (compact ? random(1.05, 1.18) : random(1.12, 1.45));
-        const duration = up + down;
-        let direction = 1;
-        gsap.set(image, {
-          xPercent: -50,
-          y: rest,
-          rotation: 0,
-          autoAlpha: 0,
-          scale: 0.9,
-          transformOrigin: "50% 50%",
-          willChange: "transform, opacity",
-        });
-        return gsap.timeline({
-          paused: true,
-          repeat: -1,
-          repeatRefresh: true,
-          repeatDelay: compact ? random(0.1, 0.35) : random(0.2, 0.8),
-          delay: index * (compact ? 0.28 : 0.42) + random(0, 0.25),
-        })
-          .set(image, {
-            y: rest,
-            x: () => {
-              direction = random([-1, 1]);
-              return -width * (compact ? random(0.01, 0.03) : random(0.02, 0.07)) * direction;
-            },
-            rotation: 0,
-            autoAlpha: 0,
-            scale: 0.9,
-          }, 0)
-          .to(image, { autoAlpha: 1, scale: 1, duration: 0.16, ease: "power1.out" }, 0)
-          .to(image, {
-            y: () => -height * (compact ? random(0.16, 0.26) : random(0.4, 0.7)),
-            duration: up,
-            ease: "power2.out",
-          }, 0)
-          .to(image, { y: rest, duration: down, ease: "power2.in" }, up)
-          .to(image, {
-            x: () => width * (compact ? random(0.05, 0.1) : random(0.08, 0.18)) * direction,
-            duration,
-            ease: "sine.inOut",
-          }, 0)
-          .to(image, {
-            rotation: () => (compact ? random(80, 180) : random(220, 520)) * random([-1, 1]),
-            duration,
-            ease: "none",
-          }, 0)
-          .to(image, { autoAlpha: 0, duration: 0.22, ease: "power1.in" }, duration - 0.22);
-      });
-      page.dataset.flightReady = "true";
+      const rest = mobile ? "8vh" : "18vh";
+      const active = new Set<gsap.core.Animation>();
+      let disposed = false;
       let inView = true;
-      const sync = () => loops.forEach(loop => loop.paused(document.hidden || !inView));
+      const canPlay = () => !document.hidden && inView;
+
+      // The context owns the initial pose; only four live throws/waits are retained.
+      // Completed cycles stay out of its history so an open 404 cannot accumulate them.
+      gsap.set(images, {
+        xPercent: -50,
+        y: rest,
+        rotation: 0,
+        autoAlpha: 0,
+        scale: 0.9,
+        transformOrigin: "50% 50%",
+        willChange: "transform, opacity",
+      });
+      const launch = contextSafe((image: HTMLElement) => context.ignore(() => {
+        if (disposed) return;
+        // CRAV samples the whole flight again, including its timing, every throw.
+        const apex = mobile ? random(16, 26) : random(40, 70);
+        const direction = random([-1, 1]);
+        const start = -(mobile ? random(1, 3) : random(2, 7)) * direction;
+        const end = (mobile ? random(5, 10) : random(8, 18)) * direction;
+        const up = mobile ? random(0.65, 0.9) : random(0.85, 1.2);
+        const down = up * (mobile ? random(1.05, 1.18) : random(1.12, 1.45));
+        const duration = up + down;
+        const spin = (mobile ? random(80, 180) : random(220, 520)) * random([-1, 1]);
+        const repeatDelay = mobile ? random(0.1, 0.35) : random(0.2, 0.8);
+        gsap.set(image, { y: rest, x: `${start}vw`, rotation: 0, autoAlpha: 0, scale: 0.9 });
+        const flight = gsap.timeline({
+          paused: !canPlay(),
+          defaults: { overwrite: "auto" },
+          onComplete: () => {
+            active.delete(flight);
+            queue(image, repeatDelay);
+          },
+        });
+        active.add(flight);
+        flight
+          .to(image, { autoAlpha: 1, scale: 1, duration: 0.16, ease: "power1.out" }, 0)
+          .to(image, { y: `${-apex}vh`, duration: up, ease: "power2.out" }, 0)
+          .to(image, { y: rest, duration: down, ease: "power2.in" }, up)
+          .to(image, { x: `${end}vw`, duration, ease: "sine.inOut" }, 0)
+          .to(image, { rotation: spin, duration, ease: "none" }, 0)
+          .to(image, { autoAlpha: 0, duration: 0.22, ease: "power1.in" }, duration - 0.22);
+      })) as (image: HTMLElement) => void;
+      const queue = (image: HTMLElement, delay: number) => context.ignore(() => {
+        if (disposed) return;
+        const wait = gsap.delayedCall(delay, () => {
+          active.delete(wait);
+          launch(image);
+        });
+        active.add(wait);
+        wait.paused(!canPlay());
+      });
+      images.forEach((image, index) => queue(image, index * (mobile ? 0.28 : 0.42) + random(0, 0.25)));
+      page.dataset.flightReady = "true";
+      const sync = () => active.forEach(animation => animation.paused(!canPlay()));
       const observer = new IntersectionObserver(([entry]) => {
         inView = entry.isIntersecting;
         sync();
@@ -94,7 +92,9 @@ export function NotFoundMotion({ children }: { children: ReactNode }) {
       document.addEventListener("visibilitychange", sync);
       sync();
       return () => {
-        resize.disconnect();
+        disposed = true;
+        active.forEach(animation => animation.kill());
+        active.clear();
         observer.disconnect();
         document.removeEventListener("visibilitychange", sync);
         delete page.dataset.flightReady;
