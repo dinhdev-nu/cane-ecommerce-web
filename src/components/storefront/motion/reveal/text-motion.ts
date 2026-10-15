@@ -21,7 +21,12 @@ export function createTextMotion(
   const textTargets = [...root.querySelectorAll<HTMLElement>(
       "[data-motion='pop'], [data-motion='chars'], [data-motion='lines']",
     )].filter(element => element.getClientRects().length && !completed.has(element))
-    .map(element => ({ element, accessibleLabel: element.innerText.replace(/\s+/g, " ").trim() }));
+    .map(element => ({
+      element,
+      // Prepaint gates can hide innerText while controllers prepare behind the intro.
+      accessibleLabel: (element.getAttribute("aria-label") || element.innerText || element.textContent || "")
+        .replace(/\s+/g, " ").trim(),
+    }));
   const arcTargets = [...root.querySelectorAll<SVGElement>("[data-motion='arc']")]
     .filter(element => element.getClientRects().length && !completed.has(element));
   for (const element of [...textTargets.map(target => target.element), ...arcTargets]) {

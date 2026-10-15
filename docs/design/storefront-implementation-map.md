@@ -2,6 +2,16 @@
 
 Bản gốc 10/10/2026; bổ sung Contact và màu Freshly Pressed ngày 15/10/2026. Nguồn: file Figma `qXI0HYHbujoHSgxUrLTLq0`, bản `.fig`, component gốc và PNG 1× xuất từ canvas. [QA](storefront-qa.md) ghi kết quả và giới hạn của đợt triển khai gốc.
 
+## Bổ sung Cane-404 — 15/10/2026
+
+Frame `772:2636` (Cane-404, 1536 × 673.6) được đọc từ layer và panel Design trên Chrome, theo xác nhận của người dùng khi Figma MCP hết hạn mức. Không chỉnh file Figma. Sau bản UI tĩnh, bổ sung motion theo yêu cầu ngày 15/10/2026, đối chiếu trực tiếp [Crav 404](https://www.cravburgers.shop/adasd) trên Chrome.
+
+- Nhóm nội dung giữa theo frame; UH-OH dùng Modak 43px, line-height 38.7px, xoay -7°; 404 dùng Mouse Memoirs 230.4px, line-height 195.8px ở 1536px. Stroke CSS desktop 1vw theo Crav, `paint-order: stroke fill`; không nhân đôi viền ngoài. Copy Mouse Memoirs 27.6px, ba dòng; CTA 16.1px, tracking 0.4px, gap 12.3px.
+- Giữ màu từ token hiện có: cream `#F6EBD6`, green `#1B5B35`, ink `#163B27`, lime `#D0DF46`. Ba ảnh cup, syrup và sugar-cubes-and-leaves dùng lại từ footer. Theo Crav, ảnh được tung từ đáy, xoay và rơi theo quỹ đạo lặp; nhánh compact giảm độ cao, xoay và thời gian. Chỉ tween transform/opacity, dừng khi document ẩn hoặc scene ngoài viewport; observer và GSAP context đều cleanup. Reduced motion/không JavaScript dùng bố trí ảnh tĩnh.
+- Dùng Header/Menu thật, cursor, intro và curtain chung qua `StorefrontMotionProviders`; normal storefront bổ sung `CartProvider` như trước, 404 không có cart/footer. Nội dung vẫn là Server Component; boundary riêng chỉ điều phối motion. Chữ 404 dùng reveal ký tự có sẵn; copy dùng reveal theo dòng, trễ 0.4s. UH-OH và CTA hiện dưới màn intro như Crav; CTA dùng `RollingLabel` và màu hover theo mẫu. Không đổi nhịp intro của Cane.
+- URL không tồn tại trả `app/global-not-found.tsx` với HTTP 404/noindex. Do document này ngoài root layout thường, khi rời 404, curtain tiếp nối sang document đích bằng session marker dùng một lần, có kiểm tra URL/thời hạn và watchdog. Trang đích không chạy intro lần hai. Điều hướng giữa Landing, Products và Contact vẫn giữ router và logic hiện có.
+- QA Chrome production: desktop 1536 × 674, mobile 390 × 844, màn hình ngang 844 × 390; MENU/Escape/focus, reduced motion và không JavaScript. URL sai trả 404/noindex, ba trang chính trả 200; 404 → Products qua curtain không lặp intro. Asset check, lint, 71 unit tests và production build đạt.
+
 ## Bổ sung Contact — 15/10/2026
 
 Frame `691:2813` (Cane-Contact, 1520.8 × 2841.08) được đọc trong Chrome đã đăng nhập và bản local copy mới tải bằng menu Figma. MCP vẫn chạm hạn mức Starter; dùng browser theo yêu cầu người dùng. Không dùng frame backup hay các lớp popup/cursor ẩn từ trang mẫu.

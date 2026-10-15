@@ -4,6 +4,9 @@ const nextConfig: NextConfig = {
   /* config options here */
   cacheComponents: true,
   partialPrefetching: true,
+  experimental: {
+    globalNotFound: true,
+  },
   turbopack: {
     rules: {
       // Only the Tailwind entry needs this loader. Rewriting *.module.css as

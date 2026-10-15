@@ -20,6 +20,7 @@ import {
 import { holdRouteMotion, releaseRouteMotion } from "./route-motion";
 import { getReadyDestinationPage } from "./page-readiness";
 import { getPageCriticalImages } from "../scene/page-images";
+import { rememberDocumentTransition } from "@/lib/motion/document-transition";
 
 gsap.registerPlugin(useGSAP);
 
@@ -46,6 +47,11 @@ export function usePageTransition(ref: RefObject<HTMLDivElement | null>) {
       const label = root.querySelector<HTMLElement>("[data-transition-label]");
       if (waves.length !== 3 || !label) return;
       const media = gsap.matchMedia();
+      if (document.documentElement.dataset.storefrontHandoff &&
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        delete document.documentElement.dataset.storefrontHandoff;
+        releaseRouteMotion();
+      }
 
       media.add(
         "(prefers-reduced-motion: no-preference)",
@@ -85,6 +91,7 @@ export function usePageTransition(ref: RefObject<HTMLDivElement | null>) {
             waves.forEach((wave) => wave.setAttribute("d", hiddenTransitionWave));
             root.style.visibility = "hidden";
             delete root.dataset.transitionStage;
+            delete document.documentElement.dataset.storefrontHandoff;
             gsap.set(label, { autoAlpha: 0, scale: 1, y: 0 });
             releaseRouteMotion();
           });
@@ -164,6 +171,13 @@ export function usePageTransition(ref: RefObject<HTMLDivElement | null>) {
             pending.pushed = true;
             root.dataset.transitionStage = "waiting";
             window.clearTimeout(navigationTimeout);
+            if (document.querySelector("main[data-storefront-not-found]")) {
+              // Next's global 404 is a separate root document. Continue the same
+              // curtain across that boundary instead of running a second intro.
+              rememberDocumentTransition(pending.pathname);
+              window.location.assign(pending.href);
+              return;
+            }
             // Recover a stalled client router with a document navigation behind
             // the closed curtain instead of uncovering the outgoing page.
             navigationTimeout = window.setTimeout(() => {
@@ -226,7 +240,11 @@ export function usePageTransition(ref: RefObject<HTMLDivElement | null>) {
             }
             const anchor = getTransitionAnchor(event);
             if (!anchor) return;
-            const destination = getTransitionDestination(anchor.href, window.location.href);
+            const destination = getTransitionDestination(
+              anchor.href,
+              window.location.href,
+              Boolean(document.querySelector("main[data-storefront-not-found]")),
+            );
             if (!destination) return;
             event.preventDefault();
             // Keep duplicate clicks idempotent; a new destination supersedes the
@@ -247,6 +265,17 @@ export function usePageTransition(ref: RefObject<HTMLDivElement | null>) {
             },
           };
           controller.current = target;
+          const handoff = document.documentElement.dataset.storefrontHandoff;
+          if (handoff === normalizeMotionPathname(pathname)) {
+            pending = { href: window.location.pathname + window.location.search, pathname: handoff, pushed: true };
+            waves.forEach(wave => wave.setAttribute("d", transitionWavePath({ left: -1, right: -1, center: -1 }, "bottom")));
+            gsap.set(label, { autoAlpha: 1, scale: 1, y: 0 });
+            root.style.visibility = "visible";
+            root.dataset.transitionStage = "waiting";
+            delete document.documentElement.dataset.storefrontHandoff;
+            navigationTimeout = window.setTimeout(() => reset(), timing.navigationTimeout);
+            waitForPage();
+          }
           document.addEventListener("click", onClick, { capture: true, signal: listeners.signal });
           window.addEventListener("popstate", () => reset(), { signal: listeners.signal });
           window.addEventListener("pagehide", () => reset(), { signal: listeners.signal });

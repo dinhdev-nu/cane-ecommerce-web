@@ -64,7 +64,12 @@ const chewy = localFont({
   adjustFontFallback: false,
 });
 
-// Import only from the storefront root layout; these fonts do not belong to admin.
+// Storefront documents only, including the standalone 404; never import in admin.
+export const storefrontNotFoundFontVariables = [
+  mouseMemoirs.variable,
+  modak.variable,
+].join(" ");
+
 export const storefrontFontVariables = [
   mouseMemoirs.variable,
   modak.variable,

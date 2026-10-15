@@ -43,6 +43,16 @@
   will-change: transform, opacity;
 }
 
+/* Paint the last covering color before the destination document hydrates. */
+:global(html[data-storefront-handoff]) .curtain {
+  visibility: visible;
+  background: var(--cane-color-intro-light, #dee95a);
+}
+:global(html[data-storefront-handoff]) .label {
+  opacity: 1;
+  visibility: visible;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .curtain {
     display: none;

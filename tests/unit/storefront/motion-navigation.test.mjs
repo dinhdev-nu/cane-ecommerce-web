@@ -103,6 +103,15 @@ test("both source and destination must belong to supported storefront routes", (
     assert.equal(getTransitionDestination("/", `https://cane.test${source}`), null, source);
 });
 
+test("an explicit 404 source can return through curtains only to known storefront routes", () => {
+  const missing = "https://cane.test/a/missing-page";
+  assert.equal(getTransitionDestination("/contact", missing), null);
+  for (const href of ["/", "/products", "/contact"])
+    assert.deepEqual(getTransitionDestination(href, missing, true), { href, pathname: href });
+  for (const href of ["/admin", "/another-missing-page", "/#pure", "https://elsewhere.test/products"])
+    assert.equal(getTransitionDestination(href, missing, true), null, href);
+});
+
 test("same-page, search and hash choices cancel an obsolete queued route", () => {
   for (const href of ["/", "/?q=x", "#main", "/#pure", "/products#main"])
     assert.equal(shouldCancelQueuedTransition(href, home), true, href);

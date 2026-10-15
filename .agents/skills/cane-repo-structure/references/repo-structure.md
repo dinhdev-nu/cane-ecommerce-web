@@ -24,6 +24,7 @@ cane/
 │   │   │                                   # KHÔNG có app/layout.tsx (multiple root layouts)
 │   │   ├── global-not-found.tsx            # 404 cho URL không khớp route nào, tự có <html><body>
 │   │   │                                   # (cần bật experimental.globalNotFound tùy phiên bản Next)
+│   │   ├── _components/                   # Server content và motion riêng của global 404
 │   │   ├── global-error.tsx                # Lỗi cấp gốc, tự có <html><body>, style tối giản độc lập
 │   │   ├── robots.ts                       # Loại /admin khỏi crawling
 │   │   ├── sitemap.ts                      # Chỉ các URL công khai
@@ -390,6 +391,8 @@ cane/
 
 ### Responsive storefront hiện tại
 
+- Global 404 dùng `global-not-found.tsx` và `experimental.globalNotFound` của Next 16.4 để giữ HTTP 404 trong kiến trúc nhiều root layout. Document nạp hai font Mouse Memoirs/Modak và globals storefront; dùng chung `StorefrontMotionProviders`, Header/Menu, intro, cursor, curtain và reveal, không nạp cart/footer. Nội dung server và motion riêng nằm trong `app/_components/`, tái sử dụng `ResponsiveArtwork` cùng ba ảnh footer. Breakpoint 1025px theo layout chung; chừa chiều cao Header ở màn hình ngang, reduced motion hoặc không JavaScript giữ ảnh tĩnh.
+- Khi rời global 404 sang route storefront, curtain đóng trước document navigation. Marker session dùng một lần trong `lib/motion/` được prepaint kiểm tra pathname/thời hạn rồi tiếp nối curtain ở document đích; không lặp intro. Watchdog giải phóng gate nếu hydrate/navigation không hoàn tất. Điều hướng giữa các trang thường vẫn dùng router và nhịp intro hiện có.
 - `src/styles/storefront/responsive.css` là nguồn breakpoint bố cục chung: mobile mặc định, catalog hai cột từ 768px, artboard desktop và catalog ba cột từ 1025px. Gom spacing, cỡ chữ và kích thước shell/panel tại đây; tránh thêm breakpoint riêng trong từng section.
 - Các component `mobile-*` và `MobileStory` là trình bày compact cho cả phone/tablet, dùng lại asset/data của desktop. Chỉ đổi presentation đang hiển thị, không bỏ nội dung hoặc ảnh đã duyệt; giữ edge fade của Classics.
 - Với Landing compact, co giãn tỷ lệ theo viewport như CRAV đến 1024px, kể cả màn hình ngang; kiểm tra thêm 800×360, 844×390, 1024×1366 và 1366×1024. Từ 1025px dùng lại artboard rộng, không suy ra layout chỉ từ tên thiết bị.

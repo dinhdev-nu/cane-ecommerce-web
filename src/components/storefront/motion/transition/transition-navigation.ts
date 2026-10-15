@@ -25,6 +25,7 @@ export function shouldCancelQueuedTransition(href: string, currentHref: string) 
 export function getTransitionDestination(
   href: string,
   currentHref: string,
+  sourceIsNotFound = false,
 ): TransitionDestination | null {
   try {
     const current = new URL(currentHref);
@@ -34,7 +35,7 @@ export function getTransitionDestination(
       !["http:", "https:"].includes(next.protocol) ||
       next.origin !== current.origin ||
       next.hash ||
-      !isStorefrontMotionPath(current.pathname) ||
+      (!sourceIsNotFound && !isStorefrontMotionPath(current.pathname)) ||
       !isStorefrontMotionPath(pathname) ||
       pathname === normalizeMotionPathname(current.pathname)
     )
