@@ -14,10 +14,10 @@ export function useHeaderReveal(ref: RefObject<HTMLElement | null>, pathname: st
       frame = 0;
       const y = Math.max(0, window.scrollY);
       const delta = y - lastY;
-      const fresh = document.getElementById("fresh");
-      const bounds = fresh?.getBoundingClientRect();
+      const darkSection = document.getElementById(pathname === "/contact" ? "contact-hero" : "fresh");
+      const bounds = darkSection?.getBoundingClientRect();
       const sampleY = header.offsetHeight / 2;
-      // Fresh's green backdrop needs light controls when the header returns.
+      // The active route's green section needs light controls.
       const onDark = Boolean(bounds?.width &&
         bounds.top < sampleY && bounds.bottom > sampleY);
       const tone = onDark ? "true" : "false";

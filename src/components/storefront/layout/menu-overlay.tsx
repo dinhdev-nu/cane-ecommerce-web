@@ -8,7 +8,7 @@ const links = [
   { title: "PRODUCTS", href: "/products" },
   { title: "OUR STORY", href: "/#pure" },
   { title: "TAKE AWAY", href: "/#takeAway" },
-  { title: "CONTACT", href: "/#contact" },
+  { title: "CONTACT", href: "/contact" },
 ];
 export function MenuOverlay() {
   const { activePanel, closePanel, panelExited } = useStorefrontUI();

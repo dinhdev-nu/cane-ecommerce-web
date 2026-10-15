@@ -10,9 +10,10 @@ import styles from "@/styles/storefront/sections.module.css";
 export function TasteTheGoodnessSection({
   precedingSection = "take-away",
 }: {
-  precedingSection?: "take-away" | "catalog";
+  precedingSection?: "take-away" | "catalog" | "contact";
 }) {
   const fromCatalog = precedingSection === "catalog";
+  const withWave = precedingSection === "take-away";
   return (
     <div id="taste">
       <Artboard
@@ -21,7 +22,7 @@ export function TasteTheGoodnessSection({
         className={`${styles.taste} ${fromCatalog ? styles.tasteFromCatalog : ""}`}
         background="#f6ebd6"
       >
-        {!fromCatalog && (
+        {withWave && (
           <Artwork
             asset={a["decorations"]["taste-wave"]}
             box={[0, 0, 1520.8, 300]}
@@ -138,7 +139,7 @@ export function TasteTheGoodnessSection({
           <ShopLink box={[70, 921.48, 203.23, 87.55]} />
         </div>
       </Artboard>
-      <MobileTasteTheGoodness withWave={!fromCatalog} />
+      <MobileTasteTheGoodness withWave={withWave} fromContact={precedingSection === "contact"} />
     </div>
   );
 }

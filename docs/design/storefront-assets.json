@@ -60,6 +60,11 @@
       "id": "626:5754",
       "name": "CANE / Freshly Pressed / Gaze",
       "visible": true
+    },
+    {
+      "id": "691:2813",
+      "name": "Cane-Contact",
+      "visible": true
     }
   ],
   "images": [
@@ -8290,6 +8295,30 @@
         "c6fd084bf25aa2aeaaf862209be912fa8288943a"
       ],
       "pixelSha256": "b6abd79a4da2393f26761a2a89fc03210eb974ab7899df3234cfe1ae9b14cecc"
+    },
+    {
+      "key": "contact-sugarcane",
+      "nodeId": "743:2638",
+      "name": "contact-sugarcane",
+      "path": "/images/storefront/contact-sugarcane.webp",
+      "sha256": "f43b85e7107872bd0e8de87743da55e83d7a03957075f51fe76956c13588b055",
+      "bytes": 956526,
+      "width": 1312,
+      "height": 1199,
+      "method": "original Figma image paint from local copy, lossless WebP",
+      "verifiedAt": "2026-10-15"
+    },
+    {
+      "key": "contact-juice",
+      "nodeId": "743:2640",
+      "name": "contact-juice",
+      "path": "/images/storefront/contact-juice.webp",
+      "sha256": "d0c85af3d6d05537cafc20e5310b1c12640b0a8eb8a05fbb21630bd42d2d06bb",
+      "bytes": 977240,
+      "width": 1312,
+      "height": 1199,
+      "method": "original Figma image paint from local copy, lossless WebP",
+      "verifiedAt": "2026-10-15"
     }
   ],
   "svgs": [
@@ -10263,8 +10292,8 @@
       "nodeId": "259:97",
       "name": "SVG",
       "path": "/svg/decorations/freshly-pressed-background.svg",
-      "sha256": "f884dcc3ea069ef3d1e27adee3c83d3d5f25209ab9cf0ecc3e24521a29018b0d",
-      "bytes": 1127,
+      "sha256": "b500603f420060f99d732518aa039aa096f1e970c888bad82e362418cac95075",
+      "bytes": 763,
       "method": "decoded-fig-geometry",
       "viewBox": [
         0,
@@ -10324,7 +10353,11 @@
           ]
         }
       ],
-      "key": "freshly-pressed-background"
+      "key": "freshly-pressed-background",
+      "verifiedAt": "2026-10-15",
+      "fill": "#1b5b35",
+      "currentNodeId": "710:3623",
+      "currentVectorNodeId": "710:3624"
     },
     {
       "nodeId": "259:101",
@@ -12400,6 +12433,22 @@
       "path": "/svg/decorations/intro/intro-progress-fill.svg",
       "sha256": "b5b99f511a0713308f73179dac8cf3e1e52f7ecf12208de8d93a9f22b20ce56b",
       "bytes": 338
+    },
+    {
+      "key": "contact-wave",
+      "nodeId": "720:2660",
+      "name": "SVG",
+      "path": "/svg/decorations/contact-wave.svg",
+      "sha256": "974a5a3c8074072be2084aa363653dfbbbcc8694b461d0e7f507d8232f51f21e",
+      "bytes": 611,
+      "method": "Figma UI SVG export",
+      "viewBox": [
+        0,
+        0,
+        1521,
+        790
+      ],
+      "verifiedAt": "2026-10-15"
     }
   ],
   "fonts": [
@@ -12458,5 +12507,14 @@
     "svgDeduplication": "render normalized to 1024 x 1024, ratio within 1%, mean channel error <= 0.015 / 255; retain each placement size/viewBox",
     "fontDeduplication": "SHA-256; distinct weights retained",
     "bitmapReferencesInsideProductSvgExcluded": 9
-  }
+  },
+  "updates": [
+    {
+      "date": "2026-10-15",
+      "scope": "Cane-Contact 691:2813 and Landing Freshly Pressed fill 710:3624 only",
+      "source": "Authenticated Chrome Figma UI and Save local copy; original source metadata above remains historical",
+      "sourceSha256": "c8edcf39fd4199fd526de90bd0e05a84732726409a9171e40dde38cd61c70cbf",
+      "notes": "docs/design/storefront-implementation-map.md"
+    }
+  ]
 }

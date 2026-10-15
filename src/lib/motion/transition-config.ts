@@ -29,5 +29,5 @@ export function normalizeMotionPathname(pathname: string) {
 
 export function isStorefrontMotionPath(pathname: string) {
   const path = normalizeMotionPathname(pathname);
-  return path === "/" || path === "/products";
+  return path === "/" || path === "/products" || path === "/contact";
 }

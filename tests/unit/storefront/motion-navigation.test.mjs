@@ -34,6 +34,7 @@ try {
 
 const home = "https://cane.test/";
 const products = "https://cane.test/products";
+const contact = "https://cane.test/contact";
 
 test("cross-page storefront destinations preserve search and href spelling", () => {
   for (const [href, expectedHref] of [
@@ -79,7 +80,23 @@ test("other origins, protocols and malformed URLs bypass curtains", () => {
   assert.equal(getTransitionDestination("/products", "invalid base URL"), null);
 });
 
-test("both source and destination must belong to the two supported routes", () => {
+test("Contact participates in curtains while its own form and hash navigation stay native", () => {
+  for (const source of [home, products]) {
+    assert.deepEqual(getTransitionDestination("/contact?from=menu", source), {
+      href: "/contact?from=menu",
+      pathname: "/contact",
+    });
+  }
+  assert.deepEqual(getTransitionDestination("/products", contact), {
+    href: "/products",
+    pathname: "/products",
+  });
+  for (const href of ["/contact/", "/contact?draft=1", "#contact-email"])
+    assert.equal(getTransitionDestination(href, contact), null, href);
+  assert.equal(shouldCancelQueuedTransition("#contact-email", contact), true);
+});
+
+test("both source and destination must belong to supported storefront routes", () => {
   for (const href of ["/admin", "/orders/view", "/products/one", "/Products"])
     assert.equal(getTransitionDestination(href, home), null, href);
   for (const source of ["/admin", "/orders/view", "/products/one"])
@@ -110,7 +127,7 @@ test("pathname normalization only removes trailing separators", () => {
     ["/Products/", "/Products"],
   ])
     assert.equal(normalizeMotionPathname(input), expected);
-  for (const path of ["/", "/products", "/products/"])
+  for (const path of ["/", "/products", "/products/", "/contact", "/contact/"])
     assert.equal(isStorefrontMotionPath(path), true, path);
   for (const path of ["/admin", "/products/one", "/Products", "/products?sort=new"])
     assert.equal(isStorefrontMotionPath(path), false, path);

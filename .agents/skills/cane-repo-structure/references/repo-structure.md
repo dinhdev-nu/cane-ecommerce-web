@@ -47,6 +47,9 @@ cane/
 │   │   │   │   └── _components/
 │   │   │   │       ├── product-grid.tsx
 │   │   │   │       └── product-filters.tsx
+│   │   │   ├── contact/
+│   │   │   │   ├── page.tsx                # /contact; ghép hero và Taste dùng chung
+│   │   │   │   └── _components/            # Hero, form và motion riêng Contact; chưa có API gửi
 │   │   │   └── orders/
 │   │   │       └── view/
 │   │   │           ├── page.tsx            # /orders/view, link riêng từ email

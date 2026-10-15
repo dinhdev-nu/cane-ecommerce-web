@@ -10,7 +10,7 @@ import styles from "./sticker-surface.module.css";
 gsap.registerPlugin(useGSAP, ScrollTrigger);
 
 /** Two decorative faces; the enclosing link remains the single focus target. */
-export function StickerSurface({ children }: { children: ReactNode }) {
+export function StickerSurface({ children, scrollReveal = true }: { children: ReactNode; scrollReveal?: boolean }) {
   const ref = useRef<HTMLSpanElement>(null);
   const id = useId().replace(/:/g, "");
   useGSAP(
@@ -28,7 +28,7 @@ export function StickerSurface({ children }: { children: ReactNode }) {
         (context) => {
           if (!context.conditions?.motion || !element.getClientRects().length)
             return;
-          gsap.fromTo(
+          if (scrollReveal) gsap.fromTo(
             element,
             { "--peel-amount": 1 },
             {
@@ -72,7 +72,7 @@ export function StickerSurface({ children }: { children: ReactNode }) {
       );
       return () => media.revert();
     },
-    { scope: ref },
+    { scope: ref, dependencies: [scrollReveal], revertOnUpdate: true },
   );
   return (
     <span ref={ref} className={styles.surface} aria-hidden="true">

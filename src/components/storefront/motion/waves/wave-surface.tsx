@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useRef, type CSSProperties } from "react";
+import { useRef, type CSSProperties } from "react";
 import { useGSAP } from "@gsap/react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -34,7 +34,6 @@ export function WaveSurface({
   style?: CSSProperties;
 }) {
   const ref = useRef<SVGSVGElement>(null);
-  const gradientId = useId().replace(/:/g, "");
   const config = wavePaths[src];
   const dimensions = config.viewBox.split(" ").map(Number);
   // Some exports include empty bounds below the fill. Keep the actual joined edge fixed.
@@ -110,21 +109,10 @@ export function WaveSurface({
       style={style}
       preserveAspectRatio="none"
     >
-      {config.fill === "gradient" && (
-        <defs>
-          <linearGradient id={gradientId} x1="0" x2="0" y1="0" y2="1">
-            <stop stopColor="#1b5b35" />
-            <stop offset=".14" stopColor="#005836" />
-            <stop offset="1" stopColor="#005634" />
-          </linearGradient>
-        </defs>
-      )}
       <g transform={`translate(${config.offsetX} ${config.offsetY})`}>
         <path
           d={config.path}
-          fill={
-            config.fill === "gradient" ? `url(#${gradientId})` : config.fill
-          }
+          fill={config.fill}
         />
       </g>
     </svg>

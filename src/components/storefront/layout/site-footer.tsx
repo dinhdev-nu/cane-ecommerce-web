@@ -113,7 +113,7 @@ export function SiteFooter() {
           <Link href="/#pure" data-roll-trigger>
             <RollingLabel>OUR STORY</RollingLabel>
           </Link>
-          <Link href="/#contact" data-roll-trigger>
+          <Link href="/contact" data-roll-trigger>
             <RollingLabel>CONTACT</RollingLabel>
           </Link>
         </nav>

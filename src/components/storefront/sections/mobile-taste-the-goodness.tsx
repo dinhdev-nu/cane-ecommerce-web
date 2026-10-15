@@ -3,12 +3,12 @@ import { ResponsiveArtwork } from "../ui/responsive-artwork";
 import { MobileStory } from "../ui/mobile-story";
 import { storefrontAssets as a } from "@/config/storefront/assets";
 import styles from "./mobile-taste-the-goodness.module.css";
-export function MobileTasteTheGoodness({ withWave = true }: { withWave?: boolean }) {
+export function MobileTasteTheGoodness({ withWave = true, fromContact = false }: { withWave?: boolean; fromContact?: boolean }) {
   return (
     <MobileStory
       kicker="TAKE A BRIGHTER DAY"
       title={"TASTE THE\nGOODNESS"}
-      className={`${styles.story} ${withWave ? "" : styles.catalogJoin}`}
+      className={`${styles.story} ${withWave || fromContact ? "" : styles.catalogJoin}`}
     >
       {withWave && (
         <ResponsiveArtwork

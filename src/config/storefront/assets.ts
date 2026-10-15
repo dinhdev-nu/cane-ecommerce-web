@@ -165,6 +165,18 @@ export const storefrontAssets = {
     }
   },
   "images": {
+    "contact-sugarcane": {
+      "src": "/images/storefront/contact-sugarcane.webp",
+      "width": 1312,
+      "height": 1199,
+      "figmaNodeId": "743:2638"
+    },
+    "contact-juice": {
+      "src": "/images/storefront/contact-juice.webp",
+      "width": 1312,
+      "height": 1199,
+      "figmaNodeId": "743:2640"
+    },
     "products-hero-smile": {
       "src": "/images/storefront/products-hero-smile.png",
       "width": 239,
@@ -377,6 +389,12 @@ export const storefrontAssets = {
     }
   },
   "decorations": {
+    "contact-wave": {
+      "src": "/svg/decorations/contact-wave.svg",
+      "width": 1521,
+      "height": 790,
+      "figmaNodeId": "720:2660"
+    },
     "hero-eye-left": {
       "src": "/svg/decorations/hero-eye-left.svg",
       "viewBox": [

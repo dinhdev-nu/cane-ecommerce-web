@@ -1,6 +1,19 @@
 # Bản đồ triển khai storefront
 
-Cập nhật 10/10/2026. Nguồn: file Figma `qXI0HYHbujoHSgxUrLTLq0`, bản `.fig`, component gốc và PNG 1× xuất từ canvas. Hai màn đã triển khai; [QA](storefront-qa.md) ghi kết quả và giới hạn.
+Bản gốc 10/10/2026; bổ sung Contact và màu Freshly Pressed ngày 15/10/2026. Nguồn: file Figma `qXI0HYHbujoHSgxUrLTLq0`, bản `.fig`, component gốc và PNG 1× xuất từ canvas. [QA](storefront-qa.md) ghi kết quả và giới hạn của đợt triển khai gốc.
+
+## Bổ sung Contact — 15/10/2026
+
+Frame `691:2813` (Cane-Contact, 1520.8 × 2841.08) được đọc trong Chrome đã đăng nhập và bản local copy mới tải bằng menu Figma. MCP vẫn chạm hạn mức Starter; dùng browser theo yêu cầu người dùng. Không dùng frame backup hay các lớp popup/cursor ẩn từ trang mẫu.
+
+- Hero `713:2747`: xanh đặc `#1B5B35`, 1520.8 × 729.6; heading Mouse Memoirs 138.2px, kicker Modak 43px, form 476.16px. Desktop giữ tối thiểu chiều cao viewport, mobile dùng nội dung tự giãn.
+- Viền trắng SAY HELLO dùng `-webkit-text-stroke: 1vw white` trên cả desktop/mobile, theo CSS thực tế `.text-stroke-180` của Crav; không nhân đôi stroke ngoài của Figma hay tăng riêng trên mobile.
+- Mascot mía `743:2638`, ly nước `743:2640`: ảnh gốc 1312 × 1199 từ local copy, WebP lossless; Next xử lý kích thước responsive. Giữ nguyên hình, không crop đầu/chân. Hai ảnh ẩn và không tải dưới breakpoint 769px theo bố trí Contact của Crav.
+- Sóng `720:2660` xuất SVG trực tiếp bằng Figma UI, giữ path/clip/màu. Wrapper co giãn theo scroll; reduced motion bỏ tween. Hero sở hữu sóng xanh nên Taste không thêm sóng vàng. Mascot dùng reveal/hover hiện có, bỏ peel theo scroll để không che minh họa đầu trang.
+- Header, footer, Taste và curtain dùng thành phần Cane hiện có; menu/footer liên kết `/contact`. Form chỉ có UI và native validation theo xác nhận người dùng: chưa API/email; submit không gửi, không xóa nội dung hay báo thành công giả.
+- Đối chiếu trực tiếp `https://www.cravburgers.shop/contact`: form giữa, tiêu đề hai dòng, kicker nghiêng, mascot hai bên và ẩn ở ≤768px, input trong suốt, CTA pill. Nội dung, màu và minh họa lấy từ Cane Figma.
+
+Landing section 03 mới `710:3622`, vector `710:3624`: đổi gradient Freshly Pressed thành xanh đặc `#1B5B35` ở SVG, motion registry và phần nối mobile. Sóng Crafted `259:102` vẫn `#005634`; giữ hình học, thứ tự và chiều cao section hiện tại. Các node dưới đây ngoài Freshly Pressed là provenance của bản gốc.
 
 Figma MCP trả lỗi hạn mức Starter. Ngày 10/10/2026, người dùng yêu cầu dùng browser/computer use để tiếp tục. Nguồn triển khai được thay bằng canvas Figma đọc qua browser, bản `.fig` gốc và PNG 1× xuất từ đúng hai frame. Các số đo local được đối chiếu với panel thiết kế và baseline; không còn chờ MCP. Kế hoạch đầy đủ vẫn ở [storefront-fe-implementation-plan.md](../storefront-fe-implementation-plan.md).
 
@@ -11,7 +24,7 @@ Figma MCP trả lỗi hạn mức Starter. Ngày 10/10/2026, người dùng yêu
 | Landing            | `259:5`    | 1520.8 × 10093.28 | 0                 |
 | Hero               | `259:7`    | 1520.8 × 673.6    | 36                |
 | Our Classics       | `259:219`  | 1520.8 × 1492.79  | 673.6             |
-| Freshly Pressed    | `259:41`   | 1520.8 × 1235     | 1935.99           |
+| Freshly Pressed    | `710:3622` | 1520.8 × 1235     | 1935.99           |
 | Crafted from Cane  | `259:99`   | 1520.8 × 797      | 3035.99           |
 | Pure Goodness      | `259:249`  | 1444 × 910.8223   | 3775.1589         |
 | Take Away          | `259:107`  | 1520.8 × 3250     | 4731.7998         |
