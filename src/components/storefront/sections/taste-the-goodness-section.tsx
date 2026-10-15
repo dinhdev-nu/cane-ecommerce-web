@@ -119,8 +119,8 @@ export function TasteTheGoodnessSection({
             lineHeight={58}
             color="#005236"
             align="center"
-            outline="#ffffff"
-            outlineWidth={19}
+            className={styles.tastePhotoLabel}
+            motion="pop"
           >
             {"SWEET\nPEOPLE\nHAPPIER\nDAYS"}
           </DesignText>
@@ -132,8 +132,8 @@ export function TasteTheGoodnessSection({
             lineHeight={65}
             color="#005236"
             align="center"
-            outline="#ffffff"
-            outlineWidth={19}
+            className={styles.tastePhotoLabel}
+            motion="pop"
           >
             {"MORE\nTHAN A DRINK"}
           </DesignText>

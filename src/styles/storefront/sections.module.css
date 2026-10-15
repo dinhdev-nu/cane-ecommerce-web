@@ -70,6 +70,22 @@
   position: absolute;
   inset: 0;
 }
+.tastePhotoLabel {
+  /* A round outline avoids the font's long miter spikes from thick text strokes. */
+  text-shadow:
+    0.1em 0 #fff,
+    0.0866em 0.05em #fff,
+    0.05em 0.0866em #fff,
+    0 0.1em #fff,
+    -0.05em 0.0866em #fff,
+    -0.0866em 0.05em #fff,
+    -0.1em 0 #fff,
+    -0.0866em -0.05em #fff,
+    -0.05em -0.0866em #fff,
+    0 -0.1em #fff,
+    0.05em -0.0866em #fff,
+    0.0866em -0.05em #fff;
+}
 .tasteFromCatalog .tasteContent {
   /* Remove the unused transition space while keeping the artwork together. */
   transform: translateY(-11.17833cqw);
