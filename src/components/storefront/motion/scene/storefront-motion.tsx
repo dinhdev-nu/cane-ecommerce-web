@@ -28,8 +28,10 @@ export function StorefrontMotion({ children }: { children: ReactNode }) {
       const enteredArt = new WeakSet<Element>();
       let initialized = false;
       media.add(storefrontMotionMedia, (context, contextSafe) => {
+        delete root.dataset.motionReady;
         if (!context.conditions?.motion || !contextSafe) {
           if (page) delete page.dataset.routeMotionPending;
+          root.dataset.motionReady = "true";
           return;
         }
         const safe = (callback: () => void) => contextSafe(callback) as () => void;
@@ -44,6 +46,9 @@ export function StorefrontMotion({ children }: { children: ReactNode }) {
           prepared = true;
           cleanupText = createTextMotion(root, safe, completedText, playback.run);
           cleanupArt = createArtMotion(root, safe, enteredArt, playback.run);
+          // Static content is visible behind the curtain; only entrance targets
+          // stay gated until their initial poses have been prepared.
+          root.dataset.motionReady = "true";
           if (!initialized) cancelRefresh = requestMotionRefresh();
           initialized = true;
         });
@@ -62,9 +67,10 @@ export function StorefrontMotion({ children }: { children: ReactNode }) {
           cancelRefresh();
           cleanupText();
           cleanupArt();
+          delete root.dataset.motionReady;
         };
       });
-      root.dataset.motionReady = "true";
+      // Route readiness stays independent of paused entrance preparation.
       if (page) page.dataset.motionReady = "true";
       return () => {
         media.revert();

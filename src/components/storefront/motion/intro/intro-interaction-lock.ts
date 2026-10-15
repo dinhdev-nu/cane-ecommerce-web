@@ -2,9 +2,9 @@
 export function lockIntroInteraction() {
   const content = new Map<HTMLElement, boolean>();
   const lock = () => {
-    document.querySelectorAll<HTMLElement>("header, main, footer").forEach(element => {
-      const hydrated = element.matches("header") || element.dataset.motionReady === "true" ||
-        element.querySelector("[data-motion-ready]");
+    document.querySelectorAll<HTMLElement>("header[data-motion-ready='true'], main[data-page-path], footer").forEach(element => {
+      const hydrated = element.dataset.motionReady === "true" ||
+        (element.matches("footer") && element.querySelector("[data-motion-scope][data-motion-ready='true']"));
       if (!hydrated || content.has(element)) return;
       content.set(element, element.inert);
       element.inert = true;

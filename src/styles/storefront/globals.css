@@ -90,19 +90,17 @@ a {
     overflow: hidden;
   }
   html[data-initial-intro="pending"] header {
-    opacity: 0;
     pointer-events: none;
   }
-  [data-route-motion-pending],
   [data-reveal-pending] {
     opacity: 0;
   }
   [data-route-motion-pending] {
     pointer-events: none;
   }
-  /* Only the parsing-time script opts in. No-JS stays visible, and its eight-
-     second watchdog also releases the view if the animation bundle fails. */
-  html[data-storefront-motion="pending"]
+  /* Gate entrance targets while preparing, including later route transitions.
+     No-JS stays visible; the parsing-time gate has an eight-second watchdog. */
+  :is(html[data-storefront-motion="pending"], [data-route-motion-pending])
     [data-motion-scope]:not([data-motion-ready])
     :is(
       [data-motion="letter"],

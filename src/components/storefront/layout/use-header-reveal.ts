@@ -40,7 +40,10 @@ export function useHeaderReveal(ref: RefObject<HTMLElement | null>, pathname: st
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onScroll);
     header.addEventListener("focusin", onFocus);
+    // Intro may lock this header only after its own client boundary hydrates.
+    header.dataset.motionReady = "true";
     return () => {
+      delete header.dataset.motionReady;
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onScroll);
       header.removeEventListener("focusin", onFocus);
