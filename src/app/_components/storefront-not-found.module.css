@@ -92,6 +92,7 @@
   width: 100%;
   height: 100%;
   object-fit: contain;
+  transform: scale(0.9);
   user-select: none;
 }
 .cup {
@@ -130,7 +131,6 @@
 }
 .main[data-flight-ready] .artwork img {
   height: auto;
-  transform: none;
 }
 .main[data-flight-ready] .cup {
   left: 18%;
@@ -150,7 +150,7 @@
 }
 @media (max-width: 48rem) {
   .main[data-flight-ready] .artwork img {
-    transform: scale(1.5);
+    transform: scale(1.35);
   }
 }
 @media (min-width: 64.0625rem) {
