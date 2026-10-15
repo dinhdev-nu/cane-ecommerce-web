@@ -2,7 +2,6 @@ import { storefrontAssets as a } from "@/config/storefront/assets";
 import { MediaImage } from "@/components/storefront/ui/media-image";
 import { StickerSurface } from "@/components/storefront/motion/stickers/sticker-surface";
 import { ContactForm } from "./contact-form";
-import { ContactWave } from "./contact-wave";
 import styles from "./contact-hero.module.css";
 
 /** Figma Cane-Contact 691:2813. Mascot bounds include the complete illustrations. */
@@ -11,7 +10,6 @@ export function ContactHero() {
   const juice = a.images["contact-juice"];
   return (
     <section id="contact-hero" aria-labelledby="contact-title" className={styles.hero}>
-      <ContactWave src={a.decorations["contact-wave"].src} />
       <div className={styles.content}>
         <p className={styles.kicker} data-motion="pop">SAY HELLO</p>
         <h1 id="contact-title" className={styles.title} data-motion="lines">

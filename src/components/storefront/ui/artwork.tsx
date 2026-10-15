@@ -43,6 +43,8 @@ export function Artwork({
   media?: string;
 }) {
   const vb = asset.viewBox;
+  const wave = asset.src in wavePaths ? wavePaths[asset.src as WaveSource] : undefined;
+  const waveBounds = wave?.viewBox.split(" ").map(Number);
   const AssetImage = media ? MediaImage : Image;
   const vectorProps = vb && {
     src: asset.src, alt, width: Math.ceil(vb[2]), height: Math.ceil(vb[3]),
@@ -67,15 +69,15 @@ export function Artwork({
       }}
       aria-hidden={alt ? undefined : true}
     >
-      {asset.src in wavePaths ? (
+      {waveBounds ? (
         <WaveSurface
           src={asset.src as WaveSource}
           style={{
             position: "absolute",
-            left: designUnit(vb?.[0] ?? 0),
-            top: designUnit(vb?.[1] ?? 0),
-            width: designUnit(vb?.[2] ?? box[2]),
-            height: designUnit(vb?.[3] ?? box[3]),
+            left: designUnit(waveBounds[0]),
+            top: designUnit(waveBounds[1]),
+            width: designUnit(waveBounds[2]),
+            height: designUnit(waveBounds[3]),
             maxWidth: "none",
           }}
         />

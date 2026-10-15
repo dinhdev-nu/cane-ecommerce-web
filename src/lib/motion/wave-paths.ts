@@ -2,8 +2,9 @@
 export const wavePaths = {
   "/svg/decorations/crafted-top-wave.svg": {
     viewBox: "0 0 1520.800049 139.97673",
-    path: "M0 0L1520.800048828125 0L1520.800048828125 5C1370 53 1314 120 1135 81C922 35 828 176 601 104C327 17 241 -5 0 116L0 0Z",
-    fill: "#005634",
+    path: "M0 -2L1520.800048828125 -2L1520.800048828125 5C1370 53 1314 120 1135 81C922 35 828 176 601 104C327 17 241 -5 0 116L0 -2Z",
+    fill: "#1b5b35",
+    rightDrift: 20,
     offsetX: 0,
     offsetY: 0,
     origin: "top",
@@ -47,13 +48,25 @@ export const wavePaths = {
     stretch: true,
   },
   "/svg/decorations/freshly-pressed-background.svg": {
-    viewBox: "0 -13.39 1520.800049 1238.274703",
-    path: "M0 136C95 91 222 24 293 33C379 37 480 129 588 109C712 93 871 14 983 29C1101 47 1180 100 1279 81C1390 81 1472 20 1520.800048828125 0L1520.800048828125 1118.3900146484375C1370 1166.3900146484375 1314 1233.3900146484375 1135 1194.3900146484375C922 1148.3900146484375 828 1289.3900146484375 601 1217.3900146484375C327 1130.3900146484375 241 1108.3900146484375 0 1229.3900146484375L0 136Z",
+    viewBox: "0 -13.39 1520.800049 313.39",
+    path: "M0 136C95 91 222 24 293 33C379 37 480 129 588 109C712 93 871 14 983 29C1101 47 1180 100 1279 81C1390 81 1472 20 1520.800048828125 0L1520.800048828125 300L0 300Z",
     fill: "#1b5b35",
+    rightDrift: 20,
     offsetX: 0,
     offsetY: -13.39,
     origin: "top",
-    stretch: false,
+    stretch: true,
+  },
+  "/svg/decorations/contact-wave.svg": {
+    // The original hero SVG's bottom contour, translated to Taste's top edge.
+    // Its solid upper half is supplied by the hero, not stretched with the wave.
+    viewBox: "0 0 1520.8 300",
+    path: "M0 0L1520.8 0L1520.8 33.13766C1370 66.47466 1314 113.00666 1135 85.92066C922 53.97366 828 151.89966 601 101.89466C327 41.47166 241 26.19266 0 110.22866L0 0Z",
+    fill: "#1b5b35",
+    offsetX: 0,
+    offsetY: 0,
+    origin: "top",
+    stretch: true,
   },
 } as const;
 export type WaveSource = keyof typeof wavePaths;

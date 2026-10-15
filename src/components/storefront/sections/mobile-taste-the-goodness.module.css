@@ -16,6 +16,10 @@
   height: auto;
   pointer-events: none;
 }
+.contactWave {
+  left: 0;
+  width: 100%;
+}
 .photo {
   position: relative;
   width: 100%;

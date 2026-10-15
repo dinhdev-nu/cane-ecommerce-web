@@ -30,8 +30,23 @@
   /* Fresh owns the upper contour; Crafted owns the wave over the photo. */
   clip-path: inset(-1cqw 0 0);
 }
+.freshBackdrop::after {
+  /* Continue below the independent contour without exposing its exported tail. */
+  content: "";
+  position: absolute;
+  inset: 18.4cqw 0 0;
+  background: #1b5b35;
+}
 .crafted {
   z-index: 5;
+}
+.craftedTopWave::before {
+  /* Overlap the two fractional artboard edges so the photo cannot bleed through. */
+  content: "";
+  position: absolute;
+  inset: -2px 0 auto;
+  height: 4px;
+  background: #1b5b35;
 }
 .craftedBottomWave::after {
   /* Cover subpixel rounding where the photo and SVG fill end together. */

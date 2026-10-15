@@ -13,7 +13,8 @@ export function TasteTheGoodnessSection({
   precedingSection?: "take-away" | "catalog" | "contact";
 }) {
   const fromCatalog = precedingSection === "catalog";
-  const withWave = precedingSection === "take-away";
+  const withWave = precedingSection !== "catalog";
+  const wave = a.decorations[precedingSection === "contact" ? "contact-wave" : "taste-wave"];
   return (
     <div id="taste">
       <Artboard
@@ -24,7 +25,7 @@ export function TasteTheGoodnessSection({
       >
         {withWave && (
           <Artwork
-            asset={a["decorations"]["taste-wave"]}
+            asset={wave}
             box={[0, 0, 1520.8, 300]}
           />
         )}

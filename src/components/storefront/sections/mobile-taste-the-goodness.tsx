@@ -12,8 +12,8 @@ export function MobileTasteTheGoodness({ withWave = true, fromContact = false }:
     >
       {withWave && (
         <ResponsiveArtwork
-          asset={a.decorations["taste-wave"]}
-          className={styles.wave}
+          asset={a.decorations[fromContact ? "contact-wave" : "taste-wave"]}
+          className={`${styles.wave} ${fromContact ? styles.contactWave : ""}`}
         />
       )}
       <p data-motion="lines">

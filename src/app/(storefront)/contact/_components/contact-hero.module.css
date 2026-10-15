@@ -81,8 +81,6 @@
 .sugarcane { left: 1.1047%; top: calc(50% - 15.2499cqw); width: 26.2625%; aspect-ratio: 1312 / 1199; }
 .juice { right: 1.9218%; top: calc(50% - 1.814cqw); width: 24.032%; aspect-ratio: 1312 / 1199; }
 .image { width: 100%; height: auto; }
-.wave { position: absolute; z-index: 0; top: calc(100% - 44.2925cqw); inset-inline: 0; pointer-events: none; }
-.wave img { display: block; width: 100%; height: auto; }
 
 @media (max-width: 48rem) {
   .hero { min-height: 0; padding: 16vw 4vw 20vw; }
