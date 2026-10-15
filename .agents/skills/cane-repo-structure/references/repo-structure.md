@@ -321,8 +321,7 @@ cane/
 │   │   ├── storefront/
 │   │   │   ├── fonts.ts                    # next/font cho storefront, chỉ import ở (storefront)/layout
 │   │   │   ├── assets.ts                   # Alias asset tĩnh, kích thước và node nguồn
-│   │   │   ├── design-tokens.json          # Token semantic; nguồn sinh CSS token
-│   │   │   └── theme.ts
+│   │   │   └── design-tokens.json          # Token semantic; nguồn sinh CSS token
 │   │   └── admin/
 │   │       ├── fonts.ts                    # next/font cho admin, chỉ import ở admin/layout
 │   │       └── theme.ts                    # Cấu hình theme thư viện admin

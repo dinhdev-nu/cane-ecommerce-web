@@ -88,10 +88,6 @@ const captions = children("584:3686").filter(n => n.type === "TEXT").map(node =>
   ...frame(node), text: node.textData.characters, fontSize: node.fontSize,
   letterSpacing: node.letterSpacing.value / 100,
 }));
-const confetti = children("584:2947").filter(n => n.name.startsWith("Confetti")).map(node => {
-  const color = node.fillPaints[0].color;
-  return { ...frame(node), color: "#" + [color.r, color.g, color.b].map(v => Math.round(v * 255).toString(16).padStart(2, "0")).join("") };
-});
 const source = {
   fileKey: "qXI0HYHbujoHSgxUrLTLq0", nodeId: rootId,
   sha256: crypto.createHash("sha256").update(bytes).digest("hex"),
@@ -99,7 +95,7 @@ const source = {
 const result = {
   source, width: doc.nodeMap.get(rootId).size.x, height: doc.nodeMap.get(rootId).size.y,
   duration: Number(doc.nodeMap.get(rootId).timelineDuration) / 1e6,
-  exit: 3.12, easings, cluster: frame(productsRoot), products, confetti,
+  exit: 3.12, easings, cluster: frame(productsRoot), products,
   status: frame(doc.nodeMap.get("584:3686")), captions,
   progress: frame(doc.nodeMap.get("584:3695")), fill: frame(doc.nodeMap.get("584:3697")),
 };
