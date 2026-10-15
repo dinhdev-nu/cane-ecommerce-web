@@ -86,6 +86,8 @@ export function createTextMotion(
               duration: lines ? 1.4 : 0.72,
               stagger: lines ? 0.15 : 0.055,
               ease: lines ? "power4.out" : "back.out(2.35)",
+              delay: Number(element.dataset.motionDelay) || 0,
+              ...(element.dataset.motionOrigin ? { transformOrigin: element.dataset.motionOrigin } : {}),
               onComplete: () => {
                 completed.add(element);
                 // Once revealed, original text handles resizing without observers or masks.

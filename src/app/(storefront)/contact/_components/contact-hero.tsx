@@ -12,7 +12,7 @@ export function ContactHero() {
     <section id="contact-hero" aria-labelledby="contact-title" className={styles.hero}>
       <div className={styles.content}>
         <p className={styles.kicker} data-motion="pop">SAY HELLO</p>
-        <h1 id="contact-title" className={styles.title} data-motion="lines">
+        <h1 id="contact-title" className={styles.title} data-motion="pop" data-motion-delay="0.15" data-motion-origin="50% 90%">
           GOT A SWEET IDEA?<br />LET’S TALK
         </h1>
         <ContactForm />
