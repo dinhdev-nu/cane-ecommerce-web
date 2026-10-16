@@ -42,6 +42,7 @@ Xác định khu vực (`storefront`, `admin` hoặc dùng chung), nghiệp vụ
 | Hàm thuần dùng chung; cấu hình/toán học animation storefront | `src/lib/`, `src/lib/motion/` |
 | CSS globals/token/theme theo khu vực | `src/styles/storefront/` hoặc `src/styles/admin/` |
 | Ảnh, SVG và font tĩnh | `public/images/`, `public/svg/`, `public/fonts/` theo mục đích |
+| Ảnh thương hiệu dùng cho SEO/manifest, không nhập từ Figma | `public/seo/`; nguồn/export ở `scripts/seo/`; favicon, icon và Apple icon theo conventions trong `src/app/` |
 | Test cần thiết cho logic hoặc flow | `tests/unit/<area>/`, `tests/e2e/<area>/`, `tests/fixtures/` |
 
 Type, constant hoặc helper chỉ thuộc một feature ở lại feature đó; không đưa vào thư mục dùng chung chỉ vì tên nghe tổng quát. Tạo thêm file có tên cụ thể khi `api.ts`, `types.ts` hoặc `utils.ts` đã chứa các nhóm trách nhiệm độc lập.

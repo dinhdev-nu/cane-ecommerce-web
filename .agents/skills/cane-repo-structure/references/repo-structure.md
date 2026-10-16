@@ -9,6 +9,7 @@ Các thư viện, test runner và luật ESLint được nhắc trong cây là �
 ```text
 cane/
 ├── public/
+│   ├── seo/                              # PNG thương hiệu cho OG/manifest; export từ scripts/seo, ngoài inventory Figma
 │   ├── images/
 │   │   ├── products/
 │   │   └── storefront/

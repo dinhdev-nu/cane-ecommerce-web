@@ -1,4 +1,5 @@
-import type { Metadata } from "next";
+import { createNotFoundMetadata } from "@/config/storefront/metadata";
+import { getStorefrontSite, storefrontBrand } from "@/config/storefront/site";
 import { storefrontNotFoundFontVariables } from "@/config/storefront/fonts";
 import { StorefrontMotionProviders } from "@/providers/storefront/storefront-motion-providers";
 import { MotionPrepaint } from "@/components/storefront/motion/scene/motion-prepaint";
@@ -9,14 +10,11 @@ import { StorefrontNotFound } from "./_components/storefront-not-found";
 import "@/styles/storefront/globals.css";
 import styles from "./_components/storefront-not-found.module.css";
 
-export const metadata: Metadata = {
-  title: "404 — CANE",
-  description: "Looks like you took a wrong turn. Head back for some real CANE goodness.",
-};
+export const metadata = createNotFoundMetadata(getStorefrontSite());
 
 export default function GlobalNotFound() {
   return (
-    <html lang="en" data-scroll-behavior="smooth" className={storefrontNotFoundFontVariables} suppressHydrationWarning>
+    <html lang={storefrontBrand.language} data-scroll-behavior="smooth" className={storefrontNotFoundFontVariables} suppressHydrationWarning>
       <head>
         <MotionPrepaint />
       </head>

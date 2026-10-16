@@ -1,4 +1,5 @@
-import type { Metadata } from "next";
+import { createRootMetadata } from "@/config/storefront/metadata";
+import { getStorefrontSite, storefrontBrand } from "@/config/storefront/site";
 import { storefrontFontVariables } from "@/config/storefront/fonts";
 import "@/styles/storefront/globals.css";
 import { StorefrontProviders } from "@/providers/storefront/storefront-providers";
@@ -8,15 +9,12 @@ import { SiteFooter } from "@/components/storefront/layout/site-footer";
 import { SiteOverlays } from "@/components/storefront/layout/site-overlays";
 import { MotionPrepaint } from "@/components/storefront/motion/scene/motion-prepaint";
 
-export const metadata: Metadata = {
-  title: "CANE",
-  description: "Pure goodness from cane.",
-};
+export const metadata = createRootMetadata(getStorefrontSite());
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
-      lang="vi"
+      lang={storefrontBrand.language}
       data-scroll-behavior="smooth"
       className={`${storefrontFontVariables} h-full antialiased`}
       suppressHydrationWarning

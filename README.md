@@ -21,6 +21,42 @@ pnpm build
 pnpm start --port 3001
 ```
 
+## SEO và môi trường
+
+Copy `.env.example` thành `.env.local`. Local dùng
+`NEXT_PUBLIC_SITE_URL=http://localhost:3000` và `SITE_ENV=local`.
+Title/description, tên, ngôn ngữ, ảnh và social được quản lý trong
+`src/config/storefront/site.ts`; Metadata API dùng helper bên cạnh.
+
+- `local` và `preview`: `noindex, nofollow`, robots `Disallow: /`, sitemap rỗng.
+- Chỉ `SITE_ENV=production` cùng production build và origin HTTPS public mới cho
+  index; Vercel preview vẫn bị noindex. `NODE_ENV=production` một mình không đủ.
+- TODO trước khi public: thay URL bằng domain HTTPS thật, đặt `SITE_ENV=production`
+  và **build lại**. Metadata/robots/sitemap được tạo trong build; đổi biến rồi chỉ
+  restart không cập nhật nội dung đã prerender.
+- TODO: điền URL social CANE thật và locale theo vùng nếu cần. Social đang `null`
+  không được xuất vào JSON-LD; link footer hiện có giữ nguyên.
+
+Metadata riêng cho `/`, `/products`, `/contact`; 404 độc lập giữ `noindex` và HTTP
+404. Home xuất JSON-LD `WebSite`/`Organization` bằng script server, không thêm JS
+thực thi, không khai báo địa chỉ, đánh giá hoặc dữ liệu kinh doanh chưa có.
+
+Ảnh chia sẻ tái sử dụng `public/images/storefront/contact-juice.webp`: một mascot
+đặt giữa khung 1200×630 trong suốt, theo bố cục Crav. Favicon dùng ly nước mía vàng,
+ống hút xanh ngắn, kẹo và đường cục ôm hai bên chân ly; nguồn raster ở
+`scripts/seo/cane-favicon-source.png`. ICO trong suốt
+chứa 16/32/48 px; icon manifest và Apple có nền kem. Không giữ SVG favicon cũ.
+Chạy thủ công `node scripts/seo/generate-brand-assets.mjs` khi cần xuất lại ICO/PNG.
+Script chỉ dùng Sharp đã đi kèm Next và asset local, không cần mạng hoặc tải font;
+không chạy khi build/start và không thêm xử lý ảnh vào runtime storefront.
+Các PNG được commit cùng nguồn để build không phụ thuộc mạng.
+PNG chia sẻ và icon manifest ở `public/seo/`, dùng URL ổn định và không thuộc bộ
+ảnh nhập từ Figma. Favicon/Apple icon dùng file conventions trong `src/app/`.
+
+Kiểm tra production local theo thứ tự `npm run build`, rồi `npm run start`.
+Kiểm tra HTML ba trang, `/robots.txt`, `/sitemap.xml`, `/manifest.webmanifest`,
+`/seo/cane-share.png` và một URL không tồn tại. Local vẫn phải noindex sau build.
+
 ## Kiểm tra
 
 ```sh
