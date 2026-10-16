@@ -1,0 +1,150 @@
+import { readFileSync, readdirSync } from "node:fs";
+import path from "node:path";
+import {
+  test, expect, missingPath, openPanel, panelCircuit, routeCircuit, seedCart,
+  waitForPanelsClosed, waitForStorefront,
+} from "./helpers/storefront";
+
+test("cold intro, route reuse and browser history release the correct page", async ({ page }) => {
+  await page.goto("/");
+  await waitForStorefront(page, "/");
+  await routeCircuit(page);
+  await page.goBack();
+  await waitForStorefront(page, "/contact");
+  await page.goForward();
+  await waitForStorefront(page, "/");
+  await routeCircuit(page);
+  await expect(page.locator("main:visible")).toHaveCount(1);
+});
+
+test("menu/cart/checkout preserve inert, keyboard access and focus restoration", async ({ page }) => {
+  await page.goto("/products");
+  await waitForStorefront(page, "/products");
+  await seedCart(page);
+  await panelCircuit(page);
+  await openPanel(page, "cart");
+  await expect(page.locator("main:visible")).toHaveAttribute("inert", "");
+  await page.keyboard.press("Escape");
+  await waitForPanelsClosed(page);
+  await expect(page.getByRole("button", { name: /Open cart/ })).toBeFocused();
+  const menu = await openPanel(page, "menu");
+  await page.keyboard.press("Tab");
+  await expect.poll(() => page.evaluate(() => Boolean(
+    document.activeElement?.closest("#storefront-menu, [data-overlay-control]"),
+  ))).toBe(true);
+  await menu.getByRole("link", { name: "CONTACT", exact: true }).click();
+  await waitForStorefront(page, "/contact");
+  await waitForPanelsClosed(page);
+});
+
+test("breakpoint and reduced-motion changes clean up active presentations", async ({ page }) => {
+  await page.goto("/products");
+  await waitForStorefront(page, "/products");
+  await openPanel(page, "menu");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.keyboard.press("Escape");
+  await waitForPanelsClosed(page);
+  for (const width of [1024, 1025, 768, 390, 1536]) {
+    await page.setViewportSize({ width, height: 844 });
+    await waitForStorefront(page, "/products");
+    await expect.poll(() => page.evaluate(() =>
+      document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  }
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await openPanel(page, "menu");
+  await page.keyboard.press("Escape");
+  await waitForPanelsClosed(page);
+});
+
+test("reopening a closing panel cancels its exit without releasing the background", async ({ page }) => {
+  await page.goto("/products");
+  await waitForStorefront(page, "/products");
+  const menu = await openPanel(page, "menu");
+  await page.getByRole("button", { name: "CLOSE", exact: true }).click();
+  await expect(menu).toHaveAttribute("inert", "");
+  await expect(menu).toHaveAttribute("open", "");
+  await openPanel(page, "menu");
+  await expect(menu).not.toHaveAttribute("inert", "");
+  await expect(page.locator("main:visible")).toHaveAttribute("inert", "");
+  await page.keyboard.press("Escape");
+  await waitForPanelsClosed(page);
+});
+
+test("a delayed destination stays covered until its route is ready", async ({ page }) => {
+  let release = () => {};
+  const gate = new Promise<void>(resolve => { release = resolve; });
+  await page.route(/\/products\?/, async route => {
+    await gate;
+    await route.continue();
+  });
+  try {
+    await page.goto("/");
+    await waitForStorefront(page, "/");
+    await page.getByRole("navigation", { name: "Main navigation", exact: true })
+      .getByRole("link", { name: "PRODUCTS", exact: true }).click();
+    await expect(page.locator('[data-transition-stage="waiting"]')).toHaveCount(1);
+    await expect(page.locator("html")).toHaveAttribute("data-route-motion-hold", "/products");
+    release();
+    await waitForStorefront(page, "/products");
+  } finally {
+    release();
+  }
+});
+
+test("switching to reduced motion during cover preserves the requested navigation", async ({ page }) => {
+  await page.goto("/");
+  await waitForStorefront(page, "/");
+  await page.getByRole("navigation", { name: "Main navigation", exact: true })
+    .getByRole("link", { name: "PRODUCTS", exact: true }).click();
+  await expect(page.locator('[data-transition-stage="covering"]')).toHaveCount(1);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await waitForStorefront(page, "/products");
+});
+
+test("404 document handoff reveals the destination without restarting intro", async ({ page }) => {
+  const response = await page.goto(missingPath);
+  expect(response?.status()).toBe(404);
+  await waitForStorefront(page, missingPath);
+  await expect(page.getByRole("heading", { name: "404 — Page not found" })).toBeVisible();
+  // Observe destination attributes from parsing onward, not just its final state.
+  await page.addInitScript(() => {
+    const states: string[] = [];
+    Object.assign(window, { __e2eIntroStates: states });
+    new MutationObserver(() => {
+      if (document.documentElement?.dataset.initialIntro === "pending") states.push("pending");
+    }).observe(document, { subtree: true, attributes: true, attributeFilter: ["data-initial-intro"] });
+  });
+  await page.getByRole("link", { name: "VIEW PRODUCTS", exact: true }).click();
+  await waitForStorefront(page, "/products");
+  expect(await page.evaluate(() => Reflect.get(window, "__e2eIntroStates"))).toEqual([]);
+  await expect(page.locator("html")).not.toHaveAttribute("data-storefront-handoff", /.+/);
+});
+
+test("cold reduced-motion load renders content without requesting intro tracks", async ({ page }) => {
+  // The authored selector survives minification; filenames change on every build.
+  // Validate the positive control too, so an absent probe cannot produce a pass.
+  const chunkDir = path.resolve(".next/static/chunks");
+  const introChunks = readdirSync(chunkDir, { recursive: true })
+    .filter((name): name is string => typeof name === "string" && name.endsWith(".js"))
+    .filter(name => readFileSync(path.join(chunkDir, name), "utf8").includes("[data-intro-vector]"))
+    .map(name => name.split(path.sep).join("/"));
+  expect(introChunks.length).toBeGreaterThan(0);
+  const normalScripts = new Set<string>();
+  page.on("request", request => {
+    if (request.resourceType() === "script") normalScripts.add(request.url());
+  });
+  await page.goto("/contact");
+  await waitForStorefront(page, "/contact");
+  expect(introChunks.every(chunk => [...normalScripts].some(url =>
+    new URL(url).pathname.endsWith(`/${chunk}`)))).toBe(true);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const reducedScripts = new Set<string>();
+  page.on("request", request => {
+    if (request.resourceType() === "script") reducedScripts.add(request.url());
+  });
+  await page.reload();
+  await waitForStorefront(page, "/contact");
+  await expect(page.getByLabel("Your email")).toBeVisible();
+  expect([...reducedScripts].filter(url => introChunks.some(chunk =>
+    new URL(url).pathname.endsWith(`/${chunk}`)))).toEqual([]);
+});

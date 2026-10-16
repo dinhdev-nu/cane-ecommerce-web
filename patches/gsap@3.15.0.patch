@@ -1,0 +1,123 @@
+diff --git a/ScrollTrigger.js b/ScrollTrigger.js
+index 6a738383cd39d225d140fbd18520639fd2e7e523..aef1ccd6cf36ae5c74b911e2a632d8d77cebc6f1 100644
+--- a/ScrollTrigger.js
++++ b/ScrollTrigger.js
+@@ -2328,8 +2328,12 @@ ScrollTrigger.batch = function (targets, vars) {
+   if (_isFunction(batchMax)) {
+     batchMax = batchMax();
+ 
+-    _addListener(ScrollTrigger, "refresh", function () {
++    var onRefresh = function () {
+       return batchMax = vars.batchMax();
++    }, context = gsap.context();
++    _addListener(ScrollTrigger, "refresh", onRefresh);
++    context && context.add(function () {
++      return function () { return _removeListener(ScrollTrigger, "refresh", onRefresh); };
+     });
+   }
+ 
+diff --git a/dist/ScrollTrigger.js b/dist/ScrollTrigger.js
+index 2042737a35713091a39cf1bd818aa7f62dd590d4..e711cbf33a150db464d2e0f2cad634aa51df13c6 100644
+--- a/dist/ScrollTrigger.js
++++ b/dist/ScrollTrigger.js
+@@ -2913,8 +2913,12 @@
+     if (_isFunction(batchMax)) {
+       batchMax = batchMax();
+ 
+-      _addListener$1(ScrollTrigger$1, "refresh", function () {
++      var onRefresh = function () {
+         return batchMax = vars.batchMax();
++      }, context = gsap$1.context();
++      _addListener$1(ScrollTrigger$1, "refresh", onRefresh);
++      context && context.add(function () {
++        return function () { return _removeListener$1(ScrollTrigger$1, "refresh", onRefresh); };
+       });
+     }
+ 
+diff --git a/dist/gsap.js b/dist/gsap.js
+index ec5ffee3f099bc454f2f1c79cee6a55ba97e7400..221ecf3dd4767260f4e348dea840fac128338d8e 100644
+--- a/dist/gsap.js
++++ b/dist/gsap.js
+@@ -3730,6 +3730,11 @@
+         while (i--) {
+           _media[i].id === this.id && _media.splice(i, 1);
+         }
++
++        this._mqs && this._mqs.forEach(function (query) {
++          query.removeListener ? query.removeListener(_onMediaChange) : query.removeEventListener("change", _onMediaChange);
++        });
++        this._mqs = null;
+       }
+     };
+ 
+@@ -3773,6 +3778,7 @@
+             _media.indexOf(context) < 0 && _media.push(context);
+             (cond[p] = mq.matches) && (active = 1);
+             mq.addListener ? mq.addListener(_onMediaChange) : mq.addEventListener("change", _onMediaChange);
++            (context._mqs || (context._mqs = [])).push(mq);
+           }
+         }
+       }
+diff --git a/gsap-core.js b/gsap-core.js
+index 0adf3a8f65365431953264c4fe81ca35fbb79c81..567f5f938543202f7b051796527de3b04d19b527 100644
+--- a/gsap-core.js
++++ b/gsap-core.js
+@@ -4028,6 +4028,11 @@ var Context = /*#__PURE__*/function () {
+         // previously, we checked _media.indexOf(this), but some frameworks like Vue enforce Proxy objects that make it impossible to get the proper result that way, so we must use a unique ID number instead.
+         _media[i].id === this.id && _media.splice(i, 1);
+       }
++
++      this._mqs && this._mqs.forEach(function (query) {
++        query.removeListener ? query.removeListener(_onMediaChange) : query.removeEventListener("change", _onMediaChange);
++      });
++      this._mqs = null;
+     }
+   } // killWithCleanup() {
+   // 	this.kill();
+@@ -4076,6 +4081,7 @@ var MatchMedia = /*#__PURE__*/function () {
+           _media.indexOf(context) < 0 && _media.push(context);
+           (cond[p] = mq.matches) && (active = 1);
+           mq.addListener ? mq.addListener(_onMediaChange) : mq.addEventListener("change", _onMediaChange);
++          (context._mqs || (context._mqs = [])).push(mq);
+         }
+       }
+     }
+diff --git a/src/ScrollTrigger.js b/src/ScrollTrigger.js
+index ddfb44800efa08ea06b06cccb3f46496a3f3f1db..5644f248c52697d0227bd4e99995b2a788c03c5e 100644
+--- a/src/ScrollTrigger.js
++++ b/src/ScrollTrigger.js
+@@ -1533,7 +1533,10 @@ ScrollTrigger.batch = (targets, vars) => {
+ 	}
+ 	if (_isFunction(batchMax)) {
+ 		batchMax = batchMax();
+-		_addListener(ScrollTrigger, "refresh", () => batchMax = vars.batchMax());
++		let onRefresh = () => batchMax = vars.batchMax(),
++			context = gsap.context();
++		_addListener(ScrollTrigger, "refresh", onRefresh);
++		context && context.add(() => () => _removeListener(ScrollTrigger, "refresh", onRefresh));
+ 	}
+ 	_toArray(targets).forEach(target => {
+ 		let config = {};
+diff --git a/src/gsap-core.js b/src/gsap-core.js
+index c673b9e2e0ee04832afb13cb892ae75f503e268c..4c66630249cec285a4bed28fc57a251979117e33 100644
+--- a/src/gsap-core.js
++++ b/src/gsap-core.js
+@@ -2955,6 +2955,10 @@ class Context {
+ 			while (i--) { // previously, we checked _media.indexOf(this), but some frameworks like Vue enforce Proxy objects that make it impossible to get the proper result that way, so we must use a unique ID number instead.
+ 				_media[i].id === this.id && _media.splice(i, 1);
+ 			}
++			this._mqs && this._mqs.forEach(query => {
++				query.removeListener ? query.removeListener(_onMediaChange) : query.removeEventListener("change", _onMediaChange);
++			});
++			this._mqs = null;
+ 		}
+ 	}
+ 
+@@ -2995,6 +2999,7 @@ class MatchMedia {
+ 					_media.indexOf(context) < 0 && _media.push(context);
+ 					(cond[p] = mq.matches) && (active = 1);
+ 					mq.addListener ? mq.addListener(_onMediaChange) : mq.addEventListener("change", _onMediaChange);
++					(context._mqs || (context._mqs = [])).push(mq);
+ 				}
+ 			}
+ 		}

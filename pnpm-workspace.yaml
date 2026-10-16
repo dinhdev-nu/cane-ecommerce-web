@@ -1,3 +1,5 @@
 ignoredBuiltDependencies:
   - sharp
   - unrs-resolver
+patchedDependencies:
+  gsap@3.15.0: patches/gsap@3.15.0.patch

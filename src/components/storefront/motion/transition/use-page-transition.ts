@@ -55,8 +55,9 @@ export function usePageTransition(ref: RefObject<HTMLDivElement | null>) {
 
       media.add(
         "(prefers-reduced-motion: no-preference)",
-        (_context, contextSafe) => {
+        (context, contextSafe) => {
           if (!contextSafe) return;
+          const labelStyle = label.getAttribute("style");
           const listeners = new AbortController();
           let timeline: gsap.core.Timeline | null = null;
           let pending: PendingNavigation | null = null;
@@ -81,7 +82,11 @@ export function usePageTransition(ref: RefObject<HTMLDivElement | null>) {
             readyFrame = 0;
           };
 
-          const reset = contextSafe((options?: { preserveHandoff: boolean }) => {
+          // This provider survives navigation. Own only the current transition;
+          // recording every completed timeline retains its targets and callbacks.
+          // Dispatch releases outside that context too: route activations own
+          // their effects and must not become children of the curtain's history.
+          const reset = contextSafe((options?: { preserveHandoff: boolean }) => context.ignore(() => {
             sequence += 1;
             stopWaiting();
             window.clearTimeout(navigationTimeout);
@@ -97,9 +102,9 @@ export function usePageTransition(ref: RefObject<HTMLDivElement | null>) {
               delete document.documentElement.dataset.storefrontHandoff;
               releaseRouteMotion();
             }
-          });
+          }));
 
-          const uncover = contextSafe(() => {
+          const uncover = contextSafe(() => context.ignore(() => {
             if (disposed || !pending || root.dataset.transitionStage === "revealing") return;
             stopWaiting();
             window.clearTimeout(navigationTimeout);
@@ -130,7 +135,7 @@ export function usePageTransition(ref: RefObject<HTMLDivElement | null>) {
               duration: timing.labelExit,
               ease: "power2.in",
             }, 0);
-          });
+          }));
 
           const waitForPage = contextSafe(() => {
             if (disposed || !pending) return;
@@ -169,7 +174,7 @@ export function usePageTransition(ref: RefObject<HTMLDivElement | null>) {
             }, timing.contentTimeout);
           });
 
-          const navigate = contextSafe(() => {
+          const navigate = contextSafe(() => context.ignore(() => {
             if (disposed || !pending) return;
             pending.pushed = true;
             root.dataset.transitionStage = "waiting";
@@ -191,9 +196,9 @@ export function usePageTransition(ref: RefObject<HTMLDivElement | null>) {
             } catch {
               reset();
             }
-          });
+          }));
 
-          const cover = contextSafe((destination: TransitionDestination) => {
+          const cover = contextSafe((destination: TransitionDestination) => context.ignore(() => {
             reset();
             pending = { ...destination, pushed: false };
             holdRouteMotion(destination.pathname);
@@ -227,7 +232,7 @@ export function usePageTransition(ref: RefObject<HTMLDivElement | null>) {
               // A throttled renderer must not drop the user's click before push.
               if (pending && !pending.pushed) timeline?.progress(1);
             }, timing.navigationTimeout);
-          });
+          }));
 
           const onClick = (event: MouseEvent) => {
             if (pending) {
@@ -297,6 +302,8 @@ export function usePageTransition(ref: RefObject<HTMLDivElement | null>) {
               document.documentElement.dataset.storefrontHandoff === unfinished.pathname &&
               !window.matchMedia("(prefers-reduced-motion: reduce)").matches,
             ) });
+            if (labelStyle === null) label.removeAttribute("style");
+            else label.setAttribute("style", labelStyle);
             if (controller.current === target) controller.current = null;
             // Preference changes should preserve the navigation that was clicked.
             if (unfinished && !unfinished.pushed &&

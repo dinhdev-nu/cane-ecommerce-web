@@ -41,12 +41,15 @@ export function usePanelMotion(
         },
         (context, contextSafe) => {
           if (!contextSafe) return;
+          const originalStyle = dialog.getAttribute("style");
           const reduced = Boolean(context.conditions?.reduced);
           const hidden = { opacity: 0, scale: preset.scale, y: preset.y };
           const visible = { opacity: 1, scale: 1, y: 0 };
           gsap.set(dialog, { transformOrigin: preset.origin });
           let tween: gsap.core.Tween | null = null;
-          const setOpen = contextSafe((nextOpen: boolean) => {
+          // Keep one owned tween, without appending every open/close to the
+          // long-lived media context. Cleanup restores this controller's pose.
+          const setOpen = contextSafe((nextOpen: boolean) => context.ignore(() => {
             tween?.kill();
             if (nextOpen) {
               dialog.inert = false;
@@ -74,7 +77,7 @@ export function usePanelMotion(
                   onComplete: finishExit,
                 });
             }
-          });
+          }));
           const target: PanelController = {
             setOpen: (nextOpen) => setOpen(nextOpen),
           };
@@ -82,6 +85,8 @@ export function usePanelMotion(
           target.setOpen(latest.current.open);
           return () => {
             tween?.kill();
+            if (originalStyle === null) dialog.removeAttribute("style");
+            else dialog.setAttribute("style", originalStyle);
             if (controller.current === target) controller.current = null;
           };
         },
