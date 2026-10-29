@@ -12459,18 +12459,25 @@
       "bytes": 39432
     },
     {
-      "path": "/fonts/storefront/modak/Modak-Regular.woff2",
-      "sha256": "f8805b46b0418b8d36d7ac6375dd0a6e03b03f62ac3dfcfc855ca08455f35325",
-      "sourceSha256": "9a96ba056ddcbb7d0c937c52f744ff5d71004a97689b1fd2cdbd678f314db245",
-      "bytes": 188888
+      "path": "/fonts/storefront/modak/modak-vn-regular-cane.woff2",
+      "sha256": "2326c7601f37ed3203932438081e47bb5757608e1e6ac499e1aa21c701759ebd",
+      "sourceSha256": "dd2785e1ab0471b09d4c417e94709a800893579a699581c8672b4f03f28e8347",
+      "bytes": 195776,
+      "family": "Cane Mallow VN",
+      "weight": 400,
+      "version": "0.101"
     },
     {
-      "path": "/fonts/storefront/mouse-memoirs/MouseMemoirs-Regular.woff2",
-      "sha256": "d02f3d12670ff58fc1bcf4435bfff497bff90f925cfc61f070c988a62daa69f5",
-      "sourceSha256": "1bb7f4baccb46375c5692327af8313fdc242b9e6a584d43c637357a3de998834",
-      "bytes": 25420
+      "path": "/fonts/storefront/mouse-memoirs/mouse-memoirs-vn-regular-cane.woff2",
+      "sha256": "1a5f37563f9caca593bc3e4238b8e52e9723e959546617c7411e2f6b9174fa8d",
+      "sourceSha256": "624a7a70303ce222b8e3f88e97c18ae43da18f0ef8e2c8a82a61f6a9d2398aae",
+      "bytes": 29672,
+      "family": "Cane Grove VN",
+      "weight": 400,
+      "version": "0.101"
     }
   ],
+
   "filter": {
     "caneNodes": 6446,
     "visibleNodes": 4728,

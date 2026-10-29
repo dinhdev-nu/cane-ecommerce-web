@@ -1,6 +1,56 @@
 {
+  "verifiedAt": "2026-10-29",
   "sample": "Nước mía Giấm Trà Kẹo Syrup Mật Đường nguyên chất",
+  "requiredVietnameseCharacters": "ÀÁÂÃÈÉÊÌÍÒÓÔÕÙÚÝàáâãèéêìíòóôõùúýĂăĐđĨĩŨũƠơƯưẠạẢảẤấẦầẨẩẪẫẬậẮắẰằẲẳẴẵẶặẸẹẺẻẼẽẾếỀềỂểỄễỆệỈỉỊịỌọỎỏỐốỒồỔổỖỗỘộỚớỜờỞởỠỡỢợỤụỦủỨứỪừỬửỮữỰựỲỳỴỵỶỷỸỹ",
+  "combiningMarks": [
+    "U+0300",
+    "U+0301",
+    "U+0302",
+    "U+0303",
+    "U+0306",
+    "U+0309",
+    "U+031B",
+    "U+0323"
+  ],
   "fonts": [
+    {
+      "font": "BarlowCondensed-Bold.woff2",
+      "family": "Barlow Condensed",
+      "weight": 700,
+      "sha256": "2e41b146e59a32f84f32301aa7891e0e07323d08d4d6991af06b0ee347d943b0",
+      "bytes": 39432,
+      "vietnameseSpecificCharacters": 134,
+      "missingVietnameseCharacters": "",
+      "combiningMarks": 8,
+      "missingCombiningMarks": [],
+      "missingVietnameseSampleGlyphs": ""
+    },
+    {
+      "font": "modak-vn-regular-cane.woff2",
+      "family": "Cane Mallow VN",
+      "weight": 400,
+      "sha256": "2326c7601f37ed3203932438081e47bb5757608e1e6ac499e1aa21c701759ebd",
+      "bytes": 195776,
+      "vietnameseSpecificCharacters": 134,
+      "missingVietnameseCharacters": "",
+      "combiningMarks": 8,
+      "missingCombiningMarks": [],
+      "missingVietnameseSampleGlyphs": ""
+    },
+    {
+      "font": "mouse-memoirs-vn-regular-cane.woff2",
+      "family": "Cane Grove VN",
+      "weight": 400,
+      "sha256": "1a5f37563f9caca593bc3e4238b8e52e9723e959546617c7411e2f6b9174fa8d",
+      "bytes": 29672,
+      "vietnameseSpecificCharacters": 134,
+      "missingVietnameseCharacters": "",
+      "combiningMarks": 8,
+      "missingCombiningMarks": [],
+      "missingVietnameseSampleGlyphs": ""
+    }
+  ],
+  "historicalSourceFonts": [
     {
       "font": "BarlowCondensed-Bold.ttf",
       "missingVietnameseSampleGlyphs": ""

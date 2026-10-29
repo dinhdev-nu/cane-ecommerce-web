@@ -1,8 +1,9 @@
 import localFont from "next/font/local";
 
-// CRAV typography roles: Mouse Memoirs for headings/body, Modak for badges/brand.
+// Vietnamese v0.101 derivatives of Mouse Memoirs and Modak. Keep the CSS role
+// variables stable; the renamed font families retain the original glyph shapes.
 const mouseMemoirs = localFont({
-  src: "../../../public/fonts/storefront/mouse-memoirs/MouseMemoirs-Regular.woff2",
+  src: "../../../public/fonts/storefront/mouse-memoirs/mouse-memoirs-vn-regular-cane.woff2",
   variable: "--font-mouse-memoirs",
   weight: "400",
   display: "swap",
@@ -10,7 +11,7 @@ const mouseMemoirs = localFont({
 });
 
 const modak = localFont({
-  src: "../../../public/fonts/storefront/modak/Modak-Regular.woff2",
+  src: "../../../public/fonts/storefront/modak/modak-vn-regular-cane.woff2",
   variable: "--font-modak",
   weight: "400",
   display: "swap",
@@ -19,7 +20,7 @@ const modak = localFont({
 });
 
 const barlowCondensed = localFont({
-  // Vietnamese carousel names use this family; it also fills display-font glyph gaps.
+  // Keep the carousel's Barlow typography and a fallback for other glyph gaps.
   src: "../../../public/fonts/storefront/barlow-condensed/BarlowCondensed-Bold.woff2",
   weight: "700",
   variable: "--font-barlow-condensed",

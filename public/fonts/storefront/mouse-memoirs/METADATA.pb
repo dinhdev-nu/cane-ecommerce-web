@@ -1,3 +1,4 @@
+# Original upstream metadata; runtime derivative: Cane Grove VN, Vietnamese v0.101.
 name: "Mouse Memoirs"
 designer: "Astigmatic"
 license: "OFL"

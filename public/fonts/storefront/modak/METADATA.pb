@@ -1,3 +1,4 @@
+# Original upstream metadata; runtime derivative: Cane Mallow VN, Vietnamese v0.101.
 name: "Modak"
 designer: "Ek Type"
 license: "OFL"

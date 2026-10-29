@@ -115,5 +115,34 @@
       "bytes": 4528,
       "sha256": "81d6c3788a6b641cb9f543389d9d5c0cd3bf94fbb5639be19c102b9274c34291"
     }
-  ]
+  ],
+  "runtimeVietnameseExtensions": {
+    "integratedAt": "2026-10-29",
+    "variants": [
+      {
+        "family": "Cane Mallow VN",
+        "originalFamily": "Modak",
+        "version": "0.101",
+        "archive": "Modak-v02-0.101.zip",
+        "archiveSha256": "19be3fdf37363c114cd1d0046df61d22ec2c3331fd4f8e76b5aedaf8ba790534",
+        "sourceFile": "Modak-v02-0.101/CaneMallowVN-Regular-v02-0.101.ttf",
+        "sourceSha256": "dd2785e1ab0471b09d4c417e94709a800893579a699581c8672b4f03f28e8347",
+        "runtimePath": "/fonts/storefront/modak/modak-vn-regular-cane.woff2",
+        "license": "SIL Open Font License 1.1",
+        "note": "User-provided Vietnamese extension; ZIP/TTF sources retained in Codex outside the repository. Original upstream METADATA.pb and OFL.txt retained for provenance."
+      },
+      {
+        "family": "Cane Grove VN",
+        "originalFamily": "Mouse Memoirs",
+        "version": "0.101",
+        "archive": "MouseMemoirs-v02-0.101-backup.zip",
+        "archiveSha256": "c4f5b2919dd19bb97396cb5efaab0d3a1911bf82a36130e2af67ed03eba84f0b",
+        "sourceFile": "MouseMemoirs-v02-0.101-backup/CaneGroveVN-Regular-v02-0.101.ttf",
+        "sourceSha256": "624a7a70303ce222b8e3f88e97c18ae43da18f0ef8e2c8a82a61f6a9d2398aae",
+        "runtimePath": "/fonts/storefront/mouse-memoirs/mouse-memoirs-vn-regular-cane.woff2",
+        "license": "SIL Open Font License 1.1",
+        "note": "User-provided Vietnamese extension; ZIP/TTF sources retained in Codex outside the repository. Original upstream METADATA.pb and OFL.txt retained for provenance."
+      }
+    ]
+  }
 }
