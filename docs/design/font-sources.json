@@ -129,7 +129,13 @@
         "sourceSha256": "dd2785e1ab0471b09d4c417e94709a800893579a699581c8672b4f03f28e8347",
         "runtimePath": "/fonts/storefront/modak/modak-vn-regular-cane.woff2",
         "license": "SIL Open Font License 1.1",
-        "note": "User-provided Vietnamese extension; ZIP/TTF sources retained in Codex outside the repository. Original upstream METADATA.pb and OFL.txt retained for provenance."
+        "note": "User-provided Vietnamese extension; ZIP/TTF sources retained in Codex outside the repository. Original upstream METADATA.pb and OFL.txt retained for provenance.",
+        "runtimeSubset": {
+          "repertoire": "latin-vietnamese",
+          "bytes": 54072,
+          "sha256": "c98fc19567c9ad83dca32cb01d0d71349aa27575bb5714657b6766eeef5477b8",
+          "preserve": "Retained outlines, advances, vertical metrics, hinting and OpenType layout behavior; full source TTF retained outside repository."
+        }
       },
       {
         "family": "Cane Grove VN",
@@ -141,7 +147,13 @@
         "sourceSha256": "624a7a70303ce222b8e3f88e97c18ae43da18f0ef8e2c8a82a61f6a9d2398aae",
         "runtimePath": "/fonts/storefront/mouse-memoirs/mouse-memoirs-vn-regular-cane.woff2",
         "license": "SIL Open Font License 1.1",
-        "note": "User-provided Vietnamese extension; ZIP/TTF sources retained in Codex outside the repository. Original upstream METADATA.pb and OFL.txt retained for provenance."
+        "note": "User-provided Vietnamese extension; ZIP/TTF sources retained in Codex outside the repository. Original upstream METADATA.pb and OFL.txt retained for provenance.",
+        "runtimeSubset": {
+          "repertoire": "latin-vietnamese",
+          "bytes": 29336,
+          "sha256": "6d4135a60e7607638783384fda586f8c51dce89c859056a4d5f06cd861f27ff3",
+          "preserve": "Retained outlines, advances, vertical metrics, hinting and OpenType layout behavior; full source TTF retained outside repository."
+        }
       }
     ]
   }

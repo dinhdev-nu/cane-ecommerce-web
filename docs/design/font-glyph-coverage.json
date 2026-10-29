@@ -29,25 +29,27 @@
       "font": "modak-vn-regular-cane.woff2",
       "family": "Cane Mallow VN",
       "weight": 400,
-      "sha256": "2326c7601f37ed3203932438081e47bb5757608e1e6ac499e1aa21c701759ebd",
-      "bytes": 195776,
+      "sha256": "c98fc19567c9ad83dca32cb01d0d71349aa27575bb5714657b6766eeef5477b8",
+      "bytes": 54072,
       "vietnameseSpecificCharacters": 134,
       "missingVietnameseCharacters": "",
       "combiningMarks": 8,
       "missingCombiningMarks": [],
-      "missingVietnameseSampleGlyphs": ""
+      "missingVietnameseSampleGlyphs": "",
+      "subset": "latin-vietnamese"
     },
     {
       "font": "mouse-memoirs-vn-regular-cane.woff2",
       "family": "Cane Grove VN",
       "weight": 400,
-      "sha256": "1a5f37563f9caca593bc3e4238b8e52e9723e959546617c7411e2f6b9174fa8d",
-      "bytes": 29672,
+      "sha256": "6d4135a60e7607638783384fda586f8c51dce89c859056a4d5f06cd861f27ff3",
+      "bytes": 29336,
       "vietnameseSpecificCharacters": 134,
       "missingVietnameseCharacters": "",
       "combiningMarks": 8,
       "missingCombiningMarks": [],
-      "missingVietnameseSampleGlyphs": ""
+      "missingVietnameseSampleGlyphs": "",
+      "subset": "latin-vietnamese"
     }
   ],
   "historicalSourceFonts": [
