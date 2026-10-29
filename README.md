@@ -1,6 +1,6 @@
 # CANE storefront
 
-Next.js 16.4.0, React 19.3, TypeScript, CSS Modules và Tailwind 4. Hai route từ Figma đã duyệt:
+Next.js 16.4.3, React 19.3, TypeScript, CSS Modules và Tailwind 4. Hai route từ Figma đã duyệt:
 
 - `/`: **CANE — Landing — Bản chỉnh sửa**, node `259:5`.
 - `/products`: **CANE-products-Bản chỉnh sửa**, node `470:874`.
