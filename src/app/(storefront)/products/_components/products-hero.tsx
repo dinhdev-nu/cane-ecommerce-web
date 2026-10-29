@@ -31,14 +31,14 @@ export function ProductsHero() {
           eager
         />
         <DesignText
-          box={[270.4, 160, 980, 323]}
+          box={[270.4, 80, 980, 392]}
           font="mouse"
-          size={190}
-          lineHeight={161.5}
+          size="15vw"
+          lineHeight="0.85"
           color="#e5ac51"
           align="center"
           outline="#ffffff"
-          outlineWidth={8}
+          outlineWidth="1vw"
           as="h1"
         >
           {productsHeroContent.headline}

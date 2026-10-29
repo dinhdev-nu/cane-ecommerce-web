@@ -27,8 +27,7 @@
 }
 .hero h1 {
   text-align: center;
-  font: 400 clamp(5rem, 24vw, 12rem)/0.85 var(--font-mouse-memoirs);
-  height: calc(clamp(3.5rem, 16vw, 8rem) * 1.8);
+  font: 400 24vw/0.85 var(--font-mouse-memoirs);
   white-space: pre-line;
   color: var(--cane-color-gold);
   -webkit-text-stroke: var(--cane-outline) white;

@@ -27,7 +27,7 @@
   gap: var(--cane-menu-item-gap);
 }
 .panel a {
-  font: 400 var(--cane-menu-item-size)/1.12 var(--font-modak);
+  font: 400 var(--cane-menu-item-size)/1.1 var(--font-modak);
   text-decoration: none;
   min-height: 44px;
   display: flex;

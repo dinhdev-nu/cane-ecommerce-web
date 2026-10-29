@@ -19,20 +19,20 @@ export function FreshlyPressedSection() {
           className={styles.freshBackdrop}
         />
         <DesignText
-          box={[510, 162, 500, 40]}
+          box={[510, 194, 500, 40]}
           matrix={[0.9903, -0.1392, 0.1392, 0.9903]}
           font="modak"
-          size={34}
-          lineHeight={30.6}
+          size="2.2vw"
+          lineHeight="0.9"
           color="#1b5b35"
           outline="white"
-          outlineWidth={5.5}
+          outlineWidth="1vw"
           align="center"
         >
           {"GOODNESS IN EVERY SIP"}
         </DesignText>
-        <ArcTitle box={[431, 356.01, 657, 24]} glyphs={freshTitleRows[0]} />
-        <ArcTitle box={[438, 532.01, 657, 24]} glyphs={freshTitleRows[1]} />
+        <ArcTitle box={[381, 388.01, 757, 24]} glyphs={freshTitleRows[0]} fontSize={230.4} />
+        <ArcTitle box={[381, 560.81, 757, 24]} glyphs={freshTitleRows[1]} fontSize={230.4} />
         <Artwork
           asset={a["images"]["freshly-pressed-mascot"]}
           box={[279.9996, 492.01, 960, 640]}

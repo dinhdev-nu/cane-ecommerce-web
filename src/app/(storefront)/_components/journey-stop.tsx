@@ -43,10 +43,10 @@ export function JourneyStop({
           matrix={d.labelMatrix}
           font="modak"
           size={27.4}
-          lineHeight={45.9}
+          lineHeight="0.9"
           color="#064d31"
           outline="#ffffff"
-          outlineWidth={2.5}
+          outlineWidth="5px"
           align="left"
           as="h3"
           motion="none"

@@ -7,10 +7,11 @@
   --cane-section-space: 16vw;
   --cane-content-width: 100%;
   --cane-heading-size: clamp(4.5rem, 24vw, 15.36rem);
-  --cane-heading-line: 0.78;
+  --cane-heading-line: 0.85;
   --cane-kicker-size: clamp(1.25rem, 6.5vw, 4.16rem);
   --cane-body-size: clamp(1rem, 5vw, 3.2rem);
-  --cane-outline: max(0.25rem, 1.2vw);
+  /* CRAV uses a literal 1vw text stroke at both phone and desktop widths. */
+  --cane-outline: 1vw;
   --cane-copy-width: 84vw;
   --cane-copy-gap: 4vw;
   --cane-title-gap: 6vw;
@@ -23,6 +24,7 @@
   --cane-hero-brand-size: 20vw;
   --cane-hero-brand-offset: 6vw;
   --cane-classics-kicker-size: 8vw;
+  --cane-pure-kicker-size: 8vw;
   --cane-classics-heading-line: 0.75;
   --cane-classics-copy-width: 80vw;
   --cane-classics-intro-gap: 6vw;
@@ -41,7 +43,8 @@
   --cane-fresh-padding-bottom: 4vw;
   --cane-fresh-kicker-size: 4.5vw;
   --cane-fresh-kicker-rotation: -8deg;
-  --cane-fresh-heading-width: 90%;
+  --cane-fresh-heading-width: 90vw;
+  --cane-takeaway-heading-size: 20vw;
   --cane-fresh-heading-gap: 6vw;
   --cane-fresh-stage-overlap: 10vw;
   --cane-fresh-mascot-width: 100%;
@@ -126,10 +129,15 @@
 }
 @media (min-width: 48rem) {
   :root {
+    --cane-heading-size: 15vw;
+    --cane-kicker-size: 2.8vw;
+    --cane-classics-kicker-size: 2.8vw;
+    --cane-pure-kicker-size: 2.8vw;
+    --cane-takeaway-heading-size: 15vw;
     --cane-fresh-padding-top: 18vw;
     --cane-fresh-padding-bottom: 3vw;
-    --cane-fresh-kicker-size: 3.6vw;
-    --cane-fresh-heading-width: 64%;
+    --cane-fresh-kicker-size: 2.2vw;
+    --cane-fresh-heading-width: 56.25vw;
     --cane-fresh-heading-gap: 3vw;
     --cane-fresh-stage-overlap: 6vw;
     --cane-fresh-mascot-width: 72%;

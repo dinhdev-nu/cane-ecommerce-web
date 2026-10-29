@@ -25,7 +25,8 @@
   white-space: pre-line;
   margin: var(--cane-title-gap) auto;
   max-width: var(--cane-content-width);
-  -webkit-text-stroke: var(--cane-outline) white;
+  color: var(--story-title-color, inherit);
+  -webkit-text-stroke: var(--cane-outline) var(--story-title-outline, white);
   paint-order: stroke fill;
 }
 .green .title {

@@ -29,12 +29,12 @@ export function MobileFooter() {
         <DesignText
           box={[106, 260, 1308, 269]}
           font="modak"
-          size={537.6}
-          lineHeight={268.8}
+          size="min(35vw, 38.0435cqw)"
+          lineHeight="0.5"
           color="#1b5b35"
           align="center"
           outline="#ffffff"
-          outlineWidth={38.4}
+          outlineWidth="min(2.5vw, 2.7174cqw)"
           motion="chars"
         >
           CANE

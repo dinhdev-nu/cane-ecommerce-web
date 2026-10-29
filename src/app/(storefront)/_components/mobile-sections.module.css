@@ -28,14 +28,14 @@
   z-index: 1;
 }
 .heroStickers span {
-  font: 400 max(1.125rem, 5vw)/0.95 var(--font-modak);
+  font: 400 6vw/0.9 var(--font-modak);
   color: var(--cane-color-intro-lime);
   -webkit-text-stroke: var(--cane-outline) white;
   paint-order: stroke fill;
-  transform: rotate(-10deg);
+  transform: none;
 }
 .heroStickers span:first-child {
-  transform: rotate(10deg);
+  transform: none;
 }
 .heroArt {
   position: absolute;
@@ -274,6 +274,7 @@
   bottom: calc(-0.357vw - 1px);
 }
 .pure {
+  --cane-kicker-size: var(--cane-pure-kicker-size);
   --story-background: transparent;
   --story-padding-top: 14vw;
   --story-padding-bottom: 14vw;
@@ -286,7 +287,7 @@
   margin: 10vw auto 0;
 }
 .pureTitle {
-  font: 400 var(--cane-heading-size)/0.85 var(--font-mouse-memoirs);
+  font: 400 var(--cane-heading-size)/0.75 var(--font-mouse-memoirs);
   margin: 0;
   -webkit-text-stroke: var(--cane-outline) white;
   paint-order: stroke fill;

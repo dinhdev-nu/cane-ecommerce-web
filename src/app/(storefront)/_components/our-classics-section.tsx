@@ -18,26 +18,26 @@ export function OurClassicsSection() {
         className={styles.classics}
       >
         <DesignText
-          box={[478.8, 58, 533, 209]}
+          box={[478.8, -12, 533, 209]}
           font="modak"
-          size={218.88}
+          size="15vw"
           lineHeight={209}
           color="#d0df46"
           align="center"
           outline="#ffffff"
-          outlineWidth={14.592}
+          outlineWidth="1vw"
         >
           {"CANE"}
         </DesignText>
         <DesignText
           box={[335, 258, 855, 357]}
           font="mouse"
-          size={226}
-          lineHeight={180}
+          size="15vw"
+          lineHeight="0.75"
           color="#114f38"
           align="center"
           outline="#ffffff"
-          outlineWidth={15.36}
+          outlineWidth="1vw"
           as="h2"
         >
           {"FRESH · JUICY\nPURE CANE"}
@@ -64,14 +64,14 @@ export function OurClassicsSection() {
         </DesignText>
         <DesignText
           box={[621.9904, 198.6336, 290, 48]}
-          matrix={[0.9986, -0.0523, 0.0614, 0.9981]}
+          matrix={[0.9962, -0.0872, 0.0872, 0.9962]}
           font="modak"
-          size={38}
-          lineHeight={48}
+          size="2.8vw"
+          lineHeight="0.9"
           color="#114f38"
           align="center"
           outline="#ffffff"
-          outlineWidth={15.36}
+          outlineWidth="1vw"
         >
           {"OUR CLASSICS"}
         </DesignText>

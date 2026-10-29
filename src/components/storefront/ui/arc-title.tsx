@@ -5,28 +5,32 @@ type Glyph = readonly [
   y: number,
   rotation: number,
 ];
-/** Figma's editable arch uses per-glyph placement along a curved baseline. */
+/** Authored glyph positions, with the existing per-glyph reveal kept separate. */
 export function ArcTitle({
   box,
   glyphs,
+  fontSize = 200,
 }: {
   box: DesignBox;
   glyphs: readonly Glyph[];
+  fontSize?: number;
 }) {
+  // The authored y is a baseline. Measure the visible font area rather than a
+  // 24-unit baseline strip, so layout and viewport reveals see the same bounds.
+  const ascent = fontSize * 0.8;
+  const height = fontSize * 0.9;
+  const bounds: DesignBox = [box[0], box[1] - ascent, box[2], height];
   return (
     <svg
       data-motion="arc"
       aria-hidden
-      style={{ ...positionStyle(box), overflow: "visible" }}
-      viewBox={`0 0 ${box[2]} ${box[3]}`}
+      style={{ ...positionStyle(bounds), overflow: "visible" }}
+      viewBox={`0 ${-ascent} ${box[2]} ${height}`}
     >
       <g
         fontFamily="var(--font-mouse-memoirs)"
-        fontSize="200"
+        fontSize={fontSize}
         fill="#fff5df"
-        stroke="#fff5df"
-        strokeWidth="4.4"
-        paintOrder="stroke fill"
       >
         {glyphs.map(([char, x, y, rotation], index) => (
           <g key={index} data-pop-glyph><text

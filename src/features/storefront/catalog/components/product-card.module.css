@@ -33,8 +33,13 @@
   align-items: baseline;
   justify-content: space-between;
   gap: 8px;
-  font-size: 9.3316cqw;
-  line-height: 13.9999cqw;
+  font-size: min(9.3316cqw, 6.5vw);
+  line-height: 1.5;
+}
+@media (min-width: 48rem) {
+  .caption {
+    font-size: min(9.3316cqw, 2.8vw);
+  }
 }
 .caption h3 {
   margin: 0;

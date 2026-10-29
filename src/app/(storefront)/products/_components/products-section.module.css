@@ -18,14 +18,14 @@
 .flowTitle p {
   display: inline-block;
   margin: 0 0 1.5rem;
-  font: 400 var(--cane-kicker-size)/1 var(--font-modak);
+  font: 400 var(--cane-kicker-size)/0.9 var(--font-modak);
   color: var(--cane-color-gold);
   -webkit-text-stroke: var(--cane-outline) white;
   paint-order: stroke fill;
   transform: rotate(-7deg);
 }
 .flowTitle h2 {
-  font: 400 var(--cane-heading-size)/0.88 var(--font-mouse-memoirs);
+  font: 400 var(--cane-heading-size)/0.85 var(--font-mouse-memoirs);
   color: var(--cane-color-gold);
   -webkit-text-stroke: var(--cane-outline) white;
   paint-order: stroke fill;

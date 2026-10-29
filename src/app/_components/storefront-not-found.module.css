@@ -32,14 +32,14 @@
   display: block;
   color: var(--cane-color-lime);
   font: 400 min(6.5vw, 6.5svh)/0.9 var(--font-modak), sans-serif;
-  -webkit-text-stroke: min(2vw, 2svh) var(--cane-color-white);
+  -webkit-text-stroke: min(1vw, 1svh) var(--cane-color-white);
   paint-order: stroke fill;
 }
 .heading {
   margin: min(3vw, 3svh) 0;
   color: var(--cane-color-green);
   font: 400 min(24vw, 24svh)/0.9 var(--font-mouse-memoirs), sans-serif;
-  -webkit-text-stroke: min(2vw, 2svh) var(--cane-color-white);
+  -webkit-text-stroke: min(1vw, 1svh) var(--cane-color-white);
   paint-order: stroke fill;
 }
 .copy {
@@ -153,13 +153,9 @@
     transform: scale(1.35);
   }
 }
-@media (min-width: 64.0625rem) {
-  .main {
-    min-height: max(100svh, 43.855vw);
-    padding: 8vw 0;
-  }
+@media (min-width: 48rem) {
   .kicker {
-    font-size: 2.7995vw;
+    font-size: 2.8vw;
     -webkit-text-stroke-width: 1vw;
     transform: rotate(-7deg);
   }
@@ -168,6 +164,12 @@
     font-size: 15vw;
     line-height: 0.85;
     -webkit-text-stroke-width: 1vw;
+  }
+}
+@media (min-width: 64.0625rem) {
+  .main {
+    min-height: max(100svh, 43.855vw);
+    padding: 8vw 0;
   }
   .copy {
     font-size: 1.796875vw;

@@ -14,60 +14,60 @@ export function PureGoodnessSection() {
           box={[596.7352, 107.7934, 325, 39]}
           matrix={[0.9925, -0.1219, 0.1219, 0.9925]}
           font="modak"
-          size={43}
-          lineHeight={38.71}
+          size="2.8vw"
+          lineHeight="0.9"
           color="#1b5b35"
           align="center"
           outline="#ffffff"
-          outlineWidth={15.36}
+          outlineWidth="1vw"
         >
           {"PURE GOODNESS"}
         </DesignText>
         <DesignText
           box={[392.4004, 172.9223, 736, 173]}
           font="mouse"
-          size={230.4}
-          lineHeight={172.8}
+          size="15vw"
+          lineHeight="0.75"
           color="#1b5b35"
           align="center"
           outline="#ffffff"
-          outlineWidth={15.36}
+          outlineWidth="1vw"
         >
           {"EVERY STEM"}
         </DesignText>
         <DesignText
           box={[521.9004, 361.2223, 477, 173]}
           font="mouse"
-          size={230.4}
-          lineHeight={172.8}
+          size="15vw"
+          lineHeight="0.75"
           color="#1b5b35"
           align="center"
           outline="#ffffff"
-          outlineWidth={15.36}
+          outlineWidth="1vw"
         >
           {"FULL OF"}
         </DesignText>
         <DesignText
           box={[485.4004, 549.5223, 550, 173]}
           font="mouse"
-          size={230.4}
-          lineHeight={172.8}
+          size="15vw"
+          lineHeight="0.75"
           color="#1b5b35"
           align="center"
           outline="#ffffff"
-          outlineWidth={15.36}
+          outlineWidth="1vw"
         >
           {"NATURAL"}
         </DesignText>
         <DesignText
           box={[440.9004, 737.8224, 639, 173]}
           font="mouse"
-          size={230.4}
-          lineHeight={172.8}
+          size="15vw"
+          lineHeight="0.75"
           color="#1b5b35"
           align="center"
           outline="#ffffff"
-          outlineWidth={15.36}
+          outlineWidth="1vw"
         >
           {"GOODNESS"}
         </DesignText>

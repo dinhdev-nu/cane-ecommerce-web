@@ -1,5 +1,6 @@
 .fresh {
   isolation: isolate;
+  --fresh-copy-offset: 3vw;
   --story-background: transparent;
   --story-padding-top: var(--cane-fresh-padding-top);
   --story-padding-bottom: var(--cane-fresh-padding-bottom);
@@ -8,6 +9,7 @@
 }
 .fresh > p[data-motion="pop"] {
   position: relative;
+  top: var(--fresh-copy-offset);
   z-index: 3;
   font: 400 var(--cane-fresh-kicker-size)/0.9 var(--font-modak);
   color: #1b5b35;
@@ -15,7 +17,7 @@
   border-radius: 0;
   padding: 0.25em 0.2em;
   white-space: nowrap;
-  -webkit-text-stroke: 0.32em white;
+  -webkit-text-stroke: var(--cane-outline) white;
   paint-order: stroke fill;
   transform: none;
   rotate: var(--cane-fresh-kicker-rotation);
@@ -46,6 +48,7 @@
 }
 .heading {
   position: relative;
+  top: var(--fresh-copy-offset);
   z-index: 1;
   width: var(--cane-fresh-heading-width);
   margin: var(--cane-fresh-heading-gap) auto 0;

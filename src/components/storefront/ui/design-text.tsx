@@ -33,13 +33,14 @@ export function DesignText({
   box: DesignBox;
   matrix?: DesignMatrix;
   font?: keyof typeof fonts;
-  size: number;
-  lineHeight: number;
+  size: number | string;
+  lineHeight: number | string;
   tracking?: number;
   weight?: number;
   color?: string;
   outline?: string;
-  outlineWidth?: number;
+  /** Numbers retain Figma's outside-stroke conversion; CSS lengths are literal. */
+  outlineWidth?: number | string;
   align?: CSSProperties["textAlign"];
   as?: "p" | "h1" | "h2" | "h3" | "span";
   className?: string;
@@ -51,14 +52,14 @@ export function DesignText({
       style={{
         ...positionStyle(box, matrix),
         fontFamily: `${fonts[font]}, var(--font-barlow-condensed), sans-serif`,
-        fontSize: designUnit(size),
-        lineHeight: designUnit(lineHeight),
+        fontSize: typeof size === "number" ? designUnit(size) : size,
+        lineHeight: typeof lineHeight === "number" ? designUnit(lineHeight) : lineHeight,
         letterSpacing: designUnit(tracking),
         fontWeight: weight,
         color,
         textAlign: align,
         WebkitTextStroke: outline
-          ? `${designUnit(outlineWidth * 2)} ${outline}`
+          ? `${typeof outlineWidth === "number" ? designUnit(outlineWidth * 2) : outlineWidth} ${outline}`
           : undefined,
       }}
     >
@@ -67,7 +68,7 @@ export function DesignText({
         data-motion={
           motion === "none"
             ? undefined
-            : (motion ?? (size >= 90 || outline ? "pop" : "lines"))
+            : (motion ?? ((typeof size === "number" && size >= 90) || outline ? "pop" : "lines"))
         }
       >
         {children}

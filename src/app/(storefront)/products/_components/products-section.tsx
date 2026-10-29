@@ -18,22 +18,22 @@ export function ProductsSection() {
           box={[52.86, -23.62, 186.36, 39]}
           matrix={[0.9925, -0.1219, 0.1219, 0.9925]}
           font="modak"
-          size={43}
-          lineHeight={38.71}
+          size="2.8vw"
+          lineHeight="0.9"
           color="#e5ac51"
           outline="#fff"
-          outlineWidth={15.36}
+          outlineWidth="1vw"
         >
           {"THE BEST"}
         </DesignText>
         <DesignText
           className={styles.heading}
           box={[38.4, 38.49, 710, 346]}
-          size={230.4}
-          lineHeight={172.8}
+          size="15vw"
+          lineHeight="0.75"
           color="#e5ac51"
           outline="#fff"
-          outlineWidth={15.36}
+          outlineWidth="1vw"
           as="h2"
         >
           {"OUR FINEST\nCANE PICKS"}

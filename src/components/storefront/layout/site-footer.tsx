@@ -54,12 +54,12 @@ export function SiteFooter() {
         <DesignText
           box={[106, 345, 1308, 269]}
           font="modak"
-          size={537.6}
-          lineHeight={268.8}
+          size="min(35vw, 35.3501cqw)"
+          lineHeight="0.5"
           color="#1b5b35"
           align="center"
           outline="#ffffff"
-          outlineWidth={38.4}
+          outlineWidth="min(2.5vw, 2.525cqw)"
           motion="chars"
         >
           {"CANE"}

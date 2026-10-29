@@ -21,7 +21,7 @@
   inset-inline: 0;
   margin: 0;
   text-align: center;
-  font: 400 2.8275cqw/0.9 var(--font-modak);
+  font: 400 2.8vw/0.9 var(--font-modak);
   color: #1b5b35;
   -webkit-text-stroke: 1vw white;
   paint-order: stroke fill;
@@ -33,7 +33,7 @@
   inset-inline: 0;
   margin: 0;
   text-align: center;
-  font: 400 9.0873cqw/0.75 var(--font-mouse-memoirs);
+  font: 400 9vw/0.75 var(--font-mouse-memoirs);
 }
 .form {
   position: absolute;
@@ -82,7 +82,7 @@
 .juice { right: 1.9218%; top: calc(50% - 1.814cqw); width: 24.032%; aspect-ratio: 1312 / 1199; }
 .image { width: 100%; height: auto; }
 
-@media (max-width: 48rem) {
+@media (width < 48rem) {
   .hero { min-height: 0; padding: 16vw 4vw 20vw; }
   .content { width: 100%; height: auto; margin-top: 10vw; }
   .kicker { position: relative; top: auto; font-size: 6vw; transform: none; }

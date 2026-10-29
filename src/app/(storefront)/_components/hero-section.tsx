@@ -128,12 +128,12 @@ export function HeroSection() {
           box={[153.6591, 157.6383, 179, 39]}
           matrix={[0.966, 0.2586, -0.259, 0.9659]}
           font="modak"
-          size={43}
-          lineHeight={38.71}
+          size="2.8vw"
+          lineHeight="0.9"
           color="#cbce41"
           align="center"
           outline="#ffffff"
-          outlineWidth={12}
+          outlineWidth="1vw"
         >
           {"PRESSED"}
         </DesignText>
@@ -141,12 +141,12 @@ export function HeroSection() {
           box={[168.2689, 201.6044, 128, 39]}
           matrix={[0.966, 0.2586, -0.259, 0.9659]}
           font="modak"
-          size={43}
-          lineHeight={38.71}
+          size="2.8vw"
+          lineHeight="0.9"
           color="#cbce41"
           align="center"
           outline="#ffffff"
-          outlineWidth={12}
+          outlineWidth="1vw"
         >
           {"FRESH"}
         </DesignText>
@@ -154,12 +154,12 @@ export function HeroSection() {
           box={[1286.618, 369.068, 102, 39]}
           matrix={[0.966, -0.2586, 0.259, 0.9659]}
           font="modak"
-          size={43}
-          lineHeight={38.71}
+          size="2.8vw"
+          lineHeight="0.9"
           color="#cbce41"
           align="center"
           outline="#ffffff"
-          outlineWidth={12}
+          outlineWidth="1vw"
         >
           {"PURE"}
         </DesignText>
@@ -167,12 +167,12 @@ export function HeroSection() {
           box={[1295.1953, 406.8409, 105, 39]}
           matrix={[0.966, -0.2586, 0.259, 0.9659]}
           font="modak"
-          size={43}
-          lineHeight={38.71}
+          size="2.8vw"
+          lineHeight="0.9"
           color="#cbce41"
           align="center"
           outline="#ffffff"
-          outlineWidth={12}
+          outlineWidth="1vw"
         >
           {"CANE"}
         </DesignText>

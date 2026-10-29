@@ -35,11 +35,11 @@ export function TasteTheGoodnessSection({
             matrix={[0.9925, -0.1219, 0.1219, 0.9925]}
             font="modak"
             size={35.5862}
-            lineHeight={38.71}
+            lineHeight="0.9"
             color="#1b5b35"
             align="left"
             outline="#ffffff"
-            outlineWidth={15.36}
+            outlineWidth="1vw"
           >
             {"TAKE A BRIGHTER DAY"}
           </DesignText>
@@ -47,11 +47,11 @@ export function TasteTheGoodnessSection({
             box={[70, 426.48, 536, 346]}
             font="mouse"
             size={193.262}
-            lineHeight={172.8}
+            lineHeight="0.75"
             color="#1b5b35"
             align="left"
             outline="#ffffff"
-            outlineWidth={15.36}
+            outlineWidth="1vw"
             as="h2"
           >
             {"TASTE THE\nGOODNESS"}

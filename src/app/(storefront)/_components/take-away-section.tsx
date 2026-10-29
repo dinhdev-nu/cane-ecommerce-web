@@ -176,24 +176,24 @@ export function TakeAwaySection() {
           box={[109.9996, 366.309, 225, 39]}
           matrix={[0.9925, -0.1219, 0.1219, 0.9925]}
           font="modak"
-          size={43}
-          lineHeight={38.71}
+          size="2.8vw"
+          lineHeight="0.9"
           color="#064d31"
           align="left"
           outline="#ffffff"
-          outlineWidth={15.36}
+          outlineWidth="1vw"
         >
           {"TAKE AWAY"}
         </DesignText>
         <DesignText
           box={[56.9996, 405.2001, 1169, 392]}
           font="mouse"
-          size={230.4}
-          lineHeight={195.84}
-          color="#064d31"
+          size="15vw"
+          lineHeight="0.85"
+          color="#ffffff"
           align="left"
-          outline="#ffffff"
-          outlineWidth={15.36}
+          outline="rgb(222 233 90 / 30%)"
+          outlineWidth="1vw"
           as="h2"
         >
           {"GOODNESS THAT\nTRAVELS WITH YOU"}
