@@ -19,7 +19,7 @@ export function MobileFooter() {
           <RollingLabel>PRODUCTS</RollingLabel>
         </Link>
         <Link href="/#pure" data-roll-trigger>
-          <RollingLabel>OUR STORY</RollingLabel>
+          <RollingLabel>STORY</RollingLabel>
         </Link>
         <Link href="/contact" data-roll-trigger>
           <RollingLabel>CONTACT</RollingLabel>

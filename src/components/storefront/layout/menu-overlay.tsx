@@ -5,7 +5,7 @@ import { useStorefrontUI } from "@/features/storefront/ui-shell/storefront-ui-pr
 import styles from "./menu-overlay.module.css";
 const links = [
   { title: "HOME", href: "/" },
-  { title: "PRODUCTS", href: "/products" },
+  { title: "ABOUT", href: "/#classics" },
   { title: "OUR STORY", href: "/#pure" },
   { title: "TAKE AWAY", href: "/#takeAway" },
   { title: "CONTACT", href: "/contact" },
