@@ -1,7 +1,9 @@
 import { documentTransitionKey, documentTransitionMaxAge } from "./document-transition";
+import { reloadScrollPrepaintScript } from "./reload-scroll";
 
 /** Shared parsing-time gate. A 404 handoff resumes the curtain without replaying intro. */
 export const storefrontPrepaintScript = `
+${reloadScrollPrepaintScript}
 var caneHtml=document.documentElement;
 caneHtml.setAttribute('data-storefront-motion','pending');
 var caneAnimate=!window.matchMedia('(prefers-reduced-motion: reduce)').matches;

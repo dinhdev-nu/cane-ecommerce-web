@@ -7,6 +7,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Lenis from "lenis";
 import { usePathname } from "next/navigation";
 import { useStorefrontUI } from "@/features/storefront/ui-shell/storefront-ui-provider";
+import { RELOAD_SCROLL_READY_EVENT, RELOAD_SCROLL_RESET_EVENT, resetReloadScroll, restoreReloadScrollHistory } from "@/lib/motion/reload-scroll";
 import { isVisualMotionLocked, MOTION_HOLD_EVENT, MOTION_RELEASE_EVENT } from "../transition/route-motion";
 
 gsap.registerPlugin(useGSAP, ScrollTrigger);
@@ -51,6 +52,16 @@ export function SmoothScroll() {
     queuedAnchor.current = null;
   }, [pathname]);
   useGSAP(() => {
+    const resetScroll = () => {
+      instance.current?.scrollTo(0, { immediate: true, force: true });
+      ScrollTrigger.clearScrollMemory();
+    };
+    const restoreHistory = () => restoreReloadScrollHistory(mode => ScrollTrigger.clearScrollMemory(mode));
+    const beforeNavigation = () => restoreReloadScrollHistory(mode => ScrollTrigger.clearScrollMemory(mode), true);
+    document.addEventListener(RELOAD_SCROLL_RESET_EVENT, resetScroll);
+    document.addEventListener(RELOAD_SCROLL_READY_EVENT, restoreHistory);
+    document.addEventListener(MOTION_HOLD_EVENT, beforeNavigation);
+    restoreHistory();
     const media = gsap.matchMedia();
     media.add("(prefers-reduced-motion: no-preference)", () => {
       const lenis = new Lenis({
@@ -61,6 +72,7 @@ export function SmoothScroll() {
           Boolean(node.closest("dialog, [data-lenis-prevent]")),
       });
       instance.current = lenis;
+      resetReloadScroll();
       const syncLock = () => {
         if (lockedRef.current || isVisualMotionLocked()) lenis.stop();
         else lenis.start();
@@ -119,6 +131,9 @@ export function SmoothScroll() {
     });
     return () => {
       media.revert();
+      document.removeEventListener(RELOAD_SCROLL_RESET_EVENT, resetScroll);
+      document.removeEventListener(RELOAD_SCROLL_READY_EVENT, restoreHistory);
+      document.removeEventListener(MOTION_HOLD_EVENT, beforeNavigation);
       queuedAnchor.current = null;
     };
   }, []);

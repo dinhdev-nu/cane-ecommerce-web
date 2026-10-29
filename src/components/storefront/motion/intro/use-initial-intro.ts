@@ -3,6 +3,7 @@
 import { type RefObject } from "react";
 import { useGSAP } from "@gsap/react";
 import { gsap } from "gsap";
+import { completeReloadScroll, resetReloadScroll } from "@/lib/motion/reload-scroll";
 import { MOTION_RELEASE_EVENT, releaseRouteMotion } from "../transition/route-motion";
 import { lockIntroInteraction } from "./intro-interaction-lock";
 
@@ -12,9 +13,15 @@ export function useInitialIntro(ref: RefObject<HTMLDivElement | null>) {
   useGSAP(() => {
     const root = ref.current;
     const html = document.documentElement;
-    if (!root || html.dataset.initialIntro !== "pending") return;
+    if (!root) return;
+    resetReloadScroll();
+    if (html.dataset.initialIntro !== "pending") {
+      completeReloadScroll();
+      return;
+    }
     let unlock = () => {};
     const release = () => {
+      completeReloadScroll();
       unlock();
       delete html.dataset.initialIntro;
       root.style.display = "none";
@@ -34,6 +41,7 @@ export function useInitialIntro(ref: RefObject<HTMLDivElement | null>) {
       unlock = lockIntroInteraction();
       const onRelease = () => {
         if (html.dataset.initialIntro === "pending") return;
+        completeReloadScroll();
         // The prepaint watchdog can release while this chunk is still in flight.
         disposed = true;
         cleanup?.();

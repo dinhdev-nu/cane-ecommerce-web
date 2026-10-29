@@ -41,6 +41,10 @@ SVG Light nằm ở storefrontAssets.products["cane-vinegar"].light. Các nhóm 
 
 Chín SVG chữ Hero đã sửa cách vẽ stroke OUTSIDE bằng path stroke trước/fill sau, giữ hình học gốc. SVG Gaze Rest có sáu path ID để component mắt tham chiếu; script `prepare-gaze.mjs` sinh ma trận variant, không tạo thêm SVG hoặc chép path vào JSX. Manifest hash cập nhật theo các sửa đổi này. Dùng `node scripts/design/check-storefront-assets.mjs` để kiểm tra hash, bản lặp và asset ngoài manifest.
 
+## Refresh và vị trí cuộn
+
+Refresh đưa storefront về đầu trang dưới lớp intro, để sau intro bắt đầu lại từ Hero như hành vi đã quan sát ở CRAV. `src/lib/motion/reload-scroll.ts` tạm chặn khôi phục vị trí cuộn của trình duyệt trước hydration; URL có hash khi refresh được bỏ hash, giữ path/query và history state. `SmoothScroll` đồng bộ vị trí của Lenis, bộ nhớ cuộn và chế độ history của ScrollTrigger. Intro chốt reset trước khi màn che bắt đầu mở. `pageshow` chỉ khôi phục chế độ history, không reset muộn khi người dùng đã cuộn. Back/Forward và lần điều hướng mới đến anchor giữ hành vi hiện tại. Cơ chế cũng áp dụng với reduced motion, không đổi CSS, nhịp intro hoặc animation của section.
+
 ## Font và token
 
 Font được khai báo bằng next/font/local và scope trong root layout storefront. Từ 29/10/2026, typography runtime được đối chiếu từng section với [CRAV](https://www.cravburgers.shop/): **Mouse Memoirs 400** cho tiêu đề lớn, nội dung và điều hướng; **Modak 400** cho thương hiệu, kicker, sticker và nhãn địa điểm. **Barlow Condensed 700** được giữ làm font chính cho tên sản phẩm trong carousel Our Classics trên desktop/mobile để chữ tiếng Việt đồng nhất. Chỉ Mouse Memoirs preload; các font khác tải khi CSS sử dụng.

@@ -4,6 +4,7 @@ import { initialIntroDesign as design } from "@/lib/motion/intro-data";
 import { introVectors } from "@/config/storefront/intro";
 import { transitionWavePath, type WavePoints } from "@/lib/motion/transition-config";
 import { createIntroPlayback, getIntroSourceTime } from "@/lib/motion/intro-playback";
+import { completeReloadScroll } from "@/lib/motion/reload-scroll";
 import { releaseRouteMotion } from "../transition/route-motion";
 import { createIntroRenderer } from "./intro-player";
 import { watchIntroPageReadiness } from "./intro-page-readiness";
@@ -55,6 +56,7 @@ export function createInitialIntro(
   };
   const finish = safe(() => {
     if (disposed || finished) return;
+    completeReloadScroll();
     finished = true;
     gsap.ticker.remove(tick);
     curtainsTimeline.kill();
@@ -77,6 +79,7 @@ export function createInitialIntro(
     if (disposed || finished) return;
     const state = playback.advance(deltaTime / 1000, pageAssetsReady);
     if (state.revealStarted && !revealing) {
+      completeReloadScroll();
       revealing = true;
       stopReadiness();
     }
