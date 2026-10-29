@@ -1,10 +1,10 @@
 import { MobileClassics } from "./mobile-classics";
 import { DesktopClassicsCarousel } from "./desktop-classics-carousel";
+import { ClassicsBadge } from "./classics-badge";
 import { storefrontAssets as a } from "@/config/storefront/assets";
 import { Artboard } from "@/components/storefront/ui/artboard";
 import { Artwork } from "@/components/storefront/ui/artwork";
 import { DesignText } from "@/components/storefront/ui/design-text";
-import { DesignShape } from "@/components/storefront/ui/design-shape";
 import { ShopLink } from "@/components/storefront/ui/shop-link";
 import styles from "@/styles/storefront/sections.module.css";
 
@@ -65,7 +65,7 @@ export function OurClassicsSection() {
         <DesignText
           box={[621.9904, 198.6336, 290, 48]}
           matrix={[0.9986, -0.0523, 0.0614, 0.9981]}
-          font="lilita"
+          font="modak"
           size={38}
           lineHeight={48}
           color="#114f38"
@@ -81,23 +81,13 @@ export function OurClassicsSection() {
           box={[77.9998, 290.3493, 205.9446, 284.1]}
           matrix={[0.9962, -0.0872, 0.0872, 0.9962]}
         />
-        <DesignShape
-          box={[238.9998, 225.2277, 82, 46]}
+        <ClassicsBadge
+          position={[238.9998, 225.2277]}
           matrix={[0.9877, -0.1564, 0.1564, 0.9877]}
-          color="#ffffff"
-          radius={18}
-        />
-        <DesignText
-          box={[251.4533, 230.3425, 59, 32]}
-          matrix={[0.9877, -0.1564, 0.1564, 0.9877]}
-          font="lilita"
-          size={28}
-          lineHeight={32}
-          color="#114f38"
-          align="center"
+          motion="lines"
         >
           {"NEW"}
-        </DesignText>
+        </ClassicsBadge>
         <DesignText
           box={[77.267, 601.2487, 320, 44]}
           matrix={[0.9962, -0.0872, 0.0872, 0.9962]}
@@ -148,23 +138,13 @@ export function OurClassicsSection() {
         >
           {"Sweet sugarcane treats · 150 g"}
         </DesignText>
-        <DesignShape
-          box={[1304.8031, 252.4, 82, 46]}
+        <ClassicsBadge
+          position={[1304.8031, 252.4]}
           matrix={[0.9998, 0.0175, -0.0175, 0.9998]}
-          color="#ffffff"
-          radius={18}
-        />
-        <DesignText
-          box={[1316.1791, 259.5997, 59, 32]}
-          matrix={[0.9998, 0.0175, -0.0175, 0.9998]}
-          font="lilita"
-          size={28}
-          lineHeight={32}
-          color="#114f38"
-          align="center"
+          motion="lines"
         >
           {"NEW"}
-        </DesignText>
+        </ClassicsBadge>
         <DesktopClassicsCarousel />
         <Artwork
           asset={a["decorations"]["classics-edge-fade"]}

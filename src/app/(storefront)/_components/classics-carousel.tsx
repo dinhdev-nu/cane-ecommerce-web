@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { AutoplayRail } from "@/components/storefront/motion/carousel/autoplay-rail";
 import { classicProducts } from "./classic-products";
-import { ResponsiveArtwork } from "@/components/storefront/ui/responsive-artwork";
+import { ClassicsBadge } from "./classics-badge";
 import styles from "./mobile-sections.module.css";
 
 function Products({ repeated = false }: { repeated?: boolean }) {
@@ -13,10 +13,9 @@ function Products({ repeated = false }: { repeated?: boolean }) {
       key={pick.id}
       tabIndex={repeated ? -1 : undefined}
     >
-      <span className={styles.sticker}>
-        <ResponsiveArtwork asset={pick.stickerAsset} />
-        <span>{pick.sticker}</span>
-      </span>
+      <ClassicsBadge className={styles.sticker} artwork={pick.stickerAsset}>
+        {pick.sticker}
+      </ClassicsBadge>
       <Image
         src={pick.image.src}
         alt=""

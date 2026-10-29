@@ -4,7 +4,6 @@ import { storefrontAssets as a } from "@/config/storefront/assets";
 import { Artboard } from "@/components/storefront/ui/artboard";
 import { Artwork } from "@/components/storefront/ui/artwork";
 import { DesignText } from "@/components/storefront/ui/design-text";
-import { DesignShape } from "@/components/storefront/ui/design-shape";
 import { ArcTitle } from "@/components/storefront/ui/arc-title";
 import { AnimatedEyes } from "@/components/storefront/motion/eyes/animated-eyes";
 import styles from "@/styles/storefront/sections.module.css";
@@ -19,21 +18,15 @@ export function FreshlyPressedSection() {
           box={[0, 0, 1520.8, 1100]}
           className={styles.freshBackdrop}
         />
-        <DesignShape
-          box={[588.5339, 137.1946, 360, 52]}
-          matrix={[0.9962, -0.0872, 0.1014, 0.9948]}
-          color="#7dfc85"
-          radius={17}
-        />
         <DesignText
-          box={[625.5033, 139.9825, 287, 38]}
-          matrix={[0.9962, -0.0872, 0.1014, 0.9948]}
-          font="barlow"
-          size={32}
-          lineHeight={38}
-          tracking={0.5}
-          weight={800}
-          color="#041a11"
+          box={[510, 162, 500, 40]}
+          matrix={[0.9903, -0.1392, 0.1392, 0.9903]}
+          font="modak"
+          size={34}
+          lineHeight={30.6}
+          color="#1b5b35"
+          outline="white"
+          outlineWidth={5.5}
           align="center"
         >
           {"GOODNESS IN EVERY SIP"}
@@ -47,9 +40,9 @@ export function FreshlyPressedSection() {
         <DesignText
           box={[47.9732, 819.2327, 278, 96]}
           matrix={[0.9976, -0.0698, 0.0698, 0.9976]}
-          font="brush"
-          size={45}
-          lineHeight={48}
+          font="mouse"
+          size={28}
+          lineHeight={31}
           color="#fff5df"
           align="center"
         >
@@ -58,9 +51,9 @@ export function FreshlyPressedSection() {
         <DesignText
           box={[1257.4574, 818.7793, 235, 96]}
           matrix={[0.9976, -0.0698, 0.0698, 0.9976]}
-          font="brush"
-          size={44}
-          lineHeight={48}
+          font="mouse"
+          size={28}
+          lineHeight={31}
           color="#fff5df"
           align="center"
         >
@@ -68,11 +61,11 @@ export function FreshlyPressedSection() {
         </DesignText>
         <Artwork
           asset={a["decorations"]["freshly-pressed-underline"]}
-          box={[113, 945, 155, 29]}
+          box={[113, 905, 155, 29]}
         />
         <Artwork
           asset={a["decorations"]["freshly-pressed-underline"]}
-          box={[1300, 935, 155, 29]}
+          box={[1300, 895, 155, 29]}
         />
         <Artwork
           asset={a["decorations"]["freshly-pressed-hand-left"]}

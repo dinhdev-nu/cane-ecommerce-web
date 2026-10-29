@@ -16,12 +16,6 @@
     var(--font-mouse-memoirs), var(--font-barlow-condensed), sans-serif;
   --font-cane-display:
     var(--font-modak), var(--font-barlow-condensed), sans-serif;
-  --font-cane-condensed: var(--font-barlow-condensed), sans-serif;
-  --font-cane-brush:
-    var(--font-caveat-brush), var(--font-barlow-condensed), cursive;
-  --font-cane-classics:
-    var(--font-lilita-one), var(--font-barlow-condensed), sans-serif;
-  --font-cane-sticker: var(--font-chewy), var(--font-barlow-condensed), cursive;
 }
 
 body {

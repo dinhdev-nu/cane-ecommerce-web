@@ -40,7 +40,7 @@
   transform: rotate(-6deg);
 }
 .green .kicker {
-  font: 800 max(1rem, 4vw)/1.1 var(--font-barlow-condensed);
+  font: 400 max(1rem, 4vw)/1.1 var(--font-modak);
   color: #041a11;
   background: #7dfc85;
   border-radius: 2vw;

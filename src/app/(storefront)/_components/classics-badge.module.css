@@ -1,0 +1,44 @@
+.badge {
+  display: inline-grid;
+  width: max-content;
+  height: auto;
+  flex: none;
+  vertical-align: middle;
+  font-family: var(--font-modak), var(--font-barlow-condensed), sans-serif;
+  font-weight: 400;
+  text-align: center;
+}
+.new {
+  font-size: var(--cane-classic-new-size);
+  line-height: 1;
+  color: #114f38;
+}
+.sticker {
+  font-size: var(--cane-classic-sticker-size);
+  line-height: 1.25;
+  color: #07492f;
+}
+.surface {
+  position: relative;
+  display: grid;
+  place-items: center;
+  padding: 0.4em 0.65em;
+}
+.new .surface {
+  background: white;
+  border-radius: 0.6em;
+  padding: 0.35em 0.55em;
+}
+.surface > .background {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  pointer-events: none;
+}
+.label {
+  position: relative;
+  display: block;
+  white-space: pre;
+}

@@ -66,15 +66,16 @@
 .category {
   position: absolute;
   top: 146vw;
-  left: 50%;
-  transform: translateX(-50%);
+  /* Keep responsive centering out of the transform owned by the entrance tween. */
+  left: 0;
+  right: 0;
   display: grid;
   place-items: center;
   width: max-content;
   max-width: 88%;
   padding: 5vw 8vw;
   font-size: max(1rem, 5vw);
-  margin: 0;
+  margin: 0 auto;
 }
 .category img {
   position: absolute;
@@ -117,7 +118,7 @@
   gap: var(--cane-classics-intro-gap);
 }
 .classicsKicker {
-  font: 400 var(--cane-classics-kicker-size)/0.9 var(--font-lilita-one);
+  font: 400 var(--cane-classics-kicker-size)/0.9 var(--font-modak);
   margin: 0;
   -webkit-text-stroke: var(--cane-outline) white;
   paint-order: stroke fill;
@@ -169,10 +170,6 @@
   position: absolute;
   right: 0;
   top: -3vw;
-  font: 400 max(1rem, 5vw)/1 var(--font-lilita-one);
-  background: white;
-  border-radius: 2vw;
-  padding: 2vw;
   transform: rotate(-8deg);
   z-index: 1;
 }
@@ -200,27 +197,13 @@
   text-decoration: none;
   gap: 2vw;
 }
-.pick img {
+.pick > img {
   width: 100%;
   height: var(--cane-classic-image-height);
   object-fit: contain;
 }
 .sticker {
-  position: relative;
-  font: 400 var(--cane-classic-name-size)/1 var(--font-chewy);
-  padding: 1.5vw 2.5vw;
-  white-space: pre-line;
   transform: rotate(-6deg);
-}
-.sticker span {
-  position: relative;
-}
-.pick .sticker img {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: fill;
 }
 .pickName {
   font: 700 var(--cane-classic-name-size)/1.05 var(--font-barlow-condensed);

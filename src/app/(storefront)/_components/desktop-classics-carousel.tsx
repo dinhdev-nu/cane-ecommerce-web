@@ -3,16 +3,11 @@ import { DesignText } from "@/components/storefront/ui/design-text";
 import { AutoplayRail } from "@/components/storefront/motion/carousel/autoplay-rail";
 import type { DesignBox } from "@/components/storefront/ui/artboard";
 import { classicProducts } from "./classic-products";
+import { ClassicsBadge } from "./classics-badge";
 import styles from "@/styles/storefront/sections.module.css";
 
 const IMAGE_SCALE = 0.9;
 const STICKER_DROP = 40;
-const lowerSticker = ([x, y, width, height]: DesignBox): DesignBox => [
-  x,
-  y + STICKER_DROP,
-  width,
-  height,
-];
 
 function Products({ repeated = false }: { repeated?: boolean }) {
   return classicProducts.map((pick) => {
@@ -25,23 +20,14 @@ function Products({ repeated = false }: { repeated?: boolean }) {
     ];
     return (
       <div className={styles.classicItem} key={pick.id}>
-        <Artwork
-          asset={pick.stickerAsset}
-          box={lowerSticker(pick.stickerBox)}
+        <ClassicsBadge
+          artwork={pick.stickerAsset}
+          position={[pick.stickerBox[0], pick.stickerBox[1] + STICKER_DROP]}
           matrix={pick.stickerMatrix}
-        />
-        <DesignText
-          box={lowerSticker(pick.stickerTextBox)}
-          matrix={pick.stickerMatrix}
-          font="chewy"
-          size={32}
-          lineHeight={29.7143}
-          color="#07492f"
-          align="center"
-          motion={repeated ? "none" : undefined}
+          motion={repeated ? "none" : "lines"}
         >
           {pick.sticker}
-        </DesignText>
+        </ClassicsBadge>
         <Artwork asset={pick.image} box={imageBox} />
         <DesignText
           box={[18, 452, 277.76, 62]}

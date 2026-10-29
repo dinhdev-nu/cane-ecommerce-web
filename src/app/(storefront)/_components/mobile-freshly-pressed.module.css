@@ -6,10 +6,19 @@
   /* The next section owns the wave and overlaps Classics' tail, as on CRAV. */
   margin-top: -10vw;
 }
-.fresh > p {
+.fresh > p[data-motion="pop"] {
   position: relative;
   z-index: 3;
-  font-size: clamp(1rem, 3.4vw, 2rem);
+  font: 400 var(--cane-fresh-kicker-size)/0.9 var(--font-modak);
+  color: #1b5b35;
+  background: transparent;
+  border-radius: 0;
+  padding: 0.25em 0.2em;
+  white-space: nowrap;
+  -webkit-text-stroke: 0.32em white;
+  paint-order: stroke fill;
+  transform: none;
+  rotate: var(--cane-fresh-kicker-rotation);
 }
 .freshBackground {
   --fresh-contour-color: #1b5b35;
@@ -73,14 +82,14 @@
   gap: 4vw;
 }
 .benefits p {
-  font: 400 var(--cane-fresh-benefits-font)/1.05 var(--font-caveat-brush);
+  font: 400 var(--cane-fresh-benefits-font)/1.1 var(--font-mouse-memoirs);
   white-space: nowrap;
   margin: 0;
 }
 .benefits img {
   width: 65%;
   height: auto;
-  margin: 2vw auto 0;
+  margin: 0.4vw auto 0;
 }
 .sideCane {
   position: absolute;

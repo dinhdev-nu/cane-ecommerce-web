@@ -11,9 +11,6 @@ const fonts = {
   mouse: "var(--font-mouse-memoirs)",
   modak: "var(--font-modak)",
   barlow: "var(--font-barlow-condensed)",
-  lilita: "var(--font-lilita-one)",
-  chewy: "var(--font-chewy)",
-  brush: "var(--font-caveat-brush)",
 } as const;
 export function DesignText({
   children,

@@ -12459,30 +12459,6 @@
       "bytes": 39432
     },
     {
-      "path": "/fonts/storefront/barlow-condensed/BarlowCondensed-ExtraBold.woff2",
-      "sha256": "ffe330bdf2dc59a4aa36e4b1442552cb133049512ecca78c84c93af6f4317f19",
-      "sourceSha256": "724c9c25952d5f4a2d87185d9767aa006144c5f0d944dc05bf7d5d603551c260",
-      "bytes": 39456
-    },
-    {
-      "path": "/fonts/storefront/caveat-brush/CaveatBrush-Regular.woff2",
-      "sha256": "1520bc04f43c99e07c7d3605168a84ad9eef1011870ce948c88854ae6b811c9a",
-      "sourceSha256": "e565bd7bffd895ca64f8d1cb77c816b9b38d9c010246386a07c9648592f6f282",
-      "bytes": 89528
-    },
-    {
-      "path": "/fonts/storefront/chewy/Chewy-Regular.woff2",
-      "sha256": "dd6ea99a689265097b15a63116cc9bfd05629da8ad78f87f80c2bcb23e834fdd",
-      "sourceSha256": "7cf75ea288f82fd20badea8ab4da7a656a96a7277c170811e813b3d3d6294147",
-      "bytes": 21152
-    },
-    {
-      "path": "/fonts/storefront/lilita-one/LilitaOne-Regular.woff2",
-      "sha256": "fd882d2519e6eb27b4fb4fe9906149cb29d31a995a6b139c9e1e2a29c9525505",
-      "sourceSha256": "f5b641c45c69d772ee4eda687bc9fda411d5cad6b0b45371491da4580cbc8d59",
-      "bytes": 11924
-    },
-    {
       "path": "/fonts/storefront/modak/Modak-Regular.woff2",
       "sha256": "f8805b46b0418b8d36d7ac6375dd0a6e03b03f62ac3dfcfc855ca08455f35325",
       "sourceSha256": "9a96ba056ddcbb7d0c937c52f744ff5d71004a97689b1fd2cdbd678f314db245",

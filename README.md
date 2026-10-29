@@ -72,7 +72,7 @@ với bản production: `pnpm test:e2e` và `pnpm test:e2e:memory`.
 đo, giới hạn và lấy JSON/heap snapshot. Kết quả mặc định ở `output/playwright/`
 (không đưa vào Git).
 
-Validator kiểm tra hash, bản lặp, đường dẫn thiếu, file không dùng và file ngoài manifest. Bộ nguồn hiện có **44 PNG, 68 SVG, 7 TTF thuộc 6 family**; intro tái sử dụng chín SVG sản phẩm, không thêm ảnh riêng. Chín SVG hướng nhìn là đầu vào của `prepare-gaze.mjs`; metadata và giấy phép font được giữ cùng nguồn. `public` còn **77,11 MB**, giảm 34,00 MB sau khi bỏ 34 file không dùng.
+Validator kiểm tra hash, bản lặp, đường dẫn thiếu, file không dùng và file ngoài manifest. Font runtime còn **3 WOFF2**: Mouse Memoirs 400 và Modak 400 theo typography CRAV, Barlow Condensed 700 cho tên sản phẩm carousel và dự phòng glyph tiếng Việt. [Bảng đối chiếu từng section](docs/storefront-foundations.md#font-và-token) ghi rõ thay đổi. Intro tái sử dụng chín SVG sản phẩm, không thêm ảnh riêng; metadata và giấy phép của font còn dùng được giữ cùng nguồn. Số liệu đợt dọn asset ngày 14/10/2026 là 44 PNG, 68 SVG; các lần cập nhật sau được ghi trong manifest.
 
 Chạy `node scripts/design/audit-public-assets.mjs` để xem dung lượng, SHA-256 và nơi tham chiếu từng file. Kiểm kê đối chiếu alias với code, CSS, font và script thiết kế; khai báo trong manifest hoặc registry tự nó không được tính là sử dụng. Khóa động chưa suy ra được được giữ thận trọng và báo riêng. Khi sửa token, chạy `node scripts/design/generate-storefront-tokens.mjs`.
 

@@ -8,7 +8,7 @@ Nguồn chính thức là [file Figma CANE đã được duyệt](https://www.fi
 | ---------------------------------------------- | -------------------------------------------------- |
 | 53 PNG gốc                                     | public/images/products/, public/images/storefront/ |
 | 88 SVG hoàn chỉnh                              | public/svg/products/, decorations/, icons/         |
-| 7 font và giấy phép                            | public/fonts/storefront/                           |
+| 3 WOFF2 và giấy phép                           | public/fonts/storefront/                           |
 | Next font                                      | src/config/storefront/fonts.ts                     |
 | Alias asset và kích thước/viewBox              | src/config/storefront/assets.ts                    |
 | Token màu, spacing, radius, border, typography | src/config/storefront/design-tokens.json           |
@@ -43,9 +43,36 @@ Chín SVG chữ Hero đã sửa cách vẽ stroke OUTSIDE bằng path stroke tr�
 
 ## Font và token
 
-Font được khai báo bằng next/font/local và scope trong root layout storefront. Mouse Memoirs là body, Modak là display; Barlow Condensed 700/800, Caveat Brush, Lilita One và Chewy dùng theo layer. Cả 7 file font đều đang được dùng và có hash khác nhau. Chỉ Mouse Memoirs preload; các font khác tải khi CSS sử dụng.
+Font được khai báo bằng next/font/local và scope trong root layout storefront. Từ 29/10/2026, typography runtime được đối chiếu từng section với [CRAV](https://www.cravburgers.shop/): **Mouse Memoirs 400** cho tiêu đề lớn, nội dung và điều hướng; **Modak 400** cho thương hiệu, kicker, sticker và nhãn địa điểm. **Barlow Condensed 700** được giữ làm font chính cho tên sản phẩm trong carousel Our Classics trên desktop/mobile để chữ tiếng Việt đồng nhất. Chỉ Mouse Memoirs preload; các font khác tải khi CSS sử dụng.
 
-Tailwind có font-cane-body, font-cane-display, font-cane-condensed, font-cane-brush, font-cane-classics, font-cane-sticker. CSS có thể dùng var(--font-modak) và các biến tương ứng. font-synthesis: none tránh tạo weight/italic ngoài Figma. Barlow Condensed là fallback cho glyph tiếng Việt thiếu trong các font trang trí; bảng kiểm tra ở docs/design/font-glyph-coverage.json.
+Tailwind giữ `font-cane-body` và `font-cane-display`. `DesignText` nhận `mouse`, `modak` hoặc `barlow`; không tạo weight/italic giả (`font-synthesis: none`). Ngoài tên carousel, Barlow Condensed 700 còn là fallback cho glyph tiếng Việt thiếu. Ví dụ Mouse Memoirs và Modak thiếu một số chữ như `ư`, `ớ`, `ờ`; không thể bỏ fallback mà vẫn bảo đảm tên sản phẩm/địa điểm. Bảng cmap lịch sử nằm ở `docs/design/font-glyph-coverage.json`.
+
+Đã bỏ Lilita One, Chewy, Caveat Brush và Barlow Condensed 800 khỏi cấu hình, CSS, manifest và tài nguyên public. Runtime còn **3 file WOFF2, 253.740 byte**, giảm **162.060 byte (39%)** so với 7 file trước đó. Hai font trình bày giữ nguyên dữ liệu glyph; metadata và giấy phép của ba font còn dùng vẫn đi kèm. Các bản ghi Figma/font nguồn trong `docs/design/` là lịch sử, không phải danh sách font runtime.
+
+### Đối chiếu typography từng section (29/10/2026)
+
+Đọc computed styles của CRAV ở desktop 1536 × 900 và kiểm tra lại bố cục mobile. CRAV chỉ khai báo Mouse Memoirs 400 và Modak 400; Arial là fallback hệ thống. CANE giữ hình ảnh, nội dung và hình học riêng. Kích thước chữ được điều chỉnh theo độ dài nội dung khi đổi family, không sao chép cùng một số pixel cho các chuỗi khác nhau.
+
+| CANE | Phần tương ứng trên CRAV | Đối chiếu và thay đổi |
+| --- | --- | --- |
+| Header / menu | Header / menu | Đã cùng vai trò: thương hiệu Modak, liên kết Mouse Memoirs. Giữ nguyên. |
+| 1. Sweet Cane | Hero “THE BURGER” | Đã đúng: heading Mouse Memoirs, sticker Modak, mô tả Mouse Memoirs. Chín chữ SVG hero là outline thiết kế, không phải font tải thêm. |
+| 2. Our Classics | About / “TOP CLASSIC” | Kicker Lilita One → Modak. Heading Mouse Memoirs giữ nguyên. “NEW” là phần CANE bổ sung: Modak, kích cỡ co giãn theo viewport; nền trắng tự ôm chữ và padding, không dùng box chữ/nền độc lập. |
+| Carousel trong Our Classics | Gallery ảnh dưới About | CRAV không có các card sản phẩm/sticker này. Sticker Chewy → Modak; nền SVG tự giãn theo chữ và padding trên desktop/mobile. Tên sản phẩm khôi phục Barlow Condensed 700 cùng CSS gốc: desktop 28/31 theo artboard, mobile dùng token name-size/1.05. |
+| 3. Freshly Pressed | “EXPERIENCE / FOOD THAT FEELS GOOD” | Kicker Modak xanh viền trắng, bỏ thanh nền và nghiêng −8° ở mọi kích thước: desktop 34/30,6; compact 4,5vw, từ 768px là 3,6vw. Hai câu lợi ích dùng Mouse Memoirs 28/31; gạch chân desktop kéo lên 40 đơn vị thiết kế, compact giảm khoảng cách từ 2vw còn 0,4vw. Heading cong giữ nguyên. |
+| 4. Crafted From Cane | Ảnh burger toàn chiều rộng | Không có chữ HTML để thay font. Chữ trong ảnh bao bì là một phần của ảnh. |
+| 5. Pure Goodness | Ingredients / “PURE QUALITY” | Đã đúng: kicker Modak, heading lớn Mouse Memoirs. Giữ nguyên. |
+| 6. Take Away | Map / “TAKE AWAY” | Kicker Modak, heading/mô tả Mouse Memoirs đã đúng. Địa điểm Barlow 800 → Modak 400 (desktop 41,65 → 27,4, CRAV khoảng 27,648); mobile 8vw → 7vw để vừa tên Việt dài. |
+| 7. Taste The Goodness | CTA / “FEEL IT” | Đã đúng: kicker Modak, heading/nội dung Mouse Memoirs. Giữ cỡ chữ phù hợp câu CANE dài hơn. |
+| Footer | Footer CRAV | Đã đúng: wordmark Modak, nội dung/liên kết Mouse Memoirs. Giữ nguyên. |
+
+Các đổi font ở Our Classics, carousel, Freshly Pressed và Take Away đều được áp dụng cho cả component desktop và CSS mobile. Các cỡ chữ CRAV trên là số đo tại viewport tham chiếu, không phải token dùng cho mọi breakpoint.
+
+`ClassicsBadge` trong landing `_components/` dùng chung cho NEW và sticker; chỉ điểm neo desktop giữ tọa độ artboard. Nội dung và padding quyết định kích thước, SVG nằm tuyệt đối trong cùng surface. Compact dùng NEW `5vw` và sticker carousel `3.2vw`, không giữ cỡ tối thiểu: màn hình nhỏ dần thì chữ, padding, bo góc và nền cùng thu nhỏ, kể cả dưới 360px. Sticker giảm 36% mỗi chiều so với mức `5vw` để làm nhãn phụ, nhường điểm nhấn cho ảnh sản phẩm. Desktop giữ NEW `clamp(1rem, 1.57812cqw, 1.75rem)` và sticker `1.31510cqw`.
+
+Kiểm tra sau thay đổi: production build/TypeScript, validator asset, 83 unit test và 16 E2E desktop/mobile đều qua. Lint không có lỗi; còn cảnh báo cũ trong `output/playwright/intro-1-2026-10-19/capture-intro.cjs`. Đã xem từng section ở desktop 1536 × 900 và mobile 390 × 844; các nhãn địa điểm tiếng Việt không tràn box chữ.
+
+Sau khi sửa badge và khôi phục tên carousel: production build/TypeScript, lint các file sửa, validator asset và 4 E2E intro/breakpoint/reduced-motion desktop/mobile đều qua. Đã đo ở 320, 390, 768, 1024, sát trên breakpoint desktop và 1536px: nền khớp kích thước badge, chữ không tràn, không phát sinh cuộn ngang trang; ảnh kiểm tra mobile/desktop đã được lưu ngoài repo.
 
 JSON token là nguồn sửa màu, khoảng cách, bo góc và viền. Chạy để cập nhật CSS:
 
@@ -59,7 +86,7 @@ Mỗi token có nodes làm minh chứng; bộ số đo đã thu gọn còn 729 n
 
 - 53 PNG giữ nguyên byte gốc; không còn bản trùng pixel. Đã xóa 3 PNG badge nguyên liệu của Products ngày 11/10/2026: thịt, cà chua và xà lách; mặt cười được lấy lại theo yêu cầu tiếp theo.
 - 88 SVG dùng chung cho 307 placement; đã kiểm tra render để gộp các bản khác scale/vị trí.
-- 7 font, 6 họ font; hai weight Barlow Condensed có nội dung khác nhau.
+- 3 WOFF2: Mouse Memoirs 400, Modak 400 và Barlow Condensed 700 (tên carousel và fallback tiếng Việt).
 - 10 Gaze, 3 curtain, 3 cover, 2 progress vector và 9 chữ Hero.
 - Bộ tài nguyên hiện tại có 141 PNG/SVG trong manifest, không có file mồ côi hoặc trùng hash; SHA-256 được kiểm tra bằng `check-storefront-assets.mjs`. Bản kiểm tra ban đầu ngày 10/10/2026 có 144 PNG/SVG trước khi xóa 4 badge và khôi phục lại mặt cười.
 

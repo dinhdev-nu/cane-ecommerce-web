@@ -34,8 +34,13 @@
   );
   --cane-classic-image-height: 30vw;
   --cane-classic-name-size: max(1rem, 4vw);
+  /* Scale the entire compact badge with the viewport, including below 360px. */
+  --cane-classic-new-size: 5vw;
+  --cane-classic-sticker-size: 3.2vw;
   --cane-fresh-padding-top: 22vw;
   --cane-fresh-padding-bottom: 4vw;
+  --cane-fresh-kicker-size: 4.5vw;
+  --cane-fresh-kicker-rotation: -8deg;
   --cane-fresh-heading-width: 90%;
   --cane-fresh-heading-gap: 6vw;
   --cane-fresh-stage-overlap: 10vw;
@@ -123,6 +128,7 @@
   :root {
     --cane-fresh-padding-top: 18vw;
     --cane-fresh-padding-bottom: 3vw;
+    --cane-fresh-kicker-size: 3.6vw;
     --cane-fresh-heading-width: 64%;
     --cane-fresh-heading-gap: 3vw;
     --cane-fresh-stage-overlap: 6vw;
@@ -143,6 +149,8 @@
   :root {
     --cane-layout-artboard: block;
     --cane-layout-flow: none;
+    --cane-classic-new-size: clamp(1rem, 1.57812cqw, 1.75rem);
+    --cane-classic-sticker-size: 1.31510cqw;
     --cane-header-x: 2.5vw;
     --cane-header-y: 1vw;
     --cane-logo-size: 4vw;

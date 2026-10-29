@@ -1,6 +1,6 @@
 import localFont from "next/font/local";
 
-// Families and weights verified from every text layer below the approved CANE roots.
+// CRAV typography roles: Mouse Memoirs for headings/body, Modak for badges/brand.
 const mouseMemoirs = localFont({
   src: "../../../public/fonts/storefront/mouse-memoirs/MouseMemoirs-Regular.woff2",
   variable: "--font-mouse-memoirs",
@@ -19,46 +19,10 @@ const modak = localFont({
 });
 
 const barlowCondensed = localFont({
-  src: [
-    {
-      path: "../../../public/fonts/storefront/barlow-condensed/BarlowCondensed-Bold.woff2",
-      weight: "700",
-      style: "normal",
-    },
-    {
-      path: "../../../public/fonts/storefront/barlow-condensed/BarlowCondensed-ExtraBold.woff2",
-      weight: "800",
-      style: "normal",
-    },
-  ],
+  // Vietnamese carousel names use this family; it also fills display-font glyph gaps.
+  src: "../../../public/fonts/storefront/barlow-condensed/BarlowCondensed-Bold.woff2",
+  weight: "700",
   variable: "--font-barlow-condensed",
-  display: "swap",
-  preload: false,
-  adjustFontFallback: false,
-});
-
-const caveatBrush = localFont({
-  src: "../../../public/fonts/storefront/caveat-brush/CaveatBrush-Regular.woff2",
-  variable: "--font-caveat-brush",
-  weight: "400",
-  display: "swap",
-  preload: false,
-  adjustFontFallback: false,
-});
-
-const lilitaOne = localFont({
-  src: "../../../public/fonts/storefront/lilita-one/LilitaOne-Regular.woff2",
-  variable: "--font-lilita-one",
-  weight: "400",
-  display: "swap",
-  preload: false,
-  adjustFontFallback: false,
-});
-
-const chewy = localFont({
-  src: "../../../public/fonts/storefront/chewy/Chewy-Regular.woff2",
-  variable: "--font-chewy",
-  weight: "400",
   display: "swap",
   preload: false,
   adjustFontFallback: false,
@@ -74,7 +38,4 @@ export const storefrontFontVariables = [
   mouseMemoirs.variable,
   modak.variable,
   barlowCondensed.variable,
-  caveatBrush.variable,
-  lilitaOne.variable,
-  chewy.variable,
 ].join(" ");

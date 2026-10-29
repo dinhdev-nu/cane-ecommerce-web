@@ -48,9 +48,11 @@ Nhóm tiêu đề Hero `259:9` mang tên `SWEET CANE — Mouse Memoirs / Chữ n
 
 Nguồn font chính thức: [Mouse Memoirs trên Google Fonts repository](https://github.com/google/fonts/tree/main/ofl/mousememoirs), [Modak trên Google Fonts repository](https://github.com/google/fonts/tree/main/ofl/modak). Metadata xác nhận cả hai là font Regular 400, giấy phép OFL: [Mouse Memoirs metadata](https://raw.githubusercontent.com/google/fonts/main/ofl/mousememoirs/METADATA.pb), [Modak metadata](https://raw.githubusercontent.com/google/fonts/main/ofl/modak/METADATA.pb).
 
-Đã self-host **7 file font, 6 family** tại `public/fonts/storefront/`, kèm metadata và giấy phép gốc. Chewy dùng Apache 2.0; năm family còn lại dùng OFL. Cấu hình `next/font/local` ở `src/config/storefront/fonts.ts`; chỉ layout storefront import. SHA-256 và URL nguồn từng file nằm ở [font-sources.json](design/font-sources.json). Các số đo trên là minh chứng layer, không phải kích thước áp dụng đồng loạt cho mọi breakpoint.
+Bản nhập Figma ban đầu self-host **7 file font, 6 family**, kèm metadata và giấy phép gốc. Chewy dùng Apache 2.0; năm family còn lại dùng OFL. SHA-256 và URL nguồn từng file nằm ở [font-sources.json](design/font-sources.json). Các số đo trên là minh chứng layer, không phải kích thước áp dụng đồng loạt cho mọi breakpoint.
 
-Đã kiểm tra cmap của cả 7 font bằng chuỗi tên sản phẩm tiếng Việt. Hai weight của Barlow Condensed đủ glyph trong mẫu; các font trang trí còn thiếu một số dấu. CSS đặt Barlow Condensed trong chuỗi fallback. Kết quả cụ thể: [font-glyph-coverage.json](design/font-glyph-coverage.json). Khi triển khai text, giữ đúng family/weight đã gán cho layer và kiểm tra các chữ có dấu.
+**Điều chỉnh runtime 29/10/2026 theo yêu cầu đối chiếu CRAV:** storefront dùng Mouse Memoirs 400 và Modak 400 theo vai trò; Barlow Condensed 700 dùng cho tên sản phẩm carousel và fallback tiếng Việt. Tên carousel giữ CSS gốc để tránh trộn glyph giữa các font. Lilita One, Chewy, Caveat Brush và Barlow 800 đã bỏ khỏi public/cấu hình. [Bảng đối chiếu từng section và quy tắc hiện tại](storefront-foundations.md#font-và-token) thay thế gán font Figma trong triển khai; bảng nguồn phía trên được giữ làm lịch sử.
+
+Đã kiểm tra cmap của cả 7 font nguồn bằng chuỗi tên sản phẩm tiếng Việt. Hai weight của Barlow Condensed đủ glyph trong mẫu; các font trang trí còn thiếu một số dấu. CSS đặt Barlow Condensed trong chuỗi fallback. Kết quả cụ thể: [font-glyph-coverage.json](design/font-glyph-coverage.json). Khi triển khai text, dùng vai trò runtime ở bảng đối chiếu và kiểm tra các chữ có dấu.
 
 ## Ảnh sản phẩm
 

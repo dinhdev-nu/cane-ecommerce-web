@@ -1,5 +1,4 @@
 import { Artwork } from "@/components/storefront/ui/artwork";
-import { DesignShape } from "@/components/storefront/ui/design-shape";
 import { DesignText } from "@/components/storefront/ui/design-text";
 import { positionStyle, type DesignBox } from "@/components/storefront/ui/artboard";
 import type { JourneyDestination } from "./journey-destinations";
@@ -39,20 +38,15 @@ export function JourneyStop({
         {d.extra ? <Artwork asset={d.extra.asset} box={relativeTo(d.extra.box, pictures)} /> : null}
       </div>
       <div data-journey-label style={positionStyle(relativeTo(label, stop))}>
-        <DesignShape
-          box={relativeTo(d.badge, label)}
-          matrix={d.badgeMatrix}
-          color="#ffffff"
-          radius={16.15}
-        />
         <DesignText
           box={relativeTo(d.label, label)}
           matrix={d.labelMatrix}
-          font="barlow"
-          size={41.65}
+          font="modak"
+          size={27.4}
           lineHeight={45.9}
-          weight={800}
           color="#064d31"
+          outline="#ffffff"
+          outlineWidth={2.5}
           align="left"
           as="h3"
           motion="none"

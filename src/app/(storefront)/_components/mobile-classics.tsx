@@ -3,6 +3,7 @@ import { ResponsiveArtwork } from "@/components/storefront/ui/responsive-artwork
 import { ShopLink } from "@/components/storefront/ui/shop-link";
 import { MobileStory } from "@/components/storefront/ui/mobile-story";
 import { ClassicsCarousel } from "./classics-carousel";
+import { ClassicsBadge } from "./classics-badge";
 import styles from "./mobile-sections.module.css";
 const highlights = [
   {
@@ -37,7 +38,7 @@ export function MobileClassics() {
       <div className={styles.highlights}>
         {highlights.map((item) => (
           <div key={item.name}>
-            <span className={styles.new}>NEW</span>
+            <ClassicsBadge className={styles.new}>NEW</ClassicsBadge>
             <ResponsiveArtwork asset={item.image} motion="inertia"/>
             <h3>{item.name}</h3>
             <p>{item.copy}</p>
