@@ -1,10 +1,5 @@
 import { positionStyle, type DesignBox } from "./artboard";
-type Glyph = readonly [
-  character: string,
-  x: number,
-  y: number,
-  rotation: number,
-];
+type Glyph = readonly [character: string, x: number, y: number, rotation: number];
 /** Authored glyph positions, with the existing per-glyph reveal kept separate. */
 export function ArcTitle({
   box,
@@ -27,19 +22,13 @@ export function ArcTitle({
       style={{ ...positionStyle(bounds), overflow: "visible" }}
       viewBox={`0 ${-ascent} ${box[2]} ${height}`}
     >
-      <g
-        fontFamily="var(--font-mouse-memoirs)"
-        fontSize={fontSize}
-        fill="#fff5df"
-      >
+      <g fontFamily="var(--font-mouse-memoirs)" fontSize={fontSize} fill="#fff5df">
         {glyphs.map(([char, x, y, rotation], index) => (
-          <g key={index} data-pop-glyph><text
-            x={x}
-            y={y}
-            transform={`rotate(${(-rotation * 180) / Math.PI} ${x} ${y})`}
-          >
-            {char}
-          </text></g>
+          <g key={index} data-pop-glyph>
+            <text x={x} y={y} transform={`rotate(${(-rotation * 180) / Math.PI} ${x} ${y})`}>
+              {char}
+            </text>
+          </g>
         ))}
       </g>
     </svg>

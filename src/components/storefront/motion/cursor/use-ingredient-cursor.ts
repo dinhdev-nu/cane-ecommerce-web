@@ -12,7 +12,8 @@ type Point = { x: number; y: number };
 const pointCount = 8;
 const knots = [1, 3, 5, 7] as const;
 const segmentLength = 8;
-const hiddenTargets = "[data-cursor-hide], a, button, input, textarea, select, [role='button'], [contenteditable='true'], dialog";
+const hiddenTargets =
+  "[data-cursor-hide], a, button, input, textarea, select, [role='button'], [contenteditable='true'], dialog";
 
 function ropePath(points: Point[]) {
   let path = `M ${points[0].x} ${points[0].y}`;
@@ -50,18 +51,26 @@ export function useIngredientCursor(ref: RefObject<HTMLDivElement | null>) {
           let visible = false;
           let disposed = false;
           // Reuse these controllers for the whole media-query lifetime.
-          const fading = gsap.fromTo(root, { autoAlpha: 0 }, {
-            autoAlpha: 1,
-            duration: 0.6,
-            ease: "power3.inOut",
-            paused: true,
-          });
-          const collapsing = gsap.fromTo(length, { value: segmentLength }, {
-            value: 0,
-            duration: 0.5,
-            ease: "expo.out",
-            paused: true,
-          });
+          const fading = gsap.fromTo(
+            root,
+            { autoAlpha: 0 },
+            {
+              autoAlpha: 1,
+              duration: 0.6,
+              ease: "power3.inOut",
+              paused: true,
+            },
+          );
+          const collapsing = gsap.fromTo(
+            length,
+            { value: segmentLength },
+            {
+              value: 0,
+              duration: 0.5,
+              ease: "expo.out",
+              paused: true,
+            },
+          );
           const followers = points.map((point, index) => {
             const options = {
               duration: index === 0 ? 0.05 : 0.12 + index * 0.01,
@@ -109,11 +118,15 @@ export function useIngredientCursor(ref: RefObject<HTMLDivElement | null>) {
               const previous = points[knot - 1];
               setters[index].x(point.x);
               setters[index].y(point.y);
-              setters[index].rotation(Math.atan2(point.y - previous.y, point.x - previous.x) * 180 / Math.PI);
+              setters[index].rotation(
+                (Math.atan2(point.y - previous.y, point.x - previous.x) * 180) / Math.PI,
+              );
             });
-            const settled = length.value < 0.05 && points.every((point) =>
-              Math.abs(point.x - target.x) + Math.abs(point.y - target.y) < 0.15,
-            );
+            const settled =
+              length.value < 0.05 &&
+              points.every(
+                (point) => Math.abs(point.x - target.x) + Math.abs(point.y - target.y) < 0.15,
+              );
             if (settled) stop();
             else frame = requestAnimationFrame(draw);
           };
@@ -177,8 +190,13 @@ export function useIngredientCursor(ref: RefObject<HTMLDivElement | null>) {
             hide();
             fading.pause(0);
           };
-          window.addEventListener("pointermove", (event) => onMove(event), { passive: true, signal: listeners.signal });
-          document.documentElement.addEventListener("pointerleave", hide, { signal: listeners.signal });
+          window.addEventListener("pointermove", (event) => onMove(event), {
+            passive: true,
+            signal: listeners.signal,
+          });
+          document.documentElement.addEventListener("pointerleave", hide, {
+            signal: listeners.signal,
+          });
           window.addEventListener("blur", hide, { signal: listeners.signal });
           document.addEventListener("visibilitychange", onVisibility, { signal: listeners.signal });
 

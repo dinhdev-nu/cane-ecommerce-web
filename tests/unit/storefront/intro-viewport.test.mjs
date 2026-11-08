@@ -1,9 +1,16 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { readFileSync } from "node:fs";
-import { getIntroExitPose, getIntroFallProgress, getIntroFirstLanding, getIntroViewportTravel } from "../../../src/lib/motion/intro-viewport.ts";
+import {
+  getIntroExitPose,
+  getIntroFallProgress,
+  getIntroFirstLanding,
+  getIntroViewportTravel,
+} from "../../../src/lib/motion/intro-viewport.ts";
 
-const source = JSON.parse(readFileSync(new URL("../../../src/lib/motion/intro-keyframes.json", import.meta.url)));
+const source = JSON.parse(
+  readFileSync(new URL("../../../src/lib/motion/intro-keyframes.json", import.meta.url)),
+);
 
 test("every source product has a first impact before its final settling", () => {
   for (const product of source.products) {
@@ -23,7 +30,11 @@ test("the entry fade follows travel and does not restart on a later rebound", ()
 });
 
 test("portrait, desktop and tall viewports start and finish beyond the actual screen edge", () => {
-  for (const { bottom, scale } of [{ bottom: 430, scale: 0.71 }, { bottom: 540, scale: 0.35 }, { bottom: 1400, scale: 0.5 }]) {
+  for (const { bottom, scale } of [
+    { bottom: 430, scale: 0.71 },
+    { bottom: 540, scale: 0.35 },
+    { bottom: 1400, scale: 0.5 },
+  ]) {
     for (const distance of [800, 1000]) {
       const travel = getIntroViewportTravel(bottom, scale, distance);
       assert.ok(bottom - travel * scale <= -24);
@@ -33,9 +44,14 @@ test("portrait, desktop and tall viewports start and finish beyond the actual sc
 });
 
 test("the shared exit uses CRAV's cubic fade and shrink and finishes during curtain reveal", () => {
-  const start = 2.84, curtainDuration = 3.6 - start;
-  const duration = 0.75 * curtainDuration / 1.34;
-  assert.deepEqual(getIntroExitPose(start - 1, start, duration), { progress: 0, opacity: 1, scale: 1 });
+  const start = 2.84,
+    curtainDuration = 3.6 - start;
+  const duration = (0.75 * curtainDuration) / 1.34;
+  assert.deepEqual(getIntroExitPose(start - 1, start, duration), {
+    progress: 0,
+    opacity: 1,
+    scale: 1,
+  });
   const middle = getIntroExitPose(start + duration / 2, start, duration);
   assert.ok(Math.abs(middle.progress - 0.125) < 1e-10);
   assert.ok(Math.abs(middle.opacity - 0.875) < 1e-10);

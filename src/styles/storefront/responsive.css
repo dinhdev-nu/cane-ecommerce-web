@@ -62,13 +62,10 @@
   --cane-footer-link-size: clamp(1.125rem, 5vw, 3.2rem);
   --cane-footer-link-gap: 5vw;
   /* CRAV's visible header proportions; touch targets expand in the module. */
-  --cane-header-content-height: max(
-    var(--cane-logo-size),
-    var(--cane-menu-height)
-  );
+  --cane-header-content-height: max(var(--cane-logo-size), var(--cane-menu-height));
   --cane-size-header: calc(
-    max(var(--cane-header-y), env(safe-area-inset-top)) +
-      var(--cane-header-content-height) + var(--cane-header-y)
+    max(var(--cane-header-y), env(safe-area-inset-top)) + var(--cane-header-content-height) +
+      var(--cane-header-y)
   );
   --cane-header-x: 4vw;
   --cane-header-y: 4vw;
@@ -85,23 +82,17 @@
   --cane-menu-padding-x: 4vw;
   --cane-menu-border: 0.4vw;
   --cane-route-height: calc(
-    var(--cane-nav-font) * var(--cane-nav-line) +
-      2 * var(--cane-nav-padding-y)
+    var(--cane-nav-font) * var(--cane-nav-line) + 2 * var(--cane-nav-padding-y)
   );
-  --cane-menu-height: calc(
-    var(--cane-route-height) + 2 * var(--cane-menu-border)
-  );
+  --cane-menu-height: calc(var(--cane-route-height) + 2 * var(--cane-menu-border));
   --cane-menu-icon-size: 3.5vw;
   --cane-menu-line-height: 0.5vw;
-  --cane-menu-line-gap: calc(
-    (var(--cane-menu-icon-size) - var(--cane-menu-line-height)) / 2
-  );
+  --cane-menu-line-gap: calc((var(--cane-menu-icon-size) - var(--cane-menu-line-height)) / 2);
   --cane-menu-panel-width: 91vw;
   --cane-menu-panel-gap: 6vw;
   --cane-menu-panel-top: calc(
     max(var(--cane-header-y), env(safe-area-inset-top)) +
-      (var(--cane-header-content-height) + var(--cane-menu-height)) / 2 +
-      var(--cane-menu-panel-gap)
+      (var(--cane-header-content-height) + var(--cane-menu-height)) / 2 + var(--cane-menu-panel-gap)
   );
   --cane-menu-panel-padding: 6vw;
   --cane-menu-item-size: max(1.5rem, 8vw);
@@ -116,8 +107,7 @@
   --cane-cart-padding: clamp(0.75rem, 3svh, 1.125rem);
   --cane-cart-action-gap: clamp(0.5rem, 3svh, 0.9594rem);
   --cane-cart-top-clearance: calc(
-    max(var(--cane-header-y), env(safe-area-inset-top)) +
-      var(--cane-menu-height) + 1rem
+    max(var(--cane-header-y), env(safe-area-inset-top)) + var(--cane-menu-height) + 1rem
   );
   --cane-cart-control: 2.75rem;
   --cane-checkout-height: fit-content;
@@ -158,7 +148,7 @@
     --cane-layout-artboard: block;
     --cane-layout-flow: none;
     --cane-classic-new-size: clamp(1rem, 1.57812cqw, 1.75rem);
-    --cane-classic-sticker-size: 1.31510cqw;
+    --cane-classic-sticker-size: 1.3151cqw;
     --cane-header-x: 2.5vw;
     --cane-header-y: 1vw;
     --cane-logo-size: 4vw;

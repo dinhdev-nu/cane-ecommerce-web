@@ -22,15 +22,21 @@ export function ClassicsBadge({
   return (
     <span
       className={`${styles.badge} ${artwork ? styles.sticker : styles.new} ${className}`}
-      style={position ? {
-        position: "absolute",
-        left: designUnit(position[0]),
-        top: designUnit(position[1]),
-        ...(matrix ? {
-          transform: `matrix(${matrix.join(",")},0,0)`,
-          transformOrigin: "0 0",
-        } : {}),
-      } : undefined}
+      style={
+        position
+          ? {
+              position: "absolute",
+              left: designUnit(position[0]),
+              top: designUnit(position[1]),
+              ...(matrix
+                ? {
+                    transform: `matrix(${matrix.join(",")},0,0)`,
+                    transformOrigin: "0 0",
+                  }
+                : {}),
+            }
+          : undefined
+      }
     >
       <span className={styles.surface}>
         {artwork && <ResponsiveArtwork asset={artwork} className={styles.background} />}

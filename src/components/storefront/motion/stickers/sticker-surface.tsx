@@ -10,7 +10,13 @@ import styles from "./sticker-surface.module.css";
 gsap.registerPlugin(useGSAP, ScrollTrigger);
 
 /** Two decorative faces; the enclosing link remains the single focus target. */
-export function StickerSurface({ children, scrollReveal = true }: { children: ReactNode; scrollReveal?: boolean }) {
+export function StickerSurface({
+  children,
+  scrollReveal = true,
+}: {
+  children: ReactNode;
+  scrollReveal?: boolean;
+}) {
   const ref = useRef<HTMLSpanElement>(null);
   const id = useId().replace(/:/g, "");
   useGSAP(
@@ -26,26 +32,24 @@ export function StickerSurface({ children, scrollReveal = true }: { children: Re
           compact: storefrontMotionMedia.compact,
         },
         (context) => {
-          if (!context.conditions?.motion || !element.getClientRects().length)
-            return;
-          if (scrollReveal) gsap.fromTo(
-            element,
-            { "--peel-amount": 1 },
-            {
-              "--peel-amount": 0,
-              ease: "none",
-              scrollTrigger: {
-                trigger: element,
-                start: "top 90%",
-                end: "center 65%",
-                scrub: 1,
+          if (!context.conditions?.motion || !element.getClientRects().length) return;
+          if (scrollReveal)
+            gsap.fromTo(
+              element,
+              { "--peel-amount": 1 },
+              {
+                "--peel-amount": 0,
+                ease: "none",
+                scrollTrigger: {
+                  trigger: element,
+                  start: "top 90%",
+                  end: "center 65%",
+                  scrub: 1,
+                },
               },
-            },
-          );
+            );
           if (!context.conditions?.fine) return;
-          const front = element.querySelector<HTMLElement>(
-            "[data-sticker-front]",
-          );
+          const front = element.querySelector<HTMLElement>("[data-sticker-front]");
           const light = element.querySelector<SVGFEPointLightElement>("fePointLight");
           const trigger = element.parentElement;
           if (!front || !light || !trigger) return;
@@ -90,12 +94,7 @@ export function StickerSurface({ children, scrollReveal = true }: { children: Re
             >
               <fePointLight x="80" y="40" z="100" />
             </feSpecularLighting>
-            <feComposite
-              in="light"
-              in2="SourceAlpha"
-              operator="in"
-              result="shine"
-            />
+            <feComposite in="light" in2="SourceAlpha" operator="in" result="shine" />
             <feBlend in="SourceGraphic" in2="shine" mode="screen" />
           </filter>
         </defs>

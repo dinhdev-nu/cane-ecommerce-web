@@ -2,8 +2,8 @@
   position: fixed;
   inset: 0 var(--scrollbar-gap, 0px) auto 0;
   z-index: 50;
-  padding: max(var(--cane-header-y), env(safe-area-inset-top))
-    var(--cane-header-x) var(--cane-header-y);
+  padding: max(var(--cane-header-y), env(safe-area-inset-top)) var(--cane-header-x)
+    var(--cane-header-y);
   display: flex;
   align-items: center;
   justify-content: space-between;

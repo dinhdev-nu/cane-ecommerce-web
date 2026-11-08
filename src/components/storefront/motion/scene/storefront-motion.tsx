@@ -55,11 +55,14 @@ export function StorefrontMotion({ children }: { children: ReactNode }) {
         // Fonts determine SplitText's authored line breaks. Build controllers while
         // the curtain is holding the page, without advancing an entrance playhead.
         if (isRouteMotionHeld(root)) void document.fonts.ready.then(prepare);
-        const cancelWait = afterRouteTransition(root, safe(() => {
-          prepare();
-          playback.release();
-          if (page) delete page.dataset.routeMotionPending;
-        }));
+        const cancelWait = afterRouteTransition(
+          root,
+          safe(() => {
+            prepare();
+            playback.release();
+            if (page) delete page.dataset.routeMotionPending;
+          }),
+        );
         return () => {
           disposed = true;
           playback.cancel();

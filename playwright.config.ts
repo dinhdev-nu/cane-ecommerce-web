@@ -50,10 +50,12 @@ export default defineConfig({
     },
   ],
   // Do not accidentally measure next dev or take over the user's port 3000.
-  webServer: process.env.E2E_BASE_URL ? undefined : {
-    command: `pnpm exec next start --hostname 127.0.0.1 --port ${port}`,
-    url: baseURL,
-    reuseExistingServer: false,
-    timeout: 60_000,
-  },
+  webServer: process.env.E2E_BASE_URL
+    ? undefined
+    : {
+        command: `pnpm exec next start --hostname 127.0.0.1 --port ${port}`,
+        url: baseURL,
+        reuseExistingServer: false,
+        timeout: 60_000,
+      },
 });

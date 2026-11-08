@@ -4,7 +4,9 @@ const transparentPixel = "data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAAC
 
 /** CSS-hidden layouts must not fetch their eager artwork. The browser reselects on resize. */
 export function MediaImage({ media, ...image }: ImageProps & { media: string }) {
-  const { props: { src, srcSet, sizes, ...props } } = getImageProps(image);
+  const {
+    props: { src, srcSet, sizes, ...props },
+  } = getImageProps(image);
   return (
     <picture style={{ display: "contents" }}>
       <source media={media} srcSet={srcSet ?? src} sizes={sizes} />

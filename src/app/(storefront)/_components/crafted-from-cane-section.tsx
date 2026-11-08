@@ -8,11 +8,7 @@ import styles from "@/styles/storefront/sections.module.css";
 export function CraftedFromCaneSection() {
   return (
     <div id="crafted">
-      <Artboard
-        height={739.1689}
-        label="Crafted from cane"
-        className={styles.crafted}
-      >
+      <Artboard height={739.1689} label="Crafted from cane" className={styles.crafted}>
         <Artwork
           asset={a["images"]["press"]}
           box={[0, 0, 1520.8, 797]}

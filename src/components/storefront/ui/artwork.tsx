@@ -2,12 +2,7 @@ import Image from "next/image";
 import { MediaImage } from "./media-image";
 import { WaveSurface } from "../motion/waves/wave-surface";
 import { wavePaths, type WaveSource } from "@/lib/motion/wave-paths";
-import {
-  designUnit,
-  positionStyle,
-  type DesignBox,
-  type DesignMatrix,
-} from "./artboard";
+import { designUnit, positionStyle, type DesignBox, type DesignMatrix } from "./artboard";
 
 type ArtworkAsset = {
   src: string;
@@ -47,11 +42,19 @@ export function Artwork({
   const waveBounds = wave?.viewBox.split(" ").map(Number);
   const AssetImage = media ? MediaImage : Image;
   const vectorProps = vb && {
-    src: asset.src, alt, width: Math.ceil(vb[2]), height: Math.ceil(vb[3]),
-    loading: eager ? "eager" as const : "lazy" as const, decoding: "async" as const,
+    src: asset.src,
+    alt,
+    width: Math.ceil(vb[2]),
+    height: Math.ceil(vb[3]),
+    loading: eager ? ("eager" as const) : ("lazy" as const),
+    decoding: "async" as const,
     style: {
-      position: "absolute" as const, left: designUnit(vb[0]), top: designUnit(vb[1]),
-      width: designUnit(vb[2]), height: designUnit(vb[3]), maxWidth: "none",
+      position: "absolute" as const,
+      left: designUnit(vb[0]),
+      top: designUnit(vb[1]),
+      width: designUnit(vb[2]),
+      height: designUnit(vb[3]),
+      maxWidth: "none",
     },
   };
   // Exported SVG bounds include the outside stroke; preserve the original local coordinate space.
@@ -81,15 +84,14 @@ export function Artwork({
             maxWidth: "none",
           }}
         />
-      ) : vectorProps ? media ? (
-        <MediaImage {...vectorProps} media={media} />
-      ) : (
-        // SVGs retain fractional Figma bounds. Raster optimization and integer intrinsic sizes would distort this coordinate space.
-        // eslint-disable-next-line @next/next/no-img-element
-        <img
-          {...vectorProps}
-          alt={alt}
-        />
+      ) : vectorProps ? (
+        media ? (
+          <MediaImage {...vectorProps} media={media} />
+        ) : (
+          // SVGs retain fractional Figma bounds. Raster optimization and integer intrinsic sizes would distort this coordinate space.
+          // eslint-disable-next-line @next/next/no-img-element
+          <img {...vectorProps} alt={alt} />
+        )
       ) : (
         <AssetImage
           media={media!}

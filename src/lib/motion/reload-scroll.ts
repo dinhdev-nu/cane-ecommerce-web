@@ -46,7 +46,8 @@ export function restoreReloadScrollHistory(
 ) {
   const { dataset } = document.documentElement;
   const mode = dataset.reloadScrollRestoration;
-  if ((mode !== "auto" && mode !== "manual") || (!beforeNavigation && !dataset.reloadScrollReady)) return;
+  if ((mode !== "auto" && mode !== "manual") || (!beforeNavigation && !dataset.reloadScrollReady))
+    return;
   restore(mode);
   delete dataset.reloadScrollRestoration;
   delete dataset.reloadScrollReady;

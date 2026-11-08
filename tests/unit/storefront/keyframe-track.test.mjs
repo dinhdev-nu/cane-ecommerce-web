@@ -2,7 +2,9 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { readFileSync } from "node:fs";
 import { sampleMotionTrack } from "../../../src/lib/motion/keyframe-track.ts";
-const source = JSON.parse(readFileSync(new URL("../../../src/lib/motion/intro-keyframes.json", import.meta.url)));
+const source = JSON.parse(
+  readFileSync(new URL("../../../src/lib/motion/intro-keyframes.json", import.meta.url)),
+);
 
 test("Figma HOLD captions switch at the boundary without crossfading", () => {
   const track = source.captions[0].tracks.opacity;
@@ -12,10 +14,17 @@ test("Figma HOLD captions switch at the boundary without crossfading", () => {
 });
 
 test("baked physics retains every exported position, rotation and jelly keyframe", () => {
-  for (const frame of [source.cluster, ...source.products, ...source.products.flatMap(p => p.states)]) {
+  for (const frame of [
+    source.cluster,
+    ...source.products,
+    ...source.products.flatMap((p) => p.states),
+  ]) {
     for (const track of Object.values(frame.tracks)) {
       for (const [time, value] of track) {
-        assert.ok(Math.abs(sampleMotionTrack(track, time, source.easings) - value) < 1e-6, `${frame.id} at ${time}`);
+        assert.ok(
+          Math.abs(sampleMotionTrack(track, time, source.easings) - value) < 1e-6,
+          `${frame.id} at ${time}`,
+        );
       }
     }
   }

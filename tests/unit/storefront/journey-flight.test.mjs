@@ -16,7 +16,9 @@ const landmarks = [
 test("a photo's vertical arrival maps to its path location, including horizontal flight legs", () => {
   for (const landmark of landmarks) {
     const scrollProgress = (landmark.position - 300) / 2800;
-    assert.ok(Math.abs(journeyFlightProgress(landmarks, scrollProgress) - landmark.progress) < 1e-9);
+    assert.ok(
+      Math.abs(journeyFlightProgress(landmarks, scrollProgress) - landmark.progress) < 1e-9,
+    );
   }
   assert.equal(journeyFlightProgress(landmarks, -0.1), 0);
   assert.equal(journeyFlightProgress(landmarks, 1.1), 1);

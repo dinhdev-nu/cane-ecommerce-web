@@ -18,17 +18,25 @@ export function watchIntroPageReadiness(timeout: number, onReady: (ready: boolea
       onReady(true);
     };
     timer = window.setTimeout(complete, timeout);
-    void Promise.allSettled(getPageCriticalImages(page).map(image => image.decode())).then(complete);
+    void Promise.allSettled(getPageCriticalImages(page).map((image) => image.decode())).then(
+      complete,
+    );
   };
   const discover = () => {
     if (disposed || page) return;
-    page = [...document.querySelectorAll<HTMLElement>("main[data-page-path][data-motion-ready='true']")]
-      .find(candidate => candidate.getClientRects().length > 0);
+    page = [
+      ...document.querySelectorAll<HTMLElement>("main[data-page-path][data-motion-ready='true']"),
+    ].find((candidate) => candidate.getClientRects().length > 0);
     if (!page) return;
     observer.disconnect();
     decode();
   };
-  observer.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["data-motion-ready"] });
+  observer.observe(document.body, {
+    childList: true,
+    subtree: true,
+    attributes: true,
+    attributeFilter: ["data-motion-ready"],
+  });
   window.addEventListener("resize", decode);
   discover();
   return () => {

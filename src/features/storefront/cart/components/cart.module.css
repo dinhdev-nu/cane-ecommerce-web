@@ -1,8 +1,6 @@
 .floating {
   position: fixed;
-  right: calc(
-    var(--cane-fab-gap) + env(safe-area-inset-right) + var(--scrollbar-gap, 0px)
-  );
+  right: calc(var(--cane-fab-gap) + env(safe-area-inset-right) + var(--scrollbar-gap, 0px));
   bottom: calc(var(--cane-fab-gap) + env(safe-area-inset-bottom));
   z-index: 52;
   width: var(--cane-fab-size);
@@ -36,16 +34,8 @@
 .panel {
   --cart-top-clearance: var(--cane-cart-top-clearance);
   position: fixed;
-  inset: auto
-    calc(
-      var(--cane-fab-gap) + env(safe-area-inset-right) +
-        var(--scrollbar-gap, 0px)
-    )
-    calc(
-      var(--cane-fab-gap) + var(--cane-fab-size) + 1rem +
-        env(safe-area-inset-bottom)
-    )
-    auto;
+  inset: auto calc(var(--cane-fab-gap) + env(safe-area-inset-right) + var(--scrollbar-gap, 0px))
+    calc(var(--cane-fab-gap) + var(--cane-fab-size) + 1rem + env(safe-area-inset-bottom)) auto;
   margin: 0;
   width: var(--cane-cart-width);
   max-width: calc(100vw - 32px);
@@ -53,8 +43,8 @@
   max-height: min(
     425.11px,
     calc(
-      100dvh - var(--cane-fab-gap) - var(--cane-fab-size) - 1rem -
-        env(safe-area-inset-bottom) - var(--cart-top-clearance)
+      100dvh - var(--cane-fab-gap) - var(--cane-fab-size) - 1rem - env(safe-area-inset-bottom) -
+        var(--cart-top-clearance)
     )
   );
   padding: var(--cane-cart-padding);

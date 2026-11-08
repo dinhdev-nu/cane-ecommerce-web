@@ -19,10 +19,11 @@ export function PanelScrollHint({
     const end = endRef.current;
     if (!active || !root || !end) return;
 
-    const observer = new IntersectionObserver(
-      ([entry]) => setMoreBelow(!entry.isIntersecting),
-      { root, rootMargin: "0px 0px 2px 0px", threshold: 0 },
-    );
+    const observer = new IntersectionObserver(([entry]) => setMoreBelow(!entry.isIntersecting), {
+      root,
+      rootMargin: "0px 0px 2px 0px",
+      threshold: 0,
+    });
     observer.observe(end);
     return () => observer.disconnect();
   }, [active, scrollRef]);

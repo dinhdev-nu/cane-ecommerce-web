@@ -69,7 +69,10 @@
   position: relative;
   z-index: 1;
   margin: 0 0 4vw;
-  font: 400 max(1.25rem, 7vw)/1.375 var(--font-modak), var(--font-barlow-condensed), sans-serif;
+  font:
+    400 max(1.25rem, 7vw)/1.375 var(--font-modak),
+    var(--font-barlow-condensed),
+    sans-serif;
   transform: rotate(-5deg);
   background: var(--cane-color-intro-light);
   -webkit-text-stroke: 5px white;

@@ -12,13 +12,10 @@ export function MobileTakeAway() {
       id="travel-mobile"
       className={styles.story}
     >
-      <ResponsiveArtwork
-        asset={a.decorations["take-away-top-wave"]}
-        className={styles.wave}
-      />
+      <ResponsiveArtwork asset={a.decorations["take-away-top-wave"]} className={styles.wave} />
       <p data-motion="lines">
-        Fresh cane juice, tea, candy, and pure flavor treats, packed with care
-        for wherever your day takes you.
+        Fresh cane juice, tea, candy, and pure flavor treats, packed with care for wherever your day
+        takes you.
         <br />A little sunshine, ready to go.
       </p>
       <div className={styles.journey} data-mobile-journey>
@@ -77,11 +74,7 @@ export function MobileTakeAway() {
                 className={styles.cloud}
               />
               <ResponsiveArtwork
-                asset={
-                  index % 2
-                    ? a.images["cane-06-cay-tan-tron"]
-                    : a.images["cane-06-cay-dua"]
-                }
+                asset={index % 2 ? a.images["cane-06-cay-tan-tron"] : a.images["cane-06-cay-dua"]}
                 className={styles.tree}
                 sizes="(min-width: 64.0625rem) 1px, 80px"
               />
@@ -90,11 +83,7 @@ export function MobileTakeAway() {
                 <ResponsiveArtwork asset={a.decorations["take-away-rock"]} />
                 <ResponsiveArtwork
                   asset={
-                    a.decorations[
-                      index % 2
-                        ? "take-away-grass-light"
-                        : "take-away-grass-dark"
-                    ]
+                    a.decorations[index % 2 ? "take-away-grass-light" : "take-away-grass-dark"]
                   }
                 />
               </div>

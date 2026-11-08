@@ -20,11 +20,7 @@ export function PageTransition() {
           preserveAspectRatio="none"
           focusable="false"
         >
-          <path
-            className={color}
-            data-transition-wave={index}
-            d={hiddenTransitionWave}
-          />
+          <path className={color} data-transition-wave={index} d={hiddenTransitionWave} />
         </svg>
       ))}
       <div className={styles.label} data-transition-label>

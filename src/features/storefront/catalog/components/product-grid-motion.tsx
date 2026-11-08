@@ -22,9 +22,7 @@ export function ProductGridMotion({
     () => {
       const grid = root.current;
       if (!grid) return;
-      const cards = Array.from(
-        grid.querySelectorAll<HTMLElement>("[data-product-reveal]"),
-      );
+      const cards = Array.from(grid.querySelectorAll<HTMLElement>("[data-product-reveal]"));
       // Replay on a new visit, but reveal each card only once while scrolling this visit.
       const revealed = new WeakSet<HTMLElement>();
       // A completed batch tween can restore its hidden baseline during Activity cleanup.
@@ -55,18 +53,22 @@ export function ProductGridMotion({
             });
           });
 
-          const start = contextSafe(() => ScrollTrigger.batch(pending, {
-            start: "top 85%",
-            once: true,
-            interval: 0.08,
-            batchMax: () =>
-              Number.parseInt(
-                getComputedStyle(grid).getPropertyValue("--cane-catalog-columns"),
-                10,
-              ) || 1,
-            onEnter: (batch) => show(batch),
-          }));
-          const cancelWait = afterRouteTransition(grid, () => { start(); });
+          const start = contextSafe(() =>
+            ScrollTrigger.batch(pending, {
+              start: "top 85%",
+              once: true,
+              interval: 0.08,
+              batchMax: () =>
+                Number.parseInt(
+                  getComputedStyle(grid).getPropertyValue("--cane-catalog-columns"),
+                  10,
+                ) || 1,
+              onEnter: (batch) => show(batch),
+            }),
+          );
+          const cancelWait = afterRouteTransition(grid, () => {
+            start();
+          });
 
           // Tab navigation must expose the focused control immediately.
           const showFocusedCard = contextSafe((event: FocusEvent) => {

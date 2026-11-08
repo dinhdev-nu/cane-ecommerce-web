@@ -58,18 +58,14 @@ function paths(svg) {
       });
     }
   }
-  if (found.length !== ids.length)
-    throw Error(`Expected six gaze paths, received ${found.length}`);
+  if (found.length !== ids.length) throw Error(`Expected six gaze paths, received ${found.length}`);
   return found;
 }
 const matrices = {};
 let restSvg, reference;
 for (const state of states) {
   const slug = state.replace(/([a-z])([A-Z])/g, "$1-$2").toLowerCase();
-  const svg = await readFile(
-    new URL(`public/svg/decorations/gaze/gaze-${slug}.svg`, root),
-    "utf8",
-  );
+  const svg = await readFile(new URL(`public/svg/decorations/gaze/gaze-${slug}.svg`, root), "utf8");
   const art = paths(svg);
   if (!reference) {
     reference = art;
@@ -83,24 +79,16 @@ for (const state of states) {
 }
 reference.forEach((path, i) => {
   if (!path.tag.includes(`id="${ids[i]}"`))
-    restSvg = restSvg.replace(
-      path.tag,
-      path.tag.replace("<path ", `<path id="${ids[i]}" `),
-    );
+    restSvg = restSvg.replace(path.tag, path.tag.replace("<path ", `<path id="${ids[i]}" `));
 });
-await writeFile(
-  new URL("public/svg/decorations/gaze/gaze-rest.svg", root),
-  restSvg,
-);
+await writeFile(new URL("public/svg/decorations/gaze/gaze-rest.svg", root), restSvg);
 await writeFile(
   new URL("src/lib/motion/gaze.ts", root),
   `// Generated from Figma gaze variants 626:5744–626:5753. Run scripts/design/prepare-gaze.mjs.\nexport const gazePathIds = [\n${ids.map((id) => `  ${JSON.stringify(id)},`).join("\n")}\n] as const;\nexport const gazeMatrices = {\n${states.map((state) => `  ${state}: [\n${matrices[state].map((matrix) => `    [${matrix.join(", ")}],`).join("\n")}\n  ],`).join("\n")}\n} as const;\nexport type GazeState = keyof typeof gazeMatrices;\n`,
 );
 const manifestFile = new URL("docs/design/storefront-assets.json", root);
 const manifest = JSON.parse(await readFile(manifestFile, "utf8"));
-const entry = manifest.svgs.find(
-  (asset) => asset.path === "/svg/decorations/gaze/gaze-rest.svg",
-);
+const entry = manifest.svgs.find((asset) => asset.path === "/svg/decorations/gaze/gaze-rest.svg");
 if (!entry) throw Error("Missing gaze provenance");
 entry.bytes = Buffer.byteLength(restSvg);
 entry.sha256 = createHash("sha256").update(restSvg).digest("hex");

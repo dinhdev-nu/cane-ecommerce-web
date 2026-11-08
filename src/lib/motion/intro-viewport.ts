@@ -10,7 +10,11 @@ export function getIntroFirstLanding(track: VerticalTrack) {
   return { time: last[0], y: last[1], startY: track[0][1] };
 }
 
-export function getIntroFallProgress(time: number, y: number, landing: ReturnType<typeof getIntroFirstLanding>) {
+export function getIntroFallProgress(
+  time: number,
+  y: number,
+  landing: ReturnType<typeof getIntroFirstLanding>,
+) {
   if (time >= landing.time) return 1;
   return Math.min(1, Math.max(0, (y - landing.startY) / (landing.y - landing.startY)));
 }

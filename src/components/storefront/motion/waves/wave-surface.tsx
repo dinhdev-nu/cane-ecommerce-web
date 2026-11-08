@@ -53,11 +53,23 @@ export function WaveSurface({
           defaults: { ease: "sine.inOut" },
           onUpdate: draw,
         });
-        timeline.to(pose, { left: 20, leftControl: bottom ? 20 : -20, leftJoint: bottom ? -10 : 20, duration: 1 }, 0);
+        timeline.to(
+          pose,
+          { left: 20, leftControl: bottom ? 20 : -20, leftJoint: bottom ? -10 : 20, duration: 1 },
+          0,
+        );
         timeline.to(pose, { middleControl: bottom ? 20 : -20, rightJoint: 23, duration: 2 }, 0.3);
         // These two authored contours meet the upper edge near Y=0. Drift
         // inward there so a moving endpoint cannot cross the solid joined edge.
-        timeline.to(pose, { rightControl: 25, right: "rightDrift" in config ? config.rightDrift : bottom ? -5 : -25, duration: 1.8 }, 0.6);
+        timeline.to(
+          pose,
+          {
+            rightControl: 25,
+            right: "rightDrift" in config ? config.rightDrift : bottom ? -5 : -25,
+            duration: 1.8,
+          },
+          0.6,
+        );
         let visible = false;
         const visibility = () => {
           if (visible && !document.hidden) timeline.resume();
@@ -73,23 +85,31 @@ export function WaveSurface({
         // Animate an inner surface: the SVG remains an unscaled, stable trigger
         // during refresh. The actual solid joined edge is the fixed origin.
         const stretch = { scale: 1 };
-        const drawStretch = () => surface.setAttribute("transform", `matrix(1 0 0 ${stretch.scale} 0 ${joinY * (1 - stretch.scale)})`);
-        gsap.fromTo(stretch, { scale: 1 }, {
-          scale: scroll.scale,
-          ease: "power1.out",
-          // Explicit local SVG coordinates avoid bbox-dependent origins when
-          // a contour morphs or its exported viewBox starts outside zero.
-          onUpdate: drawStretch,
-          scrollTrigger: {
-            trigger: svg,
-            start: scroll.start,
-            end: scroll.end,
-            scrub: scroll.scrub,
-            invalidateOnRefresh: true,
-            // Refresh may seek with callbacks suppressed; paint the final pose.
-            onRefresh: drawStretch,
+        const drawStretch = () =>
+          surface.setAttribute(
+            "transform",
+            `matrix(1 0 0 ${stretch.scale} 0 ${joinY * (1 - stretch.scale)})`,
+          );
+        gsap.fromTo(
+          stretch,
+          { scale: 1 },
+          {
+            scale: scroll.scale,
+            ease: "power1.out",
+            // Explicit local SVG coordinates avoid bbox-dependent origins when
+            // a contour morphs or its exported viewBox starts outside zero.
+            onUpdate: drawStretch,
+            scrollTrigger: {
+              trigger: svg,
+              start: scroll.start,
+              end: scroll.end,
+              scrub: scroll.scrub,
+              invalidateOnRefresh: true,
+              // Refresh may seek with callbacks suppressed; paint the final pose.
+              onRefresh: drawStretch,
+            },
           },
-        });
+        );
         return () => {
           intersection.disconnect();
           document.removeEventListener("visibilitychange", visibility);

@@ -10,11 +10,7 @@
   padding: 5rem 4vw;
   padding-top: max(5rem, calc(var(--cane-size-header) + 1rem));
   overflow: clip;
-  background: radial-gradient(
-    ellipse at 20% 25%,
-    rgb(27 91 53 / 5%),
-    transparent 45%
-  );
+  background: radial-gradient(ellipse at 20% 25%, rgb(27 91 53 / 5%), transparent 45%);
 }
 .scene {
   position: relative;
@@ -31,14 +27,18 @@
 .kicker {
   display: block;
   color: var(--cane-color-lime);
-  font: 400 min(6.5vw, 6.5svh)/0.9 var(--font-modak), sans-serif;
+  font:
+    400 min(6.5vw, 6.5svh)/0.9 var(--font-modak),
+    sans-serif;
   -webkit-text-stroke: min(1vw, 1svh) var(--cane-color-white);
   paint-order: stroke fill;
 }
 .heading {
   margin: min(3vw, 3svh) 0;
   color: var(--cane-color-green);
-  font: 400 min(24vw, 24svh)/0.9 var(--font-mouse-memoirs), sans-serif;
+  font:
+    400 min(24vw, 24svh)/0.9 var(--font-mouse-memoirs),
+    sans-serif;
   -webkit-text-stroke: min(1vw, 1svh) var(--cane-color-white);
   paint-order: stroke fill;
 }
@@ -66,7 +66,10 @@
   line-height: 1.5;
   letter-spacing: 0.025em;
   text-decoration: none;
-  transition: color 300ms ease-out, background-color 300ms ease-out, border-color 300ms ease-out;
+  transition:
+    color 300ms ease-out,
+    background-color 300ms ease-out,
+    border-color 300ms ease-out;
 }
 .actions .primary {
   border-color: var(--cane-color-lime);

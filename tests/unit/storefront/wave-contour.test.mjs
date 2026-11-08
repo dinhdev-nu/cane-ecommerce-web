@@ -3,10 +3,20 @@ import test from "node:test";
 import { createWaveContour, createWavePose } from "../../../src/lib/motion/wave-contour.ts";
 import { wavePaths } from "../../../src/lib/motion/wave-paths.ts";
 
-const pose = { left: 20, leftControl: -20, leftJoint: 20, middleControl: -20, rightJoint: 23, rightControl: 25, right: -25 };
-const parse = path => Array.from(path.matchAll(/([MLCHVZ])([^MLCHVZ]*)/g), match => ({
-  type: match[1], values: (match[2].match(/-?\d*\.?\d+/g) ?? []).map(Number),
-}));
+const pose = {
+  left: 20,
+  leftControl: -20,
+  leftJoint: 20,
+  middleControl: -20,
+  rightJoint: 23,
+  rightControl: 25,
+  right: -25,
+};
+const parse = (path) =>
+  Array.from(path.matchAll(/([MLCHVZ])([^MLCHVZ]*)/g), (match) => ({
+    type: match[1],
+    values: (match[2].match(/-?\d*\.?\d+/g) ?? []).map(Number),
+  }));
 
 test("every authored contour is unchanged at rest and remains finite during deformation", () => {
   for (const config of Object.values(wavePaths)) {
@@ -29,7 +39,11 @@ test("moving a shared endpoint preserves the original smooth tangent across adja
   const incoming = (left[5] - left[3]) / (left[4] - left[2]);
   const outgoing = (right[1] - left[5]) / (right[0] - left[4]);
   assert.ok(Math.abs(incoming - outgoing) < 0.00001);
-  assert.deepEqual(commands.slice(3), parse(path).slice(3), "straight joined fill edges stay fixed");
+  assert.deepEqual(
+    commands.slice(3),
+    parse(path).slice(3),
+    "straight joined fill edges stay fixed",
+  );
 });
 
 test("an explicit closing contour point follows the first moving point without opening a wedge", () => {

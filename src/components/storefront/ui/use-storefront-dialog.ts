@@ -1,12 +1,6 @@
 "use client";
 
-import {
-  useEffect,
-  useCallback,
-  useLayoutEffect,
-  useRef,
-  type RefObject,
-} from "react";
+import { useEffect, useCallback, useLayoutEffect, useRef, type RefObject } from "react";
 import { usePathname } from "next/navigation";
 
 function isHiddenHeaderControl(element: HTMLElement) {
@@ -26,8 +20,7 @@ function revealDialogControl(target: HTMLElement, dialog: HTMLDialogElement) {
     const top = bounds.top + parent.clientTop;
     const bottom = top + parent.clientHeight;
     if (control.top < top) parent.scrollTop -= top - control.top;
-    else if (control.bottom > bottom)
-      parent.scrollTop += control.bottom - bottom;
+    else if (control.bottom > bottom) parent.scrollTop += control.bottom - bottom;
   }
 }
 
@@ -74,8 +67,7 @@ export function useStorefrontDialog(
           event.preventDefault();
           const target = targets[next];
           target?.focus({ preventScroll: true });
-          if (target && dialog.contains(target))
-            revealDialogControl(target, dialog);
+          if (target && dialog.contains(target)) revealDialogControl(target, dialog);
         }
       },
       { signal: listeners.signal },

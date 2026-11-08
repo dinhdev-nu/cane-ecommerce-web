@@ -1,13 +1,6 @@
 "use client";
 
-import {
-  createContext,
-  useContext,
-  useEffect,
-  useMemo,
-  useState,
-  type ReactNode,
-} from "react";
+import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { useStore } from "zustand";
 import type { Product, ProductId } from "../catalog/types";
 import { createCartStore, type CartStore, type CartStoreState } from "./store";
@@ -15,10 +8,7 @@ import { getCartQuantity } from "./utils";
 
 export type CartProduct = Pick<Product, "id" | "name" | "priceCents" | "image">;
 const StoreContext = createContext<CartStore | null>(null);
-const CatalogContext = createContext<ReadonlyMap<
-  ProductId,
-  CartProduct
-> | null>(null);
+const CatalogContext = createContext<ReadonlyMap<ProductId, CartProduct> | null>(null);
 
 export function CartProvider({
   children,
@@ -50,11 +40,9 @@ export function useCartStore<T>(selector: (state: CartStoreState) => T): T {
 
 export function useCartCatalog() {
   const catalog = useContext(CatalogContext);
-  if (!catalog)
-    throw new Error("useCartCatalog must be used inside CartProvider");
+  if (!catalog) throw new Error("useCartCatalog must be used inside CartProvider");
   return catalog;
 }
 
-export const useCartQuantity = () =>
-  useCartStore((state) => getCartQuantity(state.lines));
+export const useCartQuantity = () => useCartStore((state) => getCartQuantity(state.lines));
 export const useCartActions = () => useCartStore((state) => state.actions);

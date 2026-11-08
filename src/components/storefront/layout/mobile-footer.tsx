@@ -89,7 +89,9 @@ export function MobileFooter() {
           </a>
         ))}
       </div>
-      <p className={styles.copyright} data-motion="lines">© 2024 CANE. SWEETER TOMORROW.</p>
+      <p className={styles.copyright} data-motion="lines">
+        © 2024 CANE. SWEETER TOMORROW.
+      </p>
     </div>
   );
 }

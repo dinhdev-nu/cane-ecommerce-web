@@ -14,13 +14,20 @@ export const metadata = createNotFoundMetadata(getStorefrontSite());
 
 export default function GlobalNotFound() {
   return (
-    <html lang={storefrontBrand.language} data-scroll-behavior="smooth" className={storefrontNotFoundFontVariables} suppressHydrationWarning>
+    <html
+      lang={storefrontBrand.language}
+      data-scroll-behavior="smooth"
+      className={storefrontNotFoundFontVariables}
+      suppressHydrationWarning
+    >
       <head>
         <MotionPrepaint />
       </head>
       <body className={styles.document}>
         <StorefrontMotionProviders>
-          <a className="skip-link" href="#main" data-overlay-background>Skip to content</a>
+          <a className="skip-link" href="#main" data-overlay-background>
+            Skip to content
+          </a>
           <SiteHeader />
           <StorefrontNotFound />
           <OverlayBackdrop />

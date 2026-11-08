@@ -2,14 +2,11 @@
   --panel-scroll-surface: var(--cane-color-green);
   --panel-scroll-padding: var(--cane-menu-panel-padding);
   position: fixed;
-  inset: var(--cane-menu-panel-top)
-    calc(var(--cane-header-x) + var(--scrollbar-gap, 0px)) auto auto;
+  inset: var(--cane-menu-panel-top) calc(var(--cane-header-x) + var(--scrollbar-gap, 0px)) auto auto;
   margin: 0;
   width: var(--cane-menu-panel-width);
   max-width: calc(100vw - 2 * var(--cane-header-x));
-  max-height: calc(
-    100dvh - var(--cane-menu-panel-top) - 1rem - env(safe-area-inset-bottom)
-  );
+  max-height: calc(100dvh - var(--cane-menu-panel-top) - 1rem - env(safe-area-inset-bottom));
   overflow-y: auto;
   border: 0;
   border-radius: var(--cane-panel-radius);

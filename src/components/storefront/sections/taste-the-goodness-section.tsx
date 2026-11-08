@@ -23,12 +23,7 @@ export function TasteTheGoodnessSection({
         className={`${styles.taste} ${fromCatalog ? styles.tasteFromCatalog : ""}`}
         background="#f6ebd6"
       >
-        {withWave && (
-          <Artwork
-            asset={wave}
-            box={[0, 0, 1520.8, 300]}
-          />
-        )}
+        {withWave && <Artwork asset={wave} box={[0, 0, 1520.8, 300]} />}
         <div className={styles.tasteContent}>
           <DesignText
             box={[70, 353.48, 361, 39]}
@@ -107,10 +102,7 @@ export function TasteTheGoodnessSection({
             box={[1200, 617.5196, 360, 365]}
             fit="cover"
           />
-          <Artwork
-            asset={a["images"]["sugar-cubes-and-leaves"]}
-            box={[911, 896.5196, 265, 177]}
-          />
+          <Artwork asset={a["images"]["sugar-cubes-and-leaves"]} box={[911, 896.5196, 265, 177]} />
           <DesignText
             box={[606, 508.6325, 202, 100]}
             matrix={[0.9903, -0.1392, 0.1392, 0.9903]}

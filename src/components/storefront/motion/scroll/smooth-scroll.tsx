@@ -7,8 +7,17 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Lenis from "lenis";
 import { usePathname } from "next/navigation";
 import { useStorefrontUI } from "@/features/storefront/ui-shell/storefront-ui-provider";
-import { RELOAD_SCROLL_READY_EVENT, RELOAD_SCROLL_RESET_EVENT, resetReloadScroll, restoreReloadScrollHistory } from "@/lib/motion/reload-scroll";
-import { isVisualMotionLocked, MOTION_HOLD_EVENT, MOTION_RELEASE_EVENT } from "../transition/route-motion";
+import {
+  RELOAD_SCROLL_READY_EVENT,
+  RELOAD_SCROLL_RESET_EVENT,
+  resetReloadScroll,
+  restoreReloadScrollHistory,
+} from "@/lib/motion/reload-scroll";
+import {
+  isVisualMotionLocked,
+  MOTION_HOLD_EVENT,
+  MOTION_RELEASE_EVENT,
+} from "../transition/route-motion";
 
 gsap.registerPlugin(useGSAP, ScrollTrigger);
 
@@ -56,8 +65,10 @@ export function SmoothScroll() {
       instance.current?.scrollTo(0, { immediate: true, force: true });
       ScrollTrigger.clearScrollMemory();
     };
-    const restoreHistory = () => restoreReloadScrollHistory(mode => ScrollTrigger.clearScrollMemory(mode));
-    const beforeNavigation = () => restoreReloadScrollHistory(mode => ScrollTrigger.clearScrollMemory(mode), true);
+    const restoreHistory = () =>
+      restoreReloadScrollHistory((mode) => ScrollTrigger.clearScrollMemory(mode));
+    const beforeNavigation = () =>
+      restoreReloadScrollHistory((mode) => ScrollTrigger.clearScrollMemory(mode), true);
     document.addEventListener(RELOAD_SCROLL_RESET_EVENT, resetScroll);
     document.addEventListener(RELOAD_SCROLL_READY_EVENT, restoreHistory);
     document.addEventListener(MOTION_HOLD_EVENT, beforeNavigation);
@@ -68,8 +79,7 @@ export function SmoothScroll() {
         duration: 1.2,
         autoRaf: false,
         syncTouch: false,
-        prevent: (node) =>
-          Boolean(node.closest("dialog, [data-lenis-prevent]")),
+        prevent: (node) => Boolean(node.closest("dialog, [data-lenis-prevent]")),
       });
       instance.current = lenis;
       resetReloadScroll();
@@ -93,22 +103,14 @@ export function SmoothScroll() {
           event.altKey
         )
           return;
-        const link = (event.target as Element).closest<HTMLAnchorElement>(
-          "a[href]",
-        );
+        const link = (event.target as Element).closest<HTMLAnchorElement>("a[href]");
         if (!link || link.target || link.hasAttribute("download")) return;
         const url = new URL(link.href, location.href);
-        if (
-          url.origin !== location.origin ||
-          url.pathname !== location.pathname ||
-          !url.hash
-        )
+        if (url.origin !== location.origin || url.pathname !== location.pathname || !url.hash)
           return;
         let target: HTMLElement | null = null;
         try {
-          target = document.getElementById(
-            decodeURIComponent(url.hash.slice(1)),
-          );
+          target = document.getElementById(decodeURIComponent(url.hash.slice(1)));
         } catch {
           return;
         }

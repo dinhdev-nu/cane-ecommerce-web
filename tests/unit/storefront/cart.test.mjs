@@ -41,10 +41,7 @@ test("zero quantity removes a line, invalid quantities do not corrupt it", () =>
     }),
     [],
   );
-  assert.deepEqual(
-    cartReducer(state, { type: "remove", productId: "cane-candy" }),
-    [],
-  );
+  assert.deepEqual(cartReducer(state, { type: "remove", productId: "cane-candy" }), []);
 });
 
 test("the six priced Figma products total $109; unpriced items stay separate", () => {
@@ -57,32 +54,21 @@ test("the six priced Figma products total $109; unpriced items stay separate", (
     ["cane-vinegar", { priceCents: 1800 }],
     ["cane-juice-cup", { priceCents: null }],
   ]);
-  const six = [...prices.keys()]
-    .slice(0, 6)
-    .map((productId) => ({ productId, quantity: 1 }));
+  const six = [...prices.keys()].slice(0, 6).map((productId) => ({ productId, quantity: 1 }));
   assert.deepEqual(getCartSummary(six, prices), {
     subtotalCents: 10900,
     unpricedQuantity: 0,
   });
   assert.equal(formatPrice(10900), "$109.00");
-  assert.deepEqual(
-    getCartSummary(
-      [...six, { productId: "cane-juice-cup", quantity: 2 }],
-      prices,
-    ),
-    {
-      subtotalCents: 10900,
-      unpricedQuantity: 2,
-    },
-  );
+  assert.deepEqual(getCartSummary([...six, { productId: "cane-juice-cup", quantity: 2 }], prices), {
+    subtotalCents: 10900,
+    unpricedQuantity: 2,
+  });
 });
 
 test("clear empties a cart, provider initial states are independent", () => {
   assert.notEqual(createCartState(), createCartState());
-  assert.deepEqual(
-    cartReducer([{ productId: "cane-tea", quantity: 3 }], { type: "clear" }),
-    [],
-  );
+  assert.deepEqual(cartReducer([{ productId: "cane-tea", quantity: 3 }], { type: "clear" }), []);
 });
 
 function memoryStorage(initial = null) {
@@ -110,9 +96,7 @@ test("Zustand instances are independent, and reload only restores cart lines", a
   const reload = createCartStore(["cane-tea"], storage);
   assert.deepEqual(reload.getState().lines, []); // The server and first client render agree.
   await reload.persist.rehydrate();
-  assert.deepEqual(reload.getState().lines, [
-    { productId: "cane-tea", quantity: 2 },
-  ]);
+  assert.deepEqual(reload.getState().lines, [{ productId: "cane-tea", quantity: 2 }]);
   assert.equal(reload.getState().feedback, null);
   reload.getState().actions.clearCart();
   assert.equal(first.getState().lines[0].quantity, 2);
@@ -139,9 +123,7 @@ test("stored data is validated and duplicate product IDs are merged", async () =
   );
   const store = createCartStore(["cane-tea", "cane-candy"], storage);
   await store.persist.rehydrate();
-  assert.deepEqual(store.getState().lines, [
-    { productId: "cane-tea", quantity: 3 },
-  ]);
+  assert.deepEqual(store.getState().lines, [{ productId: "cane-tea", quantity: 3 }]);
   assert.equal(store.getState().feedback, null);
   store.getState().actions.addItem("cane-candy");
   assert.equal(store.getState().lines.length, 2);
@@ -163,9 +145,7 @@ test("malformed JSON or unavailable storage leaves an operational in-memory cart
     const store = createCartStore(["cane-tea"], storage);
     await store.persist.rehydrate();
     store.getState().actions.addItem("cane-tea");
-    assert.deepEqual(store.getState().lines, [
-      { productId: "cane-tea", quantity: 1 },
-    ]);
+    assert.deepEqual(store.getState().lines, [{ productId: "cane-tea", quantity: 1 }]);
   }
 });
 

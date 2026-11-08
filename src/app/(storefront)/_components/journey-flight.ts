@@ -35,10 +35,7 @@ export function closestJourneyProgress(
 }
 
 /** Arrival times follow the pictures' vertical layout, including horizontal flight legs. */
-export function journeyFlightProgress(
-  landmarks: readonly JourneyLandmark[],
-  progress: number,
-) {
+export function journeyFlightProgress(landmarks: readonly JourneyLandmark[], progress: number) {
   const first = landmarks[0];
   const last = landmarks[landmarks.length - 1];
   if (progress <= 0) return first.progress;

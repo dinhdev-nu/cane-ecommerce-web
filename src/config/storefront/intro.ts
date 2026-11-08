@@ -1,7 +1,10 @@
 import { storefrontAssets } from "./assets";
 
 /** Reuse the approved vector artwork; keys match the animated Figma instances. */
-export const introVectors: Record<string, { src: string; viewBox: readonly number[]; figmaNodeId: string }> = {
+export const introVectors: Record<
+  string,
+  { src: string; viewBox: readonly number[]; figmaNodeId: string }
+> = {
   "587:17893": storefrontAssets.products["cane-juice-bottle"].light,
   "587:18359": storefrontAssets.products["cane-vinegar"].light,
   "587:18842": storefrontAssets.products["cane-molasses"].light,

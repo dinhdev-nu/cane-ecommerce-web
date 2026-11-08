@@ -34,7 +34,9 @@ export function createInitialIntro(
   const resizeObserver = new ResizeObserver(resizeStage);
   resizeObserver.observe(stage);
   root.style.removeProperty("display");
-  curtains.forEach(curtain => curtain.setAttribute("d", transitionWavePath({ left: 101, right: 101, center: 101 }, "top")));
+  curtains.forEach((curtain) =>
+    curtain.setAttribute("d", transitionWavePath({ left: 101, right: 101, center: 101 }, "top")),
+  );
   root.dataset.initialIntroReady = "true";
   let disposed = false;
   let finished = false;
@@ -45,7 +47,7 @@ export function createInitialIntro(
     let timer = 0;
     return Promise.race([
       Promise.allSettled(assets),
-      new Promise<void>(resolve => {
+      new Promise<void>((resolve) => {
         timer = window.setTimeout(resolve, timing.assetTimeout);
         assetTimers.add(timer);
       }),
@@ -62,10 +64,10 @@ export function createInitialIntro(
     curtainsTimeline.kill();
     stopReadiness();
     window.clearTimeout(failOpen);
-    assetTimers.forEach(timer => window.clearTimeout(timer));
+    assetTimers.forEach((timer) => window.clearTimeout(timer));
     delete html.dataset.initialIntro;
     root.style.display = "none";
-    sprites.forEach(sprite => sprite.removeAttribute("src"));
+    sprites.forEach((sprite) => sprite.removeAttribute("src"));
     resizeObserver.disconnect();
     unlock();
     releaseRouteMotion();
@@ -83,7 +85,11 @@ export function createInitialIntro(
       revealing = true;
       stopReadiness();
     }
-    root.dataset.initialIntroStage = revealing ? "revealing" : state.waiting > 0 ? "waiting" : "playing";
+    root.dataset.initialIntroStage = revealing
+      ? "revealing"
+      : state.waiting > 0
+        ? "waiting"
+        : "playing";
     root.dataset.introPlaybackTime = state.time.toFixed(3);
     root.dataset.introSpeed = state.speed.toFixed(3);
     render(getIntroSourceTime(state.time, timing, design.exit, design.duration), {
@@ -97,21 +103,23 @@ export function createInitialIntro(
     if (state.finished) finish();
   };
   // Start readiness work while the intro's own artwork/fonts are being prepared.
-  stopReadiness = watchIntroPageReadiness(timing.pageAssetTimeout, ready => {
+  stopReadiness = watchIntroPageReadiness(timing.pageAssetTimeout, (ready) => {
     if (disposed || finished || revealing) return;
     pageAssetsReady = ready;
     root.dataset.introPageReady = String(ready);
   });
 
   // Await only above-the-fold images and fonts, with a bounded fallback for failed assets.
-  const imagePromises = [...new Set(sprites.map(spriteSource))].map(src => {
+  const imagePromises = [...new Set(sprites.map(spriteSource))].map((src) => {
     const image = new Image();
     image.src = src;
     return image.decode();
   });
   // Reduced-motion visits never request these frames; release their DOM
   // references when this document's one initial intro has finished.
-  sprites.forEach(sprite => { sprite.src = spriteSource(sprite); });
+  sprites.forEach((sprite) => {
+    sprite.src = spriteSource(sprite);
+  });
   const start = safe(() => {
     if (disposed || finished) return;
     root.dataset.introAssetsReady = "true";
@@ -121,8 +129,17 @@ export function createInitialIntro(
   [...curtains].reverse().forEach((curtain, index) => {
     const points: WavePoints = { left: 101, right: 101, center: 101 };
     const draw = () => curtain.setAttribute("d", transitionWavePath(points, "top"));
-    curtainsTimeline.to(points, { left: -1, right: -1, duration: timing.curtainSides, ease: "power2.inOut" }, index * timing.curtainStagger)
-      .to(points, { center: -1, duration: timing.curtainCenter, ease: "power4.inOut", onUpdate: draw }, index * timing.curtainStagger);
+    curtainsTimeline
+      .to(
+        points,
+        { left: -1, right: -1, duration: timing.curtainSides, ease: "power2.inOut" },
+        index * timing.curtainStagger,
+      )
+      .to(
+        points,
+        { center: -1, duration: timing.curtainCenter, ease: "power4.inOut", onUpdate: draw },
+        index * timing.curtainStagger,
+      );
   });
   return () => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) finish();
@@ -133,7 +150,7 @@ export function createInitialIntro(
     curtainsTimeline.kill();
     stopReadiness();
     window.clearTimeout(failOpen);
-    assetTimers.forEach(timer => window.clearTimeout(timer));
+    assetTimers.forEach((timer) => window.clearTimeout(timer));
     delete root.dataset.initialIntroReady;
     delete root.dataset.introAssetsReady;
   };

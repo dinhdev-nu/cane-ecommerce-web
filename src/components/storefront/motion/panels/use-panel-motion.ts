@@ -3,10 +3,7 @@
 import { useCallback, useLayoutEffect, useRef, type RefObject } from "react";
 import { gsap } from "gsap";
 import { useGSAP } from "@gsap/react";
-import {
-  panelMotionPresets,
-  type PanelMotionVariant,
-} from "@/lib/motion/panel-presets";
+import { panelMotionPresets, type PanelMotionVariant } from "@/lib/motion/panel-presets";
 
 gsap.registerPlugin(useGSAP);
 type PanelController = { setOpen: (open: boolean) => void };
@@ -49,35 +46,37 @@ export function usePanelMotion(
           let tween: gsap.core.Tween | null = null;
           // Keep one owned tween, without appending every open/close to the
           // long-lived media context. Cleanup restores this controller's pose.
-          const setOpen = contextSafe((nextOpen: boolean) => context.ignore(() => {
-            tween?.kill();
-            if (nextOpen) {
-              dialog.inert = false;
-              const entering = !dialog.open;
-              if (entering) {
-                gsap.set(dialog, reduced ? visible : hidden);
-                dialog.show();
+          const setOpen = contextSafe((nextOpen: boolean) =>
+            context.ignore(() => {
+              tween?.kill();
+              if (nextOpen) {
+                dialog.inert = false;
+                const entering = !dialog.open;
+                if (entering) {
+                  gsap.set(dialog, reduced ? visible : hidden);
+                  dialog.show();
+                }
+                if (reduced) gsap.set(dialog, visible);
+                else
+                  tween = gsap.to(dialog, {
+                    ...visible,
+                    duration: preset.enter,
+                    delay: entering ? preset.delay : 0,
+                    ease: preset.enterEase,
+                  });
+              } else if (dialog.open) {
+                dialog.inert = true;
+                if (reduced) finishExit();
+                else
+                  tween = gsap.to(dialog, {
+                    ...hidden,
+                    duration: preset.exit,
+                    ease: preset.exitEase,
+                    onComplete: finishExit,
+                  });
               }
-              if (reduced) gsap.set(dialog, visible);
-              else
-                tween = gsap.to(dialog, {
-                  ...visible,
-                  duration: preset.enter,
-                  delay: entering ? preset.delay : 0,
-                  ease: preset.enterEase,
-                });
-            } else if (dialog.open) {
-              dialog.inert = true;
-              if (reduced) finishExit();
-              else
-                tween = gsap.to(dialog, {
-                  ...hidden,
-                  duration: preset.exit,
-                  ease: preset.exitEase,
-                  onComplete: finishExit,
-                });
-            }
-          }));
+            }),
+          );
           const target: PanelController = {
             setOpen: (nextOpen) => setOpen(nextOpen),
           };

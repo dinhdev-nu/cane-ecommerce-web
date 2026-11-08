@@ -14,7 +14,10 @@ export type MemorySample = {
 };
 
 export async function takeMemorySample(
-  page: Page, session: CDPSession, info: TestInfo, cycles: number,
+  page: Page,
+  session: CDPSession,
+  info: TestInfo,
+  cycles: number,
 ): Promise<MemorySample> {
   // Only at measurement checkpoints: finite entrances need to finish first.
   // Continuous motion stays enabled, exactly as in the production storefront.
@@ -39,7 +42,9 @@ export async function takeMemorySample(
   await info.attach(`heap-${cycles}`, { path: snapshotPath, contentType: "application/json" });
   // Playwright copies attachments; keep that canonical copy, not two large heaps.
   unlinkSync(snapshotPath);
-  console.log(`[${info.title}] cycles=${cycles}, heap=${usage.usedSize}, contextAnimations=${gsap.contextAnimations}, listeners=${dom.jsEventListeners}`);
+  console.log(
+    `[${info.title}] cycles=${cycles}, heap=${usage.usedSize}, contextAnimations=${gsap.contextAnimations}, listeners=${dom.jsEventListeners}`,
+  );
   return {
     cycles,
     heapUsedBytes: usage.usedSize,
@@ -57,9 +62,11 @@ export function memoryTrend(samples: MemorySample[]) {
   const last = samples.at(-1)!;
   const meanX = samples.reduce((sum, value) => sum + value.cycles, 0) / samples.length;
   const meanY = samples.reduce((sum, value) => sum + value.heapUsedBytes, 0) / samples.length;
-  const slope = samples.reduce((sum, value) =>
-    sum + (value.cycles - meanX) * (value.heapUsedBytes - meanY), 0) /
-    samples.reduce((sum, value) => sum + (value.cycles - meanX) ** 2, 0);
+  const slope =
+    samples.reduce(
+      (sum, value) => sum + (value.cycles - meanX) * (value.heapUsedBytes - meanY),
+      0,
+    ) / samples.reduce((sum, value) => sum + (value.cycles - meanX) ** 2, 0);
   return {
     heapGrowthBytes: last.heapUsedBytes - first.heapUsedBytes,
     heapSlopeBytesPerCycle: Math.round(slope),
@@ -80,8 +87,10 @@ export async function saveMemoryReport(info: TestInfo, samples: MemorySample[], 
     browser,
     viewport: info.project.use.viewport,
     collectedAt: new Date().toISOString(),
-    method: "Production, warmed route/panel caches, real-duration motion, two forced GCs per checkpoint; no app probes or retained JSHandles",
-    limits: "JS heap + DOM counters; excludes total OS/tab RSS, GPU and decoded image memory. Regression budgets are not a universal leak detector.",
+    method:
+      "Production, warmed route/panel caches, real-duration motion, two forced GCs per checkpoint; no app probes or retained JSHandles",
+    limits:
+      "JS heap + DOM counters; excludes total OS/tab RSS, GPU and decoded image memory. Regression budgets are not a universal leak detector.",
     samples,
     trend,
   };

@@ -20,7 +20,9 @@ export function releaseRouteMotion() {
 export function isRouteMotionHeld(root: HTMLElement) {
   if (document.documentElement.dataset.initialIntro === "pending") return true;
   const page = root.closest<HTMLElement>("[data-page-path]");
-  return Boolean(page && page.dataset.pagePath === document.documentElement.dataset.routeMotionHold);
+  return Boolean(
+    page && page.dataset.pagePath === document.documentElement.dataset.routeMotionHold,
+  );
 }
 
 /** Cleanup removes the callback when Next Activity suspends the retained route. */

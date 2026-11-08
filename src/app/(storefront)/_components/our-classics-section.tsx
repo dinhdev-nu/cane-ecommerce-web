@@ -12,11 +12,7 @@ import styles from "@/styles/storefront/sections.module.css";
 export function OurClassicsSection() {
   return (
     <div id="classics">
-      <Artboard
-        height={1262.39}
-        label="Our classics"
-        className={styles.classics}
-      >
+      <Artboard height={1262.39} label="Our classics" className={styles.classics}>
         <DesignText
           box={[478.8, -12, 533, 209]}
           font="modak"
@@ -146,10 +142,7 @@ export function OurClassicsSection() {
           {"NEW"}
         </ClassicsBadge>
         <DesktopClassicsCarousel />
-        <Artwork
-          asset={a["decorations"]["classics-edge-fade"]}
-          box={[0, 770, 1520.8, 615]}
-        />
+        <Artwork asset={a["decorations"]["classics-edge-fade"]} box={[0, 770, 1520.8, 615]} />
         <ShopLink box={[658.96, 729, 203.23, 87.55]} />
       </Artboard>
       <MobileClassics />

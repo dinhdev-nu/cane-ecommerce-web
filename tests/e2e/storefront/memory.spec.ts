@@ -1,8 +1,18 @@
-import { test, expect, panelCircuit, routeCircuit, seedCart, waitForStorefront } from "./helpers/storefront";
+import {
+  test,
+  expect,
+  panelCircuit,
+  routeCircuit,
+  seedCart,
+  waitForStorefront,
+} from "./helpers/storefront";
 import { takeMemorySample, saveMemoryReport } from "./helpers/memory";
 
 for (const scenario of ["panels", "routes"] as const) {
-  test(`@memory ${scenario}: live allocations stay bounded after repeated use`, async ({ page, browser }, info) => {
+  test(`@memory ${scenario}: live allocations stay bounded after repeated use`, async ({
+    page,
+    browser,
+  }, info) => {
     test.setTimeout(300_000);
     const circuit = scenario === "panels" ? panelCircuit : routeCircuit;
     const batch = scenario === "panels" ? 5 : 3;
@@ -28,11 +38,17 @@ for (const scenario of ["panels", "routes"] as const) {
       expect(samples[0].gsap.contextAnimations).toBeGreaterThan(10);
       // Structural retention is the sensitive guard; byte budgets allow bounded
       // React/Next caches and V8 noise rather than treating every allocation as a leak.
-      expect.soft(trend.contextAnimationGrowth, "Completed animations retained by contexts").toBeLessThanOrEqual(12);
+      expect
+        .soft(trend.contextAnimationGrowth, "Completed animations retained by contexts")
+        .toBeLessThanOrEqual(12);
       expect.soft(trend.contextGrowth, "Disposed GSAP contexts").toBeLessThanOrEqual(4);
-      expect.soft(trend.tweenGrowth, "Live tweens, including those outside Context.data").toBeLessThanOrEqual(8);
+      expect
+        .soft(trend.tweenGrowth, "Live tweens, including those outside Context.data")
+        .toBeLessThanOrEqual(8);
       expect.soft(trend.timelineGrowth).toBeLessThanOrEqual(2);
-      expect.soft(trend.heapGrowthBytes, "Live JS heap growth after warmup").toBeLessThan(3 * 1024 * 1024);
+      expect
+        .soft(trend.heapGrowthBytes, "Live JS heap growth after warmup")
+        .toBeLessThan(3 * 1024 * 1024);
       expect.soft(trend.heapSlopeBytesPerCycle).toBeLessThan(128 * 1024);
       expect.soft(trend.domNodeGrowth).toBeLessThanOrEqual(200);
       expect.soft(trend.listenerGrowth).toBeLessThanOrEqual(20);

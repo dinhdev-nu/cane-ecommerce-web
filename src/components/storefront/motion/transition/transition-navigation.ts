@@ -1,7 +1,4 @@
-import {
-  isStorefrontMotionPath,
-  normalizeMotionPathname,
-} from "@/lib/motion/transition-config";
+import { isStorefrontMotionPath, normalizeMotionPathname } from "@/lib/motion/transition-config";
 
 export type TransitionDestination = { href: string; pathname: string };
 
@@ -67,10 +64,9 @@ export function getTransitionAnchor(
     anchor.hasAttribute("download") ||
     (anchor.target && anchor.target !== "_self") ||
     anchor.relList.contains("external") ||
-    (!forCancellation && (
-      anchor.hasAttribute("data-transition-ignore") ||
-      anchor.hasAttribute("data-transition-skip")
-    ))
+    (!forCancellation &&
+      (anchor.hasAttribute("data-transition-ignore") ||
+        anchor.hasAttribute("data-transition-skip")))
   )
     return null;
   return anchor;

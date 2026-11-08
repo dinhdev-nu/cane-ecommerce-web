@@ -1,10 +1,5 @@
 import type { CSSProperties } from "react";
-import {
-  designUnit,
-  positionStyle,
-  type DesignBox,
-  type DesignMatrix,
-} from "./artboard";
+import { designUnit, positionStyle, type DesignBox, type DesignMatrix } from "./artboard";
 import styles from "./design-text.module.css";
 
 const fonts = {

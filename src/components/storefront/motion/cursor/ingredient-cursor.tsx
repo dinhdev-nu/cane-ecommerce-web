@@ -32,11 +32,7 @@ export function IngredientCursor() {
         />
       </svg>
       {ingredients.map((ingredient, index) => (
-        <div
-          key={ingredient.src}
-          className={styles.token}
-          data-cursor-token={index}
-        >
+        <div key={ingredient.src} className={styles.token} data-cursor-token={index}>
           <div className={styles.ingredient}>
             <Image
               src={ingredient.src}

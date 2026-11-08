@@ -11,20 +11,52 @@ export function ContactHero() {
   return (
     <section id="contact-hero" aria-labelledby="contact-title" className={styles.hero}>
       <div className={styles.content}>
-        <p className={styles.kicker} data-motion="pop">SAY HELLO</p>
-        <h1 id="contact-title" className={styles.title} data-motion="pop" data-motion-delay="0.15" data-motion-origin="50% 90%">
-          GOT A SWEET IDEA?<br />LET’S TALK
+        <p className={styles.kicker} data-motion="pop">
+          SAY HELLO
+        </p>
+        <h1
+          id="contact-title"
+          className={styles.title}
+          data-motion="pop"
+          data-motion-delay="0.15"
+          data-motion-origin="50% 90%"
+        >
+          GOT A SWEET IDEA?
+          <br />
+          LET’S TALK
         </h1>
         <ContactForm />
       </div>
-      <div className={`${styles.mascot} ${styles.sugarcane}`} aria-hidden="true" data-motion="badge">
+      <div
+        className={`${styles.mascot} ${styles.sugarcane}`}
+        aria-hidden="true"
+        data-motion="badge"
+      >
         <StickerSurface scrollReveal={false}>
-          <MediaImage src={sugarcane.src} width={sugarcane.width} height={sugarcane.height} media="(min-width: 48.0625rem)" alt="" sizes="27vw" loading="eager" className={styles.image} />
+          <MediaImage
+            src={sugarcane.src}
+            width={sugarcane.width}
+            height={sugarcane.height}
+            media="(min-width: 48.0625rem)"
+            alt=""
+            sizes="27vw"
+            loading="eager"
+            className={styles.image}
+          />
         </StickerSurface>
       </div>
       <div className={`${styles.mascot} ${styles.juice}`} aria-hidden="true" data-motion="badge">
         <StickerSurface scrollReveal={false}>
-          <MediaImage src={juice.src} width={juice.width} height={juice.height} media="(min-width: 48.0625rem)" alt="" sizes="25vw" loading="eager" className={styles.image} />
+          <MediaImage
+            src={juice.src}
+            width={juice.width}
+            height={juice.height}
+            media="(min-width: 48.0625rem)"
+            alt=""
+            sizes="25vw"
+            loading="eager"
+            className={styles.image}
+          />
         </StickerSurface>
       </div>
     </section>

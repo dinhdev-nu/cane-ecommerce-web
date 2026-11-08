@@ -9,9 +9,9 @@ export default function ProductsPage() {
   return (
     <main id="main" data-page-path="/products" tabIndex={-1} className="storefront-main">
       <StorefrontMotion>
-      <ProductsHero />
-      <ProductsSection />
-      <TasteTheGoodnessSection precedingSection="catalog" />
+        <ProductsHero />
+        <ProductsSection />
+        <TasteTheGoodnessSection precedingSection="catalog" />
       </StorefrontMotion>
     </main>
   );

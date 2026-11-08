@@ -16,13 +16,13 @@ export default function LandingPage() {
     <main id="main" data-page-path="/" tabIndex={-1} className="storefront-main">
       <SiteStructuredData />
       <StorefrontMotion>
-      <HeroSection />
-      <OurClassicsSection />
-      <FreshlyPressedSection />
-      <CraftedFromCaneSection />
-      <PureGoodnessSection />
-      <TakeAwaySection />
-      <TasteTheGoodnessSection />
+        <HeroSection />
+        <OurClassicsSection />
+        <FreshlyPressedSection />
+        <CraftedFromCaneSection />
+        <PureGoodnessSection />
+        <TakeAwaySection />
+        <TasteTheGoodnessSection />
       </StorefrontMotion>
     </main>
   );

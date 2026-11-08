@@ -23,11 +23,7 @@ export function MobileProductsHero() {
         />
         <h1 data-motion="pop">{productsHeroContent.headline}</h1>
       </div>
-      <ResponsiveArtwork
-        asset={a.decorations["products-top-wave"]}
-        className={styles.wave}
-        eager
-      />
+      <ResponsiveArtwork asset={a.decorations["products-top-wave"]} className={styles.wave} eager />
     </section>
   );
 }

@@ -3,10 +3,7 @@ import type { StorefrontSite } from "./site";
 
 export type StorefrontPage = keyof StorefrontSite["pages"];
 
-export function createPageMetadata(
-  page: StorefrontPage,
-  site: StorefrontSite,
-): Metadata {
+export function createPageMetadata(page: StorefrontPage, site: StorefrontSite): Metadata {
   const content = site.pages[page];
   const title = page === "home" ? content.title : `${content.title} | ${site.name}`;
   return {
@@ -45,11 +42,13 @@ export function createRootMetadata(site: StorefrontSite): Metadata {
       googleBot: {
         index: site.indexable,
         follow: site.indexable,
-        ...(site.indexable ? {
-          "max-video-preview": -1,
-          "max-image-preview": "large" as const,
-          "max-snippet": -1,
-        } : {}),
+        ...(site.indexable
+          ? {
+              "max-video-preview": -1,
+              "max-image-preview": "large" as const,
+              "max-snippet": -1,
+            }
+          : {}),
       },
     },
   };
@@ -66,10 +65,12 @@ export function createNotFoundMetadata(site: StorefrontSite): Metadata {
 }
 
 export function createRobots(site: StorefrontSite): MetadataRoute.Robots {
-  return site.indexable ? {
-    rules: { userAgent: "*", allow: "/" },
-    sitemap: new URL("/sitemap.xml", site.url).href,
-  } : { rules: { userAgent: "*", disallow: "/" } };
+  return site.indexable
+    ? {
+        rules: { userAgent: "*", allow: "/" },
+        sitemap: new URL("/sitemap.xml", site.url).href,
+      }
+    : { rules: { userAgent: "*", disallow: "/" } };
 }
 
 export function createSitemap(site: StorefrontSite): MetadataRoute.Sitemap {
@@ -82,9 +83,7 @@ export function createSitemap(site: StorefrontSite): MetadataRoute.Sitemap {
 
 export function createSiteStructuredData(site: StorefrontSite) {
   const organizationId = new URL("/#organization", site.url).href;
-  const profiles = Object.values(site.socialProfiles).filter(
-    (url): url is string => Boolean(url),
-  );
+  const profiles = Object.values(site.socialProfiles).filter((url): url is string => Boolean(url));
   return {
     "@context": "https://schema.org",
     "@graph": [

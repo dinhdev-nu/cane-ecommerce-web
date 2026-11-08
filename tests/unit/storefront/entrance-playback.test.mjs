@@ -28,7 +28,8 @@ test("Activity/reduced-motion cleanup prevents pending and late entrances", () =
 });
 
 test("SSR intro schema stays in sync with the original Figma source without its tracks", () => {
-  const load = name => JSON.parse(readFileSync(new URL(`../../../src/lib/motion/${name}`, import.meta.url)));
+  const load = (name) =>
+    JSON.parse(readFileSync(new URL(`../../../src/lib/motion/${name}`, import.meta.url)));
   const source = load("intro-keyframes.json");
   const markup = load("intro-markup.json");
   assert.deepEqual(markup, getIntroMarkup(source));

@@ -10,27 +10,20 @@ const entries = [...manifest.images, ...manifest.svgs, ...manifest.fonts];
 const paths = new Set(),
   hashes = new Map();
 for (const asset of entries) {
-  if (
-    !/^\/(images|svg|fonts)\/[a-zA-Z0-9/_-]+\.(png|webp|svg|ttf|woff2)$/.test(asset.path)
-  )
+  if (!/^\/(images|svg|fonts)\/[a-zA-Z0-9/_-]+\.(png|webp|svg|ttf|woff2)$/.test(asset.path))
     throw Error(`Invalid asset path: ${asset.path}`);
-  if (paths.has(asset.path))
-    throw Error(`Duplicate manifest path: ${asset.path}`);
+  if (paths.has(asset.path)) throw Error(`Duplicate manifest path: ${asset.path}`);
   paths.add(asset.path);
   const data = await readFile(new URL(`public${asset.path}`, root));
   const hash = createHash("sha256").update(data).digest("hex");
-  if (
-    hash !== asset.sha256 ||
-    (asset.bytes !== undefined && data.length !== asset.bytes)
-  )
+  if (hash !== asset.sha256 || (asset.bytes !== undefined && data.length !== asset.bytes))
     throw Error(`Asset differs from manifest: ${asset.path}`);
   if (/^\/svg\/products\/\d{2}-.+-light\.svg$/.test(asset.path)) {
     const svg = data.toString("utf8");
     if (/<image\b|data:image\//i.test(svg) || !/<path\b/.test(svg))
       throw Error(`Intro product must remain a real vector: ${asset.path}`);
   }
-  if (hashes.has(hash))
-    throw Error(`Duplicate assets: ${asset.path} / ${hashes.get(hash)}`);
+  if (hashes.has(hash)) throw Error(`Duplicate assets: ${asset.path} / ${hashes.get(hash)}`);
   hashes.set(hash, asset.path);
 }
 async function verifyDirectory(path) {
@@ -44,8 +37,7 @@ async function verifyDirectory(path) {
       throw Error(`Untracked design asset: ${child}`);
   }
 }
-for (const directory of ["/images", "/svg", "/fonts"])
-  await verifyDirectory(directory);
+for (const directory of ["/images", "/svg", "/fonts"]) await verifyDirectory(directory);
 const inventory = await auditPublicAssets();
 if (inventory.missingReferences.length)
   throw Error(`Missing public assets: ${inventory.missingReferences.join(", ")}`);

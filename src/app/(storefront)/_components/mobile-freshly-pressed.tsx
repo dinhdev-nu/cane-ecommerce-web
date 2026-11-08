@@ -9,17 +9,12 @@ import { WaveSurface } from "@/components/storefront/motion/waves/wave-surface";
 import styles from "./mobile-freshly-pressed.module.css";
 export function MobileFreshlyPressed() {
   return (
-    <MobileStory
-      tone="green"
-      kicker="GOODNESS IN EVERY SIP"
-      className={styles.fresh}
-    >
-      <div className={styles.freshBackground} aria-hidden="true"><WaveSurface src="/svg/decorations/freshly-pressed-background.svg" /></div>
+    <MobileStory tone="green" kicker="GOODNESS IN EVERY SIP" className={styles.fresh}>
+      <div className={styles.freshBackground} aria-hidden="true">
+        <WaveSurface src="/svg/decorations/freshly-pressed-background.svg" />
+      </div>
       <FreshlyPressedHeading />
-      <ResponsiveArtwork
-        asset={a.images["cane-left"]}
-        className={styles.sideCane}
-      />
+      <ResponsiveArtwork asset={a.images["cane-left"]} className={styles.sideCane} />
       <ResponsiveArtwork
         asset={a.images["cane-right"]}
         className={`${styles.sideCane} ${styles.sideCaneRight}`}
@@ -27,10 +22,7 @@ export function MobileFreshlyPressed() {
       <div className={styles.stage}>
         <div className={styles.mascot}>
           <Artboard height={640}>
-            <Artwork
-              asset={a.images["freshly-pressed-mascot"]}
-              box={[280, 0, 960, 640]}
-            />
+            <Artwork asset={a.images["freshly-pressed-mascot"]} box={[280, 0, 960, 640]} />
             <Artwork
               asset={a.decorations["freshly-pressed-hand-left"]}
               box={[583, 274, 121.68, 140.76]}
@@ -45,23 +37,19 @@ export function MobileFreshlyPressed() {
           </Artboard>
         </div>
         <div className={styles.benefits}>
-          {["ONE CANE\nMANY GOODNESS", "CLEAN SYRUP\nSWEET TREATS"].map(
-            (text) => (
-              <div key={text}>
-                <p>
-                  {text.split("\n").map((line) => (
-                    <span key={line}>
-                      {line}
-                      <br />
-                    </span>
-                  ))}
-                </p>
-                <ResponsiveArtwork
-                  asset={a.decorations["freshly-pressed-underline"]}
-                />
-              </div>
-            ),
-          )}
+          {["ONE CANE\nMANY GOODNESS", "CLEAN SYRUP\nSWEET TREATS"].map((text) => (
+            <div key={text}>
+              <p>
+                {text.split("\n").map((line) => (
+                  <span key={line}>
+                    {line}
+                    <br />
+                  </span>
+                ))}
+              </p>
+              <ResponsiveArtwork asset={a.decorations["freshly-pressed-underline"]} />
+            </div>
+          ))}
         </div>
       </div>
     </MobileStory>

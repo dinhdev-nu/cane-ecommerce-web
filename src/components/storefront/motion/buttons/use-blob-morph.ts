@@ -39,11 +39,9 @@ export function useBlobMorph(ref: RefObject<HTMLAnchorElement | null>) {
             });
           });
           const update = () => {
-            ready ??= import("gsap/MorphSVGPlugin").then(
-              ({ MorphSVGPlugin }) => {
-                if (!disposed) gsap.registerPlugin(MorphSVGPlugin);
-              },
-            );
+            ready ??= import("gsap/MorphSVGPlugin").then(({ MorphSVGPlugin }) => {
+              if (!disposed) gsap.registerPlugin(MorphSVGPlugin);
+            });
             void ready
               .then(() => animate())
               .catch(() => {

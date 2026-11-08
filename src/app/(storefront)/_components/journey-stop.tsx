@@ -13,14 +13,14 @@ const bounds = (boxes: readonly DesignBox[]): DesignBox => {
     Math.max(...boxes.map((box) => box[1] + box[3])) - y,
   ];
 };
-const relativeTo = (box: DesignBox, parent: DesignBox): DesignBox =>
-  [box[0] - parent[0], box[1] - parent[1], box[2], box[3]];
+const relativeTo = (box: DesignBox, parent: DesignBox): DesignBox => [
+  box[0] - parent[0],
+  box[1] - parent[1],
+  box[2],
+  box[3],
+];
 
-export function JourneyStop({
-  destination,
-}: {
-  destination: JourneyDestination;
-}) {
+export function JourneyStop({ destination }: { destination: JourneyDestination }) {
   const { name, place, product, desktop: d } = destination;
   const pictures = bounds([d.place, d.product, ...(d.extra ? [d.extra.box] : [])]);
   const label = bounds([d.badge, d.label]);

@@ -1,11 +1,7 @@
 import type { CartAction, CartState } from "./types";
 import type { ProductId } from "../catalog/types";
 import { createStore } from "zustand/vanilla";
-import {
-  createJSONStorage,
-  persist,
-  type StateStorage,
-} from "zustand/middleware";
+import { createJSONStorage, persist, type StateStorage } from "zustand/middleware";
 
 export type CartFeedbackState = {
   productId: ProductId;
@@ -50,16 +46,8 @@ function safeStorage(storage?: StateStorage): StateStorage {
   };
 }
 
-function restoreLines(
-  value: unknown,
-  productIds: ReadonlySet<ProductId>,
-): CartState {
-  if (
-    !value ||
-    typeof value !== "object" ||
-    !("lines" in value) ||
-    !Array.isArray(value.lines)
-  )
+function restoreLines(value: unknown, productIds: ReadonlySet<ProductId>): CartState {
+  if (!value || typeof value !== "object" || !("lines" in value) || !Array.isArray(value.lines))
     return [];
   const quantities = new Map<ProductId, number>();
   for (const line of value.lines) {
@@ -72,8 +60,7 @@ function restoreLines(
     )
       continue;
     const quantity = (quantities.get(line.productId) ?? 0) + line.quantity;
-    if (Number.isSafeInteger(quantity))
-      quantities.set(line.productId, quantity);
+    if (Number.isSafeInteger(quantity)) quantities.set(line.productId, quantity);
   }
   return [...quantities].map(([productId, quantity]) => ({
     productId,
@@ -82,10 +69,7 @@ function restoreLines(
 }
 
 /** One instance per provider/request. Only IDs and quantities cross reloads. */
-export function createCartStore(
-  productIds: readonly ProductId[],
-  storage?: StateStorage,
-) {
+export function createCartStore(productIds: readonly ProductId[], storage?: StateStorage) {
   const knownIds = new Set(productIds);
   let sequence = 0;
   return createStore<CartStoreState>()(
@@ -116,9 +100,7 @@ export function createCartStore(
           clearCart: () => set({ lines: [], feedback: null }),
           dismissFeedback: (currentSequence) =>
             set((state) =>
-              state.feedback?.sequence === currentSequence
-                ? { feedback: null }
-                : state,
+              state.feedback?.sequence === currentSequence ? { feedback: null } : state,
             ),
         },
       }),
@@ -148,13 +130,10 @@ export function cartReducer(state: CartState, action: CartAction): CartState {
   switch (action.type) {
     case "add": {
       const line = state.find((item) => item.productId === action.productId);
-      if (!line)
-        return [...state, { productId: action.productId, quantity: 1 }];
+      if (!line) return [...state, { productId: action.productId, quantity: 1 }];
       if (!Number.isSafeInteger(line.quantity + 1)) return state;
       return state.map((item) =>
-        item.productId === action.productId
-          ? { ...item, quantity: item.quantity + 1 }
-          : item,
+        item.productId === action.productId ? { ...item, quantity: item.quantity + 1 } : item,
       );
     }
     case "set-quantity": {
@@ -165,9 +144,7 @@ export function cartReducer(state: CartState, action: CartAction): CartState {
         return state.filter((item) => item.productId !== action.productId);
       }
       return state.map((item) =>
-        item.productId === action.productId
-          ? { ...item, quantity: action.quantity }
-          : item,
+        item.productId === action.productId ? { ...item, quantity: action.quantity } : item,
       );
     }
     case "remove":

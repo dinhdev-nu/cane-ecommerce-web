@@ -38,7 +38,13 @@ const parts = [
 ] as const;
 
 /** Original eye/brow SVGs, positioned relative to the approved 664 × 567 hero. */
-export function BannerEyes({ mobile = false, contained = false }: { mobile?: boolean; contained?: boolean }) {
+export function BannerEyes({
+  mobile = false,
+  contained = false,
+}: {
+  mobile?: boolean;
+  contained?: boolean;
+}) {
   return (
     <svg
       viewBox={mobile ? "0 0 567 567" : "0 0 664 567"}

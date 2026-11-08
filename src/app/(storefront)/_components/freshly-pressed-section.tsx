@@ -33,10 +33,7 @@ export function FreshlyPressedSection() {
         </DesignText>
         <ArcTitle box={[381, 388.01, 757, 24]} glyphs={freshTitleRows[0]} fontSize={230.4} />
         <ArcTitle box={[381, 560.81, 757, 24]} glyphs={freshTitleRows[1]} fontSize={230.4} />
-        <Artwork
-          asset={a["images"]["freshly-pressed-mascot"]}
-          box={[279.9996, 492.01, 960, 640]}
-        />
+        <Artwork asset={a["images"]["freshly-pressed-mascot"]} box={[279.9996, 492.01, 960, 640]} />
         <DesignText
           box={[47.9732, 819.2327, 278, 96]}
           matrix={[0.9976, -0.0698, 0.0698, 0.9976]}
@@ -59,14 +56,8 @@ export function FreshlyPressedSection() {
         >
           {"CLEAN SYRUP\nSWEET TREATS"}
         </DesignText>
-        <Artwork
-          asset={a["decorations"]["freshly-pressed-underline"]}
-          box={[113, 905, 155, 29]}
-        />
-        <Artwork
-          asset={a["decorations"]["freshly-pressed-underline"]}
-          box={[1300, 895, 155, 29]}
-        />
+        <Artwork asset={a["decorations"]["freshly-pressed-underline"]} box={[113, 905, 155, 29]} />
+        <Artwork asset={a["decorations"]["freshly-pressed-underline"]} box={[1300, 895, 155, 29]} />
         <Artwork
           asset={a["decorations"]["freshly-pressed-hand-left"]}
           box={[583, 766, 121.6808, 140.7605]}

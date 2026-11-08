@@ -7,11 +7,7 @@ import styles from "./products-section.module.css";
 // Catalog 470:953. Card wrappers include 61.44px of space above each instance.
 export function ProductsSection() {
   return (
-    <section
-      id="cane-picks"
-      className={styles.catalog}
-      aria-label="Our finest cane picks"
-    >
+    <section id="cane-picks" className={styles.catalog} aria-label="Our finest cane picks">
       <Artboard height={537.88} className={styles.title}>
         <DesignText
           className={styles.kicker}

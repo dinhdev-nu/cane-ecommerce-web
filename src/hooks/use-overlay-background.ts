@@ -10,7 +10,7 @@ export function useOverlayBackground(open: boolean, lockShellControls = false) {
     if (!open) return;
     const elements = Array.from(
       document.querySelectorAll<HTMLElement>(
-      `main, footer, [data-overlay-background]${lockShellControls ? ", [data-overlay-control]" : ""}`,
+        `main, footer, [data-overlay-background]${lockShellControls ? ", [data-overlay-control]" : ""}`,
       ),
     );
     const original = elements.map((element) => element.inert);

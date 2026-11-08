@@ -3,12 +3,14 @@
  * Counts describe live references, not retained bytes or GPU/image allocations.
  */
 type HeapSnapshot = {
-  snapshot: { meta: {
-    node_fields: string[];
-    node_types: (string[] | string)[];
-    edge_fields: string[];
-    edge_types: (string[] | string)[];
-  } };
+  snapshot: {
+    meta: {
+      node_fields: string[];
+      node_types: (string[] | string)[];
+      edge_fields: string[];
+      edge_types: (string[] | string)[];
+    };
+  };
   nodes: number[];
   edges: number[];
   strings: string[];
@@ -36,7 +38,7 @@ export function summarizeGsapHeap(snapshot: HeapSnapshot): GsapHeapSummary {
   const edgeType = ef.indexOf("type");
   const edgeName = ef.indexOf("name_or_index");
   const edgeTo = ef.indexOf("to_node");
-  if ([nodeType, edgeCount, nodeId, edgeType, edgeName, edgeTo].some(value => value < 0))
+  if ([nodeType, edgeCount, nodeId, edgeType, edgeName, edgeTo].some((value) => value < 0))
     throw new Error("Unsupported V8 heap snapshot schema");
   const starts = new Map<number, number>();
   const animations = new Set<number>();
@@ -56,13 +58,20 @@ export function summarizeGsapHeap(snapshot: HeapSnapshot): GsapHeapSummary {
       if (properties.has("_targets") && properties.has("_ptLookup")) {
         animations.add(offset);
         tweens++;
-      } else if (properties.has("_first") && properties.has("_last") &&
-        properties.has("smoothChildTiming")) {
+      } else if (
+        properties.has("_first") &&
+        properties.has("_last") &&
+        properties.has("smoothChildTiming")
+      ) {
         animations.add(offset);
         timelines++;
       }
-      if (properties.has("_r") && properties.has("isReverted") &&
-        properties.has("data") && properties.has("id"))
+      if (
+        properties.has("_r") &&
+        properties.has("isReverted") &&
+        properties.has("data") &&
+        properties.has("id")
+      )
         contexts.push({ offset, data: properties.get("data")! });
     }
     cursor = end;

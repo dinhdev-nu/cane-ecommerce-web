@@ -34,12 +34,7 @@ export function ProductCard({ product }: { product: Product }) {
           <span className={styles.pendingPrice}>Price to be confirmed</span>
         )}
       </div>
-      <ProductInfo
-        id={product.id}
-        name={product.name}
-        format={product.format}
-        use={product.use}
-      />
+      <ProductInfo id={product.id} name={product.name} format={product.format} use={product.use} />
       <AddToCartButton id={product.id} name={product.name} />
     </article>
   );

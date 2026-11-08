@@ -10,8 +10,7 @@ export function getIntroHopPose(time: number, start: number, end: number) {
   else if (p < 0.8) lift = 1 - smooth((p - 0.44) / 0.36);
   else if (p < 0.9) lift = 0.07 * smooth((p - 0.8) / 0.1);
   else lift = 0.07 * (1 - smooth((p - 0.9) / 0.1));
-  const contact = Math.abs(p - 0.8) < 0.1
-    ? (1 + Math.cos((p - 0.8) / 0.1 * Math.PI)) / 2 : 0;
+  const contact = Math.abs(p - 0.8) < 0.1 ? (1 + Math.cos(((p - 0.8) / 0.1) * Math.PI)) / 2 : 0;
   const scaleY = 1 + 0.03 * lift - 0.018 * contact;
   return {
     y: -52 * lift,

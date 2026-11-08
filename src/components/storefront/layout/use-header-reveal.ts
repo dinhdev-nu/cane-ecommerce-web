@@ -14,16 +14,16 @@ export function useHeaderReveal(ref: RefObject<HTMLElement | null>, pathname: st
       frame = 0;
       const y = Math.max(0, window.scrollY);
       const delta = y - lastY;
-      const darkSection = document.getElementById(pathname === "/contact" ? "contact-hero" : "fresh");
+      const darkSection = document.getElementById(
+        pathname === "/contact" ? "contact-hero" : "fresh",
+      );
       const bounds = darkSection?.getBoundingClientRect();
       const sampleY = header.offsetHeight / 2;
       // The active route's green section needs light controls.
-      const onDark = Boolean(bounds?.width &&
-        bounds.top < sampleY && bounds.bottom > sampleY);
+      const onDark = Boolean(bounds?.width && bounds.top < sampleY && bounds.bottom > sampleY);
       const tone = onDark ? "true" : "false";
       if (header.dataset.onDark !== tone) header.dataset.onDark = tone;
-      if (y < 10 || delta < -6)
-        header.dataset.hidden = "false";
+      if (y < 10 || delta < -6) header.dataset.hidden = "false";
       else if (delta > 6) header.dataset.hidden = "true";
       if (Math.abs(delta) > 6 || y < 10) lastY = y;
     };

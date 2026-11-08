@@ -11,12 +11,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  clip-path: polygon(
-    -20% var(--peel-y),
-    120% var(--peel-y),
-    120% 120%,
-    -20% 120%
-  );
+  clip-path: polygon(-20% var(--peel-y), 120% var(--peel-y), 120% 120%, -20% 120%);
 }
 .flap {
   position: absolute;
@@ -26,12 +21,7 @@
   align-items: center;
   justify-content: center;
   transform: translateY(calc(2 * var(--peel-y) - 1px)) scaleY(-1);
-  clip-path: polygon(
-    -20% -20%,
-    120% -20%,
-    120% var(--peel-y),
-    -20% var(--peel-y)
-  );
+  clip-path: polygon(-20% -20%, 120% -20%, 120% var(--peel-y), -20% var(--peel-y));
   filter: brightness(0) invert(1) drop-shadow(0 2px 2px #0002);
 }
 .filters {

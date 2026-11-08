@@ -9,20 +9,16 @@
   --color-cane-green: var(--cane-color-green);
   --color-cane-lime: var(--cane-color-lime);
   --color-cane-cream: var(--cane-color-cream);
-  --font-sans:
-    var(--font-mouse-memoirs), var(--font-barlow-condensed), sans-serif;
+  --font-sans: var(--font-mouse-memoirs), var(--font-barlow-condensed), sans-serif;
   --font-mono: monospace;
-  --font-cane-body:
-    var(--font-mouse-memoirs), var(--font-barlow-condensed), sans-serif;
-  --font-cane-display:
-    var(--font-modak), var(--font-barlow-condensed), sans-serif;
+  --font-cane-body: var(--font-mouse-memoirs), var(--font-barlow-condensed), sans-serif;
+  --font-cane-display: var(--font-modak), var(--font-barlow-condensed), sans-serif;
 }
 
 body {
   background: var(--cane-color-cream);
   color: var(--cane-color-ink);
-  font-family:
-    var(--font-mouse-memoirs), var(--font-barlow-condensed), sans-serif;
+  font-family: var(--font-mouse-memoirs), var(--font-barlow-condensed), sans-serif;
   font-synthesis: none;
 }
 

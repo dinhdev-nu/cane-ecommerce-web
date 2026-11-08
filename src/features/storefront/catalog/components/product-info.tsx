@@ -34,12 +34,7 @@ export function ProductInfo({
       >
         {open ? "CLOSE INFO" : "PRODUCT INFO"}
       </button>
-      <div
-        className={styles.info}
-        id={`details-${id}`}
-        data-open={open}
-        aria-hidden={!open}
-      >
+      <div className={styles.info} id={`details-${id}`} data-open={open} aria-hidden={!open}>
         <div className={styles.infoTitle}>
           <span>PRODUCT INFO</span>
           <span>CANE</span>

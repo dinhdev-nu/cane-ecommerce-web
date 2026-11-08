@@ -10,10 +10,7 @@ import {
 
 // Node's type stripping does not resolve the app's TypeScript path aliases.
 // Resolve only this helper's dependency, then remove the hook after import.
-const configUrl = new URL(
-  "../../../src/lib/motion/transition-config.ts",
-  import.meta.url,
-).href;
+const configUrl = new URL("../../../src/lib/motion/transition-config.ts", import.meta.url).href;
 const aliasHook = registerHooks({
   resolve(specifier, context, nextResolve) {
     if (specifier === "@/lib/motion/transition-config")
@@ -25,9 +22,8 @@ let getTransitionDestination;
 let getTransitionAnchor;
 let shouldCancelQueuedTransition;
 try {
-  ({ getTransitionDestination, getTransitionAnchor, shouldCancelQueuedTransition } = await import(
-    "../../../src/components/storefront/motion/transition/transition-navigation.ts"
-  ));
+  ({ getTransitionDestination, getTransitionAnchor, shouldCancelQueuedTransition } =
+    await import("../../../src/components/storefront/motion/transition/transition-navigation.ts"));
 } finally {
   aliasHook.deregister();
 }
@@ -108,7 +104,12 @@ test("an explicit 404 source can return through curtains only to known storefron
   assert.equal(getTransitionDestination("/contact", missing), null);
   for (const href of ["/", "/products", "/contact"])
     assert.deepEqual(getTransitionDestination(href, missing, true), { href, pathname: href });
-  for (const href of ["/admin", "/another-missing-page", "/#pure", "https://elsewhere.test/products"])
+  for (const href of [
+    "/admin",
+    "/another-missing-page",
+    "/#pure",
+    "https://elsewhere.test/products",
+  ])
     assert.equal(getTransitionDestination(href, missing, true), null, href);
 });
 
@@ -228,7 +229,11 @@ test("an earlier hash handler or opt-out can cancel without intercepting native 
     attributes.clear();
   }
   for (const key of ["metaKey", "ctrlKey", "altKey", "shiftKey"])
-    assert.equal(getTransitionAnchor(eventFor(anchor, { [key]: true }), { forCancellation: true }), null, key);
+    assert.equal(
+      getTransitionAnchor(eventFor(anchor, { [key]: true }), { forCancellation: true }),
+      null,
+      key,
+    );
   attributes.add("download");
   assert.equal(getTransitionAnchor(eventFor(anchor), { forCancellation: true }), null);
   attributes.clear();
@@ -249,10 +254,9 @@ function pathCoordinates(path) {
 
 test("hidden wave endpoints collapse outside the viewport at either edge", () => {
   const beforeCover = pathCoordinates(hiddenTransitionWave);
-  const afterReveal = pathCoordinates(transitionWavePath(
-    { left: -1, right: -1, center: -1 },
-    "top",
-  ));
+  const afterReveal = pathCoordinates(
+    transitionWavePath({ left: -1, right: -1, center: -1 }, "top"),
+  );
   assert.ok(beforeCover.every(({ y }) => y === 101));
   assert.ok(afterReveal.every(({ y }) => y === -1));
 });

@@ -12,7 +12,7 @@ export function createEntrancePlayback() {
     release() {
       if (disposed || released) return;
       released = true;
-      pending.forEach(callback => callback());
+      pending.forEach((callback) => callback());
       pending.clear();
     },
     cancel() {

@@ -10,10 +10,7 @@ export function MobileCrafted() {
         alt="Fresh purple cane being pressed into juice"
         className={styles.pressImage}
       />
-      <ResponsiveArtwork
-        asset={a.decorations["crafted-top-wave"]}
-        className={styles.craftedWave}
-      />
+      <ResponsiveArtwork asset={a.decorations["crafted-top-wave"]} className={styles.craftedWave} />
       <ResponsiveArtwork
         asset={a.decorations["crafted-bottom-wave"]}
         className={`${styles.craftedWave} ${styles.craftedBottom}`}

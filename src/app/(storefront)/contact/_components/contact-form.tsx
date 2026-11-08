@@ -14,14 +14,37 @@ export function ContactForm() {
 
   return (
     <form className={styles.form} onSubmit={handleSubmit}>
-      <label htmlFor="contact-email" className="sr-only">Your email</label>
-      <input className={styles.field} id="contact-email" name="email" type="email" autoComplete="email" placeholder="YOUR BEST EMAIL" required />
-      <label htmlFor="contact-message" className="sr-only">Your sweet idea</label>
-      <textarea className={`${styles.field} ${styles.message}`} id="contact-message" name="message" placeholder="TELL US YOUR SWEET IDEA…" rows={2} required />
+      <label htmlFor="contact-email" className="sr-only">
+        Your email
+      </label>
+      <input
+        className={styles.field}
+        id="contact-email"
+        name="email"
+        type="email"
+        autoComplete="email"
+        placeholder="YOUR BEST EMAIL"
+        required
+      />
+      <label htmlFor="contact-message" className="sr-only">
+        Your sweet idea
+      </label>
+      <textarea
+        className={`${styles.field} ${styles.message}`}
+        id="contact-message"
+        name="message"
+        placeholder="TELL US YOUR SWEET IDEA…"
+        rows={2}
+        required
+      />
       <button className={styles.submit} type="submit" data-roll-trigger>
         <RollingLabel>SEND MESSAGE</RollingLabel>
       </button>
-      {previewNotice && <p className={styles.notice} role="status">Sending isn’t available yet. Please check back soon.</p>}
+      {previewNotice && (
+        <p className={styles.notice} role="status">
+          Sending isn’t available yet. Please check back soon.
+        </p>
+      )}
     </form>
   );
 }

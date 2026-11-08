@@ -49,4 +49,3 @@ export const initialIntroTiming = {
   pageAssetTimeout: 6000,
   failOpen: 10000,
 } as const;
-

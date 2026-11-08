@@ -15,9 +15,7 @@ export function useEyeTracking(ref: RefObject<HTMLDivElement | null>) {
     if (!area) return;
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
     const pointer = window.matchMedia("(hover: hover) and (pointer: fine)");
-    const parts = Array.from(
-      area.querySelectorAll<SVGGElement>("[data-gaze-part]"),
-    );
+    const parts = Array.from(area.querySelectorAll<SVGGElement>("[data-gaze-part]"));
     const listeners = new AbortController();
     let current: GazeState | null = null;
     let frame = 0,
@@ -42,8 +40,7 @@ export function useEyeTracking(ref: RefObject<HTMLDivElement | null>) {
     window.addEventListener(
       "pointermove",
       (event) => {
-        if (event.pointerType !== "mouse" || motion.matches || !pointer.matches)
-          return;
+        if (event.pointerType !== "mouse" || motion.matches || !pointer.matches) return;
         x = event.clientX;
         y = event.clientY;
         if (frame) return;

@@ -7,7 +7,7 @@ type ContactFrame = {
 
 /** HOLD visibility selects a pose; all geometry still comes from that source frame. */
 export function getIntroContactFrame<T extends ContactFrame>(states: readonly T[], time: number) {
-  return states.find(state => {
+  return states.find((state) => {
     const track = state.tracks.opacity;
     if (!track?.length) return true;
     for (let index = track.length - 1; index >= 0; index--) {
@@ -19,7 +19,7 @@ export function getIntroContactFrame<T extends ContactFrame>(states: readonly T[
 
 /** Source PNG frames include transparent padding. Place the SVG in the original product box. */
 export function getIntroContactInset(frame: ContactFrame) {
-  const [a,b,c,d,x,y] = frame.matrix;
-  const determinant = a*d-b*c;
-  return [(c*y-d*x)/determinant, (b*x-a*y)/determinant] as const;
+  const [a, b, c, d, x, y] = frame.matrix;
+  const determinant = a * d - b * c;
+  return [(c * y - d * x) / determinant, (b * x - a * y) / determinant] as const;
 }

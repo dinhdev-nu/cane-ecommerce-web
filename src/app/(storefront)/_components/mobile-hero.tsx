@@ -8,7 +8,9 @@ export function MobileHero() {
   return (
     <div className={styles.heroMobile}>
       <MobileStory className={styles.heroStory}>
-        <h1 className={styles.heroWords} data-motion="pop">SWEET CANE</h1>
+        <h1 className={styles.heroWords} data-motion="pop">
+          SWEET CANE
+        </h1>
         <div className={styles.heroStickers}>
           <span data-motion="pop">
             PRESSED
@@ -40,12 +42,12 @@ export function MobileHero() {
         </div>
         <div className={styles.heroCopy}>
           <p data-motion="lines">
-            Pressed fresh from sun-ripened cane, our signature juice brings a
-            little sunshine to every sip.
+            Pressed fresh from sun-ripened cane, our signature juice brings a little sunshine to
+            every sip.
           </p>
           <p data-motion="lines">
-            Discover golden cane syrup, raw sugar and little sweet treats, all
-            crafted from one extraordinary plant.
+            Discover golden cane syrup, raw sugar and little sweet treats, all crafted from one
+            extraordinary plant.
           </p>
         </div>
       </MobileStory>

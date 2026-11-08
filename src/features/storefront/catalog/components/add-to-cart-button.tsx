@@ -64,12 +64,7 @@ export function AddToCartButton({ id, name }: { id: ProductId; name: string }) {
         pulse.current?.();
       }}
     >
-      <Image
-        src={storefrontAssets.icons.plus.src}
-        width={31}
-        height={31}
-        alt=""
-      />
+      <Image src={storefrontAssets.icons.plus.src} width={31} height={31} alt="" />
     </button>
   );
 }

@@ -2,8 +2,13 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { getStorefrontSite } from "../../../src/config/storefront/site.ts";
 import {
-  createNotFoundMetadata, createPageMetadata, createRobots, createRootMetadata,
-  createSiteStructuredData, createSitemap, serializeStructuredData,
+  createNotFoundMetadata,
+  createPageMetadata,
+  createRobots,
+  createRootMetadata,
+  createSiteStructuredData,
+  createSitemap,
+  serializeStructuredData,
 } from "../../../src/config/storefront/metadata.ts";
 
 const publicEnvironment = {
@@ -39,22 +44,36 @@ test("indexing requires explicit production deployment and production runtime", 
 
 test("production cannot publish localhost or private network canonicals", () => {
   for (const origin of [
-    "http://example.com", "https://localhost", "https://preview.localhost",
-    "https://127.0.0.1", "https://[::1]", "https://192.168.1.10",
-    "https://10.1.2.3", "https://172.16.0.1",
+    "http://example.com",
+    "https://localhost",
+    "https://preview.localhost",
+    "https://127.0.0.1",
+    "https://[::1]",
+    "https://192.168.1.10",
+    "https://10.1.2.3",
+    "https://172.16.0.1",
   ]) {
-    assert.throws(() => getStorefrontSite({ ...publicEnvironment, NEXT_PUBLIC_SITE_URL: origin }), /public HTTPS origin/);
+    assert.throws(
+      () => getStorefrontSite({ ...publicEnvironment, NEXT_PUBLIC_SITE_URL: origin }),
+      /public HTTPS origin/,
+    );
   }
 });
 
 test("missing and malformed origins fail instead of guessing a domain", () => {
   assert.throws(() => getStorefrontSite({}), /NEXT_PUBLIC_SITE_URL is required/);
   for (const origin of [
-    "not-a-url", "ftp://example.com", "https://example.com/store",
-    "https://example.com?preview=true", "https://example.com/#home",
+    "not-a-url",
+    "ftp://example.com",
+    "https://example.com/store",
+    "https://example.com?preview=true",
+    "https://example.com/#home",
     "https://username:password@example.com",
   ]) {
-    assert.throws(() => getStorefrontSite({ ...publicEnvironment, NEXT_PUBLIC_SITE_URL: origin }), /HTTP\(S\) origin/);
+    assert.throws(
+      () => getStorefrontSite({ ...publicEnvironment, NEXT_PUBLIC_SITE_URL: origin }),
+      /HTTP\(S\) origin/,
+    );
   }
 });
 
@@ -63,7 +82,10 @@ test("deployment typos cannot accidentally enable indexing", () => {
 });
 
 test("site identities use the configured origin and unconfirmed socials remain empty", () => {
-  const site = getStorefrontSite({ ...publicEnvironment, NEXT_PUBLIC_SITE_URL: "https://example.com/" });
+  const site = getStorefrontSite({
+    ...publicEnvironment,
+    NEXT_PUBLIC_SITE_URL: "https://example.com/",
+  });
   assert.equal(site.url.href, "https://example.com/");
   assert.equal(site.language, "en");
   assert.deepEqual(Object.values(site.socialProfiles), [null, null, null]);
@@ -83,9 +105,10 @@ test("local and preview builds block crawling and publish no sitemap URLs", () =
 test("public SEO emits only the three real routes using the configured origin", () => {
   const site = getStorefrontSite(publicEnvironment);
   assert.equal(createRootMetadata(site).robots.index, true);
-  assert.deepEqual(createSitemap(site).map(entry => entry.url), [
-    "https://example.com/", "https://example.com/products", "https://example.com/contact",
-  ]);
+  assert.deepEqual(
+    createSitemap(site).map((entry) => entry.url),
+    ["https://example.com/", "https://example.com/products", "https://example.com/contact"],
+  );
   assert.equal(createRobots(site).sitemap, "https://example.com/sitemap.xml");
   assert.deepEqual(createRobots(site).rules, { userAgent: "*", allow: "/" });
 });
@@ -113,7 +136,10 @@ test("404 stays noindex in public production and has no canonical", () => {
 
 test("structured data connects the site and brand without inventing social profiles", () => {
   const graph = createSiteStructuredData(getStorefrontSite(publicEnvironment))["@graph"];
-  assert.deepEqual(graph.map(node => node["@type"]), ["WebSite", "Organization"]);
+  assert.deepEqual(
+    graph.map((node) => node["@type"]),
+    ["WebSite", "Organization"],
+  );
   assert.equal(graph[0].publisher["@id"], graph[1]["@id"]);
   assert.equal(graph[0].url, "https://example.com/");
   assert.equal(graph[1].logo, "https://example.com/seo/cane-icon-512.png");

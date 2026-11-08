@@ -30,16 +30,11 @@ export function CheckoutDialog() {
         aria-label="Close checkout"
         onClick={closePanel}
       >
-        <Image
-          src={storefrontAssets.icons.close.src}
-          alt=""
-          width={30}
-          height={30}
-        />
+        <Image src={storefrontAssets.icons.close.src} alt="" width={30} height={30} />
       </button>
       <p className={styles.description}>
-        THIS IS A CANE DESIGN DEMO. ORDERS AND PAYMENTS ARE NOT PROCESSED HERE.
-        EXPLORE OUR PRODUCTS AND DISCOVER MORE GOODNESS.
+        THIS IS A CANE DESIGN DEMO. ORDERS AND PAYMENTS ARE NOT PROCESSED HERE. EXPLORE OUR PRODUCTS
+        AND DISCOVER MORE GOODNESS.
       </p>
       <div className={styles.brand}>
         <span>MORE GOOD TOGETHER FROM</span>
@@ -57,12 +52,7 @@ export function CheckoutDialog() {
           </svg>
         </Link>
       </div>
-      <button
-        type="button"
-        className={styles.acknowledge}
-        data-roll-trigger
-        onClick={closePanel}
-      >
+      <button type="button" className={styles.acknowledge} data-roll-trigger onClick={closePanel}>
         <RollingLabel>ACKNOWLEDGE &amp; CLOSE</RollingLabel>
       </button>
     </StorefrontDialog>

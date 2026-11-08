@@ -177,7 +177,12 @@ export function HeroSection() {
           {"CANE"}
         </DesignText>
         <div data-motion="hero" style={positionStyle([441, 60, 664, 567])}>
-          <Artwork asset={a["images"]["hero"]} box={[0, 0, 664, 567]} eager media={storefrontMotionMedia.wide} />
+          <Artwork
+            asset={a["images"]["hero"]}
+            box={[0, 0, 664, 567]}
+            eager
+            media={storefrontMotionMedia.wide}
+          />
           <BannerEyes contained />
         </div>
         <h1 className="sr-only">Sweet Cane — pressed fresh, pure cane</h1>

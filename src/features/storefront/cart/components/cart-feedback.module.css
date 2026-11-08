@@ -2,12 +2,11 @@
   position: fixed;
   z-index: 31;
   right: calc(
-    var(--cane-fab-gap) + var(--cane-fab-size) + 1.75rem +
-      env(safe-area-inset-right) + var(--scrollbar-gap, 0px)
+    var(--cane-fab-gap) + var(--cane-fab-size) + 1.75rem + env(safe-area-inset-right) +
+      var(--scrollbar-gap, 0px)
   );
   bottom: calc(
-    var(--cane-fab-gap) + (var(--cane-fab-size) - 47px) / 2 +
-      env(safe-area-inset-bottom)
+    var(--cane-fab-gap) + (var(--cane-fab-size) - 47px) / 2 + env(safe-area-inset-bottom)
   );
   pointer-events: none;
 }

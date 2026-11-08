@@ -10,34 +10,68 @@ type IntroPlaybackTiming = {
 };
 
 /** Retiming is separate from the archived Figma poses and their easing. */
-export function getIntroSourceTime(time: number, timing: IntroPlaybackTiming, sourceExit: number, sourceDuration: number) {
+export function getIntroSourceTime(
+  time: number,
+  timing: IntroPlaybackTiming,
+  sourceExit: number,
+  sourceDuration: number,
+) {
   const dropRate = timing.sourceDropEnd / timing.dropEnd;
   if (time <= timing.dropEnd) return Math.max(0, time) * dropRate;
   if (time >= timing.exit) {
     const liftEnd = timing.exit + timing.liftDuration;
     const sourceLiftEnd = sourceExit + timing.sourceLiftDuration;
     const liftRate = timing.sourceLiftDuration / timing.liftDuration;
-    if (time <= liftEnd) return retimeSpan((time - timing.exit) / timing.liftDuration,
-      sourceExit, sourceLiftEnd, timing.liftDuration, 1, liftRate);
+    if (time <= liftEnd)
+      return retimeSpan(
+        (time - timing.exit) / timing.liftDuration,
+        sourceExit,
+        sourceLiftEnd,
+        timing.liftDuration,
+        1,
+        liftRate,
+      );
     const span = timing.duration - liftEnd;
-    return retimeSpan(Math.min(1, (time - liftEnd) / span), sourceLiftEnd, sourceDuration,
-      span, liftRate, (sourceDuration - sourceLiftEnd) / span);
+    return retimeSpan(
+      Math.min(1, (time - liftEnd) / span),
+      sourceLiftEnd,
+      sourceDuration,
+      span,
+      liftRate,
+      (sourceDuration - sourceLiftEnd) / span,
+    );
   }
   if (time <= timing.hopStart) {
     // Complete the last contact pose before the whole cluster leaves the ground.
     const span = timing.hopStart - timing.dropEnd;
-    return retimeSpan((time - timing.dropEnd) / span, timing.sourceDropEnd, timing.sourceSettled, span, dropRate, 0);
+    return retimeSpan(
+      (time - timing.dropEnd) / span,
+      timing.sourceDropEnd,
+      timing.sourceSettled,
+      span,
+      dropRate,
+      0,
+    );
   }
   // The products are settled here; only captions/progress and the separate hop move.
   const span = timing.exit - timing.hopStart;
   return retimeSpan((time - timing.hopStart) / span, timing.sourceSettled, sourceExit, span, 0, 1);
 }
 
-function retimeSpan(p: number, from: number, to: number, span: number, startRate: number, endRate: number) {
-  return (2*p**3 - 3*p**2 + 1) * from
-    + (p**3 - 2*p**2 + p) * span * startRate
-    + (-2*p**3 + 3*p**2) * to
-    + (p**3 - p**2) * span * endRate;
+function retimeSpan(
+  p: number,
+  from: number,
+  to: number,
+  span: number,
+  startRate: number,
+  endRate: number,
+) {
+  return (
+    (2 * p ** 3 - 3 * p ** 2 + 1) * from +
+    (p ** 3 - 2 * p ** 2 + p) * span * startRate +
+    (-2 * p ** 3 + 3 * p ** 2) * to +
+    (p ** 3 - p ** 2) * span * endRate
+  );
 }
 
 /** One monotonic scene clock. Pending assets slow the whole scene, never rewind it. */

@@ -33,10 +33,7 @@ export function AutoplayRail({
           <div ref={groupRef} className={`${styles.group} ${groupClassName}`}>
             {children}
           </div>
-          <div
-            className={`${styles.group} ${groupClassName}`}
-            aria-hidden="true"
-          >
+          <div className={`${styles.group} ${groupClassName}`} aria-hidden="true">
             {repeated}
           </div>
         </div>

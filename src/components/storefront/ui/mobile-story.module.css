@@ -3,8 +3,7 @@
   display: var(--cane-layout-flow);
   position: relative;
   padding: var(--story-padding-top, var(--cane-section-space))
-    var(--story-gutter, var(--cane-gutter))
-    var(--story-padding-bottom, var(--cane-section-space));
+    var(--story-gutter, var(--cane-gutter)) var(--story-padding-bottom, var(--cane-section-space));
   text-align: center;
   overflow: var(--story-overflow, clip);
 }
@@ -21,7 +20,8 @@
   color: var(--cane-color-green);
 }
 .title {
-  font: 400 var(--story-heading-size, var(--cane-heading-size))/var(--cane-heading-line) var(--font-mouse-memoirs);
+  font: 400 var(--story-heading-size, var(--cane-heading-size))/var(--cane-heading-line)
+    var(--font-mouse-memoirs);
   white-space: pre-line;
   margin: var(--cane-title-gap) auto;
   max-width: var(--cane-content-width);

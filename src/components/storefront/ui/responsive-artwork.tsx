@@ -35,13 +35,7 @@ export function ResponsiveArtwork({
   const width = Math.ceil(asset.width ?? asset.viewBox?.[2] ?? 1);
   const height = Math.ceil(asset.height ?? asset.viewBox?.[3] ?? 1);
   if (asset.src in wavePaths)
-    return (
-      <WaveSurface
-        src={asset.src as WaveSource}
-        className={className}
-        style={style}
-      />
-    );
+    return <WaveSurface src={asset.src as WaveSource} className={className} style={style} />;
   return (
     <AssetImage
       media={media!}

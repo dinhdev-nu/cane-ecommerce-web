@@ -28,8 +28,10 @@ export function StorefrontNotFound() {
             data-motion-delay="0.4"
             aria-label="Looks like you took a wrong turn. Nothing sweet here :) Head back and taste some real Cane goodness!"
           >
-            LOOKS LIKE YOU TOOK A WRONG TURN.<br />
-            NOTHING SWEET HERE :) HEAD BACK AND<br />
+            LOOKS LIKE YOU TOOK A WRONG TURN.
+            <br />
+            NOTHING SWEET HERE :) HEAD BACK AND
+            <br />
             TASTE SOME REAL CANE GOODNESS!
           </p>
           <nav className={styles.actions} aria-label="Find your way back">

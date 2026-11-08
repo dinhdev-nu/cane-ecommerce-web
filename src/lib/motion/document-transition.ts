@@ -4,7 +4,10 @@ export const documentTransitionMaxAge = 15000;
 
 export function rememberDocumentTransition(pathname: string) {
   try {
-    window.sessionStorage.setItem(documentTransitionKey, JSON.stringify({ pathname, createdAt: Date.now() }));
+    window.sessionStorage.setItem(
+      documentTransitionKey,
+      JSON.stringify({ pathname, createdAt: Date.now() }),
+    );
   } catch {
     // Storage may be unavailable; ordinary document loading still works.
   }

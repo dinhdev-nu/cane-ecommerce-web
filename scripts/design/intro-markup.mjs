@@ -2,10 +2,17 @@
 export function getIntroMarkup(source) {
   const frame = ({ id, width, height }) => ({ id, width, height });
   return {
-    width: source.width, height: source.height, exit: source.exit,
-    cluster: frame(source.cluster), status: frame(source.status),
+    width: source.width,
+    height: source.height,
+    exit: source.exit,
+    cluster: frame(source.cluster),
+    status: frame(source.status),
     products: source.products.map(frame),
-    captions: source.captions.map(item => ({ ...frame(item), text: item.text,
-      fontSize: item.fontSize, letterSpacing: item.letterSpacing })),
+    captions: source.captions.map((item) => ({
+      ...frame(item),
+      text: item.text,
+      fontSize: item.fontSize,
+      letterSpacing: item.letterSpacing,
+    })),
   };
 }

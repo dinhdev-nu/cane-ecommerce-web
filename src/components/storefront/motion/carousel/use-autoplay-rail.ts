@@ -47,23 +47,14 @@ export function useAutoplayRail(
 
         const updatePlayback = () => {
           if (!tween) return;
-          if (
-            visible &&
-            !focused &&
-            pointerId === null &&
-            !settling &&
-            !document.hidden
-          ) {
+          if (visible && !focused && pointerId === null && !settling && !document.hidden) {
             // Transfer native input to one compositor transform when autoplay resumes.
             if (!compositing) {
               const offset = rail.scrollLeft % period;
               rail.scrollLeft = 0;
               compositing = true;
               track.style.willChange = "transform";
-              tween.totalTime(
-                offset / PIXELS_PER_SECOND,
-                true,
-              );
+              tween.totalTime(offset / PIXELS_PER_SECOND, true);
               setX(-position.x);
             }
             tween.resume();
@@ -80,8 +71,7 @@ export function useAutoplayRail(
           updatePlayback();
         };
         const pointerDown = (event: PointerEvent) => {
-          if (event.pointerType !== "touch" && event.pointerType !== "pen")
-            return;
+          if (event.pointerType !== "touch" && event.pointerType !== "pen") return;
           pointerId = event.pointerId;
           updatePlayback();
         };
@@ -91,8 +81,7 @@ export function useAutoplayRail(
           waitForScroll();
         };
         const wheel = (event: WheelEvent) => {
-          if (Math.abs(event.deltaX) > Math.abs(event.deltaY) || event.shiftKey)
-            waitForScroll();
+          if (Math.abs(event.deltaX) > Math.abs(event.deltaY) || event.shiftKey) waitForScroll();
         };
         const scroll = () => {
           // Extend the pause through native touch/trackpad momentum.
@@ -126,9 +115,7 @@ export function useAutoplayRail(
           updatePlayback();
         };
         const focusOut = (event: FocusEvent) => {
-          focused =
-            event.relatedTarget instanceof Node &&
-            rail.contains(event.relatedTarget);
+          focused = event.relatedTarget instanceof Node && rail.contains(event.relatedTarget);
           updatePlayback();
         };
         measure();

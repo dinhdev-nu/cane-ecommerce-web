@@ -44,8 +44,7 @@ export const storefrontBrand = {
   },
   notFound: {
     title: "404 | CANE",
-    description:
-      "Looks like you took a wrong turn. Head back for some real CANE goodness.",
+    description: "Looks like you took a wrong turn. Head back for some real CANE goodness.",
   },
 } as const;
 
@@ -77,7 +76,11 @@ export function getStorefrontSite(environment: SiteEnvironment = process.env) {
   }
   if (
     !["http:", "https:"].includes(url.protocol) ||
-    url.username || url.password || url.pathname !== "/" || url.search || url.hash
+    url.username ||
+    url.password ||
+    url.pathname !== "/" ||
+    url.search ||
+    url.hash
   ) {
     throw new Error("NEXT_PUBLIC_SITE_URL must contain only an HTTP(S) origin.");
   }
@@ -85,10 +88,12 @@ export function getStorefrontSite(environment: SiteEnvironment = process.env) {
   if (!["local", "preview", "production"].includes(deployment)) {
     throw new Error("SITE_ENV must be local, preview or production.");
   }
-  const production = deployment === "production" &&
+  const production =
+    deployment === "production" &&
     environment.NODE_ENV === "production" &&
     (!environment.VERCEL_ENV || environment.VERCEL_ENV === "production");
-  const localHost = /^(localhost|0\.0\.0\.0|127\.[\d.]+|\[::1\])$/i.test(url.hostname) ||
+  const localHost =
+    /^(localhost|0\.0\.0\.0|127\.[\d.]+|\[::1\])$/i.test(url.hostname) ||
     /\.(localhost|local)$/i.test(url.hostname) ||
     /^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(url.hostname);
   if (production && (url.protocol !== "https:" || localHost)) {

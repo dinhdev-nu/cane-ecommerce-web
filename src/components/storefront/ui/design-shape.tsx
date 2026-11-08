@@ -1,9 +1,4 @@
-import {
-  designUnit,
-  positionStyle,
-  type DesignBox,
-  type DesignMatrix,
-} from "./artboard";
+import { designUnit, positionStyle, type DesignBox, type DesignMatrix } from "./artboard";
 export function DesignShape({
   box,
   matrix,
@@ -31,9 +26,7 @@ export function DesignShape({
         background: color,
         borderRadius: ellipse ? "50%" : designUnit(radius),
         opacity,
-        border: outline
-          ? `${designUnit(outlineWidth)} solid ${outline}`
-          : undefined,
+        border: outline ? `${designUnit(outlineWidth)} solid ${outline}` : undefined,
         pointerEvents: "none",
       }}
     />

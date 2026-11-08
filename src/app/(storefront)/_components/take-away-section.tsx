@@ -26,94 +26,46 @@ export function TakeAwaySection() {
           fit="cover"
           className="journey-plane"
         />
-        <Artwork
-          asset={a["decorations"]["take-away-top-wave"]}
-          box={[0, 0, 1520.8, 300]}
-        />
-        <Artwork
-          asset={a["decorations"]["take-away-route"]}
-          box={[0, 0, 1520.8, 3250]}
-        />
+        <Artwork asset={a["decorations"]["take-away-top-wave"]} box={[0, 0, 1520.8, 300]} />
+        <Artwork asset={a["decorations"]["take-away-route"]} box={[0, 0, 1520.8, 3250]} />
         <svg
           viewBox="0 0 1520.8 3250"
           preserveAspectRatio="none"
           aria-hidden="true"
-          style={{ position: "absolute", inset: 0, width: "100%", height: "100%", pointerEvents: "none" }}
+          style={{
+            position: "absolute",
+            inset: 0,
+            width: "100%",
+            height: "100%",
+            pointerEvents: "none",
+          }}
         >
           <path data-journey-route d={journeyDesktopRoute} fill="none" />
         </svg>
-        <Artwork
-          asset={a["decorations"]["take-away-cloud"]}
-          box={[87, 1572.0811, 203.5, 73.7]}
-        />
+        <Artwork asset={a["decorations"]["take-away-cloud"]} box={[87, 1572.0811, 203.5, 73.7]} />
         <Artwork
           asset={a["decorations"]["take-away-cloud"]}
           box={[1115, 1823.2729, 138.75, 50.25]}
         />
-        <Artwork
-          asset={a["decorations"]["take-away-cloud"]}
-          box={[95, 2423.7483, 157.25, 56.95]}
-        />
-        <Artwork
-          asset={a["decorations"]["take-away-cloud"]}
-          box={[654, 1793.2954, 111, 40.2]}
-        />
-        <Artwork
-          asset={a["decorations"]["take-away-cloud"]}
-          box={[1197, 2671.0774, 111, 40.2]}
-        />
-        <Artwork
-          asset={a["decorations"]["take-away-grass"]}
-          box={[1169, 1179.3624, 56, 37]}
-        />
-        <Artwork
-          asset={a["decorations"]["take-away-grass"]}
-          box={[118, 2305.5388, 56, 37]}
-        />
-        <Artwork
-          asset={a["decorations"]["take-away-grass"]}
-          box={[771, 1714.6716, 56, 37]}
-        />
-        <Artwork
-          asset={a["decorations"]["take-away-grass"]}
-          box={[1360, 2531.9072, 56, 37]}
-        />
-        <Artwork
-          asset={a["decorations"]["take-away-grass"]}
-          box={[512, 2878.302, 56, 37]}
-        />
-        <Artwork
-          asset={a["decorations"]["take-away-grass"]}
-          box={[698, 3136.8745, 56, 37]}
-        />
-        <Artwork
-          asset={a["decorations"]["take-away-grass"]}
-          box={[1112, 2951.0254, 56, 37]}
-        />
-        <Artwork
-          asset={a["decorations"]["take-away-grass"]}
-          box={[369, 1424.771, 56, 37]}
-        />
-        <Artwork
-          asset={a["decorations"]["take-away-rock"]}
-          box={[202, 1429.1538, 70, 42]}
-        />
-        <Artwork
-          asset={a["decorations"]["take-away-grass-light"]}
-          box={[162, 1259.4247, 40, 26]}
-        />
-        <Artwork
-          asset={a["decorations"]["take-away-grass-dark"]}
-          box={[162, 1259.4247, 56, 37]}
-        />
+        <Artwork asset={a["decorations"]["take-away-cloud"]} box={[95, 2423.7483, 157.25, 56.95]} />
+        <Artwork asset={a["decorations"]["take-away-cloud"]} box={[654, 1793.2954, 111, 40.2]} />
+        <Artwork asset={a["decorations"]["take-away-cloud"]} box={[1197, 2671.0774, 111, 40.2]} />
+        <Artwork asset={a["decorations"]["take-away-grass"]} box={[1169, 1179.3624, 56, 37]} />
+        <Artwork asset={a["decorations"]["take-away-grass"]} box={[118, 2305.5388, 56, 37]} />
+        <Artwork asset={a["decorations"]["take-away-grass"]} box={[771, 1714.6716, 56, 37]} />
+        <Artwork asset={a["decorations"]["take-away-grass"]} box={[1360, 2531.9072, 56, 37]} />
+        <Artwork asset={a["decorations"]["take-away-grass"]} box={[512, 2878.302, 56, 37]} />
+        <Artwork asset={a["decorations"]["take-away-grass"]} box={[698, 3136.8745, 56, 37]} />
+        <Artwork asset={a["decorations"]["take-away-grass"]} box={[1112, 2951.0254, 56, 37]} />
+        <Artwork asset={a["decorations"]["take-away-grass"]} box={[369, 1424.771, 56, 37]} />
+        <Artwork asset={a["decorations"]["take-away-rock"]} box={[202, 1429.1538, 70, 42]} />
+        <Artwork asset={a["decorations"]["take-away-grass-light"]} box={[162, 1259.4247, 40, 26]} />
+        <Artwork asset={a["decorations"]["take-away-grass-dark"]} box={[162, 1259.4247, 56, 37]} />
         <Artwork
           asset={a["images"]["cane-06-cay-tan-tron"]}
           box={[60.5402, 1368.8615, 86.6372, 90.5207]}
         />
-        <Artwork
-          asset={a["images"]["cane-06-cay-dua"]}
-          box={[152, 1070.283, 191.3684, 204.7895]}
-        />
+        <Artwork asset={a["images"]["cane-06-cay-dua"]} box={[152, 1070.283, 191.3684, 204.7895]} />
         <Artwork
           asset={a["images"]["cane-06-cay-dua"]}
           box={[1325.118, 1317.7676, 181.47, 194.1969]}

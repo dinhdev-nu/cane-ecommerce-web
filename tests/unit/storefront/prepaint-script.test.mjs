@@ -3,13 +3,23 @@ import { registerHooks } from "node:module";
 import { runInNewContext } from "node:vm";
 import test from "node:test";
 import { documentTransitionKey } from "../../../src/lib/motion/document-transition.ts";
-import { completeReloadScroll, resetReloadScroll, restoreReloadScrollHistory, RELOAD_SCROLL_READY_EVENT, RELOAD_SCROLL_RESET_EVENT } from "../../../src/lib/motion/reload-scroll.ts";
+import {
+  completeReloadScroll,
+  resetReloadScroll,
+  restoreReloadScrollHistory,
+  RELOAD_SCROLL_READY_EVENT,
+  RELOAD_SCROLL_RESET_EVENT,
+} from "../../../src/lib/motion/reload-scroll.ts";
 
 const dependency = new URL("../../../src/lib/motion/document-transition.ts", import.meta.url).href;
 const hook = registerHooks({
   resolve(specifier, context, nextResolve) {
     if (specifier === "./document-transition") return { url: dependency, shortCircuit: true };
-    if (specifier === "./reload-scroll") return { url: new URL("../../../src/lib/motion/reload-scroll.ts", import.meta.url).href, shortCircuit: true };
+    if (specifier === "./reload-scroll")
+      return {
+        url: new URL("../../../src/lib/motion/reload-scroll.ts", import.meta.url).href,
+        shortCircuit: true,
+      };
     return nextResolve(specifier, context);
   },
 });
@@ -21,8 +31,16 @@ try {
 }
 
 function prepaint({
-  saved = null, pathname = "/contact", reduce = false, storageBlocked = false, introReady = false,
-  navigation = "navigate", hash = "", search = "", restoration = "auto", readyState = "loading",
+  saved = null,
+  pathname = "/contact",
+  reduce = false,
+  storageBlocked = false,
+  introReady = false,
+  navigation = "navigate",
+  hash = "",
+  search = "",
+  restoration = "auto",
+  readyState = "loading",
 } = {}) {
   const now = 100000;
   const attributes = new Map();
@@ -45,34 +63,40 @@ function prepaint({
   runInNewContext(storefrontPrepaintScript, {
     window: {
       location,
-      performance: { getEntriesByType: () => navigation ? [{ type: navigation }] : [] },
+      performance: { getEntriesByType: () => (navigation ? [{ type: navigation }] : []) },
       history,
       scrollTo: ({ top, left }) => Object.assign(scroll, { top, left }),
       addEventListener: (name, callback, options) => listeners.set(name, { callback, options }),
-      requestAnimationFrame: callback => frames.push(callback),
+      requestAnimationFrame: (callback) => frames.push(callback),
       matchMedia: () => ({ matches: reduce }),
       sessionStorage: {
         getItem(key) {
           if (storageBlocked) throw new Error("Storage denied");
           return storage.get(key) ?? null;
         },
-        removeItem: key => storage.delete(key),
+        removeItem: (key) => storage.delete(key),
       },
     },
     document: {
       readyState,
       documentElement: {
         setAttribute: (name, value) => attributes.set(name, value),
-        removeAttribute: name => attributes.delete(name),
-        hasAttribute: name => attributes.has(name),
-        getAttribute: name => attributes.get(name) ?? null,
+        removeAttribute: (name) => attributes.delete(name),
+        hasAttribute: (name) => attributes.has(name),
+        getAttribute: (name) => attributes.get(name) ?? null,
       },
-      querySelector: () => introReady ? {} : null,
-      dispatchEvent: event => events.push(event.type),
+      querySelector: () => (introReady ? {} : null),
+      dispatchEvent: (event) => events.push(event.type),
     },
     Date: { now: () => now },
-    Event: class { constructor(type) { this.type = type; } },
-    setTimeout: callback => { watchdog = callback; },
+    Event: class {
+      constructor(type) {
+        this.type = type;
+      }
+    },
+    setTimeout: (callback) => {
+      watchdog = callback;
+    },
   });
   return { attributes, storage, events, watchdog, listeners, frames, history, scroll };
 }
@@ -88,7 +112,7 @@ test("reload disables browser restoration until pageshow without a late scroll r
   const pageShow = result.listeners.get("pageshow");
   assert.equal(pageShow.options.once, true);
   pageShow.callback();
-  result.frames.forEach(frame => frame());
+  result.frames.forEach((frame) => frame());
   assert.equal(result.scroll.top, 120);
   assert.equal(result.history.scrollRestoration, "auto");
   assert.ok(result.events.includes(RELOAD_SCROLL_READY_EVENT));
@@ -99,7 +123,7 @@ test("reload also resets with reduced motion and preserves router-owned restorat
   assert.equal(result.scroll.top, 0);
   assert.equal(result.attributes.has("data-initial-intro"), false);
   result.listeners.get("pageshow").callback();
-  result.frames.forEach(frame => frame());
+  result.frames.forEach((frame) => frame());
   assert.equal(result.history.scrollRestoration, "manual");
 });
 
@@ -116,14 +140,19 @@ test("a pending pageshow cannot overwrite history mode after route navigation co
   result.scroll.top = 240;
   result.history.scrollRestoration = "manual";
   result.listeners.get("pageshow").callback();
-  result.frames.forEach(frame => frame());
+  result.frames.forEach((frame) => frame());
   assert.equal(result.history.scrollRestoration, "manual");
   assert.equal(result.scroll.top, 240);
   assert.deepEqual(result.events, []);
 });
 
 test("reload removes an anchor while preserving the path, query and router history state", () => {
-  const result = prepaint({ navigation: "reload", pathname: "/", search: "?preview=1", hash: "#classics" });
+  const result = prepaint({
+    navigation: "reload",
+    pathname: "/",
+    search: "?preview=1",
+    hash: "#classics",
+  });
   assert.equal(result.scroll.top, 0);
   assert.equal(result.history.replacedUrl, "/?preview=1");
   assert.deepEqual(result.history.state, { router: "preserve" });
@@ -149,8 +178,15 @@ test("runtime resets synchronize the scroller only until intro reveal", () => {
   const dataset = { reloadScroll: "pending", reloadScrollRestoration: "auto" };
   let top = 3384;
   const events = [];
-  globalThis.document = { documentElement: { dataset }, dispatchEvent: event => events.push(event.type) };
-  globalThis.window = { scrollTo: options => { top = options.top; } };
+  globalThis.document = {
+    documentElement: { dataset },
+    dispatchEvent: (event) => events.push(event.type),
+  };
+  globalThis.window = {
+    scrollTo: (options) => {
+      top = options.top;
+    },
+  };
   try {
     resetReloadScroll();
     assert.equal(top, 0);
@@ -162,10 +198,10 @@ test("runtime resets synchronize the scroller only until intro reveal", () => {
     assert.equal(top, 120);
     assert.deepEqual(events, [RELOAD_SCROLL_RESET_EVENT, RELOAD_SCROLL_RESET_EVENT]);
     const restored = [];
-    restoreReloadScrollHistory(mode => restored.push(mode));
+    restoreReloadScrollHistory((mode) => restored.push(mode));
     assert.deepEqual(restored, []);
     dataset.reloadScrollReady = "true";
-    restoreReloadScrollHistory(mode => restored.push(mode));
+    restoreReloadScrollHistory((mode) => restored.push(mode));
     assert.deepEqual(restored, ["auto"]);
     assert.equal(dataset.reloadScrollRestoration, undefined);
   } finally {
@@ -180,8 +216,8 @@ test("navigation restores the animation library's history mode even before pages
   const restored = [];
   globalThis.document = { documentElement: { dataset } };
   try {
-    restoreReloadScrollHistory(mode => restored.push(mode), true);
-    restoreReloadScrollHistory(mode => restored.push(mode), true);
+    restoreReloadScrollHistory((mode) => restored.push(mode), true);
+    restoreReloadScrollHistory((mode) => restored.push(mode), true);
     assert.deepEqual(restored, ["auto"]);
     assert.equal(dataset.reloadScrollRestoration, undefined);
   } finally {

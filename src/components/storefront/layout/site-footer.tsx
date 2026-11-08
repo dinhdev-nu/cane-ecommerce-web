@@ -49,7 +49,11 @@ export function SiteFooter() {
         <span
           data-footer-underline
           aria-hidden="true"
-          style={{ ...positionStyle([63, 68, 1394, 2]), background: "#45b894", pointerEvents: "none" }}
+          style={{
+            ...positionStyle([63, 68, 1394, 2]),
+            background: "#45b894",
+            pointerEvents: "none",
+          }}
         />
         <DesignText
           box={[106, 345, 1308, 269]}

@@ -5,12 +5,7 @@ import { storefrontAssets } from "@/config/storefront/assets";
 import { StorefrontDialog } from "@/components/storefront/ui/storefront-dialog";
 import { RollingLabel } from "@/components/storefront/ui/rolling-label";
 import { useStorefrontUI } from "@/features/storefront/ui-shell/storefront-ui-provider";
-import {
-  useCartStore,
-  useCartQuantity,
-  useCartCatalog,
-  useCartActions,
-} from "../cart-provider";
+import { useCartStore, useCartQuantity, useCartCatalog, useCartActions } from "../cart-provider";
 import { formatPrice, getCartSummary } from "../utils";
 import styles from "./cart.module.css";
 
@@ -19,10 +14,7 @@ export function CartDrawer() {
   const lines = useCartStore((state) => state.lines);
   const quantity = useCartQuantity();
   const productsById = useCartCatalog();
-  const { subtotalCents, unpricedQuantity } = getCartSummary(
-    lines,
-    productsById,
-  );
+  const { subtotalCents, unpricedQuantity } = getCartSummary(lines, productsById);
   const { setQuantity, removeItem } = useCartActions();
   return (
     <StorefrontDialog
@@ -40,9 +32,7 @@ export function CartDrawer() {
       </header>
       <div className={styles.scrollArea}>
         <p className={styles.ready}>
-          {lines.length
-            ? "YOUR GOODNESS IS READY."
-            : "YOUR CART IS WAITING FOR GOODNESS."}
+          {lines.length ? "YOUR GOODNESS IS READY." : "YOUR CART IS WAITING FOR GOODNESS."}
         </p>
         {lines.length === 0 ? (
           <Link href="/products" onClick={closePanel} className={styles.browse}>
@@ -60,10 +50,7 @@ export function CartDrawer() {
                     <p>
                       {product.priceCents === null
                         ? "PRICE TO BE CONFIRMED"
-                        : formatPrice(product.priceCents).replace(
-                            /\.00$/,
-                            "",
-                          )}{" "}
+                        : formatPrice(product.priceCents).replace(/\.00$/, "")}{" "}
                       · QTY {line.quantity}
                     </p>
                   </div>
@@ -71,28 +58,16 @@ export function CartDrawer() {
                     <button
                       type="button"
                       aria-label={`Decrease ${product.name} quantity`}
-                      onClick={() =>
-                        setQuantity(line.productId, line.quantity - 1)
-                      }
+                      onClick={() => setQuantity(line.productId, line.quantity - 1)}
                     >
-                      <Image
-                        src={storefrontAssets.icons.minus.src}
-                        alt=""
-                        width={17}
-                        height={17}
-                      />
+                      <Image src={storefrontAssets.icons.minus.src} alt="" width={17} height={17} />
                     </button>
                     <button
                       type="button"
                       aria-label={`Remove ${product.name}`}
                       onClick={() => removeItem(line.productId)}
                     >
-                      <Image
-                        src={storefrontAssets.icons.trash.src}
-                        alt=""
-                        width={17}
-                        height={17}
-                      />
+                      <Image src={storefrontAssets.icons.trash.src} alt="" width={17} height={17} />
                     </button>
                   </div>
                 </li>

@@ -13,12 +13,7 @@ export function SiteHeader() {
   useHeaderReveal(ref, pathname);
   return (
     <header ref={ref} className={styles.header}>
-      <Link
-        href="/"
-        aria-label="CANE home"
-        className={styles.logo}
-        data-overlay-background
-      >
+      <Link href="/" aria-label="CANE home" className={styles.logo} data-overlay-background>
         CANE
       </Link>
       <nav aria-label="Main navigation" className={styles.actions}>
@@ -28,9 +23,7 @@ export function SiteHeader() {
           data-roll-trigger
           href={pathname === "/products" ? "/" : "/products"}
         >
-          <RollingLabel>
-            {pathname === "/products" ? "HOME" : "PRODUCTS"}
-          </RollingLabel>
+          <RollingLabel>{pathname === "/products" ? "HOME" : "PRODUCTS"}</RollingLabel>
         </Link>
         <MenuToggle />
       </nav>

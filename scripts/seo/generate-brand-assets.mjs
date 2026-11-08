@@ -13,7 +13,9 @@ await mkdir(publicSeo, { recursive: true });
 
 const icon = await readFile(new URL("cane-favicon-source.png", import.meta.url));
 const sizes = [16, 32, 48];
-const frames = await Promise.all(sizes.map(size => sharp(icon).resize(size, size).png().toBuffer()));
+const frames = await Promise.all(
+  sizes.map((size) => sharp(icon).resize(size, size).png().toBuffer()),
+);
 const directory = Buffer.alloc(6 + sizes.length * 16);
 directory.writeUInt16LE(1, 2);
 directory.writeUInt16LE(sizes.length, 4);
@@ -34,14 +36,18 @@ for (const [file, size, directory] of [
   ["cane-icon-512.png", 512, publicSeo],
   ["apple-icon.png", 180, app],
 ]) {
-  await sharp(icon).resize(size, size).flatten({ background: "#f6ebd6" })
+  await sharp(icon)
+    .resize(size, size)
+    .flatten({ background: "#f6ebd6" })
     .png({ palette: true, colours: 256, effort: 10, dither: 0 })
     .toFile(fileURLToPath(new URL(file, directory)));
 }
 
 // Like CRAV: one complete mascot on a transparent canvas, without text or scenery.
 // Trim the source's transparent padding so the figure itself is centered.
-const mascotSource = fileURLToPath(new URL("../../public/images/storefront/contact-juice.webp", import.meta.url));
+const mascotSource = fileURLToPath(
+  new URL("../../public/images/storefront/contact-juice.webp", import.meta.url),
+);
 const mascot = await sharp(mascotSource)
   .trim({ threshold: 10 })
   .resize({ width: 600, height: 570, fit: "inside" })
