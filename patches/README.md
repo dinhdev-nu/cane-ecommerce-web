@@ -26,6 +26,10 @@ repo; the standalone minified distributions are not used here.
 
 pnpm applies the version-specific patch through `pnpm-workspace.yaml`; the exact
 GSAP version and patch hash are locked. Do not edit installed `node_modules` files.
+Git keeps `*.patch` in LF through `.gitattributes`, including Windows checkouts
+with `core.autocrlf=true`, so the patched source bytes stay consistent. Preserve
+this rule when editing or adding a dependency patch.
+
 When upgrading to an upstream release that fixes these issues, remove the patch and
 its registration, then run both `pnpm test:e2e` and `pnpm test:e2e:memory` before
 accepting the upgrade. The lifecycle suite checks changing breakpoints and reduced

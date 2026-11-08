@@ -1,4 +1,4 @@
-# Keep design provenance hashes stable across Windows and Linux checkouts.
+# Keep source, design provenance and dependency patch bytes stable across checkouts.
 *.svg text eol=lf
 *.json text eol=lf
 *.ts text eol=lf
@@ -9,5 +9,6 @@
 *.md text eol=lf
 *.yml text eol=lf
 *.yaml text eol=lf
+*.patch text eol=lf
 *.png binary
 *.ttf binary
