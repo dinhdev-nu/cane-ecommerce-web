@@ -103,6 +103,13 @@ Commit theo Conventional Commits, ví dụ `chore(toolchain): align frontend too
 chỉ stage mã, cấu hình và tài liệu cần thiết sau khi kiểm đạt. Không stage env,
 dependency, build, ảnh chụp hoặc báo cáo/heap snapshot của lượt thử.
 
+Workflow [Frontend CI](.github/workflows/frontend-ci.yml) chạy khi push `main`, mở
+PR hoặc chạy thủ công: Ubuntu 24.04, Node/pnpm đúng bộ khóa, cài frozen lockfile,
+lint/typecheck/format/unit/asset/build và hai bộ E2E. Build một lần; lifecycle và
+memory chạy tuần tự, mỗi bộ dùng một worker và thư mục báo cáo riêng. Artifact
+thông thường giữ 7 ngày; heap snapshot chỉ tải lên khi lỗi và giữ 3 ngày. Kết quả
+local không thay cho kết quả run trên GitHub của đúng commit.
+
 Validator kiểm tra hash, bản lặp, đường dẫn thiếu, file không dùng và file ngoài manifest. Font runtime có **3 WOFF2**: Cane Grove VN 400 (Mouse Memoirs Việt hóa) và Cane Mallow VN 400 (Modak Việt hóa) v0.101 theo typography CRAV, Barlow Condensed 700 cho tên sản phẩm carousel và fallback. Hai font Việt hóa được subset Latin + tiếng Việt và nén WOFF2, giữ nguyên glyph còn lại, metrics, hinting và shaping; ZIP/TTF nguồn nằm trong Codex ngoài repo, hash và version lưu trong manifest/provenance. [Bảng đối chiếu từng section](docs/storefront-foundations.md#font-và-token) ghi rõ vai trò và cách tái tạo font. Intro tái sử dụng chín SVG sản phẩm, không thêm ảnh riêng; metadata gốc và giấy phép được giữ cùng font. Số liệu đợt dọn asset ngày 14/10/2026 là 44 PNG, 68 SVG; các lần cập nhật sau được ghi trong manifest.
 
 Chạy `node scripts/design/audit-public-assets.mjs` để xem dung lượng, SHA-256 và nơi tham chiếu từng file. Kiểm kê đối chiếu alias với code, CSS, font và script thiết kế; khai báo trong manifest hoặc registry tự nó không được tính là sử dụng. Khóa động chưa suy ra được được giữ thận trọng và báo riêng. Khi sửa token, chạy `node scripts/design/generate-storefront-tokens.mjs`.

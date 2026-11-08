@@ -1,0 +1,90 @@
+name: Frontend CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: frontend-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      NEXT_TELEMETRY_DISABLED: "1"
+      NEXT_PUBLIC_SITE_URL: http://localhost:3000
+      SITE_ENV: local
+      E2E_RUN_LABEL: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          version: 10.10.0
+          run_install: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 26.13.0
+          cache: pnpm
+          cache-dependency-path: pnpm-lock.yaml
+      - name: Install from lockfile
+        run: pnpm install --frozen-lockfile
+      - name: Record toolchain
+        run: |
+          pnpm --version
+          pnpm node --version
+          pnpm exec tsc --version
+          pnpm exec eslint --version
+          pnpm exec prettier --version
+          pnpm exec playwright --version
+      - name: Lint
+        run: pnpm lint
+      - name: Typecheck
+        run: pnpm typecheck
+      - name: Check format
+        run: pnpm format:check
+      - name: Unit tests
+        run: pnpm test:unit
+      - name: Verify design assets
+        run: pnpm exec node scripts/design/check-storefront-assets.mjs
+      - name: Production build
+        run: pnpm build
+      - name: Install Chromium and OS dependencies
+        run: pnpm exec playwright install --with-deps chromium
+      - name: Desktop and mobile lifecycle
+        env:
+          E2E_ARTIFACTS_DIR: output/playwright/lifecycle
+        run: pnpm exec playwright test --project=chromium-desktop --project=chromium-mobile
+      - name: Memory regression
+        env:
+          E2E_ARTIFACTS_DIR: output/playwright/memory
+        run: pnpm exec playwright test --project=chromium-memory
+      - name: Verify tracked configuration stays unchanged
+        run: git diff --exit-code
+      - name: Upload reports
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: frontend-reports
+          retention-days: 7
+          if-no-files-found: ignore
+          path: |
+            output/playwright/lifecycle/
+            output/playwright/memory/results.json
+            output/playwright/memory/test-results/**/memory.json
+      - name: Upload memory snapshots on failure
+        if: ${{ failure() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: frontend-memory-debug
+          retention-days: 3
+          if-no-files-found: ignore
+          path: output/playwright/memory/test-results/
