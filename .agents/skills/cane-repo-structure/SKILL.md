@@ -17,33 +17,33 @@ Cây tham chiếu là định hướng kiến trúc, không phải danh sách fi
 
 Xác định khu vực (`storefront`, `admin` hoặc dùng chung), nghiệp vụ sở hữu code và phạm vi sử dụng. Tìm module liên quan đã có trước khi tạo module mới. Áp dụng bảng sau:
 
-| Trách nhiệm | Vị trí ưu tiên |
-| --- | --- |
-| Route, metadata, layout, loading/error/not-found và ghép màn hình | `src/app/` theo route tương ứng |
-| Section hoặc UI chỉ thuộc một trang | `src/app/<route>/_components/` |
-| Section biên tập dùng ở nhiều route của cùng khu vực | `src/components/<area>/sections/`; CSS Module bên cạnh |
-| Shell, header/footer/sidebar của một khu vực | `src/components/<area>/layout/` |
-| UI có style dùng lại trong một khu vực | `src/components/<area>/ui/` |
-| Intro, transition, eyes và hook animation đi kèm | `src/components/storefront/motion/<purpose>/` |
-| UI gắn nghiệp vụ (product card, cart drawer, checkout form, orders table) | `src/features/<area>/<feature>/components/` |
-| Hook lấy dữ liệu, mutation hoặc state của một nghiệp vụ | `src/features/<area>/<feature>/hooks/` |
-| Endpoint, query key, validation, type và helper của nghiệp vụ | `api.ts`, `query-keys.ts`, `schema.ts`, `types.ts`, `utils.ts` trong feature tương ứng |
-| State và provider của nghiệp vụ | Feature sở hữu state, ví dụ `cart/store.ts`, `cart/cart-provider.tsx`, `ui-shell/store.ts` |
-| Headless UI thực sự dùng chung, không mang style khu vực | `src/components/shared/` |
-| Hook độc lập nghiệp vụ, thực sự dùng chung | `src/hooks/` |
-| Ghép provider hoặc cấu hình nền tảng QueryClient | `src/providers/{storefront,admin,shared}/` |
-| HTTP transport, timeout, parse lỗi, cơ chế auth cho từng client | `src/services/http/`, `storefront/` hoặc `admin/` bên trong |
-| Type hợp đồng thực sự dùng chung | `src/types/` |
-| Environment, site, font và theme | `src/config/` theo khu vực nếu có |
-| Alias tài nguyên và token semantic storefront | `src/config/storefront/`; CSS sinh ra ở `src/styles/storefront/` |
-| Snapshot Figma, inventory và provenance tài nguyên | `docs/design/`, ngoài bundle ứng dụng |
-| Script nhập/kiểm tra/sinh tài nguyên thiết kế | `scripts/design/` khi cần dùng |
-| Hằng số route hoặc navigation | `src/constants/` |
-| Hàm thuần dùng chung; cấu hình/toán học animation storefront | `src/lib/`, `src/lib/motion/` |
-| CSS globals/token/theme theo khu vực | `src/styles/storefront/` hoặc `src/styles/admin/` |
-| Ảnh, SVG và font tĩnh | `public/images/`, `public/svg/`, `public/fonts/` theo mục đích |
-| Ảnh thương hiệu dùng cho SEO/manifest, không nhập từ Figma | `public/seo/`; nguồn/export ở `scripts/seo/`; favicon, icon và Apple icon theo conventions trong `src/app/` |
-| Test cần thiết cho logic hoặc flow | `tests/unit/<area>/`, `tests/e2e/<area>/`, `tests/fixtures/` |
+| Trách nhiệm                                                               | Vị trí ưu tiên                                                                                              |
+| ------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| Route, metadata, layout, loading/error/not-found và ghép màn hình         | `src/app/` theo route tương ứng                                                                             |
+| Section hoặc UI chỉ thuộc một trang                                       | `src/app/<route>/_components/`                                                                              |
+| Section biên tập dùng ở nhiều route của cùng khu vực                      | `src/components/<area>/sections/`; CSS Module bên cạnh                                                      |
+| Shell, header/footer/sidebar của một khu vực                              | `src/components/<area>/layout/`                                                                             |
+| UI có style dùng lại trong một khu vực                                    | `src/components/<area>/ui/`                                                                                 |
+| Intro, transition, eyes và hook animation đi kèm                          | `src/components/storefront/motion/<purpose>/`                                                               |
+| UI gắn nghiệp vụ (product card, cart drawer, checkout form, orders table) | `src/features/<area>/<feature>/components/`                                                                 |
+| Hook lấy dữ liệu, mutation hoặc state của một nghiệp vụ                   | `src/features/<area>/<feature>/hooks/`                                                                      |
+| Endpoint, query key, validation, type và helper của nghiệp vụ             | `api.ts`, `query-keys.ts`, `schema.ts`, `types.ts`, `utils.ts` trong feature tương ứng                      |
+| State và provider của nghiệp vụ                                           | Feature sở hữu state, ví dụ `cart/store.ts`, `cart/cart-provider.tsx`, `ui-shell/store.ts`                  |
+| Headless UI thực sự dùng chung, không mang style khu vực                  | `src/components/shared/`                                                                                    |
+| Hook độc lập nghiệp vụ, thực sự dùng chung                                | `src/hooks/`                                                                                                |
+| Ghép provider hoặc cấu hình nền tảng QueryClient                          | `src/providers/{storefront,admin,shared}/`                                                                  |
+| HTTP transport, timeout, parse lỗi, cơ chế auth cho từng client           | `src/services/http/`, `storefront/` hoặc `admin/` bên trong                                                 |
+| Type hợp đồng thực sự dùng chung                                          | `src/types/`                                                                                                |
+| Environment, site, font và theme                                          | `src/config/` theo khu vực nếu có                                                                           |
+| Alias tài nguyên và token semantic storefront                             | `src/config/storefront/`; CSS sinh ra ở `src/styles/storefront/`                                            |
+| Snapshot Figma, inventory và provenance tài nguyên                        | `docs/design/`, ngoài bundle ứng dụng                                                                       |
+| Script nhập/kiểm tra/sinh tài nguyên thiết kế                             | `scripts/design/` khi cần dùng                                                                              |
+| Hằng số route hoặc navigation                                             | `src/constants/`                                                                                            |
+| Hàm thuần dùng chung; cấu hình/toán học animation storefront              | `src/lib/`, `src/lib/motion/`                                                                               |
+| CSS globals/token/theme theo khu vực                                      | `src/styles/storefront/` hoặc `src/styles/admin/`                                                           |
+| Ảnh, SVG và font tĩnh                                                     | `public/images/`, `public/svg/`, `public/fonts/` theo mục đích                                              |
+| Ảnh thương hiệu dùng cho SEO/manifest, không nhập từ Figma                | `public/seo/`; nguồn/export ở `scripts/seo/`; favicon, icon và Apple icon theo conventions trong `src/app/` |
+| Test cần thiết cho logic hoặc flow                                        | `tests/unit/<area>/`, `tests/e2e/<area>/`, `tests/fixtures/`                                                |
 
 Type, constant hoặc helper chỉ thuộc một feature ở lại feature đó; không đưa vào thư mục dùng chung chỉ vì tên nghe tổng quát. Tạo thêm file có tên cụ thể khi `api.ts`, `types.ts` hoặc `utils.ts` đã chứa các nhóm trách nhiệm độc lập.
 
@@ -79,6 +79,10 @@ Motion nội dung dùng boundary `motion/scene/StorefrontMotion` ngay trong từ
 Tạo đường dẫn nhỏ nhất diễn tả đúng trách nhiệm mới. Nếu xuất hiện nghiệp vụ mới, thêm feature mới dưới khu vực phù hợp; nếu chỉ thêm thành phần của feature cũ, mở rộng feature đó. Khi cần lớp dùng chung mới, chỉ tạo sau khi có nhu cầu chia sẻ thực tế và đặt tên theo mục đích.
 
 Không tạo sẵn mọi thư mục/file trong cây, không cài Zustand, TanStack Query, thư viện admin hay test runner chỉ vì cây nhắc đến chúng. Dùng stack hiện có; chỉ thêm dependency khi công việc thực sự cần.
+
+`tooling/eslint/` là workspace private cho cấu hình lint và compiler API tương thích.
+Ứng dụng giữ TypeScript 7 ở root cho typecheck/build; không đưa dependency tooling vào mã runtime.
+Script kiểm tài nguyên dùng package Microsoft tương thích ở devDependencies để đọc compiler API.
 
 Repo có thể còn scaffold Next.js với `src/app/layout.tsx` và `src/app/page.tsx`. Khi triển khai kiến trúc nhiều root layout, thực hiện chuyển route/layout/import liên quan đồng bộ và kiểm tra URL; không xóa root layout trước khi có layout thay thế hợp lệ. Chỉ migrate phần cần cho công việc hiện tại.
 

@@ -1,0 +1,14 @@
+{
+  "name": "@cane/eslint-config",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": "./index.mjs",
+  "dependencies": {
+    "eslint-config-next": "16.4.3",
+    "typescript": "npm:@typescript/typescript6@6.0.2"
+  },
+  "peerDependencies": {
+    "eslint": "10.12.0"
+  }
+}

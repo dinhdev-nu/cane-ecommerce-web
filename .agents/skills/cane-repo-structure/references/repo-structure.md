@@ -373,6 +373,8 @@ cane/
 │   │       └── order-processing.spec.ts
 │   └── fixtures/
 │
+├── tooling/
+│   └── eslint/                          # Workspace private: rules Next và compiler API tương thích cho lint
 ├── .env.example
 ├── docs/
 │   ├── design/                            # Snapshot Figma/inventory/hash/crop, ngoài runtime bundle

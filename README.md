@@ -7,10 +7,23 @@ Next.js 16.4.3, React 19.3, TypeScript, CSS Modules và Tailwind 4. Hai route t�
 
 ## Chạy local
 
-Yêu cầu Node.js 22 và pnpm 10.10.0.
+Yêu cầu pnpm 10.10.0. `pnpm-workspace.yaml` ghim Node.js 26.13.0 cho các
+lệnh `pnpm run` và `pnpm node`; pnpm tải runtime từ Node.js khi cần.
+Kiểm bằng `pnpm --version` và `pnpm node --version`.
+
+Ứng dụng dùng TypeScript 7.0.2 cho typecheck và Next build. Workspace riêng
+`tooling/eslint` cung cấp `eslint-config-next` cùng gói tương thích Microsoft
+`@typescript/typescript6` 6.0.2 cho các công cụ cần compiler API. Dependency
+tương thích chỉ phục vụ tooling, không nằm trong bundle ứng dụng. Script kiểm tài
+nguyên dùng cùng package này để đọc AST. Cài dependency
+trực tiếp bằng version chính xác và giữ manifest/lockfile cùng thay đổi.
+
+ESLint 10.12.0 giữ rules Next/React Hooks/TypeScript. Ba ngoại lệ peer được
+ghim theo đúng phiên bản plugin tại `pnpm-workspace.yaml`; kiểm runtime và
+các ca cố ý sai khi thay bộ lint, không mở rộng ngoại lệ sang dependency khác.
 
 ```sh
-pnpm install
+pnpm install --frozen-lockfile
 pnpm dev
 ```
 
@@ -28,6 +41,9 @@ Copy `.env.example` thành `.env.local`. Local dùng
 Title/description, tên, ngôn ngữ, ảnh và social được quản lý trong
 `src/config/storefront/site.ts`; Metadata API dùng helper bên cạnh.
 
+Chỉ tạo file env khi chưa có: PowerShell dùng `Copy-Item .env.example .env.local`,
+Linux dùng `cp -n .env.example .env.local`. `.env.local` không đưa vào Git.
+
 - `local` và `preview`: `noindex, nofollow`, robots `Disallow: /`, sitemap rỗng.
 - Chỉ `SITE_ENV=production` cùng production build và origin HTTPS public mới cho
   index; Vercel preview vẫn bị noindex. `NODE_ENV=production` một mình không đủ.
@@ -37,8 +53,7 @@ Title/description, tên, ngôn ngữ, ảnh và social được quản lý trong
 - TODO: điền URL social CANE thật và locale theo vùng nếu cần. Social đang `null`
   không được xuất vào JSON-LD; link footer hiện có giữ nguyên.
 
-Metadata riêng cho `/`, `/products`, `/contact`; 404 độc lập giữ `noindex` và HTTP
-404. Home xuất JSON-LD `WebSite`/`Organization` bằng script server, không thêm JS
+Metadata riêng cho `/`, `/products`, `/contact`; 404 độc lập giữ `noindex` và HTTP 404. Home xuất JSON-LD `WebSite`/`Organization` bằng script server, không thêm JS
 thực thi, không khai báo địa chỉ, đánh giá hoặc dữ liệu kinh doanh chưa có.
 
 Ảnh chia sẻ tái sử dụng `public/images/storefront/contact-juice.webp`: một mascot
@@ -53,7 +68,7 @@ Các PNG được commit cùng nguồn để build không phụ thuộc mạng.
 PNG chia sẻ và icon manifest ở `public/seo/`, dùng URL ổn định và không thuộc bộ
 ảnh nhập từ Figma. Favicon/Apple icon dùng file conventions trong `src/app/`.
 
-Kiểm tra production local theo thứ tự `npm run build`, rồi `npm run start`.
+Kiểm tra production local theo thứ tự `pnpm build`, rồi `pnpm start`.
 Kiểm tra HTML ba trang, `/robots.txt`, `/sitemap.xml`, `/manifest.webmanifest`,
 `/seo/cane-share.png` và một URL không tồn tại. Local vẫn phải noindex sau build.
 
@@ -61,9 +76,11 @@ Kiểm tra HTML ba trang, `/robots.txt`, `/sitemap.xml`, `/manifest.webmanifest`
 
 ```sh
 pnpm lint
-pnpm exec tsc --noEmit
+pnpm typecheck
+pnpm format:check
 pnpm test:unit
-node scripts/design/check-storefront-assets.mjs
+pnpm exec node scripts/design/check-storefront-assets.mjs
+pnpm build
 ```
 
 E2E lifecycle trên desktop/mobile và đo bộ nhớ chuyển trang/panel dùng Playwright
@@ -71,6 +88,20 @@ với bản production: `pnpm test:e2e` và `pnpm test:e2e:memory`.
 Đọc [hướng dẫn E2E](tests/e2e/storefront/README.md) để cài Chromium, xem phương pháp
 đo, giới hạn và lấy JSON/heap snapshot. Kết quả mặc định ở `output/playwright/`
 (không đưa vào Git).
+
+`typecheck` sinh lại route types bằng `next typegen` trước khi gọi compiler,
+nên chạy được khi chưa có `.next`/`next-env.d.ts`. `pnpm format` ghi định dạng;
+`format:check` chỉ kiểm. Formatter bỏ qua asset có hash, lockfile và đầu ra sinh
+tự động theo `.prettierignore`.
+
+Để kiểm dựng lại từ checkout mới: cài bằng frozen lockfile, tạo env local,
+chạy các lệnh kiểm trên, cài Chromium rồi chạy E2E. Không sao chép `node_modules`,
+`.next` hoặc env cá nhân từ máy khác. Cần mạng cho lần tải Node/package/browser;
+font và tài nguyên runtime đã có trong Git. Giữ nguyên patch GSAP khi cài sạch.
+
+Commit theo Conventional Commits, ví dụ `chore(toolchain): align frontend tools`;
+chỉ stage mã, cấu hình và tài liệu cần thiết sau khi kiểm đạt. Không stage env,
+dependency, build, ảnh chụp hoặc báo cáo/heap snapshot của lượt thử.
 
 Validator kiểm tra hash, bản lặp, đường dẫn thiếu, file không dùng và file ngoài manifest. Font runtime có **3 WOFF2**: Cane Grove VN 400 (Mouse Memoirs Việt hóa) và Cane Mallow VN 400 (Modak Việt hóa) v0.101 theo typography CRAV, Barlow Condensed 700 cho tên sản phẩm carousel và fallback. Hai font Việt hóa được subset Latin + tiếng Việt và nén WOFF2, giữ nguyên glyph còn lại, metrics, hinting và shaping; ZIP/TTF nguồn nằm trong Codex ngoài repo, hash và version lưu trong manifest/provenance. [Bảng đối chiếu từng section](docs/storefront-foundations.md#font-và-token) ghi rõ vai trò và cách tái tạo font. Intro tái sử dụng chín SVG sản phẩm, không thêm ảnh riêng; metadata gốc và giấy phép được giữ cùng font. Số liệu đợt dọn asset ngày 14/10/2026 là 44 PNG, 68 SVG; các lần cập nhật sau được ghi trong manifest.
 

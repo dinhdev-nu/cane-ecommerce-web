@@ -3,7 +3,7 @@ import { readFile, readdir } from "node:fs/promises";
 import { createHash } from "node:crypto";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import ts from "typescript";
+import ts from "@typescript/typescript6";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
 const aliasFile = path.join(root, "src/config/storefront/assets.ts");
