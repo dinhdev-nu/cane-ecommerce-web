@@ -12,12 +12,14 @@ try {
   var caneRaw=window.sessionStorage.getItem('${documentTransitionKey}');
   window.sessionStorage.removeItem('${documentTransitionKey}');
   var caneSaved=JSON.parse(caneRaw||'null');
-  if(caneAnimate&&caneSaved&&caneSaved.pathname===window.location.pathname&&
+  if(caneSaved&&caneSaved.pathname===window.location.pathname&&
+    caneSaved.href===window.location.pathname+window.location.search+window.location.hash&&
     typeof caneSaved.createdAt==='number'&&Date.now()-caneSaved.createdAt>=0&&
     Date.now()-caneSaved.createdAt<${documentTransitionMaxAge}) {
     caneHandoff=true;
     caneHtml.setAttribute('data-storefront-handoff',caneSaved.pathname);
     caneHtml.setAttribute('data-route-motion-hold',caneSaved.pathname);
+    if(typeof caneSaved.targetId==='string')caneHtml.setAttribute('data-storefront-scroll-target',caneSaved.targetId);
   }
 } catch {}
 if(caneAnimate&&!caneHandoff)caneHtml.setAttribute('data-initial-intro','pending');
@@ -26,6 +28,7 @@ setTimeout(function(){
   if(caneHtml.hasAttribute('data-storefront-handoff')) {
     caneHtml.removeAttribute('data-storefront-handoff');
     caneHtml.removeAttribute('data-route-motion-hold');
+    caneHtml.removeAttribute('data-storefront-scroll-target');
     document.dispatchEvent(new Event('storefront:route-motion-release'));
   }
   if(!document.querySelector('[data-initial-intro-ready]')) {

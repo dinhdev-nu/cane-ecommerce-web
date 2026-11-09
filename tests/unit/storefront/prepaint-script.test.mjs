@@ -233,7 +233,9 @@ test("ordinary document loads keep the existing initial intro gate", () => {
 });
 
 test("a fresh matching 404 handoff holds entrances without replaying intro", () => {
-  const result = prepaint({ saved: JSON.stringify({ pathname: "/contact", createdAt: 99000 }) });
+  const result = prepaint({
+    saved: JSON.stringify({ pathname: "/contact", href: "/contact", createdAt: 99000 }),
+  });
   assert.equal(result.attributes.has("data-initial-intro"), false);
   assert.equal(result.attributes.get("data-route-motion-hold"), "/contact");
   assert.equal(result.attributes.get("data-storefront-handoff"), "/contact");
@@ -242,10 +244,12 @@ test("a fresh matching 404 handoff holds entrances without replaying intro", () 
 
 test("expired, future, mismatched and malformed handoffs cannot skip a fresh intro", () => {
   for (const saved of [
-    JSON.stringify({ pathname: "/contact", createdAt: 84999 }),
-    JSON.stringify({ pathname: "/contact", createdAt: 100001 }),
-    JSON.stringify({ pathname: "/products", createdAt: 99000 }),
-    JSON.stringify({ pathname: "/contact", createdAt: "99000" }),
+    JSON.stringify({ pathname: "/contact", href: "/contact", createdAt: 84999 }),
+    JSON.stringify({ pathname: "/contact", href: "/contact", createdAt: 100001 }),
+    JSON.stringify({ pathname: "/products", href: "/contact", createdAt: 99000 }),
+    JSON.stringify({ pathname: "/contact", href: "/contact?wrong=1", createdAt: 99000 }),
+    JSON.stringify({ pathname: "/contact", href: "/contact#wrong", createdAt: 99000 }),
+    JSON.stringify({ pathname: "/contact", href: "/contact", createdAt: "99000" }),
     "{bad JSON",
   ]) {
     const result = prepaint({ saved });
@@ -255,14 +259,14 @@ test("expired, future, mismatched and malformed handoffs cannot skip a fresh int
   }
 });
 
-test("reduced motion consumes a handoff and leaves the complete static page available", () => {
+test("reduced motion consumes a handoff but preserves its destination until hydration", () => {
   const { attributes, storage } = prepaint({
     reduce: true,
-    saved: JSON.stringify({ pathname: "/contact", createdAt: 99000 }),
+    saved: JSON.stringify({ pathname: "/contact", href: "/contact", createdAt: 99000 }),
   });
   assert.equal(attributes.has("data-initial-intro"), false);
-  assert.equal(attributes.has("data-storefront-handoff"), false);
-  assert.equal(attributes.has("data-route-motion-hold"), false);
+  assert.equal(attributes.get("data-storefront-handoff"), "/contact");
+  assert.equal(attributes.get("data-route-motion-hold"), "/contact");
   assert.equal(storage.has(documentTransitionKey), false);
 });
 
@@ -271,12 +275,29 @@ test("blocked storage falls back to the normal intro without throwing", () => {
 });
 
 test("the watchdog uncovers a handoff if the destination bundle never hydrates", () => {
-  const result = prepaint({ saved: JSON.stringify({ pathname: "/contact", createdAt: 99000 }) });
+  const result = prepaint({
+    saved: JSON.stringify({
+      pathname: "/contact",
+      href: "/contact",
+      targetId: "contact-email",
+      createdAt: 99000,
+    }),
+  });
   result.watchdog();
   assert.equal(result.attributes.has("data-storefront-motion"), false);
   assert.equal(result.attributes.has("data-storefront-handoff"), false);
   assert.equal(result.attributes.has("data-route-motion-hold"), false);
+  assert.equal(result.attributes.has("data-storefront-scroll-target"), false);
   assert.ok(result.events.includes("storefront:route-motion-release"));
+});
+
+test("a clean section destination survives the document boundary without adding a fragment", () => {
+  const { attributes } = prepaint({
+    pathname: "/",
+    saved: JSON.stringify({ pathname: "/", href: "/", targetId: "pure", createdAt: 99000 }),
+  });
+  assert.equal(attributes.get("data-storefront-scroll-target"), "pure");
+  assert.equal(attributes.has("data-initial-intro"), false);
 });
 
 test("the existing watchdog preserves a running hydrated intro", () => {

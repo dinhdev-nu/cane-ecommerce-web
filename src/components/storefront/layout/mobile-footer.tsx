@@ -1,6 +1,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { storefrontSocialLinks } from "@/config/storefront/site";
+import { storefrontRoutes } from "@/constants/storefront-navigation";
 import { storefrontAssets as a } from "@/config/storefront/assets";
 import { Artboard } from "../ui/artboard";
 import { Artwork } from "../ui/artwork";
@@ -12,16 +13,16 @@ export function MobileFooter() {
   return (
     <div className={styles.mobile} data-footer-compact>
       <nav aria-label="Footer" data-footer-nav>
-        <Link href="/" data-roll-trigger>
+        <Link href={storefrontRoutes.home} data-roll-trigger data-navigation-top>
           <RollingLabel>HOME</RollingLabel>
         </Link>
-        <Link href="/products" data-roll-trigger>
+        <Link href={storefrontRoutes.products} data-roll-trigger>
           <RollingLabel>PRODUCTS</RollingLabel>
         </Link>
-        <Link href="/#pure" data-roll-trigger>
+        <Link href="/#pure" data-roll-trigger data-navigation-section="pure">
           <RollingLabel>STORY</RollingLabel>
         </Link>
-        <Link href="/contact" data-roll-trigger>
+        <Link href={storefrontRoutes.contact} data-roll-trigger>
           <RollingLabel>CONTACT</RollingLabel>
         </Link>
       </nav>

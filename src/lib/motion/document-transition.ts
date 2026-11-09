@@ -2,11 +2,20 @@
 export const documentTransitionKey = "cane:404-transition";
 export const documentTransitionMaxAge = 15000;
 
-export function rememberDocumentTransition(pathname: string) {
+export function rememberDocumentTransition(destination: {
+  pathname: string;
+  href: string;
+  targetId?: string;
+}) {
   try {
     window.sessionStorage.setItem(
       documentTransitionKey,
-      JSON.stringify({ pathname, createdAt: Date.now() }),
+      JSON.stringify({
+        pathname: destination.pathname,
+        href: destination.href,
+        targetId: destination.targetId,
+        createdAt: Date.now(),
+      }),
     );
   } catch {
     // Storage may be unavailable; ordinary document loading still works.

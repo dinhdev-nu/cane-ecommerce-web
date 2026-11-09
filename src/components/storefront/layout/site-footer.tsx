@@ -2,6 +2,7 @@ import Link from "next/link";
 import Image from "next/image";
 import type { ComponentProps } from "react";
 import { storefrontSocialLinks } from "@/config/storefront/site";
+import { storefrontRoutes } from "@/constants/storefront-navigation";
 import { storefrontAssets as a } from "@/config/storefront/assets";
 import { Artboard, positionStyle } from "@/components/storefront/ui/artboard";
 import { Artwork } from "@/components/storefront/ui/artwork";
@@ -108,16 +109,16 @@ export function SiteFooter() {
           {"© 2024 CANE. SWEETER TOMORROW."}
         </DesignText>
         <nav aria-label="Footer" className={styles.nav} data-footer-nav>
-          <Link href="/" data-roll-trigger>
+          <Link href={storefrontRoutes.home} data-roll-trigger data-navigation-top>
             <RollingLabel>HOME</RollingLabel>
           </Link>
-          <Link href="/products" data-roll-trigger>
+          <Link href={storefrontRoutes.products} data-roll-trigger>
             <RollingLabel>PRODUCTS</RollingLabel>
           </Link>
-          <Link href="/#pure" data-roll-trigger>
+          <Link href="/#pure" data-roll-trigger data-navigation-section="pure">
             <RollingLabel>STORY</RollingLabel>
           </Link>
-          <Link href="/contact" data-roll-trigger>
+          <Link href={storefrontRoutes.contact} data-roll-trigger>
             <RollingLabel>CONTACT</RollingLabel>
           </Link>
         </nav>

@@ -2,14 +2,8 @@
 import Link from "next/link";
 import { StorefrontDialog } from "../ui/storefront-dialog";
 import { useStorefrontUI } from "@/features/storefront/ui-shell/storefront-ui-provider";
+import { storefrontMenuLinks } from "@/constants/storefront-navigation";
 import styles from "./menu-overlay.module.css";
-const links = [
-  { title: "HOME", href: "/" },
-  { title: "ABOUT", href: "/#classics" },
-  { title: "OUR STORY", href: "/#pure" },
-  { title: "TAKE AWAY", href: "/#takeAway" },
-  { title: "CONTACT", href: "/contact" },
-];
 export function MenuOverlay() {
   const { activePanel, closePanel, panelExited } = useStorefrontUI();
   return (
@@ -27,8 +21,14 @@ export function MenuOverlay() {
         CANE menu
       </h2>
       <nav aria-label="Expanded navigation">
-        {links.map((link) => (
-          <Link key={link.title} href={link.href} onClick={closePanel}>
+        {storefrontMenuLinks.map((link) => (
+          <Link
+            key={link.title}
+            href={link.href}
+            data-navigation-section={link.section}
+            data-navigation-top={link.top || undefined}
+            onClick={closePanel}
+          >
             {link.title}
           </Link>
         ))}

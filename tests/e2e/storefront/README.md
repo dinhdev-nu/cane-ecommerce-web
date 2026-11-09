@@ -17,6 +17,16 @@ The reduced-motion chunk check requires that server to match the local `.next`
 build. After building once, run `pnpm exec playwright test --project=chromium-memory`
 to repeat measurements without rebuilding.
 
+To verify React Strict Mode cleanup against a running `next dev`, set
+`E2E_BASE_URL` to `http://localhost:3000` and run the 404 section handoff case:
+
+```sh
+pnpm exec playwright test navigation.spec.ts --grep "404 handoff" --project=chromium-desktop --project=chromium-mobile
+```
+
+Use `localhost` for this dev check so Next's dev-origin check accepts HMR.
+Keep the full lifecycle/chunk and memory suites on the production build.
+
 ## Ownership
 
 - `lifecycle.spec.ts`: intro/route activation, Back/Forward, focus and inert,
@@ -24,6 +34,9 @@ to repeat measurements without rebuilding.
   and the global 404 document handoff. Runs at desktop and touch/mobile sizes.
 - `memory.spec.ts`: two independent scenarios in fresh contexts, with one worker
   and tracing disabled to avoid measurement interference.
+- `navigation.spec.ts`: editorial sections across routes, clean URLs and history,
+  Home/logo scrolling, rapid clicks, retained-page skip links, product deep links,
+  and section continuation through reduced motion and the global 404.
 - `helpers/storefront.ts`: real user interactions and observable ready states.
   No application hooks are exposed for the tests.
 - `helpers/memory.ts`: CDP collection and JSON reports, outside runtime code.

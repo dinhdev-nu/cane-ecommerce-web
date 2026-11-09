@@ -1,29 +1,23 @@
 import { isStorefrontMotionPath, normalizeMotionPathname } from "@/lib/motion/transition-config";
 
-export type TransitionDestination = { href: string; pathname: string };
+export type TransitionDestination = { href: string; pathname: string; targetId?: string };
+export type ScrollDestination = {
+  pathname: string;
+  targetId?: string;
+  href?: string;
+  history?: "push" | "replace";
+};
+type NavigationOptions = { sourceIsNotFound?: boolean; section?: string; top?: boolean };
+export type StorefrontNavigation =
+  | { kind: "route"; destination: TransitionDestination }
+  | { kind: "scroll"; destination: ScrollDestination };
 
-/** A native route/search/hash choice supersedes an earlier delayed route push. */
-export function shouldCancelQueuedTransition(href: string, currentHref: string) {
-  try {
-    const current = new URL(currentHref);
-    const next = new URL(href, current);
-    return (
-      ["http:", "https:"].includes(next.protocol) &&
-      next.origin === current.origin &&
-      (normalizeMotionPathname(next.pathname) === normalizeMotionPathname(current.pathname) ||
-        Boolean(next.hash))
-    );
-  } catch {
-    return false;
-  }
-}
-
-/** Only cross-page, same-origin Cane navigation receives a curtain. */
-export function getTransitionDestination(
+/** Decide once, before either the router or the scroll controller consumes a click. */
+export function getStorefrontNavigation(
   href: string,
   currentHref: string,
-  sourceIsNotFound = false,
-): TransitionDestination | null {
+  { sourceIsNotFound = false, section, top = false }: NavigationOptions = {},
+): StorefrontNavigation | null {
   try {
     const current = new URL(currentHref);
     const next = new URL(href, current);
@@ -31,15 +25,48 @@ export function getTransitionDestination(
     if (
       !["http:", "https:"].includes(next.protocol) ||
       next.origin !== current.origin ||
-      next.hash ||
       (!sourceIsNotFound && !isStorefrontMotionPath(current.pathname)) ||
-      !isStorefrontMotionPath(pathname) ||
-      pathname === normalizeMotionPathname(current.pathname)
+      !isStorefrontMotionPath(pathname)
     )
       return null;
-    return { href: `${next.pathname}${next.search}`, pathname };
+    const targetId = next.hash ? decodeURIComponent(next.hash.slice(1)) : undefined;
+    // Only editorial links opt into a clean URL. Product/skip/deep links retain their hash.
+    const clean = Boolean(section && section === targetId);
+    const destinationHref = `${next.pathname}${next.search}${clean ? "" : next.hash}`;
+    if (pathname !== normalizeMotionPathname(current.pathname)) {
+      return {
+        kind: "route",
+        destination: {
+          href: destinationHref,
+          pathname,
+          ...(targetId ? { targetId } : {}),
+        },
+      };
+    }
+    // Query changes belong to Next, even when they also contain a fragment.
+    if (next.search !== current.search || (!targetId && !top)) return null;
+    return {
+      kind: "scroll",
+      destination: {
+        pathname,
+        ...(targetId ? { targetId } : {}),
+        href: destinationHref,
+        history: clean || top ? "replace" : "push",
+      },
+    };
   } catch {
     return null;
+  }
+}
+
+/** A native same-origin choice must not be overwritten by an earlier delayed push. */
+export function shouldCancelQueuedTransition(href: string, currentHref: string) {
+  try {
+    const current = new URL(currentHref);
+    const next = new URL(href, current);
+    return ["http:", "https:"].includes(next.protocol) && next.origin === current.origin;
+  } catch {
+    return false;
   }
 }
 

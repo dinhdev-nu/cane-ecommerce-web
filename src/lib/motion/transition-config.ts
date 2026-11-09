@@ -1,3 +1,5 @@
+import { storefrontRoutes } from "@/constants/storefront-navigation";
+
 /** CRAV's three-wave timing, adapted to the Cane palette. */
 export const pageTransitionTiming = {
   coverCenter: 0.65,
@@ -29,5 +31,5 @@ export function normalizeMotionPathname(pathname: string) {
 
 export function isStorefrontMotionPath(pathname: string) {
   const path = normalizeMotionPathname(pathname);
-  return path === "/" || path === "/products" || path === "/contact";
+  return Object.values(storefrontRoutes).some((route) => route === path);
 }

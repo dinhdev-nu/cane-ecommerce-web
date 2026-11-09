@@ -2,27 +2,31 @@ import assert from "node:assert/strict";
 import { registerHooks } from "node:module";
 import test from "node:test";
 import {
-  hiddenTransitionWave,
-  isStorefrontMotionPath,
-  normalizeMotionPathname,
-  transitionWavePath,
-} from "../../../src/lib/motion/transition-config.ts";
+  getActiveScrollTarget,
+  updateScrollHistory,
+} from "../../../src/components/storefront/motion/scroll/navigation-scroll.ts";
+import { getReadyDestinationPage } from "../../../src/components/storefront/motion/transition/page-readiness.ts";
 
 // Node's type stripping does not resolve the app's TypeScript path aliases.
-// Resolve only this helper's dependency, then remove the hook after import.
-const configUrl = new URL("../../../src/lib/motion/transition-config.ts", import.meta.url).href;
+// Resolve the helpers' dependencies, then remove the hook after import.
 const aliasHook = registerHooks({
   resolve(specifier, context, nextResolve) {
-    if (specifier === "@/lib/motion/transition-config")
-      return { url: configUrl, shortCircuit: true };
+    if (specifier.startsWith("@/"))
+      return {
+        url: new URL(`../../../src/${specifier.slice(2)}.ts`, import.meta.url).href,
+        shortCircuit: true,
+      };
     return nextResolve(specifier, context);
   },
 });
-let getTransitionDestination;
 let getTransitionAnchor;
 let shouldCancelQueuedTransition;
+let getStorefrontNavigation;
+let hiddenTransitionWave, isStorefrontMotionPath, normalizeMotionPathname, transitionWavePath;
 try {
-  ({ getTransitionDestination, getTransitionAnchor, shouldCancelQueuedTransition } =
+  ({ hiddenTransitionWave, isStorefrontMotionPath, normalizeMotionPathname, transitionWavePath } =
+    await import("../../../src/lib/motion/transition-config.ts"));
+  ({ getTransitionAnchor, shouldCancelQueuedTransition, getStorefrontNavigation } =
     await import("../../../src/components/storefront/motion/transition/transition-navigation.ts"));
 } finally {
   aliasHook.deregister();
@@ -39,26 +43,26 @@ test("cross-page storefront destinations preserve search and href spelling", () 
     ["https://cane.test/products/", "/products/"],
     ["products?size=2", "/products?size=2"],
   ]) {
-    assert.deepEqual(getTransitionDestination(href, home), {
-      href: expectedHref,
-      pathname: "/products",
+    assert.deepEqual(getStorefrontNavigation(href, home), {
+      kind: "route",
+      destination: { href: expectedHref, pathname: "/products" },
     });
   }
-  assert.deepEqual(getTransitionDestination("/", products), {
-    href: "/",
-    pathname: "/",
+  assert.deepEqual(getStorefrontNavigation("/", products), {
+    kind: "route",
+    destination: { href: "/", pathname: "/" },
   });
-  assert.deepEqual(getTransitionDestination("/?from=products", products), {
-    href: "/?from=products",
-    pathname: "/",
+  assert.deepEqual(getStorefrontNavigation("/?from=products", products), {
+    kind: "route",
+    destination: { href: "/?from=products", pathname: "/" },
   });
 });
 
-test("same-path searches, trailing slashes and hash navigation bypass curtains", () => {
-  for (const href of ["/", "/?q=x", "#main", "/products#main"])
-    assert.equal(getTransitionDestination(href, home), null, href);
-  for (const href of ["/products/", "/products?q=1", "#main", "/#main"])
-    assert.equal(getTransitionDestination(href, `${products}?q=2`), null, href);
+test("same-path searches, trailing slashes and anchors bypass curtains", () => {
+  for (const href of ["/", "/?q=x", "#main"])
+    assert.notEqual(getStorefrontNavigation(href, home)?.kind, "route", href);
+  for (const href of ["/products/", "/products?q=1", "#main"])
+    assert.notEqual(getStorefrontNavigation(href, `${products}?q=2`)?.kind, "route", href);
 });
 
 test("other origins, protocols and malformed URLs bypass curtains", () => {
@@ -72,45 +76,43 @@ test("other origins, protocols and malformed URLs bypass curtains", () => {
     "tel:123",
     "http://[",
   ])
-    assert.equal(getTransitionDestination(href, home), null, href);
-  assert.equal(getTransitionDestination("/products", "invalid base URL"), null);
+    assert.equal(getStorefrontNavigation(href, home), null, href);
+  assert.equal(getStorefrontNavigation("/products", "invalid base URL"), null);
 });
 
-test("Contact participates in curtains while its own form and hash navigation stay native", () => {
+test("Contact participates in curtains while its own query and anchors bypass them", () => {
   for (const source of [home, products]) {
-    assert.deepEqual(getTransitionDestination("/contact?from=menu", source), {
-      href: "/contact?from=menu",
-      pathname: "/contact",
+    assert.deepEqual(getStorefrontNavigation("/contact?from=menu", source), {
+      kind: "route",
+      destination: { href: "/contact?from=menu", pathname: "/contact" },
     });
   }
-  assert.deepEqual(getTransitionDestination("/products", contact), {
-    href: "/products",
-    pathname: "/products",
+  assert.deepEqual(getStorefrontNavigation("/products", contact), {
+    kind: "route",
+    destination: { href: "/products", pathname: "/products" },
   });
   for (const href of ["/contact/", "/contact?draft=1", "#contact-email"])
-    assert.equal(getTransitionDestination(href, contact), null, href);
+    assert.notEqual(getStorefrontNavigation(href, contact)?.kind, "route", href);
   assert.equal(shouldCancelQueuedTransition("#contact-email", contact), true);
 });
 
 test("both source and destination must belong to supported storefront routes", () => {
   for (const href of ["/admin", "/orders/view", "/products/one", "/Products"])
-    assert.equal(getTransitionDestination(href, home), null, href);
+    assert.equal(getStorefrontNavigation(href, home), null, href);
   for (const source of ["/admin", "/orders/view", "/products/one"])
-    assert.equal(getTransitionDestination("/", `https://cane.test${source}`), null, source);
+    assert.equal(getStorefrontNavigation("/", `https://cane.test${source}`), null, source);
 });
 
 test("an explicit 404 source can return through curtains only to known storefront routes", () => {
   const missing = "https://cane.test/a/missing-page";
-  assert.equal(getTransitionDestination("/contact", missing), null);
+  assert.equal(getStorefrontNavigation("/contact", missing), null);
   for (const href of ["/", "/products", "/contact"])
-    assert.deepEqual(getTransitionDestination(href, missing, true), { href, pathname: href });
-  for (const href of [
-    "/admin",
-    "/another-missing-page",
-    "/#pure",
-    "https://elsewhere.test/products",
-  ])
-    assert.equal(getTransitionDestination(href, missing, true), null, href);
+    assert.deepEqual(getStorefrontNavigation(href, missing, { sourceIsNotFound: true }), {
+      kind: "route",
+      destination: { href, pathname: href },
+    });
+  for (const href of ["/admin", "/another-missing-page", "https://elsewhere.test/products"])
+    assert.equal(getStorefrontNavigation(href, missing, { sourceIsNotFound: true }), null, href);
 });
 
 test("same-page, search and hash choices cancel an obsolete queued route", () => {
@@ -119,13 +121,110 @@ test("same-page, search and hash choices cancel an obsolete queued route", () =>
   for (const href of ["/products/", "/products?q=1", "#main", "/#pure"])
     assert.equal(shouldCancelQueuedTransition(href, products), true, href);
   for (const href of [
-    "/products",
     "https://elsewhere.test/#main",
     "mailto:test@cane.test",
     "javascript:alert(1)",
     "http://[",
   ])
     assert.equal(shouldCancelQueuedTransition(href, home), false, href);
+});
+
+test("editorial sections use the same clean destination from Home, other pages and 404", () => {
+  for (const section of ["classics", "pure", "takeAway"]) {
+    assert.deepEqual(getStorefrontNavigation(`/#${section}`, home, { section }), {
+      kind: "scroll",
+      destination: { pathname: "/", targetId: section, href: "/", history: "replace" },
+    });
+    for (const source of [products, contact, "https://cane.test/missing"]) {
+      assert.deepEqual(
+        getStorefrontNavigation(`/#${section}`, source, { section, sourceIsNotFound: true }),
+        { kind: "route", destination: { pathname: "/", targetId: section, href: "/" } },
+      );
+    }
+  }
+});
+
+test("genuine deep links preserve their fragment and decode the active scroll target", () => {
+  assert.deepEqual(getStorefrontNavigation("/products#cane-juice-cup", home), {
+    kind: "route",
+    destination: {
+      pathname: "/products",
+      href: "/products#cane-juice-cup",
+      targetId: "cane-juice-cup",
+    },
+  });
+  assert.deepEqual(getStorefrontNavigation("#main", products), {
+    kind: "scroll",
+    destination: {
+      pathname: "/products",
+      href: "/products#main",
+      targetId: "main",
+      history: "push",
+    },
+  });
+  assert.equal(getStorefrontNavigation("/#%E0%A4", products), null);
+  assert.equal(getStorefrontNavigation("/#%E1%BA%A3nh", products).destination.targetId, "ảnh");
+  assert.equal(
+    getStorefrontNavigation("/#pure", home, { section: "different" }).destination.href,
+    "/#pure",
+  );
+});
+
+test("an explicit Home control scrolls to the top and removes a stale fragment", () => {
+  assert.deepEqual(getStorefrontNavigation("/", `${home}#pure`, { top: true }), {
+    kind: "scroll",
+    destination: { pathname: "/", href: "/", history: "replace" },
+  });
+  assert.equal(getStorefrontNavigation("/products?q=2#main", `${products}?q=1`), null);
+});
+
+test("scroll lookup excludes retained, hidden and unready route DOM", () => {
+  const target = (id, visible) => ({ id, getClientRects: () => (visible ? [{}] : []) });
+  const page = (pathname, ready, visible, targets = []) => ({
+    ...target("main", visible),
+    dataset: { pagePath: pathname, motionReady: ready ? "true" : "false" },
+    querySelectorAll: () => targets,
+  });
+  const expected = target("pure", true);
+  const active = page("/", true, true, [target("pure", false), expected]);
+  assert.equal(
+    getReadyDestinationPage("/", [
+      page("/", true, false),
+      page("/", false, true),
+      page("/products", true, true),
+      active,
+    ]),
+    active,
+  );
+  assert.equal(getActiveScrollTarget(active, "pure"), expected);
+  assert.equal(getActiveScrollTarget(active, "main"), active);
+  assert.equal(getActiveScrollTarget(active), active);
+  assert.equal(getActiveScrollTarget(active, "missing"), undefined);
+});
+
+test("anchor history preserves Next router state and does not duplicate the current URL", () => {
+  const previous = globalThis.window;
+  const calls = [];
+  const state = { __NA: true, tree: { preserved: true } };
+  globalThis.window = {
+    location: { href: `${home}#pure` },
+    history: {
+      state,
+      replaceState: (...args) => calls.push(["replace", ...args]),
+      pushState: (...args) => calls.push(["push", ...args]),
+    },
+  };
+  try {
+    updateScrollHistory({ pathname: "/", href: "/#pure", history: "push" });
+    updateScrollHistory({ pathname: "/", href: "/", history: "replace" });
+    updateScrollHistory({ pathname: "/", href: "/#main", history: "push" });
+    assert.deepEqual(calls, [
+      ["replace", state, "", "/"],
+      ["push", state, "", "/#main"],
+    ]);
+  } finally {
+    globalThis.window = previous;
+  }
 });
 
 test("pathname normalization only removes trailing separators", () => {

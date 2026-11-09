@@ -5,6 +5,7 @@ import { useRef } from "react";
 import { useHeaderReveal } from "./use-header-reveal";
 import { MenuToggle } from "./menu-toggle";
 import { RollingLabel } from "../ui/rolling-label";
+import { storefrontRoutes } from "@/constants/storefront-navigation";
 import styles from "./site-header.module.css";
 
 export function SiteHeader() {
@@ -13,7 +14,13 @@ export function SiteHeader() {
   useHeaderReveal(ref, pathname);
   return (
     <header ref={ref} className={styles.header}>
-      <Link href="/" aria-label="CANE home" className={styles.logo} data-overlay-background>
+      <Link
+        href={storefrontRoutes.home}
+        aria-label="CANE home"
+        className={styles.logo}
+        data-overlay-background
+        data-navigation-top
+      >
         CANE
       </Link>
       <nav aria-label="Main navigation" className={styles.actions}>
@@ -21,9 +28,9 @@ export function SiteHeader() {
           className={styles.route}
           data-overlay-background
           data-roll-trigger
-          href={pathname === "/products" ? "/" : "/products"}
+          href={storefrontRoutes.products}
         >
-          <RollingLabel>{pathname === "/products" ? "HOME" : "PRODUCTS"}</RollingLabel>
+          <RollingLabel>PRODUCTS</RollingLabel>
         </Link>
         <MenuToggle />
       </nav>
