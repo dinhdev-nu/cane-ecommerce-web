@@ -12,22 +12,11 @@ import {
   journeyFlightProgress,
   type JourneyLandmark,
 } from "./journey-flight";
+import { createJourneyReveals } from "./journey-reveals";
 
 gsap.registerPlugin(useGSAP, ScrollTrigger, MotionPathPlugin, InertiaPlugin);
-const ARRIVAL_EPSILON = 0.000001;
-// Slightly less catch-up lag; destination reveals still follow the rendered plane.
 const FLIGHT_SCRUB = 0.7;
 const DESKTOP_FLIGHT_SCRUB = 0.55;
-
-function mobileAnchorTop(element: HTMLElement, journey: HTMLElement) {
-  let top = element.offsetHeight / 2;
-  let current: HTMLElement | null = element;
-  while (current && current !== journey) {
-    top += current.offsetTop;
-    current = current.offsetParent as HTMLElement | null;
-  }
-  return top;
-}
 
 /** Flight, destination reveals and city inertia share the section's media context. */
 export function useJourneyMotion(ref: RefObject<HTMLDivElement | null>) {
@@ -78,37 +67,7 @@ export function useJourneyMotion(ref: RefObject<HTMLDivElement | null>) {
             const mapProgress = (progress: number) => journeyFlightProgress(landmarks, progress);
             const designScale = () =>
               desktop.clientWidth / route.ownerSVGElement!.viewBox.baseVal.width;
-            const visible = stops.map(() => false);
-            const reveals = stops.map((stop, index) => {
-              gsap.set(stop, {
-                autoAlpha: 0,
-                scale: 0.8,
-                rotation: index % 2 ? 12 : -12,
-                transformOrigin: "50% 50%",
-              });
-              return gsap
-                .timeline({ paused: true })
-                .to(stop, {
-                  autoAlpha: 1,
-                  scale: 1.08,
-                  rotation: index % 2 ? -3 : 3,
-                  duration: 0.45,
-                  ease: "back.out(2.2)",
-                })
-                .to(stop, { scale: 1, rotation: 0, duration: 0.2, ease: "power2.out" });
-            });
-            const updateStops = (progress: number, immediate = false) => {
-              stops.forEach((_, index) => {
-                const next = progress + ARRIVAL_EPSILON >= arrivals[index].progress;
-                if (immediate) reveals[index].progress(next ? 1 : 0).pause();
-                else if (next !== visible[index]) {
-                  reveals[index].timeScale(next ? 1 : 2.3);
-                  if (next) reveals[index].play();
-                  else reveals[index].reverse();
-                }
-                visible[index] = next;
-              });
-            };
+            createJourneyReveals(desktop, stops, false);
 
             gsap.set(plane, {
               left: 0,
@@ -128,25 +87,22 @@ export function useJourneyMotion(ref: RefObject<HTMLDivElement | null>) {
             const setRotation = gsap.quickSetter(plane, "rotation", "deg");
             let scale = designScale();
             const playhead = { progress: 0 };
-            const renderFlight = (progress: number, immediate = false) => {
+            const renderFlight = (progress: number) => {
               const position = mapProgress(progress);
               const point = MotionPathPlugin.getPositionOnPath(rawPath, position, true);
               setX(point.x * scale);
               setY(point.y * scale);
               if ("angle" in point) setRotation(point.angle - 90);
-              updateStops(position, immediate);
             };
             // The path shares the artboard's viewBox. Sampling needs no DOM matrix
             // alignment, especially when a breakpoint has just hidden the old SVG.
-            renderFlight(0, true);
+            renderFlight(0);
             gsap.fromTo(
               playhead,
               { progress: 0 },
               {
                 progress: 1,
                 ease: "none",
-                // Numeric scrub updates the tween after scroll events have stopped.
-                // Reveal from that rendered progress so pictures never lead the plane.
                 onUpdate: () => renderFlight(playhead.progress),
                 scrollTrigger: {
                   trigger: desktop,
@@ -156,7 +112,7 @@ export function useJourneyMotion(ref: RefObject<HTMLDivElement | null>) {
                   onRefreshInit: () => {
                     scale = designScale();
                   },
-                  onRefresh: () => renderFlight(playhead.progress, true),
+                  onRefresh: () => renderFlight(playhead.progress),
                 },
               },
             );
@@ -217,50 +173,16 @@ export function useJourneyMotion(ref: RefObject<HTMLDivElement | null>) {
             if (!mobile || !journey || !route) return;
 
             const stops = [...mobile.querySelectorAll<HTMLElement>("[data-mobile-journey-stop]")];
-            let arrivals: number[] = [];
-            const visible = stops.map(() => false);
-            const reveals = stops.map((stop, index) => {
-              gsap.set(stop, { autoAlpha: 0, y: 50, scale: 0.8, rotation: index % 2 ? 10 : -10 });
-              return gsap.to(stop, {
-                autoAlpha: 1,
-                y: 0,
-                scale: 1,
-                rotation: 0,
-                duration: 0.45,
-                ease: "back.out(2.2)",
-                paused: true,
-              });
-            });
+            createJourneyReveals(mobile, stops, true);
             const routeSVG = route.ownerSVGElement!;
             let routeTop = 0;
             let routeHeight = 0;
-            const measureArrivals = () => {
+            const measureRoute = () => {
               const routeBounds = routeSVG.getBoundingClientRect();
               routeTop = routeBounds.top - journey.getBoundingClientRect().top;
               routeHeight = routeBounds.height;
-              arrivals = stops.map((stop) => {
-                const anchor =
-                  stop.querySelector<HTMLElement>("[data-mobile-journey-anchor]") ?? stop;
-                return gsap.utils.clamp(
-                  0,
-                  1,
-                  (mobileAnchorTop(anchor, journey) - routeTop) / routeHeight,
-                );
-              });
             };
-            const updateStops = (progress: number, immediate = false) => {
-              stops.forEach((_, index) => {
-                const next = progress + ARRIVAL_EPSILON >= arrivals[index];
-                if (immediate) reveals[index].progress(next ? 1 : 0).pause();
-                else if (next !== visible[index]) {
-                  reveals[index].timeScale(next ? 1 : 1.6);
-                  if (next) reveals[index].play();
-                  else reveals[index].reverse();
-                }
-                visible[index] = next;
-              });
-            };
-            measureArrivals();
+            measureRoute();
             const planes = [...journey.querySelectorAll<HTMLElement>("[data-mobile-flight]")];
             gsap.set(planes, {
               left: "50%",
@@ -271,17 +193,13 @@ export function useJourneyMotion(ref: RefObject<HTMLDivElement | null>) {
               willChange: "transform, opacity",
             });
             const flight = gsap.timeline({
-              onUpdate(this: gsap.core.Timeline) {
-                updateStops(this.progress());
-              },
               scrollTrigger: {
                 trigger: journey,
                 start: () => `${routeTop} center`,
                 end: () => `${routeTop + routeHeight} center`,
                 scrub: FLIGHT_SCRUB,
                 invalidateOnRefresh: true,
-                onRefreshInit: measureArrivals,
-                onRefresh: (self) => updateStops(self.animation?.progress() ?? self.progress, true),
+                onRefreshInit: measureRoute,
               },
             });
             planes.forEach((plane, index) => {

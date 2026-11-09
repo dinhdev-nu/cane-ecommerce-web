@@ -49,23 +49,23 @@ export function MobileTakeAway() {
           {journeyDestinations.map((item, index) => (
             <li key={item.name} data-mobile-journey-stop>
               <h3>{item.name}</h3>
-              <div className={styles.pictures} data-mobile-journey-anchor>
+              <div className={styles.pictures}>
                 <ResponsiveArtwork
                   asset={item.product}
                   className={styles.product}
-                  sizes="(min-width: 64.0625rem) 1px, 30vw"
+                  sizes="(min-width: 64.0625rem) 1px, 18vw"
                 />
                 <ResponsiveArtwork
                   asset={item.place}
                   alt={item.name}
                   className={styles.place}
-                  sizes="(min-width: 64.0625rem) 1px, 78vw"
+                  sizes="(min-width: 64.0625rem) 1px, 70.2vw"
                 />
                 {item.desktop.extra ? (
                   <ResponsiveArtwork
                     asset={item.desktop.extra.asset}
                     className={styles.extra}
-                    sizes="(min-width: 64.0625rem) 1px, 25vw"
+                    sizes="(min-width: 64.0625rem) 1px, 15vw"
                   />
                 ) : null}
               </div>

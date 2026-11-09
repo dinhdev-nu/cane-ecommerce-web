@@ -35,6 +35,28 @@ export function SmoothScroll() {
     else instance.current?.start();
   }, [locked, pathname]);
   useGSAP(() => {
+    const preference = "(prefers-reduced-motion: reduce)";
+    let reduced = window.matchMedia(preference).matches;
+    let preservedScroll: number | undefined;
+    const beforeMediaChange = () => {
+      // Read a fresh query, as GSAP does: retained MediaQueryList instances can
+      // still report the previous value while another query dispatches change.
+      const next = window.matchMedia(preference).matches;
+      if (reduced === next) return;
+      reduced = next;
+      preservedScroll = window.scrollY;
+    };
+    const afterMediaChange = () => {
+      if (preservedScroll === undefined) return;
+      // Keep the native position AND ScrollTrigger's cache in sync: another media
+      // query can refresh again before the browser dispatches its scroll event.
+      // Native preference handlers can then finish any anchor still in flight.
+      ScrollTrigger.getScrollFunc(window)(preservedScroll);
+      preservedScroll = undefined;
+      ScrollTrigger.update();
+    };
+    ScrollTrigger.addEventListener("revert", beforeMediaChange);
+    ScrollTrigger.addEventListener("matchMedia", afterMediaChange);
     const resetScroll = () => {
       instance.current?.scrollTo(0, { immediate: true, force: true });
       ScrollTrigger.clearScrollMemory();
@@ -78,6 +100,8 @@ export function SmoothScroll() {
     });
     return () => {
       media.revert();
+      ScrollTrigger.removeEventListener("revert", beforeMediaChange);
+      ScrollTrigger.removeEventListener("matchMedia", afterMediaChange);
       document.removeEventListener(RELOAD_SCROLL_RESET_EVENT, resetScroll);
       document.removeEventListener(RELOAD_SCROLL_READY_EVENT, restoreHistory);
       document.removeEventListener(MOTION_HOLD_EVENT, beforeNavigation);

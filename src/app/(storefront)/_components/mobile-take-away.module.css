@@ -40,7 +40,8 @@
 }
 .destinations {
   position: relative;
-  z-index: 1;
+  /* Keep place names and artwork above the decorative flight, as on Crav. */
+  z-index: 3;
   padding: 0;
   margin: 0;
   list-style: none;
@@ -85,25 +86,25 @@
 }
 .product {
   position: absolute;
-  left: 4%;
+  left: 10%;
   bottom: 2%;
-  width: 30%;
-  height: 36vw;
+  width: 18%;
+  height: 21.6vw;
   object-fit: contain;
   z-index: 1;
 }
 .place {
   grid-area: 1 / 1;
-  width: 78%;
-  height: 52vw;
+  width: 70.2%;
+  height: 46.8vw;
   object-fit: contain;
 }
 .extra {
   position: absolute;
-  width: 25%;
+  width: 15%;
   height: auto;
   bottom: -5%;
-  left: 22%;
+  left: 27%;
   z-index: 2;
 }
 .cloud {

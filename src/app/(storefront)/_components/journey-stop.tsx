@@ -19,6 +19,13 @@ const relativeTo = (box: DesignBox, parent: DesignBox): DesignBox => [
   box[2],
   box[3],
 ];
+// Preserve label/flight anchors; products keep their original baseline as they shrink.
+const resized = (box: DesignBox, scale: number, bottom = false): DesignBox => [
+  box[0] + (box[2] * (1 - scale)) / 2,
+  box[1] + box[3] * (1 - scale) * (bottom ? 1 : 0.5),
+  box[2] * scale,
+  box[3] * scale,
+];
 
 export function JourneyStop({ destination }: { destination: JourneyDestination }) {
   const { name, place, product, desktop: d } = destination;
@@ -33,9 +40,18 @@ export function JourneyStop({ destination }: { destination: JourneyDestination }
       data-journey-anchor-y={d.place[1] + d.place[3] / 2}
     >
       <div data-journey-group style={positionStyle(relativeTo(pictures, stop))}>
-        <Artwork asset={place} box={relativeTo(d.place, pictures)} />
-        <Artwork asset={product} box={relativeTo(d.product, pictures)} fit={d.productFit} />
-        {d.extra ? <Artwork asset={d.extra.asset} box={relativeTo(d.extra.box, pictures)} /> : null}
+        <Artwork asset={place} box={relativeTo(resized(d.place, 0.9), pictures)} />
+        <Artwork
+          asset={product}
+          box={relativeTo(resized(d.product, 0.6, true), pictures)}
+          fit={d.productFit}
+        />
+        {d.extra ? (
+          <Artwork
+            asset={d.extra.asset}
+            box={relativeTo(resized(d.extra.box, 0.6, true), pictures)}
+          />
+        ) : null}
       </div>
       <div data-journey-label style={positionStyle(relativeTo(label, stop))}>
         <DesignText
