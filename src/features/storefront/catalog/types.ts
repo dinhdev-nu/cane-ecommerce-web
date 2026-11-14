@@ -18,8 +18,9 @@ export type ProductImage = {
 export type Product = {
   id: ProductId;
   name: string;
-  /** Integer USD cents. Null preserves prices left blank in the approved design. */
-  priceCents: number | null;
+  description: string;
+  /** Owner-approved pack size for one purchasable item. */
+  unitLabel: string;
   image: ProductImage;
   format: string;
   use: string;

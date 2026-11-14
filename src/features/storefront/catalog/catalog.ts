@@ -1,13 +1,14 @@
 import { storefrontAssets } from "@/config/storefront/assets";
 import type { Product } from "./types";
 
-// Display order and prices come from CANE / Product Card (493:4421) and its
-// instances in Products (470:962). This preview catalog is not a BE price list.
+// FE owns presentation and display order; prices come from the public BE API.
+// Existing names and sale units were approved by the owner on 14 November 2026.
 export const products: readonly Product[] = [
   {
     id: "cane-juice-bottle",
     name: "Cane Juice · Bottle",
-    priceCents: 1600,
+    description: "Cane juice in a 300 ml bottle, ready to drink.",
+    unitLabel: "Bottle 300 ml",
     image: storefrontAssets.products["cane-juice-bottle"].cutout,
     format: "BOTTLE",
     use: "DRINK",
@@ -15,7 +16,8 @@ export const products: readonly Product[] = [
   {
     id: "cane-juice-cup",
     name: "Cane Juice · Cup",
-    priceCents: null,
+    description: "Cane juice served with ice in a 500 ml cup, with a lid and straw.",
+    unitLabel: "Cup 500 ml (with ice)",
     image: storefrontAssets.products["cane-juice-cup"].cutout,
     format: "CUP",
     use: "DRINK",
@@ -23,7 +25,8 @@ export const products: readonly Product[] = [
   {
     id: "cane-tea",
     name: "Cane Tea",
-    priceCents: 2100,
+    description: "Dried cane pieces for brewing, in a 100 g pouch.",
+    unitLabel: "Pouch 100 g",
     image: storefrontAssets.products["cane-tea"].cutout,
     format: "TEA",
     use: "BREW",
@@ -31,7 +34,8 @@ export const products: readonly Product[] = [
   {
     id: "cane-candy",
     name: "Cane Candy",
-    priceCents: 1500,
+    description: "Individually wrapped cane candies in a 150 g pouch.",
+    unitLabel: "Pouch 150 g",
     image: storefrontAssets.products["cane-candy"].cutout,
     format: "CANDY",
     use: "TREAT",
@@ -39,7 +43,8 @@ export const products: readonly Product[] = [
   {
     id: "cane-syrup",
     name: "Cane Syrup",
-    priceCents: 1900,
+    description: "Cane syrup in a 330 ml bottle, for drinks and toppings.",
+    unitLabel: "Bottle 330 ml",
     image: storefrontAssets.products["cane-syrup"].cutout,
     format: "SYRUP",
     use: "TOPPING",
@@ -47,7 +52,8 @@ export const products: readonly Product[] = [
   {
     id: "cane-molasses",
     name: "Cane Molasses",
-    priceCents: 2000,
+    description: "Cane molasses in a 450 g jar, for baking and cooking.",
+    unitLabel: "Jar 450 g",
     image: storefrontAssets.products["cane-molasses"].cutout,
     format: "MOLASSES",
     use: "BAKING",
@@ -55,7 +61,8 @@ export const products: readonly Product[] = [
   {
     id: "raw-cane-sugar",
     name: "Raw Cane Sugar",
-    priceCents: null,
+    description: "Raw cane sugar granules in a 500 g pouch.",
+    unitLabel: "Pouch 500 g",
     image: storefrontAssets.products["raw-cane-sugar"].cutout,
     format: "SUGAR",
     use: "COOKING",
@@ -63,7 +70,8 @@ export const products: readonly Product[] = [
   {
     id: "whole-cane-sugar",
     name: "Whole Cane Sugar",
-    priceCents: null,
+    description: "Whole cane sugar pieces in a 500 g pouch.",
+    unitLabel: "Pouch 500 g",
     image: storefrontAssets.products["whole-cane-sugar"].cutout,
     format: "SUGAR",
     use: "COOKING",
@@ -71,7 +79,8 @@ export const products: readonly Product[] = [
   {
     id: "cane-vinegar",
     name: "Cane Vinegar",
-    priceCents: 1800,
+    description: "Cane vinegar in a 330 ml bottle, for cooking.",
+    unitLabel: "Bottle 330 ml",
     image: storefrontAssets.products["cane-vinegar"].cutout,
     format: "VINEGAR",
     use: "COOKING",

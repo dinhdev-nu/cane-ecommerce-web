@@ -6,7 +6,6 @@ import { StorefrontDialog } from "@/components/storefront/ui/storefront-dialog";
 import { RollingLabel } from "@/components/storefront/ui/rolling-label";
 import { useStorefrontUI } from "@/features/storefront/ui-shell/storefront-ui-provider";
 import { useCartStore, useCartQuantity, useCartCatalog, useCartActions } from "../cart-provider";
-import { formatPrice, getCartSummary } from "../utils";
 import styles from "./cart.module.css";
 
 export function CartDrawer() {
@@ -14,7 +13,6 @@ export function CartDrawer() {
   const lines = useCartStore((state) => state.lines);
   const quantity = useCartQuantity();
   const productsById = useCartCatalog();
-  const { subtotalCents, unpricedQuantity } = getCartSummary(lines, productsById);
   const { setQuantity, removeItem } = useCartActions();
   return (
     <StorefrontDialog
@@ -28,7 +26,7 @@ export function CartDrawer() {
     >
       <header className={styles.heading}>
         <h2 id="cart-title">YOUR CART {quantity}</h2>
-        <span>TOTAL: {formatPrice(subtotalCents)}</span>
+        <span>TOTAL: —</span>
       </header>
       <div className={styles.scrollArea}>
         <p className={styles.ready}>
@@ -48,10 +46,7 @@ export function CartDrawer() {
                   <div>
                     <h3>{product.name}</h3>
                     <p>
-                      {product.priceCents === null
-                        ? "PRICE TO BE CONFIRMED"
-                        : formatPrice(product.priceCents).replace(/\.00$/, "")}{" "}
-                      · QTY {line.quantity}
+                      {product.unitLabel} · PRICE TO BE CONFIRMED · QTY {line.quantity}
                     </p>
                   </div>
                   <div className={styles.controls}>
@@ -75,9 +70,9 @@ export function CartDrawer() {
             })}
           </ul>
         )}
-        {unpricedQuantity > 0 ? (
+        {lines.length > 0 ? (
           <p className={styles.pending}>
-            {unpricedQuantity} item(s) awaiting price; excluded from the total.
+            Prices are not available yet. The cart total cannot be calculated.
           </p>
         ) : null}
       </div>

@@ -1,10 +1,11 @@
 import { storefrontAssets as a } from "@/config/storefront/assets";
 import type { DesignBox, DesignMatrix } from "@/components/storefront/ui/artboard";
+import type { ProductId } from "@/features/storefront/catalog/types";
 
 // Approved artwork and sticker geometry, local to each 301.76-unit product.
 // The rail owns spacing; image scale and text size belong to the presentation.
 type ClassicProduct = {
-  id: string;
+  id: ProductId;
   name: string;
   sticker: string;
   image: (typeof a.images)[keyof typeof a.images];

@@ -6,7 +6,7 @@ import type { Product, ProductId } from "../catalog/types";
 import { createCartStore, type CartStore, type CartStoreState } from "./store";
 import { getCartQuantity } from "./utils";
 
-export type CartProduct = Pick<Product, "id" | "name" | "priceCents" | "image">;
+export type CartProduct = Pick<Product, "id" | "name" | "unitLabel" | "image">;
 const StoreContext = createContext<CartStore | null>(null);
 const CatalogContext = createContext<ReadonlyMap<ProductId, CartProduct> | null>(null);
 
