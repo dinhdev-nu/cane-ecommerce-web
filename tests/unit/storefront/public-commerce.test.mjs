@@ -92,6 +92,19 @@ test("shop preserves nulls/zero, rejects malformed config and only renders safe 
     support: null,
   };
   assert.deepEqual(parseShop({ ...shop, futureField: "ignored" }), shop);
+  assert.equal(parseShop({ ...shop, bankConfirmationMode: "auto" }).bankConfirmationMode, "auto");
+  for (const bankConfirmationMode of [
+    ["manual"],
+    ["auto"],
+    null,
+    undefined,
+    true,
+    0,
+    {},
+    "MANUAL",
+    "",
+  ])
+    assert.throws(() => parseShop({ ...shop, bankConfirmationMode }));
   assert.throws(() => parseShop({ ...shop, shippingFeeVnd: "15000" }));
   assert.equal(supportHref("javascript:alert(1)", "zalo"), undefined);
   assert.equal(supportHref("https://user:secret@zalo.me/1", "zalo"), undefined);

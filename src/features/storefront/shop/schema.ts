@@ -4,10 +4,12 @@ import { object, boolean, nullableText } from "@/services/http/json";
 export function parseShop(value: unknown) {
   const root = object(value);
   const support = root.support === null ? null : object(root.support);
+  const bankConfirmationMode = root.bankConfirmationMode;
   if (
     !Array.isArray(root.enabledPaymentMethods) ||
     root.enabledPaymentMethods.some((method) => !["cod", "bank_transfer"].includes(method)) ||
-    !["manual", "auto"].includes(String(root.bankConfirmationMode)) ||
+    typeof bankConfirmationMode !== "string" ||
+    (bankConfirmationMode !== "manual" && bankConfirmationMode !== "auto") ||
     !Array.isArray(root.deliveryZones) ||
     !isVnd(root.maxQtyPerSku, true) ||
     (root.shippingFeeVnd !== null && !isVnd(root.shippingFeeVnd)) ||
@@ -22,7 +24,7 @@ export function parseShop(value: unknown) {
     acceptingOrders: boolean(root.acceptingOrders),
     deliveryEnabled: boolean(root.deliveryEnabled),
     enabledPaymentMethods: root.enabledPaymentMethods as ("cod" | "bank_transfer")[],
-    bankConfirmationMode: root.bankConfirmationMode as "manual" | "auto",
+    bankConfirmationMode,
     shippingFeeVnd: root.shippingFeeVnd as number | null,
     freeShipThresholdVnd: root.freeShipThresholdVnd as number | null,
     maxQtyPerSku: root.maxQtyPerSku,

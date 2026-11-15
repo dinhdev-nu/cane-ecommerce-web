@@ -14,7 +14,16 @@ test("repeated adds merge a product without mutating the earlier state", () => {
   assert.deepEqual(empty, []);
   assert.deepEqual(first, [{ productId: "cane-tea", quantity: 1 }]);
   assert.deepEqual(second, [{ productId: "cane-tea", quantity: 2 }]);
-  assert.equal(getCartQuantity(second), 2);
+  assert.equal(getCartQuantity(second), BigInt(2));
+});
+
+test("derived cart count stays exact when valid line quantities exceed the safe total", () => {
+  assert.equal(getCartQuantity([]), BigInt(0));
+  const lines = [
+    { productId: "cane-tea", quantity: Number.MAX_SAFE_INTEGER },
+    { productId: "cane-candy", quantity: 2 },
+  ];
+  assert.equal(getCartQuantity(lines).toString(), "9007199254740993");
 });
 
 test("zero quantity removes a line, invalid quantities do not corrupt it", () => {

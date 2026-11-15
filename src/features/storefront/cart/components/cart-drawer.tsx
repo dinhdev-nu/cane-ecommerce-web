@@ -41,7 +41,7 @@ export function CartDrawer() {
       className={styles.panel}
     >
       <header className={styles.heading}>
-        <h2 id="cart-title">YOUR CART {quantity}</h2>
+        <h2 id="cart-title">YOUR CART {quantity.toString()}</h2>
         <span data-cart-total aria-live="polite">
           ESTIMATE: {lines.length && subtotal !== null ? formatVnd(subtotal) : "—"}
         </span>

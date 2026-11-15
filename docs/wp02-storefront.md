@@ -31,6 +31,12 @@ invalid integer, line multiplication overflow or sum overflow makes the entire
 subtotal unknown. All nine cards/add buttons remain usable irrespective of shop
 status/availability. Estimates exclude delivery and do not reserve stock.
 
+Cart quantity totals use a derived BigInt and become strings at the display boundary;
+the badge still shows 99+ above 99. Each line remains a safe integer number, and
+the persisted version-1 payload remains SKU/quantity only, with no BigInt or price.
+The shop parser requires an actual manual/auto string for bankConfirmationMode;
+coercible arrays and other malformed types fail through the existing query error path.
+
 Checkout remains the existing concept dialog. Its entry invalidates shop/prices;
 WP03 must await its own server quote and never trust this estimate as an order total.
 No order, quote or payment POST is implemented by WP02. Contact remains a message
