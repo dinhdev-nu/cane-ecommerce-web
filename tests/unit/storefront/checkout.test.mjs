@@ -25,6 +25,7 @@ const { emptyForm, validateDetails, quoteInput, orderRequest } =
 const { checkoutError } = await import("../../../src/features/storefront/checkout/api.ts");
 const { publicPost, PublicWriteError } = await import("../../../src/services/http/public-write.ts");
 const { createCartStore } = await import("../../../src/features/storefront/cart/store.ts");
+const { checkoutQuote } = await import("../../fixtures/storefront/checkout-data.ts");
 hook.deregister();
 const quote = {
   canSubmit: true,
@@ -130,6 +131,9 @@ test("pickup normalizes address to null; recipient and optional note stay outsid
   const input = quoteInput(form, [{ productId: "cane-tea", quantity: 2 }]);
   assert.equal(input.address, null);
   assert.equal("recipient" in input, false);
+  const preview = parseQuote(checkoutQuote(input));
+  assert.equal(preview.shippingFeeVnd, 0);
+  assert.equal(preview.freeShipRemainingVnd, 76000);
   const request = orderRequest(form, input, 70000);
   assert.deepEqual(request.recipient, {
     name: "Test",
