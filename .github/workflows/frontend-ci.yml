@@ -71,7 +71,7 @@ jobs:
         shell: pwsh
         run: |
           chmod +x mvnw
-          ./mvnw -B -ntp compile dependency:build-classpath -Dmdep.outputFile=target/catalog-classpath.txt
+          ./mvnw -B -ntp compile dependency:build-classpath '-Dmdep.outputFile=target/catalog-classpath.txt'
           if ($LASTEXITCODE -ne 0) { throw 'Backend catalog compilation failed' }
           ./scripts/catalog/Export-CatalogContract.ps1 -Output target/catalog-contract.json
       - name: Verify pinned SKU, sale units and assets
