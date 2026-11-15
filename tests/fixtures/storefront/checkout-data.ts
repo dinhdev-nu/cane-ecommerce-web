@@ -36,8 +36,7 @@ export function checkoutQuote(input: QuoteInput, unitPrice = 12000) {
     subtotalVnd,
     shippingFeeVnd,
     totalVnd: subtotalVnd + shippingFeeVnd,
-    freeShipRemainingVnd:
-      input.fulfillmentMethod === "pickup" ? null : Math.max(0, 100000 - subtotalVnd),
+    freeShipRemainingVnd: Math.max(0, 100000 - subtotalVnd),
   };
 }
 export function checkoutResult(input: OrderRequest, origin: string) {
