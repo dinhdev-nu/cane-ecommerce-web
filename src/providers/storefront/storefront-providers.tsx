@@ -3,6 +3,7 @@
 import type { ReactNode } from "react";
 import { CartProvider, type CartProduct } from "@/features/storefront/cart/cart-provider";
 import { StorefrontMotionProviders } from "./storefront-motion-providers";
+import { StorefrontQueryProvider } from "./storefront-query-provider";
 
 export function StorefrontProviders({
   children,
@@ -13,7 +14,9 @@ export function StorefrontProviders({
 }) {
   return (
     <StorefrontMotionProviders>
-      <CartProvider products={products}>{children}</CartProvider>
+      <StorefrontQueryProvider>
+        <CartProvider products={products}>{children}</CartProvider>
+      </StorefrontQueryProvider>
     </StorefrontMotionProviders>
   );
 }

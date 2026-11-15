@@ -1,0 +1,31 @@
+.information {
+  /* The footer intentionally lets oversized artwork overflow its artboard. */
+  position: relative;
+  z-index: 4;
+  padding: 1.25rem max(1rem, 5vw);
+  background: var(--cane-color-cream);
+  color: var(--cane-color-green);
+  font-size: 1rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.information h2 {
+  margin: 0 0 0.5rem;
+  font-size: 1.5rem;
+  font-weight: 400;
+}
+.information p {
+  margin: 0.35rem 0;
+}
+.information a {
+  color: inherit;
+  text-underline-offset: 0.2em;
+}
+.information button {
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  border: 0;
+  text-decoration: underline;
+  min-height: 24px;
+}

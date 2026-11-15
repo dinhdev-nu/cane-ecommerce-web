@@ -4,6 +4,26 @@ const nextConfig: NextConfig = {
   /* config options here */
   cacheComponents: true,
   partialPrefetching: true,
+  async rewrites() {
+    const upstream = process.env.CANE_API_UPSTREAM;
+    if (!upstream) return [];
+    const url = new URL(upstream);
+    if (
+      !["http:", "https:"].includes(url.protocol) ||
+      url.username ||
+      url.password ||
+      url.pathname !== "/" ||
+      url.search ||
+      url.hash
+    )
+      throw new Error(
+        "CANE_API_UPSTREAM must be a trusted HTTP(S) origin without credentials or path",
+      );
+    return ["shop", "prices"].map((route) => ({
+      source: `/api/v1/${route}`,
+      destination: `${url.origin}/api/v1/${route}`,
+    }));
+  },
   experimental: {
     globalNotFound: true,
   },

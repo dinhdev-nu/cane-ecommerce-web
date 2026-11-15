@@ -17,15 +17,20 @@ jobs:
   verify:
     runs-on: ubuntu-24.04
     timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: frontend
     env:
       NEXT_TELEMETRY_DISABLED: "1"
       NEXT_PUBLIC_SITE_URL: http://localhost:3000
       SITE_ENV: local
       E2E_RUN_LABEL: ${{ github.sha }}
+      CANE_CATALOG_MANIFEST: ${{ github.workspace }}/backend/target/catalog-contract.json
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          path: frontend
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
         with:
           version: 10.10.0
@@ -34,9 +39,43 @@ jobs:
         with:
           node-version: 26.13.0
           cache: pnpm
-          cache-dependency-path: pnpm-lock.yaml
+          cache-dependency-path: frontend/pnpm-lock.yaml
       - name: Install from lockfile
         run: pnpm install --frozen-lockfile
+      - name: Read pinned backend source
+        id: catalog
+        run: |
+          node -e 'const fs=require("node:fs");const source=require("./scripts/catalog/catalog-source.json");fs.appendFileSync(process.env.GITHUB_OUTPUT,`repository=${source.repository}\nrevision=${source.revision}\n`);'
+      - name: Checkout pinned backend
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ${{ steps.catalog.outputs.repository }}
+          ref: ${{ steps.catalog.outputs.revision }}
+          token: ${{ secrets.CATALOG_SOURCE_TOKEN || github.token }}
+          path: backend
+          persist-credentials: false
+      - name: Install backend locked JDK
+        shell: bash
+        run: |
+          set -euo pipefail
+          archive="$RUNNER_TEMP/cane-jdk.tar.gz"
+          jdk="$RUNNER_TEMP/cane-jdk"
+          curl --fail --location --retry 3 'https://github.com/adoptium/temurin25-binaries/releases/download/jdk-25.0.5%2B8/OpenJDK25U-jdk_x64_linux_hotspot_25.0.5_8.tar.gz' --output "$archive"
+          printf '%s  %s\n' '68982529869257d0ee6b824ec5aa270ff8b118bb438670da0b97ebdab178d7fb' "$archive" | sha256sum --check
+          mkdir -p "$jdk"
+          tar -xzf "$archive" --strip-components=1 -C "$jdk"
+          printf 'JAVA_HOME=%s\n' "$jdk" >> "$GITHUB_ENV"
+          printf '%s/bin\n' "$jdk" >> "$GITHUB_PATH"
+      - name: Compile and export backend catalog
+        working-directory: backend
+        shell: pwsh
+        run: |
+          chmod +x mvnw
+          ./mvnw -B -ntp compile dependency:build-classpath -Dmdep.outputFile=target/catalog-classpath.txt
+          if ($LASTEXITCODE -ne 0) { throw 'Backend catalog compilation failed' }
+          ./scripts/catalog/Export-CatalogContract.ps1 -Output target/catalog-contract.json
+      - name: Verify pinned SKU, sale units and assets
+        run: pnpm check:catalog
       - name: Record toolchain
         run: |
           pnpm --version
@@ -77,9 +116,10 @@ jobs:
           retention-days: 7
           if-no-files-found: ignore
           path: |
-            output/playwright/lifecycle/
-            output/playwright/memory/results.json
-            output/playwright/memory/test-results/**/memory.json
+            frontend/output/playwright/lifecycle/
+            frontend/output/playwright/memory/results.json
+            frontend/output/playwright/memory/test-results/**/memory.json
+            backend/target/catalog-contract.json
       - name: Upload memory snapshots on failure
         if: ${{ failure() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -87,4 +127,4 @@ jobs:
           name: frontend-memory-debug
           retention-days: 3
           if-no-files-found: ignore
-          path: output/playwright/memory/test-results/
+          path: frontend/output/playwright/memory/test-results/

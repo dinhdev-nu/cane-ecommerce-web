@@ -20,7 +20,7 @@ const catalog = [
   { id: "cane-vinegar", name: "Cane Vinegar", unit: "Bottle 330 ml" },
 ];
 
-test("catalog stays usable without prices and the shared cart survives navigation and reload", async ({
+test("catalog prices and the shared cart survive navigation and reload", async ({
   page,
 }, testInfo) => {
   await page.goto("/products");
@@ -28,7 +28,17 @@ test("catalog stays usable without prices and the shared cart survives navigatio
   const cards = page.locator("[data-product-card]");
   await expect(cards).toHaveCount(9);
   await expect(cards.locator("h3")).toHaveText(catalog.map(({ name }) => name));
-  await expect(cards.getByText("Price to be confirmed", { exact: true })).toHaveCount(9);
+  await expect(cards.locator("[data-product-price]")).toHaveText([
+    "12.000đ",
+    "15.000đ",
+    "35.000đ",
+    "45.000đ",
+    "20.000đ",
+    "35.000đ",
+    "70.000đ",
+    "75.000đ",
+    "25.000đ",
+  ]);
   for (const [index, card] of (await cards.all()).entries()) {
     await expect(card.getByRole("button", { name: /^Add .+ to cart$/ })).toBeEnabled();
     await card.scrollIntoViewIfNeeded();
@@ -75,8 +85,8 @@ test("catalog stays usable without prices and the shared cart survives navigatio
   await page.getByRole("button", { name: "Add Cane Juice · Bottle to cart", exact: true }).click();
   let cart = await openPanel(page, "cart");
   await expect(cart.getByRole("heading", { name: "YOUR CART 2", exact: true })).toBeVisible();
-  await expect(cart.getByText("TOTAL: —", { exact: true })).toBeVisible();
-  await expect(cart.getByText(/The cart total cannot be calculated/)).toBeVisible();
+  await expect(cart.locator("[data-cart-total]")).toHaveText("ESTIMATE: 24.000đ");
+  await expect(cart.getByText(/Estimate excludes delivery/)).toBeVisible();
   await expect(cart.locator("li")).toHaveCount(1);
   await expect(cart.locator("li")).toContainText("Bottle 300 ml");
   await expect(cart).not.toContainText("$");
@@ -137,8 +147,8 @@ test("a version-1 cart restores all nine approved sale units", async ({ page }, 
   const cart = await openPanel(page, "cart");
   await expect(cart.getByRole("heading", { name: "YOUR CART 9", exact: true })).toBeVisible();
   await expect(cart.locator("li h3")).toHaveText(catalog.map(({ name }) => name));
-  await expect(cart.locator("li p")).toHaveText(
-    catalog.map(({ unit }) => `${unit} · PRICE TO BE CONFIRMED · QTY 1`),
+  await expect(cart.locator("li p:first-of-type")).toHaveText(
+    catalog.map(({ unit }) => `${unit} · QTY 1`),
   );
   await testInfo.attach("all-sale-units-cart", {
     body: await cart.screenshot(),
@@ -149,5 +159,5 @@ test("a version-1 cart restores all nine approved sale units", async ({ page }, 
     catalog.filter(({ id }) => id !== "cane-juice-cup").map(({ name }) => name),
   );
   await expect(cart.getByRole("heading", { name: "YOUR CART 8", exact: true })).toBeVisible();
-  await expect(cart.getByText("TOTAL: —", { exact: true })).toBeVisible();
+  await expect(cart.locator("[data-cart-total]")).toHaveText("ESTIMATE: 317.000đ");
 });

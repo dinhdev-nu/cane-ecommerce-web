@@ -48,13 +48,6 @@ export const storefrontBrand = {
   },
 } as const;
 
-// Preserve the existing footer destinations until real profiles are supplied.
-export const storefrontSocialLinks = {
-  instagram: storefrontBrand.socialProfiles.instagram ?? "https://www.instagram.com/",
-  facebook: storefrontBrand.socialProfiles.facebook ?? "https://www.facebook.com/",
-  youtube: storefrontBrand.socialProfiles.youtube ?? "https://www.youtube.com/",
-} as const;
-
 type SiteEnvironment = {
   NEXT_PUBLIC_SITE_URL?: string;
   SITE_ENV?: string;

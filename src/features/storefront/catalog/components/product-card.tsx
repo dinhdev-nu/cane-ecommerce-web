@@ -2,6 +2,7 @@ import Image from "next/image";
 import type { Product } from "../types";
 import { AddToCartButton } from "./add-to-cart-button";
 import { ProductInfo } from "./product-info";
+import { ProductPrice } from "./product-price";
 import styles from "./product-card.module.css";
 
 /** Keep the existing card presentation while commerce data is connected separately. */
@@ -29,7 +30,7 @@ export function ProductCard({ product }: { product: Product }) {
       </div>
       <div className={styles.caption}>
         <h3 id={`product-${product.id}`}>{product.name}</h3>
-        <span className={styles.pendingPrice}>Price to be confirmed</span>
+        <ProductPrice sku={product.id} />
       </div>
       <ProductInfo
         id={product.id}
