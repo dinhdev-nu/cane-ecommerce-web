@@ -127,7 +127,9 @@ Chạy `node scripts/design/audit-public-assets.mjs` để xem dung lượng, SH
 
 ## Phạm vi hiện tại
 
-Menu, hover, mắt, cart, subtotal và điều hướng hoạt động bằng dữ liệu FE. Giỏ giữ khi chuyển route và lưu các dòng sản phẩm khi reload. Checkout/API chưa nối. Ba sản phẩm chưa có giá trong Figma giữ `null`, không cộng vào subtotal. Mobile là adaptation desktop vì chưa có frame mobile chính thức.
+WP02 giữ giao diện, design token, asset và motion hiện tại. Catalog có chín SKU/quy cách được chủ dự án chốt; ly 500 ml gồm đá, số lượng đếm đơn vị bán. Giá VND và thông tin cửa hàng đã nối GET `/api/v1/prices` và `/api/v1/shop` qua API BE; nội dung sản phẩm vẫn do FE quản lý. Card và giỏ dùng chung query giá trong memory, làm mới khi mount/focus/mở giỏ; có trạng thái loading, lỗi và retry. Khi thiếu/sai giá, tràn phép tính tiền hoặc refetch lỗi, toàn bộ tổng tham khảo hiện `—`; tổng hợp lệ không gồm phí giao và không giữ hàng.
+
+Giỏ giữ khi chuyển route/reload với payload version 1 chỉ SKU/số lượng, không lưu giá, thông tin khách hoặc response API. Tổng số lượng được cộng chính xác bằng `BigInt` cục bộ rồi chuyển thành chuỗi hiển thị; quantity lưu từng dòng vẫn là số nguyên an toàn. Checkout còn là concept; quote/place/thanh toán thật thuộc WP03. Xem [runbook WP02 hiện hành](docs/wp02-storefront.md); [hồ sơ WP02-01/02](docs/wp02-01-02-verification.md) giữ bằng chứng lịch sử của giai đoạn chuẩn hóa catalog.
 
 Intro 1 chạy mỗi lần mở/reload tài liệu; Intro 2 chạy khi nhấn liên kết giữa `/` và `/products`. Nội dung hydrate phía sau curtain nhưng entrance chỉ bắt đầu sau khi intro kết thúc. Back/Forward và anchor cùng trang đi trực tiếp theo CRAV; reveal chạy một lần mỗi lượt vào route, scrub/parallax đảo chiều theo scroll. Reduced motion và không-JS giữ toàn bộ nội dung tĩnh. Chi tiết ở [intro lifecycle](docs/storefront-design-source.md#runtime-intro).
 

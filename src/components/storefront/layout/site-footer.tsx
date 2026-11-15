@@ -1,7 +1,8 @@
 import Link from "next/link";
 import Image from "next/image";
 import type { ComponentProps } from "react";
-import { storefrontSocialLinks } from "@/config/storefront/site";
+import { storefrontBrand } from "@/config/storefront/site";
+import { ShopInformation } from "@/features/storefront/shop/components/shop-information";
 import { storefrontRoutes } from "@/constants/storefront-navigation";
 import { storefrontAssets as a } from "@/config/storefront/assets";
 import { Artboard, positionStyle } from "@/components/storefront/ui/artboard";
@@ -125,19 +126,24 @@ export function SiteFooter() {
         <div className={styles.social}>
           <span data-motion="lines">FOLLOW US</span>
           {(["instagram", "facebook", "youtube"] as const).map((name) => (
-            <a
-              key={name}
-              href={storefrontSocialLinks[name]}
-              aria-label={name}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              <Image src={a.icons[name].src} alt="" width={48} height={48} />
-            </a>
+            <span key={name} aria-label={`${name} profile has not been confirmed`}>
+              {storefrontBrand.socialProfiles[name] ? (
+                <a
+                  href={storefrontBrand.socialProfiles[name]!}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <Image src={a.icons[name].src} alt={name} width={48} height={48} />
+                </a>
+              ) : (
+                <Image src={a.icons[name].src} alt="" width={48} height={48} />
+              )}
+            </span>
           ))}
         </div>
       </Artboard>
       <MobileFooter />
+      <ShopInformation />
     </SiteFooterMotion>
   );
 }

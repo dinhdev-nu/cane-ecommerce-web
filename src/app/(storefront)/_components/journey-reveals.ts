@@ -44,8 +44,12 @@ export function createJourneyReveals(
         return `${layoutTop(label, container)} ${line}`;
       },
       end: "bottom top",
-      onEnter: () => {
-        reveal.timeScale(compact && window.innerHeight < 480 ? 1.6 : 1).play();
+      onEnter: (self) => {
+        // Preserve the popup curve at normal speed; fast scrolling leaves less
+        // viewport travel for its entrance, especially on short screens.
+        const speed = Math.abs(self.getVelocity()) / window.innerHeight;
+        const minimum = compact && window.innerHeight < 480 ? 1.6 : 1;
+        reveal.timeScale(Math.max(minimum, Math.min(3, speed))).play();
       },
       onLeaveBack: () => {
         reveal.timeScale(compact ? 1.6 : 2.3).reverse();

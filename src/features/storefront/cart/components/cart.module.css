@@ -82,7 +82,8 @@
   gap: 4px;
   font-size: 13.1px;
   line-height: 19.58px;
-  white-space: nowrap;
+  flex-wrap: wrap;
+  overflow-wrap: anywhere;
 }
 .heading h2 {
   margin: 0;
@@ -132,6 +133,7 @@
   text-transform: uppercase;
 }
 .line p {
+  overflow-wrap: anywhere;
   margin: 0;
   font-size: 13.1px;
   line-height: 19.58px;

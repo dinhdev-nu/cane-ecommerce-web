@@ -13,6 +13,8 @@
 
 #Docs
 /docs/*
+!/docs/wp02-01-02-verification.md
+!/docs/wp02-storefront.md
 /.playwright-cli
 
 # dependencies

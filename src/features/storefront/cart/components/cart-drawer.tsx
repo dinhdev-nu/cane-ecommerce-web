@@ -1,4 +1,6 @@
 "use client";
+import { useEffect } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import Image from "next/image";
 import Link from "next/link";
 import { storefrontAssets } from "@/config/storefront/assets";
@@ -6,16 +8,28 @@ import { StorefrontDialog } from "@/components/storefront/ui/storefront-dialog";
 import { RollingLabel } from "@/components/storefront/ui/rolling-label";
 import { useStorefrontUI } from "@/features/storefront/ui-shell/storefront-ui-provider";
 import { useCartStore, useCartQuantity, useCartCatalog, useCartActions } from "../cart-provider";
-import { formatPrice, getCartSummary } from "../utils";
 import styles from "./cart.module.css";
+import { usePrices } from "../../catalog/hooks/use-prices";
+import { pricesKey } from "../../catalog/prices-api";
+import { shopKey } from "../../shop/api";
+import { cartSubtotal } from "../pricing";
+import { formatVnd, lineAmount } from "@/lib/money";
 
 export function CartDrawer() {
   const { activePanel, closePanel, openPanel, panelExited } = useStorefrontUI();
   const lines = useCartStore((state) => state.lines);
   const quantity = useCartQuantity();
   const productsById = useCartCatalog();
-  const { subtotalCents, unpricedQuantity } = getCartSummary(lines, productsById);
   const { setQuantity, removeItem } = useCartActions();
+  const client = useQueryClient();
+  const prices = usePrices(lines.length > 0);
+  const { refetch } = prices;
+  const open = activePanel === "cart";
+  useEffect(() => {
+    if (open) void refetch({ cancelRefetch: false });
+  }, [open, refetch]);
+  const usablePrices = prices.isError ? undefined : prices.data;
+  const subtotal = cartSubtotal(lines, usablePrices);
   return (
     <StorefrontDialog
       id="storefront-cart"
@@ -27,12 +41,14 @@ export function CartDrawer() {
       className={styles.panel}
     >
       <header className={styles.heading}>
-        <h2 id="cart-title">YOUR CART {quantity}</h2>
-        <span>TOTAL: {formatPrice(subtotalCents)}</span>
+        <h2 id="cart-title">YOUR CART {quantity.toString()}</h2>
+        <span data-cart-total aria-live="polite">
+          ESTIMATE: {lines.length && subtotal !== null ? formatVnd(subtotal) : "—"}
+        </span>
       </header>
       <div className={styles.scrollArea}>
         <p className={styles.ready}>
-          {lines.length ? "YOUR GOODNESS IS READY." : "YOUR CART IS WAITING FOR GOODNESS."}
+          {lines.length ? "YOUR GOODNESS PICKS." : "YOUR CART IS WAITING FOR GOODNESS."}
         </p>
         {lines.length === 0 ? (
           <Link href="/products" onClick={closePanel} className={styles.browse}>
@@ -43,15 +59,20 @@ export function CartDrawer() {
             {lines.map((line) => {
               const product = productsById.get(line.productId);
               if (!product) return null;
+              const price = usablePrices?.items.find(
+                (item) => item.sku === line.productId,
+              )?.priceVnd;
+              const amount = lineAmount(price, line.quantity);
               return (
                 <li key={line.productId} className={styles.line}>
                   <div>
                     <h3>{product.name}</h3>
                     <p>
-                      {product.priceCents === null
-                        ? "PRICE TO BE CONFIRMED"
-                        : formatPrice(product.priceCents).replace(/\.00$/, "")}{" "}
-                      · QTY {line.quantity}
+                      {product.unitLabel} · QTY {line.quantity}
+                    </p>
+                    <p data-cart-line-price>
+                      {price === undefined ? "Price unavailable" : `${formatVnd(price)} each`} ·{" "}
+                      {amount === null ? "—" : formatVnd(amount)}
                     </p>
                   </div>
                   <div className={styles.controls}>
@@ -75,9 +96,22 @@ export function CartDrawer() {
             })}
           </ul>
         )}
-        {unpricedQuantity > 0 ? (
+        {lines.length > 0 ? (
           <p className={styles.pending}>
-            {unpricedQuantity} item(s) awaiting price; excluded from the total.
+            {subtotal === null ? (
+              <>
+                The entire estimate is unavailable.{" "}
+                <button
+                  type="button"
+                  disabled={prices.isFetching}
+                  onClick={() => void refetch({ cancelRefetch: false })}
+                >
+                  Retry prices
+                </button>
+              </>
+            ) : (
+              "Estimate excludes delivery. Adding items does not reserve stock. Final price and availability are checked at checkout."
+            )}
           </p>
         ) : null}
       </div>
@@ -86,7 +120,12 @@ export function CartDrawer() {
           type="button"
           className={styles.checkout}
           data-roll-trigger
-          onClick={() => openPanel("checkout")}
+          onClick={() => {
+            // WP03 must request a server quote; this refresh never authorizes a price or order.
+            void client.invalidateQueries({ queryKey: pricesKey });
+            void client.invalidateQueries({ queryKey: shopKey });
+            openPanel("checkout");
+          }}
           aria-haspopup="dialog"
           aria-controls="storefront-checkout"
         >

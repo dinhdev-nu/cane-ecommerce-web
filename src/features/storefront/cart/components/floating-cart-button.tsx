@@ -13,14 +13,14 @@ export function FloatingCartButton() {
       className={styles.floating}
       data-overlay-control
       data-cart-trigger
-      aria-label={`${activePanel === "cart" ? "Close" : "Open"} cart, ${quantity} items`}
+      aria-label={`${activePanel === "cart" ? "Close" : "Open"} cart, ${quantity.toString()} items`}
       aria-expanded={activePanel === "cart"}
       aria-controls="storefront-cart"
       onClick={() => (activePanel === "cart" ? closePanel() : openPanel("cart"))}
     >
       <Image src={storefrontAssets.icons.cart.src} alt="" width={32} height={32} />
       {quantity > 0 ? (
-        <span className={styles.badge}>{quantity > 99 ? "99+" : quantity}</span>
+        <span className={styles.badge}>{quantity > 99 ? "99+" : quantity.toString()}</span>
       ) : null}
     </button>
   );

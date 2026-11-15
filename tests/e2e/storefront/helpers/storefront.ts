@@ -1,14 +1,41 @@
 import { test as base, expect, type Page } from "@playwright/test";
+import { mockPrices, mockShop } from "../../../fixtures/storefront/public-data";
 
 export const missingPath = "/e2e-missing-page";
 
-export const test = base.extend<{ runtimeErrors: string[] }>({
-  runtimeErrors: [
+export const test = base.extend<{
+  runtimeErrors: string[];
+  publicApi: void;
+  expectedApiStatuses: number[];
+}>({
+  expectedApiStatuses: [[], { option: true }],
+  publicApi: [
     async ({ page }, use) => {
+      if (!process.env.E2E_REAL_API) {
+        await page.route("**/api/v1/prices", (route) =>
+          route.fulfill({ json: mockPrices, headers: { "cache-control": "no-store" } }),
+        );
+        await page.route("**/api/v1/shop", (route) =>
+          route.fulfill({ json: mockShop, headers: { "cache-control": "no-store" } }),
+        );
+      }
+      await use();
+    },
+    { auto: true },
+  ],
+  runtimeErrors: [
+    async ({ page, expectedApiStatuses }, use) => {
       const errors: string[] = [];
       page.on("pageerror", (error) => errors.push(error.message));
       page.on("console", (message) => {
         if (message.type() !== "error") return;
+        if (
+          /\/api\/v1\/(prices|shop)$/.test(message.location().url) &&
+          expectedApiStatuses.some((status) =>
+            message.text().includes(`server responded with a status of ${status}`),
+          )
+        )
+          return;
         // A real HTTP 404 is expected for the deliberately missing document only.
         if (
           message.location().url.endsWith(missingPath) &&

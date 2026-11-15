@@ -426,6 +426,18 @@ cane/
 - Panel và transition provider sống qua nhiều tương tác: chỉ giữ tween/timeline hiện tại. Callback vẫn scoped, nhưng tween ngắn hạn dùng `context.ignore()` với cleanup tường minh và khôi phục style do controller sở hữu, tránh tích lũy lịch sử trong `Context.data`. Không áp dụng cách này cho animation không có chủ sở hữu/cleanup. Bản vá cleanup GSAP (`matchMedia`, batch refresh) và điều kiện gỡ bỏ nằm trong `patches/README.md`.
 - Ảnh thử, browser trace và báo cáo đối chiếu lưu trong thư mục artifact của phiên Codex, ngoài codebase; không thêm chúng vào `public` hoặc bundle runtime.
 
+### Dữ liệu public storefront (WP02)
+
+`services/http` sở hữu transport GET public/no-store/timeout/abort và parse lỗi;
+feature catalog/shop sở hữu API, validation và query key/hook. QueryClient được
+tạo theo cây ở `providers/storefront`, không dùng singleton SSR hay persist giá.
+Card giữ server content và vùng giá client nhỏ; streamed island phải có server
+snapshot ổn định khi query đã được island khác nạp. Giỏ chỉ persist ID/số lượng;
+phép tính nguyên VND dùng `lib/money` và cart/pricing, lỗi một dòng làm cả subtotal
+chưa tính được. Không dùng query availability để khóa nút thêm hoặc cắt số lượng.
+Nguồn kiểm catalog là manifest xuất từ BE đã ghim revision/SHA, không chép danh sách
+BE vào FE. Bộ mock chỉ nằm trong fixture/seed, không nằm trong component runtime.
+
 ### E2E lifecycle và bộ nhớ
 
 - Test trình duyệt storefront nằm ở `tests/e2e/storefront/`, cấu hình runner ở `playwright.config.ts`. Helper tương tác và helper CDP/heap thuộc thư mục `helpers/` của test, không thêm instrumentation hoặc API debug vào app runtime.

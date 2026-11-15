@@ -1,6 +1,6 @@
 import { Artboard } from "@/components/storefront/ui/artboard";
 import { DesignText } from "@/components/storefront/ui/design-text";
-import { products } from "@/features/storefront/catalog/products.fixture";
+import { products } from "@/features/storefront/catalog/catalog";
 import { ProductCard } from "@/features/storefront/catalog/components/product-card";
 import { ProductGridMotion } from "@/features/storefront/catalog/components/product-grid-motion";
 import styles from "./products-section.module.css";
@@ -40,7 +40,7 @@ export function ProductsSection() {
           size={27.6}
           lineHeight={41.47}
         >
-          {"9 ITEMS"}
+          {`${products.length} ITEMS`}
         </DesignText>
       </Artboard>
       <header className={styles.flowTitle}>

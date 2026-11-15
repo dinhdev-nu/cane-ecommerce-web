@@ -1,6 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
-import { storefrontSocialLinks } from "@/config/storefront/site";
+import { storefrontBrand } from "@/config/storefront/site";
 import { storefrontRoutes } from "@/constants/storefront-navigation";
 import { storefrontAssets as a } from "@/config/storefront/assets";
 import { Artboard } from "../ui/artboard";
@@ -79,15 +79,19 @@ export function MobileFooter() {
       <div className={styles.mobileSocial}>
         <span data-motion="lines">FOLLOW US</span>
         {(["instagram", "facebook", "youtube"] as const).map((name) => (
-          <a
-            key={name}
-            href={storefrontSocialLinks[name]}
-            aria-label={name}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image src={a.icons[name].src} alt="" width={32} height={32} />
-          </a>
+          <span key={name} aria-label={`${name} profile has not been confirmed`}>
+            {storefrontBrand.socialProfiles[name] ? (
+              <a
+                href={storefrontBrand.socialProfiles[name]!}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <Image src={a.icons[name].src} alt={name} width={32} height={32} />
+              </a>
+            ) : (
+              <Image src={a.icons[name].src} alt="" width={32} height={32} />
+            )}
+          </span>
         ))}
       </div>
       <p className={styles.copyright} data-motion="lines">

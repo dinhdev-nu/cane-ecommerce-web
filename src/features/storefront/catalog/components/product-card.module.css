@@ -192,6 +192,16 @@
   font-size: clamp(0.9rem, 4cqw, 1.2rem);
   line-height: 1.2;
   width: 100%;
+  overflow-wrap: anywhere;
+}
+.pendingPrice button {
+  padding: 0;
+  color: inherit;
+  background: transparent;
+  border: 0;
+  text-decoration: underline;
+  font: inherit;
+  min-height: 24px;
 }
 .infoToggle {
   position: absolute;

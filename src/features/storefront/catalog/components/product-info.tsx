@@ -9,11 +9,13 @@ export function ProductInfo({
   name,
   format,
   use,
+  unitLabel,
 }: {
   id: string;
   name: string;
   format: string;
   use: string;
+  unitLabel: string;
 }) {
   const [open, setOpen] = useState(false);
   return (
@@ -51,8 +53,7 @@ export function ProductInfo({
           </div>
         </div>
         <div className={styles.infoFoot}>
-          <span>CANE RANGE</span>
-          <span>MORE GOOD</span>
+          <span>{unitLabel}</span>
         </div>
       </div>
     </>
