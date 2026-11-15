@@ -15,6 +15,7 @@ export type CartStoreState = {
     setQuantity: (id: ProductId, quantity: number) => void;
     removeItem: (id: ProductId) => void;
     clearCart: () => void;
+    consumePurchased: (lines: CartState) => void;
     dismissFeedback: (sequence: number) => void;
   };
 };
@@ -98,6 +99,16 @@ export function createCartStore(productIds: readonly ProductId[], storage?: Stat
               lines: cartReducer(state.lines, { type: "remove", productId }),
             })),
           clearCart: () => set({ lines: [], feedback: null }),
+          consumePurchased: (purchased) =>
+            set((state) => ({
+              lines: state.lines.flatMap((line) => {
+                const quantity =
+                  line.quantity -
+                  (purchased.find((item) => item.productId === line.productId)?.quantity ?? 0);
+                return quantity > 0 ? [{ ...line, quantity }] : [];
+              }),
+              feedback: null,
+            })),
           dismissFeedback: (currentSequence) =>
             set((state) =>
               state.feedback?.sequence === currentSequence ? { feedback: null } : state,

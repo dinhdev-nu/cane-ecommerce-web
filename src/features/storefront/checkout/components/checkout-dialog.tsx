@@ -1,60 +1,81 @@
 "use client";
-
 import Image from "next/image";
-import Link from "next/link";
 import { StorefrontDialog } from "@/components/storefront/ui/storefront-dialog";
-import { RollingLabel } from "@/components/storefront/ui/rolling-label";
 import { storefrontAssets } from "@/config/storefront/assets";
 import { useStorefrontUI } from "@/features/storefront/ui-shell/storefront-ui-provider";
+import { useCheckout } from "../hooks/use-checkout";
+import { CheckoutDetails } from "./checkout-details";
+import { CheckoutReview } from "./checkout-review";
+import { OrderResult } from "./order-result";
 import styles from "./checkout-dialog.module.css";
 
-/** Approved Figma concept dialog; no order or payment is submitted. */
 export function CheckoutDialog() {
-  const { activePanel, closePanel, panelExited } = useStorefrontUI();
+  const { activePanel, closePanel, openPanel, panelExited } = useStorefrontUI();
+  const checkout = useCheckout(activePanel === "checkout");
+  const close = () => {
+    if (!checkout.sending) closePanel();
+  };
+  const { shop } = checkout;
   return (
     <StorefrontDialog
       id="storefront-checkout"
       labelId="checkout-title"
       open={activePanel === "checkout"}
-      onClose={closePanel}
+      onClose={close}
       motion="checkout"
       onExited={() => panelExited("checkout")}
       className={styles.panel}
       showScrollHint
     >
-      <p className={styles.kicker}>CANE CONCEPT</p>
-      <h2 id="checkout-title">CHECKOUT</h2>
+      <p className={styles.kicker}>
+        CANE{checkout.result ? "" : ` · ${checkout.step === "details" ? "1" : "2"} / 2`}
+      </p>
+      <h2 id="checkout-title">{checkout.result ? "THANK YOU!" : "CHECKOUT"}</h2>
       <button
         type="button"
         className={styles.close}
         aria-label="Close checkout"
-        onClick={closePanel}
+        disabled={checkout.sending}
+        onClick={close}
       >
         <Image src={storefrontAssets.icons.close.src} alt="" width={30} height={30} />
       </button>
-      <p className={styles.description}>
-        THIS IS A CANE DESIGN DEMO. ORDERS AND PAYMENTS ARE NOT PROCESSED HERE. EXPLORE OUR PRODUCTS
-        AND DISCOVER MORE GOODNESS.
-      </p>
-      <div className={styles.brand}>
-        <span>MORE GOOD TOGETHER FROM</span>
-        <Link href="/products" onClick={closePanel}>
-          <strong>CANE</strong>
-          <svg
-            className={styles.brandArrow}
-            viewBox="0 0 24 24"
-            aria-hidden="true"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2.5"
-          >
-            <path d="M7 17 17 7M7 7h10v10" />
-          </svg>
-        </Link>
+      <div className={styles.body}>
+        {checkout.result ? (
+          <OrderResult
+            result={checkout.result}
+            support={shop.data?.support}
+            restart={checkout.restart}
+          />
+        ) : (
+          <>
+            {shop.isError ? (
+              <div role="alert">
+                <p>Store information is unavailable. Your details and cart are kept.</p>
+                <button
+                  type="button"
+                  className={styles.secondary}
+                  onClick={() => void shop.refetch()}
+                >
+                  Retry store information
+                </button>
+              </div>
+            ) : shop.isPending ? (
+              <p role="status">Loading store information…</p>
+            ) : null}
+            {shop.data && !shop.isError && !shop.data.acceptingOrders ? (
+              <p role="status" className={styles.notice}>
+                CANE is not accepting new orders right now. Your cart is kept.
+              </p>
+            ) : null}
+            {checkout.step === "details" ? (
+              <CheckoutDetails checkout={checkout} />
+            ) : (
+              <CheckoutReview checkout={checkout} editCart={() => openPanel("cart")} />
+            )}
+          </>
+        )}
       </div>
-      <button type="button" className={styles.acknowledge} data-roll-trigger onClick={closePanel}>
-        <RollingLabel>ACKNOWLEDGE &amp; CLOSE</RollingLabel>
-      </button>
     </StorefrontDialog>
   );
 }

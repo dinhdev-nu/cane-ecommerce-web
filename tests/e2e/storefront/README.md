@@ -29,6 +29,31 @@ Keep the full lifecycle/chunk and memory suites on the production build.
 
 ## Ownership
 
+WP03 adds `checkout.spec.ts` for controlled checkout faults and the four
+fulfillment/payment combinations. Fixtures under `tests/fixtures/storefront/`
+are browser tests only. `checkout-real.spec.ts` is opt-in and never intercepts
+an API request. Its skips in the regular suite are intentional.
+
+For real integration, prepare an **owned disposable** BE environment with the
+core migration, runtime grants and `scripts/dev/Initialize-Wp02.ps1 -Environment local`.
+Use its approved mock settings/stock; do not use a live database or transfer money
+to the MOCK account. Start only the API, with `PUBLIC_ORIGIN` equal to the FE
+origin and a temporary link key ring. Build FE with `CANE_API_UPSTREAM` set to
+that API origin. Start the production server once, then set `E2E_BASE_URL` to its
+origin, `E2E_REAL_API=1` and run:
+
+```sh
+pnpm exec playwright test checkout-real.spec.ts --project=chromium-desktop
+```
+
+The four cases place four bottle orders and replay each request with its original
+key/body. On the fresh WP02 stock fixture, verify SQL: four orders/items/placed
+events/order stock movements, bottle stock 6 → 2, queued customer/Owner outbox,
+zero payment receipts. Remove only the owned API/containers/volume afterward.
+The `/orders/view` destination and notification sending remain WP05; these cases
+check the emitted link without opening it. Clear `E2E_REAL_API` for mock/lifecycle
+or memory checks. `E2E_ARTIFACTS_DIR` can separate each run's evidence.
+
 - `lifecycle.spec.ts`: intro/route activation, Back/Forward, focus and inert,
   interrupting panel exits, changing breakpoints/preferences, slow destinations,
   and the global 404 document handoff. Runs at desktop and touch/mobile sizes.

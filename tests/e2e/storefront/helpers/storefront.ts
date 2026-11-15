@@ -30,7 +30,7 @@ export const test = base.extend<{
       page.on("console", (message) => {
         if (message.type() !== "error") return;
         if (
-          /\/api\/v1\/(prices|shop)$/.test(message.location().url) &&
+          /\/api\/v1\/(prices|shop|checkout\/quote|orders)$/.test(message.location().url) &&
           expectedApiStatuses.some((status) =>
             message.text().includes(`server responded with a status of ${status}`),
           )
@@ -121,7 +121,7 @@ export async function openPanel(page: Page, panel: "menu" | "cart") {
   return dialog;
 }
 
-/** One repeatable panel circuit; checkout is the existing UI-only concept. */
+/** One repeatable panel circuit. No order is submitted in shell lifecycle checks. */
 export async function panelCircuit(page: Page) {
   await openPanel(page, "menu");
   await page.getByRole("button", { name: "CLOSE", exact: true }).click();
@@ -133,7 +133,7 @@ export async function panelCircuit(page: Page) {
   await expect
     .poll(() => checkout.evaluate((element) => Number(getComputedStyle(element).opacity)))
     .toBe(1);
-  await checkout.getByRole("button", { name: "ACKNOWLEDGE & CLOSE" }).click();
+  await checkout.getByRole("button", { name: "Close checkout", exact: true }).click();
   await waitForPanelsClosed(page);
 }
 

@@ -1,0 +1,247 @@
+import type { Page } from "@playwright/test";
+import { test, expect, openPanel, waitForStorefront } from "./helpers/storefront";
+import {
+  checkoutShop,
+  checkoutQuote,
+  checkoutResult,
+} from "../../fixtures/storefront/checkout-data";
+import type { OrderRequest, QuoteInput } from "../../../src/features/storefront/checkout/types";
+
+test.skip(
+  Boolean(process.env.E2E_REAL_API),
+  "Mock checkout cases run separately from real API acceptance.",
+);
+test.use({ expectedApiStatuses: [409, 422, 503] });
+test.beforeEach(async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.route("**/api/v1/shop", (route) => route.fulfill({ json: checkoutShop }));
+  await page.addInitScript(() =>
+    localStorage.setItem(
+      "cane-storefront-cart",
+      JSON.stringify({
+        version: 1,
+        state: { lines: [{ productId: "cane-juice-bottle", quantity: 1 }] },
+      }),
+    ),
+  );
+  await page.route("**/api/v1/checkout/quote", (route) =>
+    route.fulfill({ json: checkoutQuote(route.request().postDataJSON()) }),
+  );
+});
+
+async function details(page: Page, pickup = false) {
+  await page.goto("/products");
+  await waitForStorefront(page, "/products");
+  const cart = await openPanel(page, "cart");
+  await cart.getByRole("button", { name: "CHECKOUT", exact: true }).click();
+  const dialog = page.locator("#storefront-checkout");
+  await expect(dialog).toHaveAttribute("open", "");
+  if (pickup) await dialog.getByRole("button", { name: "Pick up", exact: true }).click();
+  await dialog.getByLabel("FULL NAME", { exact: true }).fill("Guest Test");
+  await dialog.getByLabel("PHONE NUMBER", { exact: true }).fill("0338 825 982");
+  await dialog.getByLabel("EMAIL FOR ORDER UPDATES", { exact: true }).fill("guest@example.invalid");
+  if (!pickup) {
+    await dialog.getByLabel("WARD", { exact: true }).selectOption("19885");
+    await dialog.getByLabel("STREET AND HOUSE NUMBER", { exact: true }).fill("MOCK house 12");
+  }
+  await dialog.getByRole("button", { name: "REVIEW ORDER", exact: true }).click();
+  return dialog;
+}
+
+for (const fulfillment of ["delivery", "pickup"] as const)
+  for (const payment of ["cod", "bank_transfer"] as const) {
+    test(`${fulfillment} + ${payment}: authoritative result, private link and cart consumption`, async ({
+      page,
+    }, info) => {
+      const writes: { body: OrderRequest; key: string | undefined }[] = [];
+      await page.route("**/api/v1/orders", (route) => {
+        const body = route.request().postDataJSON() as OrderRequest;
+        writes.push({ body, key: route.request().headers()["idempotency-key"] });
+        return route.fulfill({
+          status: 201,
+          json: checkoutResult(body, new URL(route.request().url()).origin),
+        });
+      });
+      const dialog = await details(page, fulfillment === "pickup");
+      if (payment === "bank_transfer")
+        await dialog.getByRole("button", { name: "Bank transfer", exact: true }).click();
+      const submit = dialog.getByRole("button", { name: /^PLACE ORDER/ });
+      await expect(submit).toBeEnabled();
+      await submit.dblclick();
+      await expect(dialog.getByRole("heading", { name: "THANK YOU!" })).toBeVisible();
+      expect(writes).toHaveLength(1);
+      expect(writes[0].key).toMatch(/^[a-f0-9-]{36}$/);
+      expect(writes[0].body.address).toEqual(
+        fulfillment === "pickup" ? null : { wardCode: "19885", line1: "MOCK house 12" },
+      );
+      expect(writes[0].body.expectedTotalVnd).toBe(fulfillment === "pickup" ? 12000 : 27000);
+      await expect(dialog.getByText("Unpaid", { exact: true })).toBeVisible();
+      await expect(dialog.getByRole("link", { name: "VIEW ORDER", exact: true })).toHaveAttribute(
+        "href",
+        "/orders/view#t=mock.private.token",
+      );
+      if (payment === "bank_transfer") {
+        await expect(dialog.getByText("MOCK VietinBank", { exact: true })).toBeVisible();
+        await expect(dialog.getByText(/not automatically cancelled/)).toBeVisible();
+      } else await expect(dialog.getByText("Confirmed", { exact: true })).toBeVisible();
+      expect(await page.evaluate(() => localStorage.getItem("cane-storefront-cart"))).toBe(
+        '{"state":{"lines":[]},"version":1}',
+      );
+      expect(
+        await page.evaluate(() =>
+          JSON.stringify({ local: { ...localStorage }, session: { ...sessionStorage } }),
+        ),
+      ).not.toMatch(/guest@example|Guest Test|MOCK house|mock.private.token/);
+      const bounds = await dialog.boundingBox();
+      expect(bounds!.x).toBeGreaterThanOrEqual(0);
+      expect(bounds!.x + bounds!.width).toBeLessThanOrEqual(page.viewportSize()!.width);
+      if (payment === "bank_transfer")
+        await info.attach(`checkout-${fulfillment}`, {
+          body: await dialog.screenshot(),
+          contentType: "image/png",
+        });
+    });
+  }
+
+test("QUOTE_CHANGED needs explicit confirmation and reuses the original idempotency key", async ({
+  page,
+}) => {
+  const writes: { body: OrderRequest; key: string | undefined }[] = [];
+  await page.route("**/api/v1/orders", (route) => {
+    const body = route.request().postDataJSON() as OrderRequest;
+    writes.push({ body, key: route.request().headers()["idempotency-key"] });
+    if (writes.length === 1)
+      return route.fulfill({
+        status: 409,
+        json: {
+          error: {
+            code: "QUOTE_CHANGED",
+            message: "Changed",
+            fieldErrors: {},
+            itemErrors: [],
+            quote: checkoutQuote(body, 14000),
+          },
+        },
+      });
+    const result = checkoutResult(body, new URL(route.request().url()).origin);
+    result.order.subtotalVnd = 14000;
+    result.order.totalVnd = 29000;
+    return route.fulfill({ status: 201, json: result });
+  });
+  const dialog = await details(page);
+  await dialog.getByRole("button", { name: /^PLACE ORDER/ }).click();
+  await expect(dialog.getByRole("button", { name: /^CONFIRM NEW TOTAL.*29.000đ/ })).toBeEnabled();
+  expect(writes).toHaveLength(1);
+  await dialog.getByRole("button", { name: /^CONFIRM NEW TOTAL/ }).click();
+  await expect(dialog.getByRole("heading", { name: "THANK YOU!" })).toBeVisible();
+  expect(writes).toHaveLength(2);
+  expect(writes[1].key).toBe(writes[0].key);
+  expect(writes.map((write) => write.body.expectedTotalVnd)).toEqual([27000, 29000]);
+});
+
+test("ambiguous 503 locks edits, respects Retry-After and retries exactly the same body/key", async ({
+  page,
+}) => {
+  const writes: { raw: string | null; key: string | undefined }[] = [];
+  await page.route("**/api/v1/orders", (route) => {
+    writes.push({
+      raw: route.request().postData(),
+      key: route.request().headers()["idempotency-key"],
+    });
+    if (writes.length === 1)
+      return route.fulfill({
+        status: 503,
+        headers: { "retry-after": "2", "x-request-id": "mock-request" },
+        json: {
+          error: {
+            code: "TEMPORARY_UNAVAILABLE",
+            message: "Unknown",
+            fieldErrors: {},
+            itemErrors: [],
+          },
+        },
+      });
+    return route.fulfill({
+      status: 200,
+      json: checkoutResult(route.request().postDataJSON(), new URL(route.request().url()).origin),
+    });
+  });
+  const dialog = await details(page, true);
+  await dialog.getByRole("button", { name: /^PLACE ORDER/ }).click();
+  await expect(dialog.getByRole("button", { name: /^WAIT/ })).toBeDisabled();
+  await expect(dialog.getByRole("button", { name: "‹ Details", exact: true })).toBeDisabled();
+  await expect(dialog.getByRole("button", { name: "Edit cart", exact: true })).toBeDisabled();
+  await expect(dialog.getByText(/mock-request/)).toBeVisible();
+  await dialog.getByRole("button", { name: "RETRY SAME REQUEST", exact: true }).click();
+  await expect(dialog.getByRole("heading", { name: "THANK YOU!" })).toBeVisible();
+  expect(writes).toHaveLength(2);
+  expect(writes[1]).toEqual(writes[0]);
+});
+
+test("a stale quote cannot replace the current address quote; unsupported delivery remains unknown", async ({
+  page,
+}) => {
+  let releaseOld: (() => void) | undefined;
+  let oldReceived: (() => void) | undefined;
+  const received = new Promise<void>((resolve) => {
+    oldReceived = resolve;
+  });
+  const old = new Promise<void>((resolve) => {
+    releaseOld = resolve;
+  });
+  await page.route("**/api/v1/checkout/quote", async (route) => {
+    const input = route.request().postDataJSON() as QuoteInput;
+    if (input.address?.line1 === "MOCK house 12") {
+      oldReceived!();
+      await old;
+      return route.fulfill({ json: checkoutQuote(input, 99000) });
+    }
+    return route.fulfill({
+      json: {
+        ...checkoutQuote(input),
+        canSubmit: false,
+        fieldErrors: { "address.wardCode": "Delivery is unsupported." },
+        shippingFeeVnd: null,
+        totalVnd: null,
+        freeShipRemainingVnd: null,
+      },
+    });
+  });
+  const dialog = await details(page);
+  await received;
+  await dialog.getByRole("button", { name: "‹ Details", exact: true }).click();
+  await dialog.getByLabel("STREET AND HOUSE NUMBER", { exact: true }).fill("MOCK house 13");
+  await dialog.getByRole("button", { name: "REVIEW ORDER", exact: true }).click();
+  await expect(dialog.getByText("Delivery is unsupported.", { exact: true })).toBeVisible();
+  releaseOld!();
+  await expect(dialog.getByRole("button", { name: "PLACE ORDER · —", exact: true })).toBeDisabled();
+  await expect(dialog.getByText("99.000đ", { exact: true })).toHaveCount(0);
+  expect(await page.evaluate(() => localStorage.getItem("cane-storefront-cart"))).toContain(
+    '"quantity":1',
+  );
+});
+
+test("replay with expired link and missing bank details keeps the recorded order and support fallback", async ({
+  page,
+}) => {
+  await page.route("**/api/v1/orders", (route) => {
+    const result = checkoutResult(
+      route.request().postDataJSON(),
+      new URL(route.request().url()).origin,
+    );
+    return route.fulfill({
+      status: 200,
+      json: { ...result, viewUrl: null, bankInstructions: null },
+    });
+  });
+  const dialog = await details(page, true);
+  await dialog.getByRole("button", { name: "Bank transfer", exact: true }).click();
+  await dialog.getByRole("button", { name: /^PLACE ORDER/ }).click();
+  await expect(dialog.getByText(/Bank instructions are unavailable/)).toBeVisible();
+  await expect(dialog.getByText(/viewing link is unavailable/)).toBeVisible();
+  await expect(dialog.getByRole("link", { name: "Call CANE", exact: true })).toHaveAttribute(
+    "href",
+    "tel:0338825982",
+  );
+  await expect(dialog.getByRole("link", { name: "VIEW ORDER", exact: true })).toHaveCount(0);
+});
