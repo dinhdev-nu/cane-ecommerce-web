@@ -19,7 +19,7 @@ const nextConfig: NextConfig = {
       throw new Error(
         "CANE_API_UPSTREAM must be a trusted HTTP(S) origin without credentials or path",
       );
-    return ["shop", "prices"].map((route) => ({
+    return ["shop", "prices", "checkout/quote", "orders"].map((route) => ({
       source: `/api/v1/${route}`,
       destination: `${url.origin}/api/v1/${route}`,
     }));

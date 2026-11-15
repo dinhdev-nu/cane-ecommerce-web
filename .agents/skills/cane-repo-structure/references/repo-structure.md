@@ -171,13 +171,14 @@ cane/
 │   │   │   │
 │   │   │   ├── checkout/
 │   │   │   │   ├── components/
-│   │   │   │   │   ├── checkout-dialog.tsx  # Concept popup theo Figma; chưa xử lý thanh toán
+│   │   │   │   │   ├── checkout-dialog.tsx  # Details/Review và kết quả đặt; giữ token storefront
 │   │   │   │   │   ├── checkout-overlay.tsx
 │   │   │   │   │   ├── recipient-form.tsx
 │   │   │   │   │   ├── fulfillment-selector.tsx
 │   │   │   │   │   ├── delivery-address-form.tsx
 │   │   │   │   │   ├── payment-method-selector.tsx
-│   │   │   │   │   └── order-summary.tsx
+│   │   │   │   │   ├── order-summary.tsx
+│   │   │   │   │   └── order-result.tsx     # Kết quả của POST /orders, chưa là trang xem đơn
 │   │   │   │   ├── hooks/
 │   │   │   │   │   ├── use-checkout.ts
 │   │   │   │   │   ├── use-checkout-quote.ts
@@ -191,8 +192,7 @@ cane/
 │   │   │   │
 │   │   │   ├── orders/
 │   │   │   │   ├── components/
-│   │   │   │   │   ├── order-result.tsx    # Kết quả ngay sau đặt hàng
-│   │   │   │   │   ├── order-detail.tsx    # Dùng lại trong page/modal
+│   │   │   │   │   ├── order-detail.tsx    # Chi tiết/link riêng WP05, dùng lại trong page/modal
 │   │   │   │   │   ├── order-detail-dialog.tsx
 │   │   │   │   │   └── order-status.tsx
 │   │   │   │   ├── hooks/

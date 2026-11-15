@@ -6,14 +6,13 @@
   margin: auto;
   width: 491.51px;
   max-width: calc(100vw - 32px);
-  height: var(--cane-checkout-height);
+  height: auto;
   max-height: calc(100dvh - 32px);
   overflow-y: auto;
   overscroll-behavior: contain;
   border: 0;
   border-radius: 18.43px;
   padding: var(--cane-checkout-padding);
-  padding-bottom: var(--cane-checkout-padding);
   background: var(--cane-color-cream);
   color: var(--cane-color-green);
   box-shadow: 0 15.36px 46.08px rgb(27 27 27 / 25%);
@@ -23,20 +22,21 @@
   display: flex;
   flex-direction: column;
 }
+.panel > * {
+  flex-shrink: 0;
+}
 .kicker {
   margin: 0;
+  padding-right: 3.5rem;
   font-size: 13.8px;
   line-height: 20.74px;
   letter-spacing: 2.765px;
 }
 .panel h2 {
   margin: 8.01px 0 0;
+  padding-right: 3.5rem;
+  overflow-wrap: anywhere;
   font: 400 clamp(1.75rem, 2.4vw, 2.5rem)/0.95 var(--font-modak);
-}
-@media (max-width: 47.999rem) {
-  .panel h2 {
-    font-size: clamp(1.75rem, 9vw, 2.5rem);
-  }
 }
 .close {
   position: absolute;
@@ -59,113 +59,199 @@
   background: rgb(27 91 53 / 8%);
   box-shadow: 0 0 0 3px rgb(27 91 53 / 8%);
 }
-.description {
-  margin: 18.71px 0 0;
-  font-size: 16.1px;
-  line-height: 22.58px;
-  color: var(--cane-color-ink);
+.body {
+  margin-top: 1.75rem;
 }
-.brand {
-  margin-top: auto;
-  padding-top: 27.65px;
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  min-width: 0;
 }
-.brand span {
+.stack p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.columns {
   display: grid;
-  place-items: center;
-  width: 209.32px;
-  height: 27.93px;
-  margin: 0 auto 27.64px;
-  border: 1px solid var(--cane-color-green);
-  border-radius: 999px;
-  font-size: 10.8px;
-  line-height: 15px;
-  letter-spacing: var(--cane-checkout-tracking);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.65rem;
 }
-.brand a {
-  position: relative;
-  overflow: hidden;
-  display: grid;
-  place-items: center;
-  min-height: 78.752px;
-  border: 1px solid var(--cane-color-green);
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-width: 0;
+  border: 1px solid currentColor;
   border-radius: 15.36px;
-  font: 400 27.6px/27.65px var(--font-modak);
-  letter-spacing: -0.691px;
-  text-decoration: none;
-  transition:
-    background-color 500ms,
-    border-color 500ms,
-    color 300ms;
+  padding: 0.55rem 0.75rem;
 }
-.brand a::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(135deg, rgb(163 205 28 / 20%), transparent 65%);
-  opacity: 0;
-  transition: opacity 700ms;
+.field > span,
+.panel small {
+  font-size: 0.82rem;
+  line-height: 1.25;
 }
-.brand a strong {
-  position: relative;
+.field input,
+.field select,
+.field textarea {
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  border-radius: 0;
+  padding: 0.25rem 0;
+  font: inherit;
+  font-size: 1.05rem;
+  background: transparent;
+  color: inherit;
+}
+.field select {
+  min-height: 2.75rem;
+}
+.field textarea {
+  resize: vertical;
+  min-height: 3rem;
+  max-height: 10rem;
+}
+.field small,
+.lines [role="alert"] {
+  font-weight: 700;
+}
+.choices {
+  display: flex;
+  gap: 0.5rem;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+.choices button {
+  flex: 1;
+  min-width: 0;
+  min-height: 2.75rem;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
   font: inherit;
 }
-.brandArrow {
-  position: absolute;
-  top: 9px;
-  right: 9px;
-  width: 14px;
-  height: 14px;
-  opacity: 0;
-  transition: opacity 150ms;
-}
-.brand a:is(:hover, :focus-visible) {
-  background: rgb(27 91 53 / 5%);
-  border-color: var(--cane-color-hero-green);
-  color: var(--cane-color-hero-green);
-}
-.brand a:is(:hover, :focus-visible)::before {
-  opacity: 1;
-}
-.brand a:is(:hover, :focus-visible) .brandArrow {
-  opacity: 0.6;
-}
-.acknowledge {
-  flex-shrink: 0;
-  width: 100%;
-  min-height: 56.07px;
-  margin-top: 33.788px;
-  border: 0;
-  border-radius: 999px;
+.choices button[aria-pressed="true"] {
   background: var(--cane-color-green);
   color: var(--cane-color-cream);
-  font-size: 16.9px;
-  line-height: 25.34px;
-  letter-spacing: 0.422px;
-  transition:
-    background-color 300ms,
-    color 300ms;
+}
+.primary,
+.secondary {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  min-height: 2.75rem;
+  border: 1px solid var(--cane-color-green);
+  border-radius: 999px;
+  padding: 0.6rem 1rem;
+  color: var(--cane-color-green);
+  background: transparent;
+  font: inherit;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+.primary {
+  width: 100%;
+  min-height: 3.5rem;
+  background: var(--cane-color-green);
+  color: var(--cane-color-cream);
+}
+.panel button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.panel :is(button, a, input, textarea, select):focus-visible {
+  outline: 2px solid var(--cane-color-green);
+  outline-offset: 3px;
+}
+.between {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.7rem;
+  flex-wrap: wrap;
+}
+.between > * {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.textButton {
+  padding: 0.5rem 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  min-height: 2.75rem;
+}
+.notice {
+  border: 1px solid currentColor;
+  border-radius: 15.36px;
+  padding: 0.85rem;
+  overflow-wrap: anywhere;
+}
+.supporting {
+  font-size: 0.9rem;
+  line-height: 1.4;
+}
+.lines {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.lines li {
+  padding: 0.7rem 0;
+  border-bottom: 1px solid currentColor;
+}
+.totals {
+  margin: 0;
+  display: grid;
+  gap: 0.5rem;
+}
+.totals > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.5rem;
+}
+.totals dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.totals > div:last-child {
+  font-weight: 700;
+}
+.badge {
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  padding: 0.3rem 0.75rem;
+}
+.reference {
+  font-size: 1.2rem;
+}
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+@media (max-width: 47.999rem) {
+  .panel h2 {
+    font-size: clamp(1.75rem, 9vw, 2.5rem);
+  }
+}
+@media (max-width: 24rem) {
+  .columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   .close:is(:hover, :focus-visible) {
     transform: none;
   }
-}
-.acknowledge:focus-visible {
-  outline-offset: 3px;
-}
-.acknowledge:hover {
-  background: var(--cane-color-hero-green);
-}
-.panel > * {
-  flex-shrink: 0;
-}
-.kicker,
-.panel h2 {
-  padding-right: 3.5rem;
-}
-.panel h2 {
-  overflow-wrap: anywhere;
-}
-.brand span {
-  max-width: 100%;
 }
