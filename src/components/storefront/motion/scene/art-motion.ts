@@ -37,13 +37,23 @@ export function createArtMotion(
       duration: 0.72,
       stagger: 0.055,
       ease: "back.out(2.35)",
-      onComplete: () => letterBoxes.forEach((element) => entered.add(element)),
+      onComplete: () =>
+        letterBoxes.forEach((element) => {
+          entered.add(element);
+          delete element.dataset.entranceActive;
+        }),
     });
     ScrollTrigger.create({
       trigger: root.querySelector("#hero"),
       start: "top 88%",
       once: true,
-      onEnter: () => activate(() => entrance.play()),
+      onEnter: () =>
+        activate(() => {
+          letterBoxes.forEach((element) => {
+            element.dataset.entranceActive = "true";
+          });
+          entrance.play();
+        }),
     });
   }
   targets("badge").forEach((element) => {
@@ -61,13 +71,18 @@ export function createArtMotion(
       ease: "back.out(2.35)",
       onComplete: () => {
         entered.add(element);
+        delete element.dataset.entranceActive;
       },
     });
     ScrollTrigger.create({
       trigger: element,
       start: "top 88%",
       once: true,
-      onEnter: () => activate(() => entrance.play()),
+      onEnter: () =>
+        activate(() => {
+          element.dataset.entranceActive = "true";
+          entrance.play();
+        }),
     });
   });
   targets("hero").forEach((element) => {
@@ -86,6 +101,7 @@ export function createArtMotion(
         ease: "back.out(1.5)",
         onComplete: () => {
           entered.add(element);
+          delete element.dataset.entranceActive;
         },
       });
     timeline.to(
@@ -93,16 +109,20 @@ export function createArtMotion(
       { y: -15, duration: 2.5, repeat: -1, yoyo: true, ease: "sine.inOut" },
       alreadyEntered ? 0 : 2,
     );
+    const resume = () => {
+      if (!entered.has(element)) element.dataset.entranceActive = "true";
+      timeline.resume();
+    };
     const trigger = ScrollTrigger.create({
       trigger: element.closest("section"),
       start: "top bottom",
       end: "bottom top",
       onToggle: (self) =>
-        activate(() => (self.isActive && !document.hidden ? timeline.resume() : timeline.pause())),
+        activate(() => (self.isActive && !document.hidden ? resume() : timeline.pause())),
     });
     if (!trigger.isActive || document.hidden) timeline.pause();
     const visibility = () =>
-      activate(() => (!document.hidden && trigger.isActive ? timeline.resume() : timeline.pause()));
+      activate(() => (!document.hidden && trigger.isActive ? resume() : timeline.pause()));
     visibility();
     document.addEventListener("visibilitychange", visibility);
     cleanups.push(() => document.removeEventListener("visibilitychange", visibility));
@@ -176,5 +196,10 @@ export function createArtMotion(
       });
     });
   }
-  return () => cleanups.forEach((cleanup) => cleanup());
+  return () => {
+    cleanups.forEach((cleanup) => cleanup());
+    visible.forEach((element) => {
+      delete element.dataset.entranceActive;
+    });
+  };
 }

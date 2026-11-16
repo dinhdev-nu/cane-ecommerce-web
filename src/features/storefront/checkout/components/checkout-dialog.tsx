@@ -9,7 +9,7 @@ import { CheckoutReview } from "./checkout-review";
 import { OrderResult } from "./order-result";
 import styles from "./checkout-dialog.module.css";
 
-export function CheckoutDialog() {
+export function CheckoutDialog({ onViewOrder }: { onViewOrder: (href: string) => boolean }) {
   const { activePanel, closePanel, openPanel, panelExited } = useStorefrontUI();
   const checkout = useCheckout(activePanel === "checkout");
   const close = () => {
@@ -46,6 +46,7 @@ export function CheckoutDialog() {
             result={checkout.result}
             support={shop.data?.support}
             restart={checkout.restart}
+            onViewOrder={onViewOrder}
           />
         ) : (
           <>

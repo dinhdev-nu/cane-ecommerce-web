@@ -1,10 +1,4 @@
-import { HeroSection } from "./_components/hero-section";
-import { OurClassicsSection } from "./_components/our-classics-section";
-import { FreshlyPressedSection } from "./_components/freshly-pressed-section";
-import { CraftedFromCaneSection } from "./_components/crafted-from-cane-section";
-import { PureGoodnessSection } from "./_components/pure-goodness-section";
-import { TakeAwaySection } from "./_components/take-away-section";
-import { TasteTheGoodnessSection } from "@/components/storefront/sections/taste-the-goodness-section";
+import { HomeContent } from "./_components/home-content";
 import { StorefrontMotion } from "@/components/storefront/motion/scene/storefront-motion";
 import { createPageMetadata } from "@/config/storefront/metadata";
 import { getStorefrontSite } from "@/config/storefront/site";
@@ -16,13 +10,7 @@ export default function LandingPage() {
     <main id="main" data-page-path="/" tabIndex={-1} className="storefront-main">
       <SiteStructuredData />
       <StorefrontMotion>
-        <HeroSection />
-        <OurClassicsSection />
-        <FreshlyPressedSection />
-        <CraftedFromCaneSection />
-        <PureGoodnessSection />
-        <TakeAwaySection />
-        <TasteTheGoodnessSection />
+        <HomeContent />
       </StorefrontMotion>
     </main>
   );

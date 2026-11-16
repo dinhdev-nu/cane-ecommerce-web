@@ -6,6 +6,7 @@ import {
   checkoutResult,
 } from "../../fixtures/storefront/checkout-data";
 import type { OrderRequest, QuoteInput } from "../../../src/features/storefront/checkout/types";
+import { guestOrder } from "../../fixtures/storefront/order-data";
 
 test.skip(
   Boolean(process.env.E2E_REAL_API),
@@ -29,9 +30,10 @@ test.beforeEach(async ({ page }) => {
   );
 });
 
-async function details(page: Page, pickup = false) {
-  await page.goto("/products");
-  await waitForStorefront(page, "/products");
+async function details(page: Page, pickup = false, pathname = "/products", backgroundScroll = 0) {
+  await page.goto(pathname);
+  await waitForStorefront(page, pathname);
+  if (backgroundScroll) await page.evaluate((y) => window.scrollTo(0, y), backgroundScroll);
   const cart = await openPanel(page, "cart");
   await cart.getByRole("button", { name: "CHECKOUT", exact: true }).click();
   const dialog = page.locator("#storefront-checkout");
@@ -62,7 +64,10 @@ for (const fulfillment of ["delivery", "pickup"] as const)
           json: checkoutResult(body, new URL(route.request().url()).origin),
         });
       });
-      const dialog = await details(page, fulfillment === "pickup");
+      const pathname =
+        fulfillment === "delivery" ? "/products" : payment === "cod" ? "/contact" : "/";
+      const dialog = await details(page, fulfillment === "pickup", pathname, 400);
+      const backgroundScroll = await page.evaluate(() => scrollY);
       if (payment === "bank_transfer")
         await dialog.getByRole("button", { name: "Bank transfer", exact: true }).click();
       const submit = dialog.getByRole("button", { name: /^PLACE ORDER/ });
@@ -100,6 +105,29 @@ for (const fulfillment of ["delivery", "pickup"] as const)
           body: await dialog.screenshot(),
           contentType: "image/png",
         });
+      await page.route("**/api/v1/guest/order", (route) => {
+        const view = guestOrder(payment === "bank_transfer");
+        view.order.fulfillmentMethod = fulfillment;
+        view.order.totals.shippingFeeVnd = fulfillment === "pickup" ? 0 : 15000;
+        view.order.totals.totalVnd = fulfillment === "pickup" ? 12000 : 27000;
+        if (view.bankInstructions) view.bankInstructions.amountVnd = view.order.totals.totalVnd;
+        return route.fulfill({ json: view });
+      });
+      await dialog.getByRole("link", { name: "VIEW ORDER", exact: true }).click();
+      const detail = page.locator("#storefront-order");
+      await expect(detail.getByText("CANEABC123", { exact: true })).toBeVisible();
+      expect(new URL(page.url()).pathname).toBe(pathname);
+      expect(await page.evaluate(() => scrollY)).toBe(backgroundScroll);
+      await expect(page.locator("main:visible")).toHaveAttribute("data-page-path", pathname);
+      await expect(page.locator("html")).not.toHaveAttribute("data-initial-intro", "pending");
+      await expect(dialog).not.toHaveAttribute("open", "");
+      await detail.getByRole("button", { name: "Close order", exact: true }).click();
+      await expect(detail).not.toHaveAttribute("open", "");
+      await expect
+        .poll(() => page.locator("main:visible").evaluate((el) => (el as HTMLElement).inert))
+        .toBe(false);
+      expect(new URL(page.url()).pathname).toBe(pathname);
+      expect(await page.evaluate(() => scrollY)).toBe(backgroundScroll);
     });
   }
 

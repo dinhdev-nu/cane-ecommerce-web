@@ -6,6 +6,7 @@ import {
   waitForPanelsClosed,
   waitForStorefront,
   revealHeader,
+  revealProductCard,
 } from "./helpers/storefront";
 
 const catalog = [
@@ -41,16 +42,7 @@ test("catalog prices and the shared cart survive navigation and reload", async (
   ]);
   for (const [index, card] of (await cards.all()).entries()) {
     await expect(card.getByRole("button", { name: /^Add .+ to cart$/ })).toBeEnabled();
-    await card.scrollIntoViewIfNeeded();
-    // The entrance begins after scrolling, as in seedCart; aim only once it settles.
-    await expect
-      .poll(() =>
-        card.evaluate((element) => {
-          const style = getComputedStyle(element);
-          return style.opacity === "1" && style.transform === "none";
-        }),
-      )
-      .toBe(true);
+    await revealProductCard(card);
     const infoButton = card.getByRole("button", { name: `Product info: ${catalog[index].name}` });
     await infoButton.click();
     await expect(infoButton).toHaveAttribute("aria-expanded", "true");
