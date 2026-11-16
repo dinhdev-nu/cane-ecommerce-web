@@ -73,10 +73,10 @@ for (const fulfillment of ["delivery", "pickup"] as const)
       await detail.getByRole("button", { name: "Close order", exact: true }).click();
       await expect(detail).not.toHaveAttribute("open", "");
       await page.goto(href!);
-      await waitForStorefront(page, "/orders/view");
-      const main = page.locator("main:visible");
-      await expect(main.getByText(result.order.orderNumber, { exact: true })).toBeVisible();
-      await expect(main.getByText("WP05 MOCK Guest", { exact: false })).toBeVisible();
+      await waitForStorefront(page, "/orders/view", { overlayOpen: true });
+      const linkedDetail = page.locator("#storefront-order");
+      await expect(linkedDetail.getByText(result.order.orderNumber, { exact: true })).toBeVisible();
+      await expect(linkedDetail.getByText("WP05 MOCK Guest", { exact: false })).toBeVisible();
       const token = new URL(result.viewUrl).hash.slice(3);
       const read = await page.request.get("/api/v1/guest/order", {
         headers: { Authorization: `Bearer ${token}` },
@@ -88,10 +88,14 @@ for (const fulfillment of ["delivery", "pickup"] as const)
       expect(dto.order.recipient).not.toHaveProperty("email");
       expect(dto.order.recipient).not.toHaveProperty("phone");
       if (fulfillment === "delivery" && payment === "bank_transfer") {
-        await main.getByRole("button", { name: "Request cancel", exact: true }).click();
-        await main.getByLabel("Reason (optional)").fill("WP05 MOCK request");
-        await main.getByRole("button", { name: "Send cancellation request", exact: true }).click();
-        await expect(main.getByText(/Cancellation requested\. CANE will review/)).toBeVisible();
+        await linkedDetail.getByRole("button", { name: "Request cancel", exact: true }).click();
+        await linkedDetail.getByLabel("Reason (optional)").fill("WP05 MOCK request");
+        await linkedDetail
+          .getByRole("button", { name: "Send cancellation request", exact: true })
+          .click();
+        await expect(
+          linkedDetail.getByText(/Cancellation requested\. CANE will review/),
+        ).toBeVisible();
         const again = await page.request.post("/api/v1/guest/order/cancel-request", {
           headers: { Authorization: `Bearer ${token}` },
           data: { reason: "do not replace original" },

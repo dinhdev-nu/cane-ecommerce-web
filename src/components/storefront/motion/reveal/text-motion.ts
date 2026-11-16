@@ -55,6 +55,7 @@ export function createTextMotion(
       activate(() => {
         if (currentEntrance !== entrance) return;
         delete element.dataset.revealPending;
+        element.dataset.entranceActive = "true";
         entrance.play();
       });
     };
@@ -117,6 +118,7 @@ export function createTextMotion(
               : {}),
             onComplete: () => {
               completed.add(element);
+              delete element.dataset.entranceActive;
               // Once revealed, original text handles resizing without observers or masks.
               split.revert();
             },
@@ -164,10 +166,12 @@ export function createTextMotion(
         ease: "back.out(2.35)",
         onComplete: () => {
           completed.add(element);
+          delete element.dataset.entranceActive;
         },
       });
       activate(() => {
         delete element.dataset.revealPending;
+        element.dataset.entranceActive = "true";
         entrance.play();
       });
     });
@@ -182,6 +186,7 @@ export function createTextMotion(
     warmup.dispose();
     waiting.forEach((element) => {
       delete element.dataset.revealPending;
+      delete element.dataset.entranceActive;
     });
   };
 }

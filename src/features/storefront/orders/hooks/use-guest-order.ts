@@ -43,7 +43,13 @@ export function useGuestOrder(session: OrderSession | null, active: boolean) {
     },
   });
   useEffect(() => {
-    if (!sessionId || !active) return;
+    if (active || !sessionId) return;
+    controller.current?.abort();
+    controller.current = null;
+    void client.cancelQueries({ queryKey: ["guest-order", sessionId], exact: true });
+  }, [active, sessionId, client]);
+  useEffect(() => {
+    if (!sessionId) return;
     return () => {
       controller.current?.abort();
       controller.current = null;
@@ -51,7 +57,8 @@ export function useGuestOrder(session: OrderSession | null, active: boolean) {
       void client.cancelQueries({ queryKey: key, exact: true });
       client.removeQueries({ queryKey: key, exact: true });
     };
-  }, [active, sessionId, client]);
+    // Keep data while the mounted dialog exits; remove it on exit/unmount/session change.
+  }, [sessionId, client]);
   async function cancelOrder(reason: string) {
     if (!session || !active || controller.current) return;
     const abort = new AbortController();

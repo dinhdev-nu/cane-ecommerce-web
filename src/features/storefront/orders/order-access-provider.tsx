@@ -8,6 +8,7 @@ import type { OrderSession } from "./types";
 type Access = {
   session: OrderSession | null;
   openOrder: (href: string) => boolean;
+  openFragment: (hash: string) => void;
   clearOrder: () => void;
 };
 const Context = createContext<Access | null>(null);
@@ -32,9 +33,18 @@ export function OrderAccessProvider({ children }: { children: ReactNode }) {
     [pathname],
   );
   const clearOrder = useCallback(() => setState((current) => ({ ...current, session: null })), []);
+  const openFragment = useCallback(
+    (hash: string) => setState({ pathname, session: sessionFromFragment(hash) }),
+    [pathname],
+  );
   const value = useMemo(
-    () => ({ session: state.pathname === pathname ? state.session : null, openOrder, clearOrder }),
-    [state, pathname, openOrder, clearOrder],
+    () => ({
+      session: state.pathname === pathname ? state.session : null,
+      openOrder,
+      openFragment,
+      clearOrder,
+    }),
+    [state, pathname, openOrder, openFragment, clearOrder],
   );
   return <Context value={value}>{children}</Context>;
 }

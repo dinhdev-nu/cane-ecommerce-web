@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { StorefrontMotion } from "@/components/storefront/motion/scene/storefront-motion";
-import { OrderViewPage } from "@/features/storefront/orders/components/order-view-page";
+import { HomeContent } from "../../_components/home-content";
+import { OrderLinkBackground } from "./_components/order-link-background";
 
 export const metadata: Metadata = {
   title: "Your order | CANE",
@@ -11,10 +12,10 @@ export const metadata: Metadata = {
 };
 export default function OrderPage() {
   return (
-    <main id="main" data-page-path="/orders/view" tabIndex={-1} className="storefront-main">
+    <OrderLinkBackground>
       <StorefrontMotion>
-        <OrderViewPage />
+        <HomeContent />
       </StorefrontMotion>
-    </main>
+    </OrderLinkBackground>
   );
 }

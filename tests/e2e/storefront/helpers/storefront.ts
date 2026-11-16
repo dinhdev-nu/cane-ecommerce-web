@@ -1,4 +1,4 @@
-import { test as base, expect, type Page } from "@playwright/test";
+import { test as base, expect, type Locator, type Page } from "@playwright/test";
 import { mockPrices, mockShop } from "../../../fixtures/storefront/public-data";
 
 export const missingPath = "/e2e-missing-page";
@@ -56,7 +56,11 @@ export const test = base.extend<{
 export { expect };
 
 /** Wait for the actual route and released curtain, not an arbitrary page timeout. */
-export async function waitForStorefront(page: Page, pathname: string) {
+export async function waitForStorefront(
+  page: Page,
+  pathname: string,
+  { overlayOpen = false }: { overlayOpen?: boolean } = {},
+) {
   await expect(page).toHaveURL((url) => url.pathname === pathname);
   // global-not-found uses Next's internal pathname in its independent root.
   const main = page.locator(
@@ -68,7 +72,9 @@ export async function waitForStorefront(page: Page, pathname: string) {
   await expect(page.locator("html")).not.toHaveAttribute("data-initial-intro", "pending");
   await expect(page.locator("html")).not.toHaveAttribute("data-route-motion-hold", /.+/);
   await expect(page.locator("[data-transition-stage]")).toHaveCount(0);
-  await expect.poll(() => main.evaluate((element) => (element as HTMLElement).inert)).toBe(false);
+  await expect
+    .poll(() => main.evaluate((element) => (element as HTMLElement).inert))
+    .toBe(overlayOpen);
   await expect(main.locator("[data-motion-scope]").first()).toHaveAttribute(
     "data-motion-ready",
     "true",
@@ -89,19 +95,24 @@ export async function revealHeader(page: Page) {
   await expect(page.locator("header[data-motion-ready]")).toHaveAttribute("data-hidden", "false");
 }
 
-export async function seedCart(page: Page) {
-  const card = page.getByRole("article", { name: "Cane Juice · Bottle", exact: true });
+export async function revealProductCard(card: Locator) {
   await card.scrollIntoViewIfNeeded();
-  // Scrolling starts this card's entrance after Playwright's initial stability
-  // check. Wait for its clearProps endpoint before aiming the pointer at Add.
+  // The wrapper moves, not the article. Wait for its actual clearProps endpoint.
   await expect
     .poll(() =>
       card.evaluate((element) => {
-        const style = getComputedStyle(element);
+        const reveal = element.closest("[data-product-reveal]");
+        if (!reveal) throw new Error("Product reveal wrapper missing");
+        const style = getComputedStyle(reveal);
         return style.opacity === "1" && style.transform === "none";
       }),
     )
     .toBe(true);
+}
+
+export async function seedCart(page: Page) {
+  const card = page.getByRole("article", { name: "Cane Juice · Bottle", exact: true });
+  await revealProductCard(card);
   await card.getByRole("button", { name: "Add Cane Juice · Bottle to cart", exact: true }).click();
   await expect(page.getByRole("button", { name: "Open cart, 1 items", exact: true })).toBeVisible();
 }
