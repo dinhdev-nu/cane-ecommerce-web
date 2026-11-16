@@ -24,10 +24,12 @@ export function OrderResult({
   result,
   support,
   restart,
+  onViewOrder,
 }: {
   result: Result;
   support: Shop["support"] | undefined;
   restart: () => void;
+  onViewOrder: (href: string) => boolean;
 }) {
   const [copyStatus, setCopyStatus] = useState("");
   const { order, bankInstructions: bank } = result;
@@ -134,7 +136,22 @@ export function OrderResult({
       ) : null}
       {copyStatus ? <p role="status">{copyStatus}</p> : null}
       {href ? (
-        <a className={styles.primary} href={href} referrerPolicy="no-referrer">
+        <a
+          className={styles.primary}
+          href={href}
+          referrerPolicy="no-referrer"
+          onClick={(event) => {
+            if (
+              event.button === 0 &&
+              !event.metaKey &&
+              !event.ctrlKey &&
+              !event.shiftKey &&
+              !event.altKey &&
+              onViewOrder(href)
+            )
+              event.preventDefault();
+          }}
+        >
           VIEW ORDER
         </a>
       ) : (

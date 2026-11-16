@@ -6,6 +6,7 @@ import {
   checkoutResult,
 } from "../../fixtures/storefront/checkout-data";
 import type { OrderRequest, QuoteInput } from "../../../src/features/storefront/checkout/types";
+import { guestOrder } from "../../fixtures/storefront/order-data";
 
 test.skip(
   Boolean(process.env.E2E_REAL_API),
@@ -100,6 +101,23 @@ for (const fulfillment of ["delivery", "pickup"] as const)
           body: await dialog.screenshot(),
           contentType: "image/png",
         });
+      await page.route("**/api/v1/guest/order", (route) => {
+        const view = guestOrder(payment === "bank_transfer");
+        view.order.fulfillmentMethod = fulfillment;
+        view.order.totals.shippingFeeVnd = fulfillment === "pickup" ? 0 : 15000;
+        view.order.totals.totalVnd = fulfillment === "pickup" ? 12000 : 27000;
+        if (view.bankInstructions) view.bankInstructions.amountVnd = view.order.totals.totalVnd;
+        return route.fulfill({ json: view });
+      });
+      await dialog.getByRole("link", { name: "VIEW ORDER", exact: true }).click();
+      const detail = page.locator("#storefront-order");
+      await expect(detail.getByText("CANEABC123", { exact: true })).toBeVisible();
+      await expect(dialog).not.toHaveAttribute("open", "");
+      await detail.getByRole("button", { name: "Close order", exact: true }).click();
+      await expect(detail).not.toHaveAttribute("open", "");
+      await expect
+        .poll(() => page.locator("main:visible").evaluate((el) => (el as HTMLElement).inert))
+        .toBe(false);
     });
   }
 

@@ -10,7 +10,8 @@ export const reloadScrollPrepaintScript = `
   html.setAttribute('data-reload-scroll','pending');
   html.setAttribute('data-reload-scroll-restoration',window.history.scrollRestoration);
   window.history.scrollRestoration='manual';
-  if(window.location.hash){
+  // Guest order fragments carry access credentials and must survive reload.
+  if(window.location.hash&&window.location.pathname!=='/orders/view'){
     window.history.replaceState(window.history.state,'',window.location.pathname+window.location.search);
   }
   window.scrollTo({top:0,left:0,behavior:'instant'});

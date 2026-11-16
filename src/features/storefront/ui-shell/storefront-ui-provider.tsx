@@ -4,7 +4,7 @@ import { createContext, useCallback, useContext, useMemo, useState, type ReactNo
 import { usePathname } from "next/navigation";
 import { useOverlayBackground } from "@/hooks/use-overlay-background";
 
-export type StorefrontPanel = "menu" | "cart" | "checkout";
+export type StorefrontPanel = "menu" | "cart" | "checkout" | "order";
 type StorefrontUI = {
   activePanel: StorefrontPanel | null;
   exitingPanels: StorefrontPanel[];
@@ -27,7 +27,10 @@ export function StorefrontUIProvider({ children }: { children: ReactNode }) {
   const exitingPanels = panelState.exiting;
   useOverlayBackground(
     activePanel !== null || exitingPanels.length > 0,
-    activePanel === "checkout" || (activePanel === null && exitingPanels.includes("checkout")),
+    activePanel === "checkout" ||
+      activePanel === "order" ||
+      (activePanel === null &&
+        (exitingPanels.includes("checkout") || exitingPanels.includes("order"))),
   );
   const openPanel = useCallback(
     (panel: StorefrontPanel) => {

@@ -4,6 +4,18 @@ const nextConfig: NextConfig = {
   /* config options here */
   cacheComponents: true,
   partialPrefetching: true,
+  async headers() {
+    return [
+      {
+        source: "/orders/view",
+        headers: [
+          { key: "Referrer-Policy", value: "no-referrer" },
+          { key: "X-Robots-Tag", value: "noindex, nofollow, noarchive" },
+          { key: "Cache-Control", value: "private, no-store" },
+        ],
+      },
+    ];
+  },
   async rewrites() {
     const upstream = process.env.CANE_API_UPSTREAM;
     if (!upstream) return [];
@@ -19,7 +31,14 @@ const nextConfig: NextConfig = {
       throw new Error(
         "CANE_API_UPSTREAM must be a trusted HTTP(S) origin without credentials or path",
       );
-    return ["shop", "prices", "checkout/quote", "orders"].map((route) => ({
+    return [
+      "shop",
+      "prices",
+      "checkout/quote",
+      "orders",
+      "guest/order",
+      "guest/order/cancel-request",
+    ].map((route) => ({
       source: `/api/v1/${route}`,
       destination: `${url.origin}/api/v1/${route}`,
     }));

@@ -30,7 +30,9 @@ export const test = base.extend<{
       page.on("console", (message) => {
         if (message.type() !== "error") return;
         if (
-          /\/api\/v1\/(prices|shop|checkout\/quote|orders)$/.test(message.location().url) &&
+          /\/api\/v1\/(prices|shop|checkout\/quote|orders|guest\/order(?:\/cancel-request)?)$/.test(
+            message.location().url,
+          ) &&
           expectedApiStatuses.some((status) =>
             message.text().includes(`server responded with a status of ${status}`),
           )
