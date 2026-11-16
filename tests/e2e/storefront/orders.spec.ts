@@ -164,8 +164,18 @@ test("awaiting polling pauses while hidden, stops at five minutes and permits ma
   await waitForStorefront(page, "/orders/view", { overlayOpen: true });
   const detail = page.locator("#storefront-order");
   await expect(detail.getByText("CANEABC123", { exact: true })).toBeVisible();
-  await page.clock.fastForward(6000);
-  await expect.poll(() => reads).toBeGreaterThan(1);
+  const refresh = detail.getByRole("button", { name: "Refresh order", exact: true });
+  async function advanceToPoll(milliseconds: number) {
+    const response = page.waitForResponse(
+      (response) => new URL(response.url()).pathname === "/api/v1/guest/order",
+    );
+    await page.clock.fastForward(milliseconds);
+    // Settle the fetch before another clock jump can trigger its transport timeout.
+    expect(await (await response).finished()).toBeNull();
+    await expect(refresh).toBeEnabled();
+  }
+  await advanceToPoll(6000);
+  expect(reads).toBeGreaterThan(1);
   await page.evaluate(() => {
     Object.defineProperty(document, "visibilityState", { configurable: true, get: () => "hidden" });
     document.dispatchEvent(new Event("visibilitychange"));
@@ -180,15 +190,13 @@ test("awaiting polling pauses while hidden, stops at five minutes and permits ma
     });
     document.dispatchEvent(new Event("visibilitychange"));
   });
-  await page.clock.fastForward(6000);
-  await expect.poll(() => reads).toBeGreaterThan(hiddenReads);
-  await page.clock.fastForward(300000);
-  // A request started before the clock jump may still be completing.
-  await expect(detail.getByRole("button", { name: "Refresh order", exact: true })).toBeEnabled();
+  await advanceToPoll(6000);
+  expect(reads).toBeGreaterThan(hiddenReads);
+  await advanceToPoll(300000);
   const stoppedReads = reads;
   await page.clock.fastForward(15000);
   expect(reads).toBe(stoppedReads);
-  await detail.getByRole("button", { name: "Refresh order", exact: true }).click();
+  await refresh.click();
   await expect.poll(() => reads).toBe(stoppedReads + 1);
 });
 
