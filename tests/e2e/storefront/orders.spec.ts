@@ -1,3 +1,4 @@
+import type { Request } from "@playwright/test";
 import { test, expect, waitForStorefront } from "./helpers/storefront";
 import { guestOrder } from "../../fixtures/storefront/order-data";
 
@@ -38,6 +39,7 @@ test("private fragment reload, tabs, cancel and no persistent order token", asyn
   await expect(main.getByText("CANEABC123", { exact: true })).toBeVisible();
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
   await main.getByRole("tab", { name: "Payment", exact: true }).click();
+  await expect(page.getByRole("button", { name: /Open cart/ })).toHaveCount(0);
   await expect(
     main.getByRole("tabpanel", { name: "Payment", exact: true }).getByText(/MOCK VietinBank/),
   ).toBeVisible();
@@ -60,6 +62,9 @@ test("private fragment reload, tabs, cancel and no persistent order token", asyn
   expect(storage).not.toContain("mock.private.token");
   expect(storage).not.toContain("MOCK Guest");
   await expect(main).toHaveJSProperty("scrollWidth", await main.evaluate((el) => el.clientWidth));
+  await page.goto("/products");
+  await waitForStorefront(page, "/products");
+  await expect(page.getByRole("button", { name: /Open cart/ })).toBeVisible();
 });
 
 test("invalid links share one state and network failures offer explicit retry", async ({
@@ -86,27 +91,46 @@ test("invalid links share one state and network failures offer explicit retry", 
 test("changing fragment aborts the old order session and cannot render its late response", async ({
   page,
 }) => {
+  const firstStarted = Promise.withResolvers<Request>();
+  const releaseFirst = Promise.withResolvers<void>();
+  const firstFinished = Promise.withResolvers<void>();
   await page.route("**/api/v1/guest/order", async (route) => {
     if (route.request().headers().authorization?.endsWith("first.token")) {
-      await new Promise((resolve) => setTimeout(resolve, 300));
+      firstStarted.resolve(route.request());
+      await releaseFirst.promise;
       try {
         await route.fulfill({ json: guestOrder() });
-      } catch {}
+      } catch {
+        // The matching requestfailed assertion below requires an actual client abort.
+      } finally {
+        firstFinished.resolve();
+      }
     } else {
       const data = guestOrder(false);
       data.order.orderNumber = "CANEXYZ789";
       await route.fulfill({ json: data });
     }
   });
-  await page.goto("/orders/view#t=first.token");
-  await page.evaluate(() => {
-    location.hash = "t=second.token";
-  });
-  await waitForStorefront(page, "/orders/view");
-  await expect(page.locator("main:visible").getByText("CANEXYZ789", { exact: true })).toBeVisible();
-  await expect(page.locator("main:visible").getByText("CANEABC123", { exact: true })).toHaveCount(
-    0,
-  );
+  try {
+    await page.goto("/orders/view#t=first.token");
+    const firstRequest = await firstStarted.promise;
+    const firstFailed = page.waitForEvent("requestfailed", {
+      predicate: (request) => request === firstRequest,
+    });
+    await page.evaluate(() => {
+      location.hash = "t=second.token";
+    });
+    await waitForStorefront(page, "/orders/view");
+    const main = page.locator("main:visible");
+    await expect(main.getByText("CANEXYZ789", { exact: true })).toBeVisible();
+    releaseFirst.resolve();
+    await firstFinished.promise;
+    expect((await firstFailed).failure()?.errorText).toContain("ERR_ABORTED");
+    await expect(main.getByText("CANEXYZ789", { exact: true })).toBeVisible();
+    await expect(main.getByText("CANEABC123", { exact: true })).toHaveCount(0);
+  } finally {
+    releaseFirst.resolve();
+  }
 });
 
 test("awaiting polling pauses while hidden, stops at five minutes and permits manual refresh", async ({

@@ -1,4 +1,5 @@
 "use client";
+import { usePathname } from "next/navigation";
 import { MenuOverlay } from "./menu-overlay";
 import { CartDrawer } from "@/features/storefront/cart/components/cart-drawer";
 import { FloatingCartButton } from "@/features/storefront/cart/components/floating-cart-button";
@@ -9,12 +10,13 @@ import { OrderDetailDialog } from "@/features/storefront/orders/components/order
 import { useOrderAccess } from "@/features/storefront/orders/order-access-provider";
 import { useStorefrontUI } from "@/features/storefront/ui-shell/storefront-ui-provider";
 export function SiteOverlays() {
+  const pathname = usePathname();
   const { openOrder } = useOrderAccess();
   const { openPanel } = useStorefrontUI();
   return (
     <>
       <OverlayBackdrop />
-      <FloatingCartButton />
+      {pathname === "/orders/view" ? null : <FloatingCartButton />}
       <CartFeedback />
       <MenuOverlay />
       <CartDrawer />
