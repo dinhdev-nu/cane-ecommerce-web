@@ -443,3 +443,33 @@ BE vào FE. Bộ mock chỉ nằm trong fixture/seed, không nằm trong compone
 - Test trình duyệt storefront nằm ở `tests/e2e/storefront/`, cấu hình runner ở `playwright.config.ts`. Helper tương tác và helper CDP/heap thuộc thư mục `helpers/` của test, không thêm instrumentation hoặc API debug vào app runtime.
 - Lifecycle chạy trên production với desktop/mobile; phép đo bộ nhớ chạy riêng, một worker, làm nóng cache và thu gom rác trước các mốc. Đọc chuỗi số liệu và heap retainer trước khi quyết định sửa animation; phân biệt JS heap với tổng bộ nhớ tab/GPU/ảnh.
 - Snapshot/trace/report mặc định ở `output/playwright/` đã ignore; khi đối chiếu trước/sau dùng `E2E_ARTIFACTS_DIR` trỏ ra thư mục artifact của phiên. Hướng dẫn và giới hạn phép đo nằm cạnh test trong `tests/e2e/storefront/README.md`.
+
+### Cấu trúc Dashboard đã triển khai — WP06
+
+Cây ở trên là mục tiêu minh họa. Triển khai thực tế dùng `(admin)` làm root route
+group để tách document khỏi storefront; ba màn nghiệp vụ theo cane-mvp, không có
+CRUD SKU hoặc trang đối soát riêng:
+
+```text
+src/app/(admin)/layout.tsx
+src/app/(admin)/admin/login/page.tsx
+src/app/(admin)/admin/(protected)/layout.tsx
+src/app/(admin)/admin/(protected)/orders/page.tsx
+src/app/(admin)/admin/(protected)/stock/page.tsx
+src/app/(admin)/admin/(protected)/settings/page.tsx
+src/features/admin/{auth,orders,payments,catalog,settings,operations}/
+src/components/admin/{layout,ui}/
+src/providers/admin/
+src/services/http/admin/client.ts
+src/config/admin/
+src/styles/admin/globals.css
+public/svg/admin/
+docs/design/admin-assets.json
+tests/{unit,e2e}/admin/
+```
+
+Đối soát/receipt/refund nằm trong Orders, ledger mở order drawer khi có UUID.
+Theme Inter/admin globals chỉ được import ở admin root, QueryClient/CSRF/cache
+không persist và không dùng singleton SSR. Nav dock dùng document navigation để
+bảo vệ dirty form; switch sang storefront cũng qua root document. Runbook thiết
+kế, privacy và kiểm thật tại `docs/wp06-dashboard.md`.

@@ -6,7 +6,15 @@ const root = new URL("../../", import.meta.url);
 const manifest = JSON.parse(
   await readFile(new URL("docs/design/storefront-assets.json", root), "utf8"),
 );
-const entries = [...manifest.images, ...manifest.svgs, ...manifest.fonts];
+const adminManifest = JSON.parse(
+  await readFile(new URL("docs/design/admin-assets.json", root), "utf8"),
+);
+const adminEntries = adminManifest.assets.map((asset) => {
+  if (!/^[a-z0-9]+\.svg$/.test(asset.file) || !/^\d+:\d+$/.test(asset.sourceNode))
+    throw Error("Invalid admin asset provenance");
+  return { path: `/svg/admin/${asset.file}`, sha256: asset.sha256 };
+});
+const entries = [...manifest.images, ...manifest.svgs, ...manifest.fonts, ...adminEntries];
 const paths = new Set(),
   hashes = new Map();
 for (const asset of entries) {
@@ -49,5 +57,5 @@ if (inventory.duplicates.length)
 if (inventory.dynamicAccesses.length)
   console.warn("Dynamic asset keys retained conservatively:", inventory.dynamicAccesses);
 console.log(
-  `Verified ${manifest.images.length} images, ${manifest.svgs.length} SVG and ${manifest.fonts.length} fonts; hashes match, no duplicates, missing, unused or extra assets (${(inventory.bytes / 1_000_000).toFixed(2)} MB in public).`,
+  `Verified storefront ${manifest.images.length} images, ${manifest.svgs.length} SVG, ${manifest.fonts.length} fonts and ${adminEntries.length} separate admin SVG; hashes match, no duplicates, missing, unused or extra assets (${(inventory.bytes / 1_000_000).toFixed(2)} MB in public).`,
 );

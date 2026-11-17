@@ -15,6 +15,10 @@
 /docs/*
 !/docs/wp02-01-02-verification.md
 !/docs/wp02-storefront.md
+!/docs/wp06-dashboard.md
+!/docs/design/
+/docs/design/*
+!/docs/design/admin-assets.json
 /.playwright-cli
 
 # dependencies
