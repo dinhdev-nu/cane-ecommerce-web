@@ -137,8 +137,10 @@ test("real minute worker reminds once without cancelling or returning stock", as
   expect(after.order.status).toBe("awaiting_payment");
   expect(after.order.paymentStatus).toBe("unpaid");
   expect(await ledger()).toEqual(initialLedger);
+  expect(after.order.paymentReminderAt).toEqual(expect.any(String));
+  expect(Number.isFinite(Date.parse(after.order.paymentReminderAt))).toBe(true);
   await writeFile(
     `${process.env.E2E_ARTIFACTS_DIR}/reminder-order.private.json`,
-    JSON.stringify({ id: orderId, paymentDueAt: after.order.paymentDueAt }),
+    JSON.stringify({ id: orderId, paymentReminderAt: after.order.paymentReminderAt }),
   );
 });

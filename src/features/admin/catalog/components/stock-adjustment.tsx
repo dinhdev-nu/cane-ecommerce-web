@@ -109,7 +109,7 @@ export function StockAdjustment({
         </label>
         <div className="admin-summary">
           <span>
-            Hiện tại <strong>{current?.stockQty ?? "—"}</strong>
+            Lúc mở form <strong>{current?.stockQty ?? "—"}</strong>
           </span>
           <span>
             Sau điều chỉnh{" "}

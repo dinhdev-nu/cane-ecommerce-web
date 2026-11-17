@@ -50,18 +50,19 @@ export function PaymentsPanel({
   async function fresh(id: string) {
     const payment = await readPaymentFresh(client, id, undefined, filters.orderId || undefined);
     let refund = payment.status === "succeeded" && !payment.appliedToOrder;
-    if (payment.appliedToOrder && payment.orderId) {
+    if (payment.status === "succeeded" && payment.appliedToOrder && payment.orderId) {
       const detail = await readOrder(client, payment.orderId);
       refund = detail.permissions.canRefund && detail.principalPayment?.id === payment.id;
     }
-    setCanRefund(refund);
-    return payment;
+    return { payment, canRefund: refund };
   }
   async function open(id: string) {
     setBusy(true);
     setError(null);
     try {
-      setSelected(await fresh(id));
+      const snapshot = await fresh(id);
+      setSelected(snapshot.payment);
+      setCanRefund(snapshot.canRefund);
     } catch (failure) {
       setError(failure);
     } finally {
@@ -73,12 +74,11 @@ export function PaymentsPanel({
     setBusy(true);
     setError(null);
     try {
-      const payment = await fresh(selected.id);
-      if (kind === "refund" && payment.appliedToOrder) {
-        if (!payment.orderId) throw new AdminApiError(409, "PAYMENT_CONFLICT");
-        const detail = await readOrder(client, payment.orderId);
-        if (!detail.permissions.canRefund) throw new AdminApiError(409, "PAYMENT_CONFLICT");
-      }
+      const { payment, canRefund } = await fresh(selected.id);
+      setSelected(payment);
+      setCanRefund(canRefund);
+      if (kind === "refund" ? !canRefund : payment.status !== "succeeded" || payment.appliedToOrder)
+        throw new AdminApiError(409, "PAYMENT_CONFLICT");
       setSelected(null);
       setAction({ kind, payment });
     } catch (failure) {

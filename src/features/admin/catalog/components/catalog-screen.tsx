@@ -28,7 +28,7 @@ export function CatalogScreen() {
   const [tab, setTab] = useState("stock");
   const [search, setSearch] = useState("");
   const [filters, setFilters] = useState({ sku: "", orderId: "", reason: "", page: 1 });
-  const [adjust, setAdjust] = useState<{ sku?: string } | null>(null);
+  const [adjust, setAdjust] = useState<{ sku?: string; skus: AdminSku[] } | null>(null);
   const [price, setPrice] = useState<AdminSku | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<unknown>(null);
@@ -52,8 +52,11 @@ export function CatalogScreen() {
     setError(null);
     try {
       const result = await stock.refetch({ throwOnError: true });
-      if (kind === "price") setPrice(result.data?.items.find((item) => item.sku === sku) ?? null);
-      else setAdjust({ sku });
+      const items = result.data?.items;
+      if (!items) throw new Error("Chưa tải được dữ liệu kho. Hãy thử lại.");
+      if (kind === "price") setPrice(items.find((item) => item.sku === sku) ?? null);
+      // The open form owns this baseline; background reads must not rewrite its intent.
+      else setAdjust({ sku, skus: items.map((item) => ({ ...item })) });
     } catch (failure) {
       setError(failure);
     } finally {
@@ -306,9 +309,9 @@ export function CatalogScreen() {
           ) : null}
         </>
       )}
-      {adjust && stock.data ? (
+      {adjust ? (
         <StockAdjustment
-          skus={stock.data.items}
+          skus={adjust.skus}
           initial={adjust.sku}
           onClose={() => setAdjust(null)}
           onDone={changed}

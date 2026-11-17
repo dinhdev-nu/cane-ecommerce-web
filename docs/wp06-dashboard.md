@@ -104,12 +104,30 @@ cuối từ chối vô hiệu (SQL xác nhận chỉ còn một Owner active). K
 Private inputs cũ không có nghĩa cả hai tài khoản còn đăng nhập được; kiểm trạng
 thái và bật lại Operator fixture bằng CLI thật khi được giao chạy ma trận tiếp.
 
-## Kết quả audit đọc code tiếp theo — 17/11/2026
+## Audit và khắc phục — 17/11/2026
 
-WP06 chưa đóng: form set tồn còn lấy expectedStockQty từ live query, refetch nền
-có thể đổi baseline khi đang sửa; form hoàn khoản phụ còn mở dù GET mới đã trả
-refunded. Đây là A01/P1 và A02/P2 trong hồ sơ
+Audit ban đầu phát hiện form set tồn lấy expectedStockQty từ live query và form
+hoàn khoản phụ vẫn mở dù GET mới trả refunded. Đây là A01/P1 và A02/P2 trong hồ sơ
 [audit WP06](../../cane-mvp/docs/pm/wp06-code-audit.md#audit-read-only).
-Test worker còn A03/P3: export dùng paymentDueAt thay vì paymentReminderAt.
-Chưa sửa các phát hiện hoặc có kết quả tái kiểm; lượt audit chỉ đọc code, không
-chạy lại test/build. Các pass đã ghi là bằng chứng vòng triển khai trước audit.
+Test worker có A03/P3: export dùng paymentDueAt thay vì paymentReminderAt.
+Theo yêu cầu sửa tiếp theo, cả ba đã được xử lý và xác minh local:
+
+- Form kho nhận bản sao SKU từ GET thành công lúc mở. Refetch nền vẫn cập nhật
+  bảng nhưng không đổi baseline form; readback sau conflict đóng form, mở lại mới
+  nhận baseline mới. Nhãn “Lúc mở form” giải thích đúng dữ liệu đang xem.
+- Trước hoàn/đối soát, dùng chính receipt mới đọc và điều kiện hiện hành; receipt
+  refunded giữ chi tiết chỉ đọc/chứng từ hiện tại, không mở form hướng dẫn hoàn.
+  Khoản chính còn phải khớp principal ID và canRefund của đơn vừa đọc.
+- Artifact worker xuất paymentReminderAt và assert timestamp trước ghi.
+
+Hai regression bắt đúng lỗi trên build trước sửa (2 fail có chủ đích). Sau sửa,
+lint/typecheck/build/format file đổi đạt, 127 unit pass; 28 ca liên quan desktop/
+mobile pass và ca worker phút desktop pass riêng. Không cộng lượt này vào tổng
+ca cũ. Recovery stock mô phỏng GET100→95 và POST409; payment-freshness mô phỏng
+GET receipt đổi trước tác vụ và kiểm không POST, kèm nhánh receipt còn hợp lệ.
+Các ca tiền/kho/intake→apply/recovery còn lại dùng API local thật như mô tả trên.
+
+Log/report/manifest ở thư mục artifact ngoài repo `wp06-audit-fixes` cùng kho local
+ngày17/11; `verification-summary.json` lưu build ID và SHA256 sáu file code/test.
+Chi tiết lệnh/kết quả và trạng thái task17 ở execution §7. Không đổi dependency,
+token/CSS/asset, API/schema/BE hoặc storefront. Chưa push/CI/demo/nghiệm thu MS-06.

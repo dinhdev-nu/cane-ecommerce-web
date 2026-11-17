@@ -56,9 +56,18 @@ test("simulated stock conflict requires readback and never silently changes expe
   page,
 }) => {
   await login(page);
-  let writes = 0;
+  let quantity = 100;
+  let firstSku = "";
+  const writes: { expectedStockQty: number; value: number }[] = [];
+  await page.route("**/api/v1/admin/skus", async (route) => {
+    const response = await route.fetch();
+    const body = await response.json();
+    firstSku = body.items[0].sku;
+    body.items[0].stockQty = quantity;
+    await route.fulfill({ response, json: body });
+  });
   await page.route("**/api/v1/admin/stock-adjustments", async (route) => {
-    writes++;
+    writes.push(route.request().postDataJSON());
     await route.fulfill({
       status: 409,
       json: { error: { code: "STOCK_CONFLICT", current: { stockQty: 987 } } },
@@ -70,14 +79,27 @@ test("simulated stock conflict requires readback and never silently changes expe
   await dialog.getByRole("button", { name: "Đặt số còn bán được", exact: true }).click();
   await dialog.getByLabel("Số còn bán được sau kiểm kê", { exact: true }).fill("10");
   await dialog.getByLabel("Lý do bắt buộc", { exact: true }).fill("WP06 MOCK conflict");
+  quantity = 95;
+  const refreshed = page.waitForResponse((response) =>
+    response.url().endsWith("/api/v1/admin/skus"),
+  );
+  await page.evaluate(() => window.dispatchEvent(new Event("visibilitychange")));
+  await refreshed;
+  await expect(
+    page.getByRole("row").filter({ hasText: firstSku }).locator("td").nth(2),
+  ).toContainText("95");
   await dialog.getByRole("button", { name: "Ghi nhận điều chỉnh", exact: true }).click();
+  await expect.poll(() => writes.length).toBe(1);
+  expect(writes[0]).toMatchObject({ expectedStockQty: 100, value: 10 });
   await expect(
     dialog.getByRole("button", { name: "Ghi nhận điều chỉnh", exact: true }),
   ).toBeDisabled();
-  expect(writes).toBe(1);
+  expect(writes).toHaveLength(1);
   await dialog.getByRole("button", { name: "Tải lại để quyết định", exact: true }).click();
   await expect(page.getByRole("dialog")).toHaveCount(0);
-  expect(writes).toBe(1);
+  expect(writes).toHaveLength(1);
+  await page.getByRole("button", { name: "Nhập / điều chỉnh", exact: true }).click();
+  await expect(page.getByRole("dialog").locator(".admin-summary")).toContainText("95");
 });
 test("simulated live permission change clears private form and does not replay a write", async ({
   page,
