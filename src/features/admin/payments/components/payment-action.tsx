@@ -99,43 +99,49 @@ export function PaymentAction({
       onClose={onClose}
       busy={busy || checking}
     >
-      {payment ? (
-        <section className="admin-summary admin-stack">
-          <strong>
-            {money(payment.amountVnd)} · {payment.appliedToOrder ? "Khoản chính" : "Khoản phụ"}
-          </strong>
-          <small className="admin-break">{payment.id}</small>
-          <p>
-            {payment.method === "cash" ? "Tiền mặt" : "Chuyển khoản"} ·{" "}
-            {payment.status === "refunded" ? "Đã hoàn" : "Đã ghi nhận"}
-          </p>
-          {payment.bankReceipt ? (
+      <OperationForm
+        build={build}
+        onBusy={setBusy}
+        onDone={onDone}
+        onRefresh={onRefresh}
+        danger={kind === "refund"}
+      >
+        {payment ? (
+          <section className="admin-summary admin-summary--stacked">
+            <strong>
+              {money(payment.amountVnd)} · {payment.appliedToOrder ? "Khoản chính" : "Khoản phụ"}
+            </strong>
+            <small className="admin-break">{payment.id}</small>
             <p>
-              {payment.bankReceipt.bankCode} · {payment.bankReceipt.accountNo}
-              <br />
-              Mã thu: {payment.reference}
-              <br />
-              {payment.bankReceipt.transferContent}
-              <br />
-              {moment(payment.bankReceipt.transactionAt)}
+              {payment.method === "cash" ? "Tiền mặt" : "Chuyển khoản"} ·{" "}
+              {payment.status === "refunded" ? "Đã hoàn" : "Đã ghi nhận"}
             </p>
-          ) : null}
-          <p>
-            Người ghi: {payment.confirmedBy} · {moment(payment.confirmedAt)}
-          </p>
-          <p>
-            Liên kết {payment.orderLinkVerified ? "đã xác minh" : "chưa xác minh"} ·{" "}
-            {payment.needsReview ? "cần rà soát" : "đã đối soát"}
-          </p>
-          {payment.note ? <p>{payment.note}</p> : null}
-          {payment.refundReference ? (
+            {payment.bankReceipt ? (
+              <p>
+                {payment.bankReceipt.bankCode} · {payment.bankReceipt.accountNo}
+                <br />
+                Mã thu: {payment.reference}
+                <br />
+                {payment.bankReceipt.transferContent}
+                <br />
+                {moment(payment.bankReceipt.transactionAt)}
+              </p>
+            ) : null}
             <p>
-              Chứng từ hoàn: {payment.refundReference} · {moment(payment.refundedAt)}
+              Người ghi: {payment.confirmedBy} · {moment(payment.confirmedAt)}
             </p>
-          ) : null}
-        </section>
-      ) : null}
-      <OperationForm build={build} onBusy={setBusy} onDone={onDone} onRefresh={onRefresh}>
+            <p>
+              Liên kết {payment.orderLinkVerified ? "đã xác minh" : "chưa xác minh"} ·{" "}
+              {payment.needsReview ? "cần rà soát" : "đã đối soát"}
+            </p>
+            {payment.note ? <p>{payment.note}</p> : null}
+            {payment.refundReference ? (
+              <p>
+                Chứng từ hoàn: {payment.refundReference} · {moment(payment.refundedAt)}
+              </p>
+            ) : null}
+          </section>
+        ) : null}
         {kind === "refund" ? (
           <>
             <p className="admin-notice">

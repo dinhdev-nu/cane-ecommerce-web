@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useState, type RefObject } from "react";
 import { AdminDialog } from "@/components/admin/ui/dialog";
 import { OperationForm } from "@/features/admin/operations/components/operation-form";
 import { integer } from "@/features/admin/orders/utils";
@@ -10,12 +10,14 @@ export function StockAdjustment({
   onClose,
   onDone,
   onRefresh,
+  returnFocusRef,
 }: {
   skus: AdminSku[];
   initial?: string;
   onClose: () => void;
   onDone: () => void;
   onRefresh: () => Promise<unknown>;
+  returnFocusRef?: RefObject<HTMLElement | null>;
 }) {
   const [busy, setBusy] = useState(false);
   const [sku, setSku] = useState(initial ?? skus[0]?.sku ?? "");
@@ -34,6 +36,7 @@ export function StockAdjustment({
       description="Cập nhật số còn bán được"
       onClose={onClose}
       busy={busy}
+      returnFocusRef={returnFocusRef}
     >
       <OperationForm
         onBusy={setBusy}

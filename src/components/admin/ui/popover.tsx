@@ -2,11 +2,13 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 export function AdminPopover({
   className,
+  triggerClassName,
   label,
   trigger,
   children,
 }: {
   className: string;
+  triggerClassName?: string;
   label?: string;
   trigger: ReactNode;
   children: ReactNode;
@@ -43,7 +45,13 @@ export function AdminPopover({
       className={className}
       onToggle={(event) => setOpen(event.currentTarget.open)}
     >
-      <summary role="button" aria-label={label} aria-expanded={open} aria-controls={contentId}>
+      <summary
+        className={triggerClassName}
+        role="button"
+        aria-label={label}
+        aria-expanded={open}
+        aria-controls={contentId}
+      >
         {trigger}
       </summary>
       <div className="admin-popover" id={contentId}>

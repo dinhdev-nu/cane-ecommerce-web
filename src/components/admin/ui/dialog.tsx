@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode, type RefObject } from "react";
 import { AdminIcon } from "./icon";
 import { AdminFeedback } from "@/providers/admin/feedback-provider";
 
@@ -10,6 +10,7 @@ export function AdminDialog({
   busy = false,
   drawer = false,
   description,
+  returnFocusRef,
 }: {
   title: string;
   children: ReactNode;
@@ -17,6 +18,7 @@ export function AdminDialog({
   busy?: boolean;
   drawer?: boolean;
   description?: string;
+  returnFocusRef?: RefObject<HTMLElement | null>;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   const [dirty, setDirty] = useState(false),
@@ -26,13 +28,13 @@ export function AdminDialog({
     descriptionId = useId();
   useEffect(() => {
     const dialog = ref.current;
-    const previous = document.activeElement;
+    const previous = returnFocusRef?.current ?? document.activeElement;
     dialog?.showModal();
     return () => {
       dialog?.close();
       if (previous instanceof HTMLElement && previous.isConnected) previous.focus();
     };
-  }, []);
+  }, [returnFocusRef]);
   return (
     <>
       <dialog
@@ -60,7 +62,7 @@ export function AdminDialog({
           </div>
           <button
             type="button"
-            className="admin-icon-button"
+            className="admin-button admin-button--icon"
             aria-label="Đóng"
             onClick={requestClose}
             disabled={busy}
@@ -78,7 +80,7 @@ export function AdminDialog({
             <button className="admin-button" onClick={() => setDiscard(false)}>
               Quay lại
             </button>
-            <button className="admin-button admin-danger" onClick={onClose}>
+            <button className="admin-button" onClick={onClose}>
               Bỏ thay đổi
             </button>
           </footer>

@@ -103,7 +103,10 @@ export function SettingsEditor({
             </button>
             <h1>{groups[group].title}</h1>
           </div>
-          <button className="admin-button admin-primary" disabled={!dirty || pending || unknown}>
+          <button
+            className="admin-button admin-button--primary"
+            disabled={!dirty || pending || unknown}
+          >
             {pending ? "Đang lưu…" : "Lưu thay đổi"}
           </button>
         </header>
@@ -174,7 +177,7 @@ export function SettingsEditor({
             <button className="admin-button" onClick={() => setDiscard(false)}>
               Quay lại lưu
             </button>
-            <button className="admin-button admin-danger" onClick={onBack}>
+            <button className="admin-button" onClick={onBack}>
               Bỏ thay đổi
             </button>
           </footer>

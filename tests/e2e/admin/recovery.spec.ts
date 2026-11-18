@@ -141,12 +141,17 @@ test("dirty settings, keyboard help and narrow reflow retain a usable path", asy
   await page.getByRole("dialog").getByRole("button", { name: "Quay lại", exact: true }).click();
   const help = page.getByRole("button", { name: "Hướng dẫn nhanh", exact: true });
   await help.click();
+  await expect(help).toHaveAttribute("aria-expanded", "true");
   await expect(
-    page.getByText("Lưu riêng từng nhóm, kiểm hiệu lực từng khóa. Đơn cũ giữ snapshot lúc đặt.", {
-      exact: true,
-    }),
+    page
+      .getByRole("group")
+      .filter({ has: help })
+      .getByText("Lưu riêng từng nhóm, kiểm hiệu lực từng khóa. Đơn cũ giữ snapshot lúc đặt.", {
+        exact: true,
+      }),
   ).toBeVisible();
   await page.keyboard.press("Escape");
+  await expect(help).toHaveAttribute("aria-expanded", "false");
   await expect(help).toBeFocused();
   await page.setViewportSize({ width: 720, height: 500 });
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);

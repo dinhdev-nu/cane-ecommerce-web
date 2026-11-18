@@ -1,3 +1,4 @@
+import { AdminTableRegion } from "@/components/admin/ui/table-region";
 import { AdminIcon } from "@/components/admin/ui/icon";
 import type { OrderSummary } from "../types";
 import { money, moment, statusLabels, paymentLabels } from "../utils";
@@ -9,7 +10,7 @@ export function OrderTable({
   onOpen: (id: string) => void;
 }) {
   return (
-    <div className="admin-table-wrap">
+    <AdminTableRegion label="Danh sách đơn hàng">
       <table className="admin-table">
         <thead>
           <tr>
@@ -47,16 +48,16 @@ export function OrderTable({
               <td>
                 <span className="admin-badge">{statusLabels[order.status]}</span>
                 {order.deliveryIssue ? (
-                  <small className="admin-table-sub admin-danger">Lỗi giao</small>
+                  <small className="admin-table-sub admin-text-danger">Lỗi giao</small>
                 ) : null}
                 {order.cancelRequested ? (
-                  <small className="admin-table-sub admin-danger">Khách xin hủy</small>
+                  <small className="admin-table-sub admin-text-danger">Khách xin hủy</small>
                 ) : null}
               </td>
             </tr>
           ))}
         </tbody>
       </table>
-    </div>
+    </AdminTableRegion>
   );
 }

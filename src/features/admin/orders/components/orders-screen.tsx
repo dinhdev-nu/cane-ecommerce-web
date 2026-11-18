@@ -59,7 +59,7 @@ export function OrdersScreen() {
     );
   return (
     <>
-      <header className="admin-toolbar">
+      <header className="admin-toolbar admin-orders-header">
         <div>
           <h1>Đơn hàng</h1>
           <p className="admin-muted">Các việc cần xử lý</p>
@@ -67,18 +67,24 @@ export function OrdersScreen() {
         <div className="admin-actions">
           {session?.user.role === "owner" ? (
             <>
-              <button className="admin-button admin-small" onClick={() => setPayments({})}>
+              <button
+                className="admin-button admin-button--compact"
+                onClick={() => setPayments({})}
+              >
                 <AdminIcon name="review" />
                 Đối soát
               </button>
-              <button className="admin-button admin-small" onClick={() => setFailureOpen(true)}>
+              <button
+                className="admin-button admin-button--compact"
+                onClick={() => setFailureOpen(true)}
+              >
                 <AdminIcon name="mail-alert" />
                 Lỗi gửi {data.failuresError ? "· chưa tải được" : (data.failures?.total ?? "…")}
               </button>
             </>
           ) : null}
           <button
-            className="admin-button admin-small"
+            className="admin-button admin-button--compact"
             onClick={() => {
               setFilters({
                 paymentMethod: "cod",
@@ -92,37 +98,40 @@ export function OrdersScreen() {
             COD đã giao chưa thu
           </button>
         </div>
+        <div className="admin-orders-tools">
+          <form
+            className="admin-search"
+            onSubmit={(event) => {
+              event.preventDefault();
+              const form = new FormData(event.currentTarget);
+              setFilters((value) => ({
+                ...value,
+                search: String(form.get("search") ?? "").trim(),
+              }));
+              setPages({});
+            }}
+          >
+            <AdminIcon name="search" />
+            <input
+              aria-label="Tìm mã, tên hoặc điện thoại"
+              name="search"
+              type="search"
+              maxLength={100}
+              placeholder="Mã đơn, tên, SĐT"
+            />
+            <button className="admin-text-button">Tìm</button>
+          </form>
+          <button className="admin-button" onClick={() => setFilterOpen(true)}>
+            <AdminIcon name="filter" />
+            Bộ lọc{activeFilters ? ` (${activeFilters})` : ""}
+          </button>
+          <button className="admin-button" onClick={data.refresh}>
+            <AdminIcon name="refresh" />
+            Làm mới
+          </button>
+        </div>
       </header>
-      <div className="admin-orders-tools">
-        <form
-          className="admin-search"
-          onSubmit={(event) => {
-            event.preventDefault();
-            const form = new FormData(event.currentTarget);
-            setFilters((value) => ({ ...value, search: String(form.get("search") ?? "").trim() }));
-            setPages({});
-          }}
-        >
-          <AdminIcon name="search" />
-          <input
-            aria-label="Tìm mã, tên hoặc điện thoại"
-            name="search"
-            type="search"
-            maxLength={100}
-            placeholder="Tìm mã đơn, tên hoặc điện thoại"
-          />
-          <button className="admin-text-button">Tìm</button>
-        </form>
-        <button className="admin-button" onClick={() => setFilterOpen(true)}>
-          <AdminIcon name="filter" />
-          Bộ lọc{activeFilters ? ` (${activeFilters})` : ""}
-        </button>
-        <button className="admin-button" onClick={data.refresh}>
-          <AdminIcon name="refresh" />
-          Làm mới
-        </button>
-      </div>
-      <nav className="admin-segmented" aria-label="Nhóm đơn">
+      <nav className="admin-segmented admin-order-tabs" aria-label="Nhóm đơn">
         {views.map(([key, label]) => (
           <button
             aria-current={view === key ? "page" : undefined}
@@ -167,7 +176,7 @@ export function OrdersScreen() {
         <nav className="admin-mobile-columns" aria-label="Tiến độ">
           {boardStatuses.map((status, index) => (
             <button
-              className="admin-button admin-small"
+              className="admin-button admin-button--compact"
               aria-pressed={mobileColumn === status}
               key={status}
               onClick={() => setMobileColumn(status)}
@@ -234,7 +243,7 @@ export function OrdersScreen() {
       {filterOpen ? (
         <AdminDialog title="Bộ lọc đơn hàng" onClose={() => setFilterOpen(false)}>
           <form
-            className="admin-stack"
+            className="admin-dialog-form"
             onSubmit={(event) => {
               event.preventDefault();
               const form = new FormData(event.currentTarget);
@@ -255,57 +264,61 @@ export function OrdersScreen() {
               setFilterOpen(false);
             }}
           >
-            <label className="admin-field">
-              Tiến độ
-              <select name="status" defaultValue={filters.status ?? ""}>
-                <option value="">Tất cả</option>
-                {Object.entries(statusLabels).map(([value, label]) => (
-                  <option key={value} value={value}>
-                    {label}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label className="admin-field">
-              Tiền
-              <select name="paymentStatus" defaultValue={filters.paymentStatus ?? ""}>
-                <option value="">Tất cả</option>
-                <option value="unpaid">Chưa thu</option>
-                <option value="paid">Đã thu</option>
-                <option value="refund_pending">Cần hoàn</option>
-                <option value="refunded">Đã hoàn</option>
-              </select>
-            </label>
-            <label className="admin-field">
-              Cách nhận
-              <select name="fulfillmentMethod" defaultValue={filters.fulfillmentMethod ?? ""}>
-                <option value="">Tất cả</option>
-                <option value="delivery">Giao hàng</option>
-                <option value="pickup">Đến lấy</option>
-              </select>
-            </label>
-            <label className="admin-field">
-              Thanh toán
-              <select name="paymentMethod" defaultValue={filters.paymentMethod ?? ""}>
-                <option value="">Tất cả</option>
-                <option value="cod">COD</option>
-                <option value="bank_transfer">Chuyển khoản</option>
-              </select>
-            </label>
-            {[
-              ["deliveryIssue", "Lỗi giao"],
-              ["cancelRequested", "Khách xin hủy"],
-            ].map(([key, label]) => (
-              <label className="admin-field" key={key}>
-                {label}
-                <select name={key} defaultValue={filters[key as keyof OrderFilters] ?? ""}>
+            <div className="admin-dialog-body admin-stack">
+              <label className="admin-field">
+                Tiến độ
+                <select name="status" defaultValue={filters.status ?? ""}>
                   <option value="">Tất cả</option>
-                  <option value="true">Có</option>
-                  <option value="false">Không</option>
+                  {Object.entries(statusLabels).map(([value, label]) => (
+                    <option key={value} value={value}>
+                      {label}
+                    </option>
+                  ))}
                 </select>
               </label>
-            ))}
-            <button className="admin-button admin-primary">Áp dụng</button>
+              <label className="admin-field">
+                Tiền
+                <select name="paymentStatus" defaultValue={filters.paymentStatus ?? ""}>
+                  <option value="">Tất cả</option>
+                  <option value="unpaid">Chưa thu</option>
+                  <option value="paid">Đã thu</option>
+                  <option value="refund_pending">Cần hoàn</option>
+                  <option value="refunded">Đã hoàn</option>
+                </select>
+              </label>
+              <label className="admin-field">
+                Cách nhận
+                <select name="fulfillmentMethod" defaultValue={filters.fulfillmentMethod ?? ""}>
+                  <option value="">Tất cả</option>
+                  <option value="delivery">Giao hàng</option>
+                  <option value="pickup">Đến lấy</option>
+                </select>
+              </label>
+              <label className="admin-field">
+                Thanh toán
+                <select name="paymentMethod" defaultValue={filters.paymentMethod ?? ""}>
+                  <option value="">Tất cả</option>
+                  <option value="cod">COD</option>
+                  <option value="bank_transfer">Chuyển khoản</option>
+                </select>
+              </label>
+              {[
+                ["deliveryIssue", "Lỗi giao"],
+                ["cancelRequested", "Khách xin hủy"],
+              ].map(([key, label]) => (
+                <label className="admin-field" key={key}>
+                  {label}
+                  <select name={key} defaultValue={filters[key as keyof OrderFilters] ?? ""}>
+                    <option value="">Tất cả</option>
+                    <option value="true">Có</option>
+                    <option value="false">Không</option>
+                  </select>
+                </label>
+              ))}
+            </div>
+            <footer className="admin-dialog-footer">
+              <button className="admin-button admin-button--primary">Áp dụng</button>
+            </footer>
           </form>
         </AdminDialog>
       ) : null}
@@ -315,41 +328,45 @@ export function OrdersScreen() {
           drawer
           onClose={() => setFailureOpen(false)}
         >
-          <p className="admin-muted">
-            Tối đa 20 lỗi gần nhất, độc lập bộ lọc đơn. Gửi lại link có chủ đích hoặc liên hệ khách;
-            không mở lại outbox cũ.
-          </p>
-          <div className="admin-stack">
-            {data.failuresError ? <AdminError error={data.failuresError} /> : null}
-            {!data.failures && !data.failuresError ? <p role="status">Đang đọc lỗi gửi…</p> : null}
-            {data.failures?.items.map((failure) => (
-              <section className="admin-detail-section" key={failure.id}>
-                <strong>
-                  {failure.kind} · {failure.channel}
-                </strong>
-                <p>
-                  {moment(failure.exhaustedAt)} · {failure.attempts} lần thử
-                </p>
-                <p className="admin-break">{failure.id}</p>
-                <p>{failure.lastError ?? "Không có mã lỗi"}</p>
-                {failure.orderId ? (
-                  <button
-                    className="admin-button admin-small"
-                    onClick={() => {
-                      setFailureOpen(false);
-                      open(failure.orderId!);
-                    }}
-                  >
-                    Xem đơn liên quan
-                  </button>
-                ) : (
-                  <p>Không gắn đơn. Tra cứu theo mã lỗi gửi ở vận hành.</p>
-                )}
-              </section>
-            ))}
-            {data.failures?.total === 0 ? (
-              <p className="admin-empty">Chưa có lỗi gửi hết lượt.</p>
-            ) : null}
+          <div className="admin-dialog-body admin-stack">
+            <p className="admin-muted">
+              Tối đa 20 lỗi gần nhất, độc lập bộ lọc đơn. Gửi lại link có chủ đích hoặc liên hệ
+              khách; không mở lại outbox cũ.
+            </p>
+            <div className="admin-stack">
+              {data.failuresError ? <AdminError error={data.failuresError} /> : null}
+              {!data.failures && !data.failuresError ? (
+                <p role="status">Đang đọc lỗi gửi…</p>
+              ) : null}
+              {data.failures?.items.map((failure) => (
+                <section className="admin-detail-section" key={failure.id}>
+                  <strong>
+                    {failure.kind} · {failure.channel}
+                  </strong>
+                  <p>
+                    {moment(failure.exhaustedAt)} · {failure.attempts} lần thử
+                  </p>
+                  <p className="admin-break">{failure.id}</p>
+                  <p>{failure.lastError ?? "Không có mã lỗi"}</p>
+                  {failure.orderId ? (
+                    <button
+                      className="admin-button admin-button--compact"
+                      onClick={() => {
+                        setFailureOpen(false);
+                        open(failure.orderId!);
+                      }}
+                    >
+                      Xem đơn liên quan
+                    </button>
+                  ) : (
+                    <p>Không gắn đơn. Tra cứu theo mã lỗi gửi ở vận hành.</p>
+                  )}
+                </section>
+              ))}
+              {data.failures?.total === 0 ? (
+                <p className="admin-empty">Chưa có lỗi gửi hết lượt.</p>
+              ) : null}
+            </div>
           </div>
         </AdminDialog>
       ) : null}

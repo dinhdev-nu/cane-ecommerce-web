@@ -16,11 +16,13 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
       : []),
   ];
   return (
-    <>
+    <div className="admin-shell">
       <a className="admin-skip" href="#admin-main">
         Đến nội dung
       </a>
-      <AdminHeader />
+      <div className="admin-shell-header">
+        <AdminHeader />
+      </div>
       <main id="admin-main" className="admin-main" key={epoch}>
         {status === "ready" ? (
           children
@@ -28,7 +30,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
           <section className="admin-empty">
             <h1>Phiên đã hết hạn</h1>
             <p>Đăng nhập lại để tiếp tục. Thao tác đang làm sẽ không tự gửi lại.</p>
-            <a className="admin-button admin-primary" href="/admin/login">
+            <a className="admin-button admin-button--primary" href="/admin/login">
               Đăng nhập
             </a>
           </section>
@@ -51,18 +53,20 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
         )}
       </main>
       {status === "ready" ? (
-        <nav className="admin-dock" aria-label="Quản trị">
-          {links.map((link) => {
-            const active = pathname === link.href;
-            return (
-              <a href={link.href} aria-current={active ? "page" : undefined} key={link.href}>
-                <AdminIcon name={`${link.icon}-${active ? "active" : "idle"}` as AdminIconName} />
-                <span>{link.label}</span>
-              </a>
-            );
-          })}
-        </nav>
+        <div className="admin-navigation">
+          <nav className="admin-dock" aria-label="Quản trị">
+            {links.map((link) => {
+              const active = pathname === link.href;
+              return (
+                <a href={link.href} aria-current={active ? "page" : undefined} key={link.href}>
+                  <AdminIcon name={`${link.icon}-${active ? "active" : "idle"}` as AdminIconName} />
+                  <span>{link.label}</span>
+                </a>
+              );
+            })}
+          </nav>
+        </div>
       ) : null}
-    </>
+    </div>
   );
 }

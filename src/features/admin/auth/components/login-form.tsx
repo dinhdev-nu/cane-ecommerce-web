@@ -1,5 +1,5 @@
 "use client";
-import { useState, type FormEvent } from "react";
+import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { useAdmin } from "@/providers/admin/admin-provider";
 import { login } from "../api";
 import { AdminApiError } from "@/services/http/admin/client";
@@ -13,6 +13,13 @@ export function LoginForm() {
     [show, setShow] = useState(false);
   const [pending, setPending] = useState(false),
     [error, setError] = useState<unknown>(null);
+  const passwordId = useId(),
+    errorId = useId();
+  const passwordInput = useRef<HTMLInputElement>(null);
+  const invalidCredentials = error instanceof AdminApiError && error.status === 401;
+  useEffect(() => {
+    if (invalidCredentials && !pending) passwordInput.current?.focus();
+  }, [invalidCredentials, pending]);
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (pending || !username.trim() || !password) return;
@@ -31,11 +38,15 @@ export function LoginForm() {
   }
   return (
     <div className="admin-login">
-      <form className="admin-login-card" onSubmit={(event) => void submit(event)}>
+      <form
+        className="admin-login-card"
+        aria-busy={pending}
+        onSubmit={(event) => void submit(event)}
+      >
         <h1>Chào bạn</h1>
         <p className="admin-muted">Dành cho chủ cửa hàng và nhân viên.</p>
-        {error instanceof AdminApiError && error.status === 401 ? (
-          <p className="admin-notice admin-notice-error" role="alert">
+        {invalidCredentials ? (
+          <p id={errorId} className="admin-notice admin-notice-error" role="alert">
             Tên đăng nhập hoặc mật khẩu chưa đúng.
           </p>
         ) : (
@@ -44,22 +55,30 @@ export function LoginForm() {
         <label className="admin-field">
           Tên đăng nhập
           <input
+            className="admin-control--pill"
             autoComplete="username"
             autoCapitalize="none"
             spellCheck={false}
             name="username"
+            aria-invalid={invalidCredentials || undefined}
+            aria-describedby={invalidCredentials ? errorId : undefined}
             required
             value={username}
             onChange={(event) => setUsername(event.target.value)}
             disabled={pending}
           />
         </label>
-        <label className="admin-field">
-          Mật khẩu
+        <div className="admin-field">
+          <label htmlFor={passwordId}>Mật khẩu</label>
           <span className="admin-password">
             <input
+              className="admin-control--pill"
+              id={passwordId}
+              ref={passwordInput}
               autoComplete="current-password"
               name="password"
+              aria-invalid={invalidCredentials || undefined}
+              aria-describedby={invalidCredentials ? errorId : undefined}
               type={show ? "text" : "password"}
               required
               value={password}
@@ -68,18 +87,20 @@ export function LoginForm() {
             />
             <button
               type="button"
-              className="admin-icon-button"
+              className="admin-button admin-button--icon admin-button--ghost"
               aria-label={show ? "Ẩn mật khẩu" : "Hiện mật khẩu"}
               aria-pressed={show}
+              aria-controls={passwordId}
+              disabled={pending}
               onClick={() => setShow((value) => !value)}
             >
               <AdminIcon name="eye" />
             </button>
           </span>
-        </label>
+        </div>
         <button
           type="submit"
-          className="admin-button admin-primary"
+          className="admin-button admin-button--primary admin-button--large"
           disabled={
             pending ||
             status === "checking" ||

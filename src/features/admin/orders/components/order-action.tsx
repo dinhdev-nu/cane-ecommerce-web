@@ -119,6 +119,7 @@ export function OrderActionDialog({
         onRefresh={onRefresh}
         onDone={onDone}
         label={resend ? "Xếp email gửi link" : "Xác nhận"}
+        danger={action === "cancel" || close}
       >
         <div className="admin-summary">
           <strong>{order.recipient.name}</strong>

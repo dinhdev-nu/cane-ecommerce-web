@@ -36,7 +36,7 @@ export function OrderProgress({ order }: { order: OrderDetail["order"] }) {
           <span aria-hidden="true" />
           {label}
           {index === 1 && order.deliveryIssue ? (
-            <small className="admin-danger">Lỗi giao</small>
+            <small className="admin-text-danger">Lỗi giao</small>
           ) : null}
         </li>
       ))}

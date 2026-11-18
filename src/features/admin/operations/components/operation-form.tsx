@@ -14,6 +14,7 @@ export function OperationForm({
   onBusy,
   children,
   label = "Xác nhận",
+  danger = false,
 }: {
   build: (form: FormData) => { path: string; body: unknown };
   onDone: () => void;
@@ -21,6 +22,7 @@ export function OperationForm({
   onBusy: (busy: boolean) => void;
   children: ReactNode;
   label?: string;
+  danger?: boolean;
 }) {
   const { client } = useAdmin();
   const notify = useAdminFeedback();
@@ -82,44 +84,46 @@ export function OperationForm({
         setDirty(true);
         setValid(event.currentTarget.checkValidity());
       }}
-      className="admin-stack"
+      className="admin-dialog-form"
     >
-      <fieldset disabled={pending || unknown} className="admin-form-fields">
-        {children}
-      </fieldset>
-      {typeof error === "string" ? (
-        <p className="admin-notice admin-danger" role="alert">
-          {error}
-        </p>
-      ) : error ? (
-        <AdminError error={error} />
-      ) : null}
-      {unknown ? (
-        <div className="admin-notice admin-stack">
-          <p>Kết quả chưa rõ. Thử lại sẽ dùng đúng yêu cầu và mã thao tác cũ.</p>
-          <button type="button" className="admin-button" onClick={() => void send(intent!)}>
-            Kiểm tra / thử lại cùng thao tác
-          </button>
-          <button
-            type="button"
-            className="admin-text-button"
-            onClick={() =>
-              void onRefresh()
-                .then(() => {
-                  notify(
-                    "Kết quả thao tác trước vẫn chưa được xác nhận. Hãy kiểm tra hiện trạng và lịch sử vừa đọc trước khi quyết định thao tác mới.",
-                  );
-                  setIntent(null);
-                  onBusy(false);
-                  onDone();
-                })
-                .catch(setError)
-            }
-          >
-            Đọc lại và mở hiện trạng để kiểm tra
-          </button>
-        </div>
-      ) : null}
+      <div className="admin-dialog-body admin-stack">
+        <fieldset disabled={pending || unknown} className="admin-form-fields">
+          {children}
+        </fieldset>
+        {typeof error === "string" ? (
+          <p className="admin-notice admin-notice-error" role="alert">
+            {error}
+          </p>
+        ) : error ? (
+          <AdminError error={error} />
+        ) : null}
+        {unknown ? (
+          <div className="admin-notice admin-stack">
+            <p>Kết quả chưa rõ. Thử lại sẽ dùng đúng yêu cầu và mã thao tác cũ.</p>
+            <button type="button" className="admin-button" onClick={() => void send(intent!)}>
+              Kiểm tra / thử lại cùng thao tác
+            </button>
+            <button
+              type="button"
+              className="admin-text-button"
+              onClick={() =>
+                void onRefresh()
+                  .then(() => {
+                    notify(
+                      "Kết quả thao tác trước vẫn chưa được xác nhận. Hãy kiểm tra hiện trạng và lịch sử vừa đọc trước khi quyết định thao tác mới.",
+                    );
+                    setIntent(null);
+                    onBusy(false);
+                    onDone();
+                  })
+                  .catch(setError)
+              }
+            >
+              Đọc lại và mở hiện trạng để kiểm tra
+            </button>
+          </div>
+        ) : null}
+      </div>
       {!unknown ? (
         <footer className="admin-dialog-footer">
           {error ? (
@@ -133,7 +137,7 @@ export function OperationForm({
             </button>
           ) : null}
           <button
-            className="admin-button admin-primary"
+            className={`admin-button ${danger ? "admin-button--danger" : "admin-button--primary"}`}
             disabled={pending || !valid || mustRefresh}
           >
             {pending ? "Đang xử lý…" : label}

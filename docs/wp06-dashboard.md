@@ -131,3 +131,83 @@ Log/report/manifest ở thư mục artifact ngoài repo `wp06-audit-fixes` cùng
 ngày17/11; `verification-summary.json` lưu build ID và SHA256 sáu file code/test.
 Chi tiết lệnh/kết quả và trạng thái task17 ở execution §7. Không đổi dependency,
 token/CSS/asset, API/schema/BE hoặc storefront. Chưa push/CI/demo/nghiệm thu MS-06.
+
+## Rà token và giao diện admin — 17/11/2026
+
+Theo yêu cầu rà UI trước PR/CI/demo, theme admin được tách thành
+`src/styles/admin/theme.css`; `globals.css` giữ layout, component và responsive.
+19 token semantic đều có sử dụng: nền thực tế, surface/hover/field, ink, border,
+trạng thái, focus, shadow và pill. Hợp nhất các màu gần nhau cùng vai trò; giữ
+khác biệt có mục đích của backdrop, column, avatar và shadow từng lớp. Không
+token hóa mọi khoảng cách hoặc đổi hierarchy chỉ để tất cả trông giống nhau.
+
+Board desktop gom công cụ cùng hàng ở màn rộng; hai cột tại ≤1200px, một cột
+chọn tiến độ tại ≤600px. Điều chỉnh chiều cao vùng card và cỡ chữ mã/thời gian.
+Bảng có region tên rõ/tab stop để cuộn bằng bàn phím; ID có chiều rộng tối thiểu
+để tránh hàng ledger quá cao. Dock mobile co theo bề rộng, input mobile 16px,
+focus có khoảng cuộn tránh dock/footer và modal chặn scroll chaining.
+
+**Đính chính:** khoảng cuộn của lượt đầu chưa ngăn dock/footer che nội dung.
+Phần sửa bố cục và bằng chứng mới ở mục tiếp theo thay kết luận UI đã đủ của
+lượt này; kết quả14E2E/12unit bên dưới là lịch sử, không phải kiểm toàn bộ UI.
+
+Login báo busy, khóa nút hiện mật khẩu trong request, liên kết lỗi401 với ô
+nhập và trả focus về mật khẩu đã xóa. Label mật khẩu tách khỏi nút hiện/ẩn.
+Dialog nhận returnFocusRef tùy chọn, chỉ đọc ref trong effect; CatalogScreen
+giữ nút mở trước khi bị disabled để tải dữ liệu. Chuyển giá→kho giữ trigger ban
+đầu. Không đổi snapshot kho, immutable intent, unknown/conflict hoặc quyền BE.
+
+Regression lâu dài ở `tests/e2e/admin/ui-accessibility.spec.ts`. Bộ kiểm bị tác
+động đạt14/14 desktop/mobile; 12unit admin, lint/typecheck/build/format đạt.
+Ảnh, 14 kiểm tương tác, geometry và manifest source ở artifact ngoài repo
+`wp06-admin-ui-review`, thư mục bản cuối `verified`/`e2e-final`. Chi tiết và
+giới hạn tại [audit UI](../../cane-mvp/docs/pm/wp06-admin-ui-audit.md).
+
+Figma live không truy cập được qua Browser Use; chủ dự án cho bỏ thao tác live.
+Đối chiếu bản xuất có provenance ngày28/10 trong cane-mvp, không tuyên bố đã
+đọc Figma hiện hành. Chỉ code/test admin thay đổi, không đổi storefront hoặc
+dependency/config dùng chung. Có kiểm diff và kiểm runtime token admin không
+áp vào storefront. MS-06/demo/chấp nhận và PR/CI/merge vẫn là các bước tiếp theo.
+
+## Sửa bố cục sau phản hồi audit — 17/11/2026
+
+Đã tái hiện lỗi thật bằng ảnh viewport: dock fixed che nội dung/phân trang,
+footer sticky đè trường nhập ở dialog thấp, tab mobile bị cắt, grid nhóm Giao
+hàng kéo main tràn354px tại320px. Ngoài ra có số tiền dòng món bị ngắt và UUID
+khoản thu ở tablet bị ép quá hẹp. Audit trước chưa xem đủ ảnh, kết luận hoàn
+tất đã được đính chính tại [hồ sơ §6](../../cane-mvp/docs/pm/wp06-admin-ui-audit.md#wp06-ui-followup).
+
+- Shell dùng grid header/main/navigation: main cuộn, dock có hàng riêng.
+- Dialog có body cuộn, footer trong flow riêng. Summary khoản thu ở cùng body
+  form; không đổi submit/dirty/unknown/eligibility. Các field đều có đường cuộn.
+- Mobile wrap tab/lựa chọn tiến độ và thu gọn header. `AdminTableRegion` dùng
+  chung cho năm bảng, giữ region/label/tabIndex và gợi ý cuộn ngang màn hẹp.
+- Grid ngoài và section trong settings dùng minmax(0,1fr)/min-width0; chỉ bảng
+  giao hàng cuộn ngang. Tổng dòng món nowrap; UUID có min-width180 mọi viewport.
+- Giữ19 token admin của lượt trước, không thêm UI library/dependency, không
+  thay code/CSS/token/font/asset/motion/config storefront hoặc BE.
+
+Regression lâu dài: `tests/e2e/admin/responsive-layout.spec.ts` có ba test chạy
+desktop/mobile: dock/main không giao nhau và không tràn ngang; cả năm nhóm
+settings tại320/390/768px, cuộn tới nút cuối bảng; dialog720×500 cuộn tới mọi
+field/ghi chú mà nút không bị che. Đây là kiểm bố cục/hit target, bổ sung cho
+ảnh chụp, không tự chứng minh mọi trạng thái UI đẹp hoặc đủ.
+
+Bộ18 E2E phần ảnh hưởng đạt ở build8dm; sau thêm regression/sửa grid,6 layout
+đạt ở build7w8. Build cuối `dsc6zvJpf_uavMVPsQ-6v` thêm CSS UUID, build/lint/
+typecheck/format/diff-check và6 layout đạt;14 ảnh khoản thu chụp mới đạt. Không
+chạy lại18 ca trên build cuối, không chạy lại unit/BE/full storefront/worker.
+Không cộng ca lặp thành tổng WP06. Settings restore đạt, dữ liệu MOCK được giữ.
+
+Artifact ngoài Git `wp06-admin-ui-followup`:372 viewport capture qua145 contact
+sheet, gồm278 ảnh đầu,80 ảnh sau sửa grid/số tiền và14 ảnh UUID cuối. Các ảnh
+cũ còn lỗi được đánh dấu thay thế trong hồ sơ; `visual-review-complete.json`
+và inventory ghi đường ảnh. `verification-summary.json`, `e2e-complete`,
+`isolation-complete.json`, logs và cleanup ghi bản cuối. Có reuse storage state
+Owner trong file private ngoài Git để tránh login dồn; không đưa cookie/PII/
+inputs/ảnh vào commit. Một số trạng thái dùng GET fixture và chặn mutation,
+không thay bằng chứng BE/quyền thật. Operator vẫn disabled.
+
+Đã kiểm popup “Xem cửa hàng” và cùng tab không nhận theme/token/shell admin.
+Figma live, failure list có hàng, Safari/Firefox/thiết bị thật/IME và staging
+chưa kiểm. Chưa push/PR/CI/merge/demo/chấp nhận MS-06 hoặc bắt đầu WP07.

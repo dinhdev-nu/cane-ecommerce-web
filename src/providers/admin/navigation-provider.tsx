@@ -69,7 +69,7 @@ export function AdminNavigationProvider({ children }: { children: ReactNode }) {
                   Quay lại
                 </button>
                 <button
-                  className="admin-button admin-danger"
+                  className="admin-button"
                   onClick={() => {
                     locks.clear();
                     window.location.assign(destination);

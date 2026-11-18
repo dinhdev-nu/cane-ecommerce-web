@@ -65,20 +65,22 @@ export function OrderCard({
               : "Đang tải món…"}
         </span>
         <span className="admin-card-badges">
-          <span className="admin-badge">
+          <span className="admin-badge admin-badge--compact">
             <AdminIcon name={order.fulfillmentMethod === "delivery" ? "truck" : "clock"} />
             {order.fulfillmentMethod === "delivery" ? "Giao hàng" : "Đến lấy"}
           </span>
           <span
-            className={`admin-badge${order.paymentStatus === "refund_pending" ? " admin-badge-danger" : ""}`}
+            className={`admin-badge admin-badge--compact${order.paymentStatus === "refund_pending" ? " admin-badge-danger" : ""}`}
           >
             {order.paymentMethod === "cod" ? "COD" : "CK"} · {paymentLabels[order.paymentStatus]}
           </span>
           {order.deliveryIssue ? (
-            <span className="admin-badge admin-badge-danger">Lỗi giao</span>
+            <span className="admin-badge admin-badge--compact admin-badge-danger">Lỗi giao</span>
           ) : null}
           {order.cancelRequested ? (
-            <span className="admin-badge admin-badge-danger">Khách xin hủy</span>
+            <span className="admin-badge admin-badge--compact admin-badge-danger">
+              Khách xin hủy
+            </span>
           ) : null}
         </span>
       </button>

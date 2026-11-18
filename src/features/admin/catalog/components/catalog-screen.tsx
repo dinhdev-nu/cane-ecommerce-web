@@ -1,5 +1,7 @@
 "use client";
-import { useState } from "react";
+import { AdminTableRegion } from "@/components/admin/ui/table-region";
+
+import { useRef, useState } from "react";
 import Image from "next/image";
 import { adminProduct } from "@/config/admin/catalog";
 import { readSettings } from "@/features/admin/settings/api";
@@ -33,6 +35,7 @@ export function CatalogScreen() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<unknown>(null);
   const [orderId, setOrderId] = useState<string | null>(null);
+  const dialogTrigger = useRef<HTMLElement | null>(null);
   const stock = useQuery({
     queryKey: ["admin", "skus"],
     queryFn: ({ signal }) => readSkus(client, signal),
@@ -48,6 +51,10 @@ export function CatalogScreen() {
     enabled: tab === "ledger",
   });
   async function begin(kind: "price" | "stock", sku?: string) {
+    const active = document.activeElement;
+    // Disabled loading controls lose focus before the async read opens the dialog.
+    // Keep the original trigger when switching from the price dialog to stock.
+    if (active instanceof HTMLElement && !active.closest("dialog")) dialogTrigger.current = active;
     setLoading(true);
     setError(null);
     try {
@@ -93,7 +100,7 @@ export function CatalogScreen() {
           </label>
           {owner ? (
             <button
-              className="admin-button admin-primary"
+              className="admin-button admin-button--primary"
               disabled={loading || !stock.data}
               onClick={() => void begin("stock")}
             >
@@ -132,7 +139,7 @@ export function CatalogScreen() {
       ) : null}
       {tab === "stock" ? (
         <>
-          <div className="admin-table-wrap">
+          <AdminTableRegion label="Bảng tồn kho">
             <table className="admin-table">
               <thead>
                 <tr>
@@ -179,7 +186,7 @@ export function CatalogScreen() {
                     {owner ? (
                       <td>
                         <button
-                          className="admin-button admin-small"
+                          className="admin-button admin-button--compact"
                           disabled={loading}
                           onClick={() => void begin("price", item.sku)}
                         >
@@ -191,7 +198,7 @@ export function CatalogScreen() {
                 ))}
               </tbody>
             </table>
-          </div>
+          </AdminTableRegion>
           <div className="admin-pagination">
             <span className="admin-muted">Hiển thị {rows.length} sản phẩm</span>
             <span className="admin-muted">Đơn đã đặt đã trừ khỏi số còn bán được.</span>
@@ -242,7 +249,7 @@ export function CatalogScreen() {
           </form>
           {ledger.error ? <AdminError error={ledger.error} /> : null}
           {ledger.isPending ? <p role="status">Đang đọc lịch sử…</p> : null}
-          <div className="admin-table-wrap">
+          <AdminTableRegion label="Bảng lịch sử biến động">
             <table className="admin-table">
               <thead>
                 <tr>
@@ -262,7 +269,7 @@ export function CatalogScreen() {
                     <td>
                       {stock.data?.items.find((sku) => sku.sku === item.sku)?.name ?? item.sku}
                     </td>
-                    <td className={item.delta < 0 ? "admin-danger" : ""}>
+                    <td className={item.delta < 0 ? "admin-text-danger" : ""}>
                       {item.delta > 0 ? "+" : ""}
                       {item.delta}
                     </td>
@@ -297,7 +304,7 @@ export function CatalogScreen() {
                 ))}
               </tbody>
             </table>
-          </div>
+          </AdminTableRegion>
           {ledger.data?.total === 0 ? (
             <p className="admin-empty">Chưa có biến động phù hợp.</p>
           ) : null}
@@ -311,6 +318,7 @@ export function CatalogScreen() {
       )}
       {adjust ? (
         <StockAdjustment
+          returnFocusRef={dialogTrigger}
           skus={adjust.skus}
           initial={adjust.sku}
           onClose={() => setAdjust(null)}
@@ -320,6 +328,7 @@ export function CatalogScreen() {
       ) : null}
       {price ? (
         <PriceEditor
+          returnFocusRef={dialogTrigger}
           sku={price}
           onClose={() => setPrice(null)}
           onSaved={changed}

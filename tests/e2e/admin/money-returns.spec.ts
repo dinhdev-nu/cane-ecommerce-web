@@ -118,10 +118,20 @@ test("real unpaid cancellation restores once and resend preserves link horizon",
   await login(page);
   const placed = await placeOrder(page.request, "pickup", "cod");
   await openOrder(page, placed.order.orderNumber);
-  await page
-    .getByRole("dialog")
-    .getByRole("button", { name: "Hủy trước bàn giao", exact: true })
-    .click();
+  const drawer = page.getByRole("dialog", { name: placed.order.orderNumber, exact: true });
+  const cancel = drawer.getByRole("button", { name: "Hủy trước bàn giao", exact: true });
+  const prepare = drawer.getByRole("button", { name: "Bắt đầu chuẩn bị", exact: true });
+  const initialViewport = page.viewportSize()!;
+  for (const width of [320, 390]) {
+    await page.setViewportSize({ width, height: 640 });
+    const cancelBox = (await cancel.boundingBox())!;
+    const prepareBox = (await prepare.boundingBox())!;
+    expect(cancelBox.y, `Both actions should share a row at ${width}px`).toBe(prepareBox.y);
+    expect(cancelBox.height).toBeGreaterThanOrEqual(40);
+    expect(cancelBox.height).toBeLessThanOrEqual(44);
+  }
+  await page.setViewportSize(initialViewport);
+  await cancel.click();
   await page
     .getByRole("dialog")
     .getByLabel("Lý do bắt buộc", { exact: true })

@@ -1,4 +1,6 @@
 "use client";
+import { AdminTableRegion } from "@/components/admin/ui/table-region";
+
 import type { ReactNode } from "react";
 import type { SettingsValues, SettingsGroup } from "../types";
 function Panel({ title, children }: { title: string; children: ReactNode }) {
@@ -182,7 +184,7 @@ export function SettingsFields({
           <p className="admin-muted">
             Chọn đúng mã hành chính đã xác minh; chỉ giao ly tại vùng đánh dấu Giao ly.
           </p>
-          <div className="admin-table-wrap">
+          <AdminTableRegion label="Phường / xã được giao">
             <table className="admin-table">
               <thead>
                 <tr>
@@ -197,6 +199,7 @@ export function SettingsFields({
                   <tr key={index}>
                     <td>
                       <input
+                        className="admin-control admin-control--compact"
                         aria-label={`Mã vùng ${index + 1}`}
                         value={zone.wardCode}
                         required
@@ -212,6 +215,7 @@ export function SettingsFields({
                     </td>
                     <td>
                       <input
+                        className="admin-control admin-control--compact"
                         aria-label={`Tên vùng ${index + 1}`}
                         value={zone.name}
                         required
@@ -227,6 +231,7 @@ export function SettingsFields({
                     </td>
                     <td>
                       <input
+                        className="admin-check-control"
                         aria-label={`Giao ly vùng ${index + 1}`}
                         type="checkbox"
                         checked={zone.allowNear}
@@ -258,7 +263,7 @@ export function SettingsFields({
                 ))}
               </tbody>
             </table>
-          </div>
+          </AdminTableRegion>
           {values.delivery_zones.length === 0 ? (
             <p className="admin-empty">Chưa có phường / xã hỗ trợ.</p>
           ) : null}

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import { AdminProvider } from "@/providers/admin/admin-provider";
+import "@/styles/admin/theme.css";
 import "@/styles/admin/globals.css";
 
 const inter = Inter({

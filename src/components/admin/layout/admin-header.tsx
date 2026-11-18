@@ -56,7 +56,12 @@ export function AdminHeader({ login = false }: { login?: boolean }) {
         </a>
         {!login ? <time className="admin-date">{date}</time> : null}
         <div className="admin-header-actions">
-          <a className="admin-button admin-small" href="/" target="_blank" rel="noreferrer">
+          <a
+            className="admin-button admin-button--compact"
+            href="/"
+            target="_blank"
+            rel="noreferrer"
+          >
             <AdminIcon name="external" />
             Xem cửa hàng
           </a>
@@ -96,6 +101,7 @@ export function AdminHeader({ login = false }: { login?: boolean }) {
           ) : null}
           <AdminPopover
             className="admin-help"
+            triggerClassName="admin-button admin-button--icon"
             label="Hướng dẫn nhanh"
             trigger={<AdminIcon name="help" />}
           >
@@ -127,11 +133,7 @@ export function AdminHeader({ login = false }: { login?: boolean }) {
             <button className="admin-button" onClick={() => setConfirmLogout(false)}>
               Quay lại
             </button>
-            <button
-              className="admin-button admin-danger"
-              disabled={pending}
-              onClick={() => void signOut()}
-            >
+            <button className="admin-button" disabled={pending} onClick={() => void signOut()}>
               Bỏ thay đổi và đăng xuất
             </button>
           </footer>

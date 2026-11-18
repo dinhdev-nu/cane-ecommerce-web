@@ -1,0 +1,33 @@
+/* Admin semantic tokens. This theme is independent of the storefront. */
+html[data-cane-area="admin"] {
+  --admin-bg: linear-gradient(115deg, #f5f8fa, #f4f6f8);
+  --admin-surface: #fff;
+  --admin-surface-hover: #fafbfc;
+  --admin-field-fill: #f5f6f8;
+  --admin-fill: #f0f1f5;
+  --admin-disabled-fill: #eceef3;
+  --admin-ink: #101114;
+  --admin-ink-hover: #303137;
+  --admin-muted: #686b84;
+  --admin-border: #e3e5eb;
+  --admin-border-hover: #c2c6d4;
+  --admin-danger: #a22839;
+  --admin-danger-fill: #fbf0f1;
+  --admin-danger-border: #e6c4ca;
+  --admin-focus: #626bb6;
+  --admin-focus-width: 3px;
+  --admin-focus-offset: 3px;
+  --admin-shadow: 0 3px 16px #1a1f2e0e;
+  --admin-control-shadow: 0 2px 6px #1a1f2e0e;
+  --admin-overlay-shadow: 0 8px 32px #1a1f2e1f;
+  --admin-scrim: #303b4b52;
+  --admin-radius-control: 14px;
+  --admin-radius-inset: 18px;
+  --admin-radius-card: 20px;
+  --admin-radius-panel: 24px;
+  --admin-radius-pill: 999px;
+  --admin-space-small: 8px;
+  --admin-space-medium: 12px;
+  --admin-space-control: 16px;
+  --admin-space-section: 24px;
+}

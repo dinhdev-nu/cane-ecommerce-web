@@ -1,4 +1,6 @@
 "use client";
+import { AdminTableRegion } from "@/components/admin/ui/table-region";
+
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useAdmin } from "@/providers/admin/admin-provider";
@@ -96,7 +98,7 @@ export function PaymentsPanel({
             ‹ Đơn hàng
           </button>
           <button
-            className="admin-button admin-primary"
+            className="admin-button admin-button--primary"
             onClick={() => setAction({ kind: "intake" })}
           >
             Ghi khoản thu
@@ -164,7 +166,7 @@ export function PaymentsPanel({
           ) : null}
         </section>
       ) : null}
-      <div className="admin-table-wrap">
+      <AdminTableRegion label="Danh sách khoản thu">
         <table className="admin-table admin-payments-table">
           <thead>
             <tr>
@@ -206,7 +208,7 @@ export function PaymentsPanel({
                 </td>
                 <td>
                   <button
-                    className="admin-button admin-small"
+                    className="admin-button admin-button--compact"
                     disabled={busy}
                     onClick={() => void open(payment.id)}
                   >
@@ -217,7 +219,7 @@ export function PaymentsPanel({
             ))}
           </tbody>
         </table>
-      </div>
+      </AdminTableRegion>
       {query.data?.total === 0 ? (
         <p className="admin-empty">Chưa có khoản thu khớp bộ lọc.</p>
       ) : null}
@@ -234,7 +236,7 @@ export function PaymentsPanel({
           onClose={() => setSelected(null)}
           busy={busy}
         >
-          <div className="admin-stack">
+          <div className="admin-dialog-body admin-stack">
             <div className="admin-summary">
               <strong>{money(selected.amountVnd)}</strong>
               <span>
@@ -276,27 +278,27 @@ export function PaymentsPanel({
               </p>
             ) : null}
             {error ? <AdminError error={error} /> : null}
-            <footer className="admin-dialog-footer">
-              {!selected.appliedToOrder && selected.status === "succeeded" ? (
-                <button
-                  className="admin-button"
-                  disabled={busy}
-                  onClick={() => void begin("resolve")}
-                >
-                  Đối soát
-                </button>
-              ) : null}
-              {canRefund ? (
-                <button
-                  className="admin-button"
-                  disabled={busy}
-                  onClick={() => void begin("refund")}
-                >
-                  Xác nhận đã hoàn đủ
-                </button>
-              ) : null}
-            </footer>
           </div>
+          <footer className="admin-dialog-footer">
+            {!selected.appliedToOrder && selected.status === "succeeded" ? (
+              <button
+                className="admin-button"
+                disabled={busy}
+                onClick={() => void begin("resolve")}
+              >
+                Đối soát
+              </button>
+            ) : null}
+            {canRefund ? (
+              <button
+                className="admin-button admin-button--danger"
+                disabled={busy}
+                onClick={() => void begin("refund")}
+              >
+                Xác nhận đã hoàn đủ
+              </button>
+            ) : null}
+          </footer>
         </AdminDialog>
       ) : null}
       {action ? (

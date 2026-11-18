@@ -16,14 +16,14 @@ export function AdminPagination({
       </span>
       <div className="admin-actions">
         <button
-          className="admin-button admin-small"
+          className="admin-button admin-button--compact"
           disabled={page <= 1}
           onClick={() => onChange(page - 1)}
         >
           Trước
         </button>
         <button
-          className="admin-button admin-small"
+          className="admin-button admin-button--compact"
           disabled={page * pageSize >= total}
           onClick={() => onChange(page + 1)}
         >
