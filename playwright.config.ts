@@ -33,6 +33,24 @@ export default defineConfig({
   },
   projects: [
     {
+      name: "admin-desktop",
+      timeout: 150_000,
+      testDir: "./tests/e2e/admin",
+      use: { viewport: { width: 1440, height: 1000 }, channel: "chrome", trace: "off" },
+    },
+    {
+      name: "admin-mobile",
+      timeout: 150_000,
+      testDir: "./tests/e2e/admin",
+      use: {
+        viewport: { width: 390, height: 844 },
+        isMobile: true,
+        hasTouch: true,
+        channel: "chrome",
+        trace: "off",
+      },
+    },
+    {
       name: "chromium-desktop",
       testIgnore: "**/memory.spec.ts",
       use: { viewport: { width: 1536, height: 900 } },

@@ -1,0 +1,322 @@
+{
+  "fileKey": "qXI0HYHbujoHSgxUrLTLq0",
+  "readDate": "2026-11-17",
+  "notes": "Original Figma MCP SVG exports, unchanged. Root dimensions are preserved in CSS, including fractional/cropped groups. Product images reuse the approved local catalog assets; storefront files are unchanged.",
+  "assets": [
+    {
+      "file": "7930d.svg",
+      "sha256": "fec11b8292d97be29ffb7a30e001072be74123c1a8c3c1fd92253856c8afffbf",
+      "width": 20,
+      "height": 20,
+      "name": "external",
+      "sourceNode": "909:6515",
+      "sourceExport": "https://www.figma.com/api/mcp/asset/309447a6-e9d0-4710-8c81-8ad1453e8374/7930d.svg"
+    },
+    {
+      "file": "3f0ff.svg",
+      "sha256": "83039e2634a93fb4957940f5808989ce93da40719a689d5ef7334988f9aaab53",
+      "width": 16.5,
+      "height": 9,
+      "name": "down",
+      "sourceNode": "909:6515",
+      "sourceExport": "https://www.figma.com/api/mcp/asset/309447a6-e9d0-4710-8c81-8ad1453e8374/3f0ff.svg"
+    },
+    {
+      "file": "e987b.svg",
+      "sha256": "7dd66d81111adb418c7ffc2e2c3161378ed38df06379d4b0d141e905abc48bf2",
+      "width": 18.1667,
+      "height": 18.1667,
+      "name": "help",
+      "sourceNode": "909:6515",
+      "sourceExport": "https://www.figma.com/api/mcp/asset/309447a6-e9d0-4710-8c81-8ad1453e8374/e987b.svg"
+    },
+    {
+      "file": "4db58.svg",
+      "sha256": "e1ee4d63af9233a2fe72782be268df056e4b06a8ddd72ff0f4c9096064a1a7be",
+      "width": 20,
+      "height": 20,
+      "name": "review",
+      "sourceNode": "909:6515",
+      "sourceExport": "https://www.figma.com/api/mcp/asset/309447a6-e9d0-4710-8c81-8ad1453e8374/4db58.svg"
+    },
+    {
+      "file": "62631.svg",
+      "sha256": "f6cae89e347397af9460488e8eb88207baea4a1fd6d483ca806de980ef5fa885",
+      "width": 20,
+      "height": 20,
+      "name": "mail-alert",
+      "sourceNode": "909:6515",
+      "sourceExport": "https://www.figma.com/api/mcp/asset/309447a6-e9d0-4710-8c81-8ad1453e8374/62631.svg"
+    },
+    {
+      "file": "e6e52.svg",
+      "sha256": "ca6fdc3f740e6dd581e5f5c0795e692d9a4532b661f1fb5b5d2d72060ef6f647",
+      "width": 20,
+      "height": 20,
+      "name": "cash",
+      "sourceNode": "909:6515",
+      "sourceExport": "https://www.figma.com/api/mcp/asset/309447a6-e9d0-4710-8c81-8ad1453e8374/e6e52.svg"
+    },
+    {
+      "file": "a770a.svg",
+      "sha256": "af6f5e329014c440471f6c36adc891f117d090e16a63384b6a397922895a6cfa",
+      "width": 18.6364,
+      "height": 18.6365,
+      "name": "search",
+      "sourceNode": "909:6515",
+      "sourceExport": "https://www.figma.com/api/mcp/asset/309447a6-e9d0-4710-8c81-8ad1453e8374/a770a.svg"
+    },
+    {
+      "file": "28873.svg",
+      "sha256": "ec3f61bc0d5a3a2b4832e8488687ad14cdb705d02932165bc4a15127b33a9777",
+      "width": 16.5,
+      "height": 16.5,
+      "name": "filter",
+      "sourceNode": "909:6515",
+      "sourceExport": "https://www.figma.com/api/mcp/asset/309447a6-e9d0-4710-8c81-8ad1453e8374/28873.svg"
+    },
+    {
+      "file": "c8a1c.svg",
+      "sha256": "ce42fb2984edd1e44cb4d3f4f59525be4432901cf925e5f7dcf9d3b80ae3fa0b",
+      "width": 17.3336,
+      "height": 18.4379,
+      "name": "refresh",
+      "sourceNode": "909:6515",
+      "sourceExport": "https://www.figma.com/api/mcp/asset/309447a6-e9d0-4710-8c81-8ad1453e8374/c8a1c.svg"
+    },
+    {
+      "file": "d81b3.svg",
+      "sha256": "87fff9a9c11bd0cd15919cc2b7201fd039f3abb2338c08e89895176ba460b087",
+      "width": 29.0909,
+      "height": 29.0909,
+      "name": "inbox",
+      "sourceNode": "909:6515",
+      "sourceExport": "https://www.figma.com/api/mcp/asset/309447a6-e9d0-4710-8c81-8ad1453e8374/d81b3.svg"
+    },
+    {
+      "file": "35da6.svg",
+      "sha256": "fa40f5762f5e4a5772bf9f2dfc9bb7dd9038c9c79eafe2c353bc9daac4dc660f",
+      "width": 20,
+      "height": 20,
+      "name": "truck",
+      "sourceNode": "909:6515",
+      "sourceExport": "https://www.figma.com/api/mcp/asset/309447a6-e9d0-4710-8c81-8ad1453e8374/35da6.svg"
+    },
+    {
+      "file": "42b0d.svg",
+      "sha256": "c11958733b80fed0180ac6d5c8618b707fb0c57211ec56e9924459fbea219456",
+      "width": 20,
+      "height": 20,
+      "name": "clock",
+      "sourceNode": "909:6515",
+      "sourceExport": "https://www.figma.com/api/mcp/asset/309447a6-e9d0-4710-8c81-8ad1453e8374/42b0d.svg"
+    },
+    {
+      "file": "15fb9.svg",
+      "sha256": "7962c262f45623150d09b4a6e6ff955daa45fd0d00e2c44b2dc5c558a198669c",
+      "width": 29.0909,
+      "height": 29.0909,
+      "name": "cube",
+      "sourceNode": "909:6515",
+      "sourceExport": "https://www.figma.com/api/mcp/asset/309447a6-e9d0-4710-8c81-8ad1453e8374/15fb9.svg"
+    },
+    {
+      "file": "40c61.svg",
+      "sha256": "246b501eb300f6fb692c34387a550ad99641d45b1303e50d2f8e225e33506312",
+      "width": 29.0909,
+      "height": 29.0909,
+      "name": "pickup",
+      "sourceNode": "909:6515",
+      "sourceExport": "https://www.figma.com/api/mcp/asset/309447a6-e9d0-4710-8c81-8ad1453e8374/40c61.svg"
+    },
+    {
+      "file": "9f320.svg",
+      "sha256": "b353ff59a81c35666370c61387028aeccc28b7daf5f725b18caad33ec17a652a",
+      "width": 28,
+      "height": 28,
+      "name": "orders-active",
+      "sourceNode": "909:6515",
+      "sourceExport": "https://www.figma.com/api/mcp/asset/309447a6-e9d0-4710-8c81-8ad1453e8374/9f320.svg"
+    },
+    {
+      "file": "06a79.svg",
+      "sha256": "4a33b5d0d8dfebd41baef9574609c28943f804aa6cd4e14c068bce75e31888dd",
+      "width": 28,
+      "height": 28,
+      "name": "stock-idle",
+      "sourceNode": "909:6515",
+      "sourceExport": "https://www.figma.com/api/mcp/asset/309447a6-e9d0-4710-8c81-8ad1453e8374/06a79.svg"
+    },
+    {
+      "file": "98c40.svg",
+      "sha256": "027e2df7e54e1a25f37bb1ca607e7dfad71c745104ba206014e0ae73737d1a6f",
+      "width": 28,
+      "height": 28,
+      "name": "settings-idle",
+      "sourceNode": "909:6515",
+      "sourceExport": "https://www.figma.com/api/mcp/asset/309447a6-e9d0-4710-8c81-8ad1453e8374/98c40.svg"
+    },
+    {
+      "file": "caab2.svg",
+      "sha256": "3b106053503ada9e4b3315047548fa0ef92a60218f883fce747ebdc93827af05",
+      "width": 23.6364,
+      "height": 23.6364,
+      "name": "volume",
+      "sourceNode": "909:6515",
+      "sourceExport": "https://www.figma.com/api/mcp/asset/309447a6-e9d0-4710-8c81-8ad1453e8374/caab2.svg"
+    },
+    {
+      "file": "27663.svg",
+      "sha256": "6c03fe6e4ae029890156b680a4699f1b8438fc3545cb2a7965cb33057a723843",
+      "width": 28,
+      "height": 28,
+      "name": "orders-idle",
+      "sourceNode": "909:6875",
+      "sourceExport": "https://www.figma.com/api/mcp/asset/ab9ee317-e7eb-4e58-89b4-1186c9d27438/27663.svg"
+    },
+    {
+      "file": "90ba9.svg",
+      "sha256": "81cf70c81a21b3c2fc9e1b4078ac16b5b998d8d610e195913510ff0888d4071b",
+      "width": 28,
+      "height": 28,
+      "name": "stock-active",
+      "sourceNode": "909:6875",
+      "sourceExport": "https://www.figma.com/api/mcp/asset/ab9ee317-e7eb-4e58-89b4-1186c9d27438/90ba9.svg"
+    },
+    {
+      "file": "b8fcd.svg",
+      "sha256": "d11c8ce6acab1c2fd4854b8e94cfb14e5ffa690fe3f17a2b0c421c880b61aeb7",
+      "width": 28,
+      "height": 28,
+      "name": "settings-active",
+      "sourceNode": "909:7439",
+      "sourceExport": "https://www.figma.com/api/mcp/asset/ea086fae-d048-424d-8a13-e7a29eaebb67/b8fcd.svg"
+    },
+    {
+      "file": "bdd0b.svg",
+      "sha256": "ac7db2eb4dfff924f677db910a4e693015a40c3957aa89ec17d56132a0231119",
+      "width": 40,
+      "height": 40,
+      "name": "settings-shop",
+      "sourceNode": "909:7439",
+      "sourceExport": "https://www.figma.com/api/mcp/asset/ea086fae-d048-424d-8a13-e7a29eaebb67/bdd0b.svg"
+    },
+    {
+      "file": "467ec.svg",
+      "sha256": "d792b8dd41a8e4449a4f3e92eda3fdb7b34320b759c23245d47eb2e41a700637",
+      "width": 40,
+      "height": 40,
+      "name": "settings-delivery",
+      "sourceNode": "909:7439",
+      "sourceExport": "https://www.figma.com/api/mcp/asset/ea086fae-d048-424d-8a13-e7a29eaebb67/467ec.svg"
+    },
+    {
+      "file": "c1ca1.svg",
+      "sha256": "7b5a0125557936e6d6f74a49a1d71f7182ff921939b0265d40330fb818b04cf1",
+      "width": 33,
+      "height": 33,
+      "name": "settings-bank",
+      "sourceNode": "909:7439",
+      "sourceExport": "https://www.figma.com/api/mcp/asset/ea086fae-d048-424d-8a13-e7a29eaebb67/c1ca1.svg"
+    },
+    {
+      "file": "4625e.svg",
+      "sha256": "cffbaf3c08508168f38b31fa719cb08c1f36e840891a2469724b756137454697",
+      "width": 40,
+      "height": 40,
+      "name": "settings-support",
+      "sourceNode": "909:7439",
+      "sourceExport": "https://www.figma.com/api/mcp/asset/ea086fae-d048-424d-8a13-e7a29eaebb67/4625e.svg"
+    },
+    {
+      "file": "e7061.svg",
+      "sha256": "e868f27597a04f17d49881b0b92e732b16dfcdb69c67e525deffdc055df35235",
+      "width": 40,
+      "height": 40,
+      "name": "settings-policy",
+      "sourceNode": "909:7439",
+      "sourceExport": "https://www.figma.com/api/mcp/asset/ea086fae-d048-424d-8a13-e7a29eaebb67/e7061.svg"
+    },
+    {
+      "file": "dc635.svg",
+      "sha256": "c94b9f5d55e2a311f943cc5239a6c32e13b1ec5208c2e881d950d8167a7daa6b",
+      "width": 54.5455,
+      "height": 54.5455,
+      "name": "settings-system",
+      "sourceNode": "909:7439",
+      "sourceExport": "https://www.figma.com/api/mcp/asset/ea086fae-d048-424d-8a13-e7a29eaebb67/dc635.svg"
+    },
+    {
+      "file": "e0670.svg",
+      "sha256": "489b490325db75b93da8690a8c210aa31abf8a6d40be36040be665271de9978c",
+      "width": 25.4545,
+      "height": 25.4545,
+      "name": "eye",
+      "sourceNode": "910:8266",
+      "sourceExport": "https://www.figma.com/api/mcp/asset/ec80eca2-e098-4c47-897e-e9a8a76df647/e0670.svg"
+    },
+    {
+      "file": "e99e5.svg",
+      "sha256": "f56b03082bf63a216e1d85ced591a7fb224127282ca25f0d76a4458d15a7d439",
+      "width": 20,
+      "height": 20,
+      "name": "close",
+      "sourceNode": "910:8856",
+      "sourceExport": "https://www.figma.com/api/mcp/asset/934f7f98-15d0-4008-ab17-321f06263834/e99e5.svg"
+    },
+    {
+      "file": "3c453.svg",
+      "sha256": "9f3a060c6ee29e9f94dd2194d500a09f020df0f107e0e02762da73f8a02b14a5",
+      "width": 19.0909,
+      "height": 19.0909,
+      "name": "copy",
+      "sourceNode": "910:8856",
+      "sourceExport": "https://www.figma.com/api/mcp/asset/934f7f98-15d0-4008-ab17-321f06263834/3c453.svg"
+    },
+    {
+      "file": "e5f4a.svg",
+      "sha256": "731cc3ccb9ed9f897d070217386e4fb646621527709d78c5de9c4bb16a9e428d",
+      "width": 20,
+      "height": 20,
+      "name": "phone",
+      "sourceNode": "910:8856",
+      "sourceExport": "https://www.figma.com/api/mcp/asset/934f7f98-15d0-4008-ab17-321f06263834/e5f4a.svg"
+    },
+    {
+      "file": "82dbd.svg",
+      "sha256": "006c87e7241728970ce2cb0bae8d483ea514ba29853015f1a9422e768b5648c3",
+      "width": 20,
+      "height": 20,
+      "name": "mail",
+      "sourceNode": "910:8856",
+      "sourceExport": "https://www.figma.com/api/mcp/asset/934f7f98-15d0-4008-ab17-321f06263834/82dbd.svg"
+    },
+    {
+      "file": "cd3bb.svg",
+      "sha256": "81544b21dfc736e98d7c1be5f1ad2e59d5a5e6183e900da95616d2ebb51ff49f",
+      "width": 20,
+      "height": 20,
+      "name": "pin",
+      "sourceNode": "910:8856",
+      "sourceExport": "https://www.figma.com/api/mcp/asset/934f7f98-15d0-4008-ab17-321f06263834/cd3bb.svg"
+    },
+    {
+      "file": "71f7f.svg",
+      "sha256": "39290c7376776086c1a7699c4c3a0a2b26c8c781affb65700760af9c45853f9e",
+      "width": 20,
+      "height": 20,
+      "name": "link",
+      "sourceNode": "910:8856",
+      "sourceExport": "https://www.figma.com/api/mcp/asset/934f7f98-15d0-4008-ab17-321f06263834/71f7f.svg"
+    },
+    {
+      "file": "b3c9b.svg",
+      "sha256": "85c626dcacfe92635db20d562d3fb8c377ae599d6dc1c17e072ea0caa7280213",
+      "width": 20,
+      "height": 20,
+      "name": "chevron",
+      "sourceNode": "910:8856",
+      "sourceExport": "https://www.figma.com/api/mcp/asset/934f7f98-15d0-4008-ab17-321f06263834/b3c9b.svg"
+    }
+  ]
+}

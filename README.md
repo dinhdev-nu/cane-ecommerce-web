@@ -1,11 +1,16 @@
 # CANE storefront
 
-Next.js 16.4.3, React 19.3, TypeScript, CSS Modules và Tailwind 4. Hai route từ Figma đã duyệt:
+Next.js 16.4.5, React 19.3, TypeScript, CSS Modules và Tailwind 4. Hai route từ Figma đã duyệt:
 
 - `/`: **CANE — Landing — Bản chỉnh sửa**, node `259:5`.
 - `/products`: **CANE-products-Bản chỉnh sửa**, node `470:874`.
 
 ## Chạy local
+
+Dashboard WP06 có root/theme độc lập tại `/admin`; xem [runbook](docs/wp06-dashboard.md).
+Next.js và bộ lint cùng bản được vá bảo mật lên 16.4.5 ngày 17/11/2026 theo quyết định
+chủ dự án; giữ nguyên giao diện và token storefront. Bằng chứng kiểm và căn cứ advisory
+ở `../cane-mvp/docs/pm/wp06-execution.md`.
 
 Yêu cầu pnpm 10.10.0. `pnpm-workspace.yaml` ghim Node.js 26.13.0 cho các
 lệnh `pnpm run` và `pnpm node`; pnpm tải runtime từ Node.js khi cần.

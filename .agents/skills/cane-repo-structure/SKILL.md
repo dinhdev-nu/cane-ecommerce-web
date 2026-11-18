@@ -93,3 +93,16 @@ Khi có thay đổi kiến trúc chủ đích, cập nhật [cấu trúc tham ch
 Đọc `AGENTS.md` và tài liệu đúng phiên bản ở `node_modules/next/dist/docs/` trước khi viết code Next.js. Kiểm tra các convention ảnh hưởng trực tiếp: route groups, root layouts, global error/404, metadata, proxy và Server/Client Components. Comment của cây không thay thế tài liệu framework; chỉ bật flag experimental khi tài liệu phiên bản đang cài yêu cầu và tác vụ cần.
 
 Rà diff về vị trí file, trách nhiệm, import chéo, CSS/font/provider và ranh giới server/client. Chạy các kiểm tra phù hợp với thay đổi và scripts hiện có; nếu đổi route/root layout, xác nhận URL không trùng và các route vẫn hoạt động. Không thêm bộ test hình thức cho thay đổi chỉ gồm hướng dẫn hoặc di chuyển đơn giản.
+
+## Dashboard thực tế — WP06
+
+Dashboard dùng root `src/app/(admin)/layout.tsx`, các URL `/admin/login`,
+`/admin/orders`, `/admin/stock`, `/admin/settings`; `/admin` redirect Đơn hàng.
+`(protected)` chỉ ghép guard UX + shell; BE kiểm quyền mọi request. Không tạo
+route overview/products/đối soát riêng từ cây mục tiêu minh họa.
+
+Feature auth/orders/payments/catalog/settings/operations ở `features/admin`;
+provider, transport, config, CSS và SVG admin riêng. Không import feature/style/
+token storefront. Native dialog/details không cần thư viện UI mới; giữ intent
+POST bất biến, readback PUT/PATCH unknown, cache/abort/epoch theo phiên. Provenance
+SVG ở `docs/design/admin-assets.json`, runbook tại `docs/wp06-dashboard.md`.
