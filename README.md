@@ -104,6 +104,13 @@ chạy các lệnh kiểm trên, cài Chromium rồi chạy E2E. Không sao ché
 `.next` hoặc env cá nhân từ máy khác. Cần mạng cho lần tải Node/package/browser;
 font và tài nguyên runtime đã có trong Git. Giữ nguyên patch GSAP khi cài sạch.
 
+## Kết quả tải staging WP07
+
+Lượt đo NFR-001 ngày 22/11/2026 đạt trên staging Singapore với FE `b19f214`
+chạy sau Nginx/HTTPS. Phép đo gồm tải HTTP lấy giá, báo giá và tạo đơn, cùng
+tải làm mới Dashboard, đọc chi tiết và thao tác chuẩn bị đơn. Xem
+[số liệu và cấu hình phép đo trong workspace CANE](../cane-mvp/docs/pm/wp07-execution.md#wp07-nfr-001-staging).
+
 Commit theo Conventional Commits, ví dụ `chore(toolchain): align frontend tools`;
 chỉ stage mã, cấu hình và tài liệu cần thiết sau khi kiểm đạt. Không stage env,
 dependency, build, ảnh chụp hoặc báo cáo/heap snapshot của lượt thử.
