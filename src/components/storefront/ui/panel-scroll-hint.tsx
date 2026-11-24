@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useLayoutEffect, useRef, type ReactNode } from "react";
 import styles from "./panel-scroll-hint.module.css";
 
 export function ScrollablePanelContent({
@@ -12,28 +12,30 @@ export function ScrollablePanelContent({
 }) {
   const scrollRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
-  const [moreBelow, setMoreBelow] = useState(false);
+  const hintRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const root = scrollRef.current;
     const content = contentRef.current;
-    if (!active || !root || !content) return;
+    const hint = hintRef.current;
+    if (!active || !root || !content || !hint) return;
 
-    const updateScrollPosition = () => {
-      setMoreBelow(root.scrollHeight - root.clientHeight - root.scrollTop > 2);
+    const updateHint = () => {
+      const moreBelow = root.scrollHeight - root.clientHeight - root.scrollTop > 2;
+      hint.toggleAttribute("data-visible", moreBelow);
     };
-    const resizeObserver = new ResizeObserver(updateScrollPosition);
+    // Measure again before paint when the native dialog opens and its viewport gains a size.
+    const resizeObserver = new ResizeObserver(updateHint);
     resizeObserver.observe(root);
     resizeObserver.observe(content);
-    root.addEventListener("scroll", updateScrollPosition, { passive: true });
-    updateScrollPosition();
+    root.addEventListener("scroll", updateHint, { passive: true });
+    updateHint();
     return () => {
       resizeObserver.disconnect();
-      root.removeEventListener("scroll", updateScrollPosition);
+      root.removeEventListener("scroll", updateHint);
+      hint.removeAttribute("data-visible");
     };
   }, [active]);
-
-  const showHint = active && moreBelow;
 
   return (
     <>
@@ -42,21 +44,19 @@ export function ScrollablePanelContent({
           {children}
         </div>
       </div>
-      <div className={styles.hint} data-visible={showHint ? "true" : undefined} aria-hidden="true">
-        {showHint && (
-          <span>
-            SCROLL FOR MORE
-            <svg viewBox="0 0 16 16" fill="none">
-              <path
-                d="m4 6 4 4 4-4"
-                stroke="currentColor"
-                strokeWidth="1.5"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
-          </span>
-        )}
+      <div ref={hintRef} className={styles.hint} aria-hidden="true">
+        <span>
+          SCROLL FOR MORE
+          <svg viewBox="0 0 16 16" fill="none">
+            <path
+              d="m4 6 4 4 4-4"
+              stroke="currentColor"
+              strokeWidth="1.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
+        </span>
       </div>
     </>
   );

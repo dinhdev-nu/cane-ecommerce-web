@@ -11,7 +11,10 @@ export function OverlayBackdrop() {
       data-open={activePanel !== null}
       data-present={activePanel !== null || exitingPanels.length > 0}
       aria-hidden
-      onClick={closePanel}
+      onClick={(event) => {
+        // Checkout can shrink under a repeated click as it changes steps.
+        if (activePanel !== "checkout" || event.detail < 2) closePanel();
+      }}
     />
   );
 }

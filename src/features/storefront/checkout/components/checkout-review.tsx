@@ -1,6 +1,7 @@
 "use client";
 import { formatVnd } from "@/lib/money";
 import type { useCheckout } from "../hooks/use-checkout";
+import { CheckoutRetryNotice } from "./checkout-retry-notice";
 import styles from "./checkout-dialog.module.css";
 
 export function CheckoutReview({
@@ -62,16 +63,11 @@ export function CheckoutReview({
             <p role="status">Checking items, delivery fee and total…</p>
           ) : null}
           {quoteQuery.isError && !changed ? (
-            <div role="alert">
-              <p>Could not check your order. Your cart and details are kept.</p>
-              <button
-                type="button"
-                className={styles.secondary}
-                onClick={() => void quoteQuery.refetch()}
-              >
-                Retry quote
-              </button>
-            </div>
+            <CheckoutRetryNotice
+              message="Could not check your order. Your cart and details are kept."
+              retryLabel="Retry quote"
+              onRetry={() => void quoteQuery.refetch()}
+            />
           ) : null}
           {quote ? (
             <>

@@ -44,6 +44,11 @@ html {
 .storefront-dialog [data-dialog-touch-title]:focus {
   outline: none;
 }
+.storefront-dialog :is(input, select, textarea):focus {
+  border-radius: 5px;
+  outline: 1px solid color-mix(in srgb, var(--cane-color-green) 80%, transparent);
+  outline-offset: 3px;
+}
 body {
   margin: 0;
 }
@@ -75,8 +80,26 @@ a {
   border: 0;
 }
 .storefront-main {
+  position: relative;
   overflow: clip;
   container-type: inline-size;
+}
+.storefront-main:focus-visible {
+  outline: none;
+}
+/* Mark the skip-link destination near its start instead of outlining the whole page. */
+.storefront-main:focus-visible::before {
+  content: "";
+  position: absolute;
+  inset-block-start: calc(var(--cane-size-header) + 0.5rem);
+  inset-inline-start: var(--cane-gutter);
+  z-index: 10;
+  inline-size: 2rem;
+  block-size: 0.25rem;
+  border-radius: 9999px;
+  background: var(--cane-color-cream);
+  outline: 2px solid var(--cane-color-green);
+  pointer-events: none;
 }
 @media (prefers-reduced-motion: no-preference) {
   html[data-initial-intro="pending"] {
