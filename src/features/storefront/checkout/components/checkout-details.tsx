@@ -7,6 +7,7 @@ export function CheckoutDetails({ checkout }: { checkout: ReturnType<typeof useC
   const { form, update, shop, validDetails, detailsErrors, error, hasItems } = checkout;
   const [touched, setTouched] = useState<Record<string, boolean>>({});
   const data = shop.isError ? undefined : shop.data;
+  const deliveryEnabled = data?.deliveryEnabled;
   const pickup = Boolean(
     data?.storeName && data.address && data.openingHours && data.pickupGuidance,
   );
@@ -46,7 +47,7 @@ export function CheckoutDetails({ checkout }: { checkout: ReturnType<typeof useC
         <button
           type="button"
           aria-pressed={form.fulfillmentMethod === "delivery"}
-          disabled={!data?.deliveryEnabled}
+          disabled={!deliveryEnabled}
           onClick={() => update("fulfillmentMethod", "delivery")}
         >
           Delivery
@@ -99,7 +100,7 @@ export function CheckoutDetails({ checkout }: { checkout: ReturnType<typeof useC
       )}
       {form.fulfillmentMethod === "delivery" ? (
         <>
-          {!data?.deliveryEnabled ? (
+          {deliveryEnabled === false ? (
             <p role="status">Delivery is currently unavailable. Choose pickup when available.</p>
           ) : null}
           {field(
@@ -161,7 +162,7 @@ export function CheckoutDetails({ checkout }: { checkout: ReturnType<typeof useC
           !hasItems ||
           !data ||
           shop.isFetching ||
-          (form.fulfillmentMethod === "delivery" ? !data.deliveryEnabled : !pickup)
+          (form.fulfillmentMethod === "delivery" ? !deliveryEnabled : !pickup)
         }
       >
         REVIEW ORDER

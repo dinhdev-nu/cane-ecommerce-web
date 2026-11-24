@@ -1,5 +1,11 @@
-import type { Page } from "@playwright/test";
-import { test, expect, openPanel, waitForStorefront } from "./helpers/storefront";
+import type { Locator, Page } from "@playwright/test";
+import {
+  test,
+  expect,
+  openPanel,
+  waitForPanelsClosed,
+  waitForStorefront,
+} from "./helpers/storefront";
 import {
   checkoutShop,
   checkoutQuote,
@@ -59,6 +65,140 @@ async function details(page: Page, pickup = false, pathname = "/products", backg
   await review.press("Enter");
   return dialog;
 }
+
+async function expectVerticalGap(above: Locator, below: Locator, pixels: number) {
+  await expect
+    .poll(async () => {
+      const [top, bottom] = await Promise.all([above.boundingBox(), below.boundingBox()]);
+      return top && bottom ? Math.round((bottom.y - top.y - top.height) * 10) / 10 : null;
+    })
+    .toBe(pixels);
+}
+
+test("store status keeps its spacing and only reports delivery as unavailable when confirmed", async ({
+  page,
+}) => {
+  const releaseShop = Promise.withResolvers<void>();
+  let recovered = false;
+  await page.route("**/api/v1/shop", async (route) => {
+    await releaseShop.promise;
+    return route.fulfill(
+      recovered ? { json: { ...checkoutShop, deliveryEnabled: false } } : { status: 503, json: {} },
+    );
+  });
+
+  try {
+    await page.goto("/products");
+    await waitForStorefront(page, "/products");
+    const cart = await openPanel(page, "cart");
+    await cart.getByRole("button", { name: "CHECKOUT", exact: true }).click();
+    const checkout = page.locator("#storefront-checkout");
+    const delivery = checkout.getByRole("button", { name: "Delivery", exact: true });
+    const pickup = checkout.getByRole("button", { name: "Pick up", exact: true });
+    const loading = checkout.getByText("Loading store information…", { exact: true });
+    const unavailable = checkout.getByText(/Delivery is currently unavailable/);
+    await expect(loading).toBeVisible();
+    await expect(unavailable).toHaveCount(0);
+    await expectVerticalGap(loading, delivery, 13.6);
+
+    releaseShop.resolve();
+    const error = checkout.getByText(
+      "Store information is unavailable. Your details and cart are kept.",
+      { exact: true },
+    );
+    const retry = checkout.getByRole("button", { name: "Retry store information", exact: true });
+    await expect(error).toBeVisible();
+    await expect(unavailable).toHaveCount(0);
+    await expectVerticalGap(error, retry, 8);
+    await expectVerticalGap(retry, delivery, 13.6);
+
+    recovered = true;
+    await retry.click();
+    await expect(error).toHaveCount(0);
+    await expect(unavailable).toBeVisible();
+    await expect(delivery).toBeDisabled();
+    await expect(pickup).toBeEnabled();
+    await pickup.click();
+    await expect(unavailable).toHaveCount(0);
+  } finally {
+    releaseShop.resolve();
+  }
+});
+
+test("quote retry groups its message and recovers the quote", async ({ page }) => {
+  let recovered = false;
+  await page.route("**/api/v1/checkout/quote", (route) =>
+    route.fulfill(
+      recovered
+        ? { json: checkoutQuote(route.request().postDataJSON()) }
+        : { status: 503, json: {} },
+    ),
+  );
+
+  const checkout = await details(page);
+  const error = checkout.getByText("Could not check your order. Your cart and details are kept.", {
+    exact: true,
+  });
+  const retry = checkout.getByRole("button", { name: "Retry quote", exact: true });
+  const paymentHelp = checkout.getByText("Pay in cash when your order arrives.", { exact: true });
+  const place = checkout.getByRole("button", { name: /^PLACE ORDER/ });
+  await expect(error).toBeVisible();
+  await expect(place).toBeDisabled();
+  await expectVerticalGap(error, retry, 8);
+  await expectVerticalGap(retry, paymentHelp, 13.6);
+
+  recovered = true;
+  await retry.click();
+  await expect(error).toHaveCount(0);
+  await expect(place).toBeEnabled();
+});
+
+test("panel scroll hints show their fade before scrolling, even with keyboard focus", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: page.viewportSize()!.width, height: 360 });
+  await page.goto("/products");
+  await waitForStorefront(page, "/products");
+
+  async function expectVisibleHint(dialog: Locator) {
+    const label = dialog.getByText("SCROLL FOR MORE", { exact: true });
+    await expect(label).toBeVisible();
+    await expect
+      .poll(() =>
+        label.evaluate((element) => {
+          const fade = getComputedStyle(element.parentElement!, "::before");
+          return fade.display !== "none" && fade.backgroundImage.startsWith("linear-gradient(");
+        }),
+      )
+      .toBe(true);
+  }
+
+  await page.getByRole("button", { name: "MENU", exact: true }).press("Enter");
+  const menu = page.locator("#storefront-menu");
+  await expect(menu.getByRole("link", { name: "HOME", exact: true })).toBeFocused();
+  await expect(menu.locator(":focus-visible")).toHaveCount(1);
+  await expectVisibleHint(menu);
+  await page.keyboard.press("Escape");
+  await waitForPanelsClosed(page);
+
+  const cart = await openPanel(page, "cart");
+  await cart.getByRole("button", { name: "CHECKOUT", exact: true }).press("Enter");
+  const checkout = page.locator("#storefront-checkout");
+  await expect(checkout.getByRole("button", { name: "Close checkout" })).toBeFocused();
+  await expectVisibleHint(checkout);
+  const viewport = checkout.locator(":scope > div").first();
+  await viewport.evaluate((element) => element.scrollTo(0, element.scrollHeight));
+  await expect(checkout.getByText("SCROLL FOR MORE", { exact: true })).toBeHidden();
+  await viewport.evaluate((element) => element.scrollTo(0, 0));
+  await expectVisibleHint(checkout);
+
+  await page.route("**/api/v1/guest/order", (route) => route.fulfill({ json: guestOrder() }));
+  await page.goto("/orders/view#t=mock.private.token");
+  await waitForStorefront(page, "/orders/view", { overlayOpen: true });
+  const order = page.locator("#storefront-order");
+  await expect(order.getByText("CANEABC123", { exact: true })).toBeVisible();
+  await expectVisibleHint(order);
+});
 
 for (const fulfillment of ["delivery", "pickup"] as const)
   for (const payment of ["cod", "bank_transfer"] as const) {

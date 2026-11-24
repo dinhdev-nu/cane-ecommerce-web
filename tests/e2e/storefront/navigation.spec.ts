@@ -122,8 +122,11 @@ test("deep links and skip links target the visible page after route reuse", asyn
   await skip.focus();
   await skip.press("Enter");
   await expect(main).toBeFocused();
+  await expect(main).toHaveCSS("outline-style", "none");
   await expect(page).toHaveURL(/\/products#main$/);
   await expect(page.locator("[data-transition-stage]")).toHaveCount(0);
+  await page.keyboard.press("Tab");
+  await expect(main.locator(":focus-visible")).toBeFocused();
 });
 
 test("a section destination survives a reduced-motion change during cover", async ({ page }) => {

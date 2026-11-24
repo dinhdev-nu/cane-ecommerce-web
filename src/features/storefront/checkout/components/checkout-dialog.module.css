@@ -6,7 +6,7 @@
   margin: auto;
   width: 491.51px;
   max-width: calc(100vw - 32px);
-  height: auto;
+  height: fit-content;
   max-height: calc(100dvh - 32px);
   overflow-y: auto;
   overscroll-behavior: contain;
@@ -61,6 +61,20 @@
 }
 .body {
   margin-top: 1.75rem;
+}
+.pausedNotice {
+  display: grid;
+  gap: 0.25rem;
+  overflow-wrap: anywhere;
+}
+.pausedNotice strong {
+  font-size: 1.125rem;
+  line-height: 1.25;
+}
+.retryNotice {
+  display: grid;
+  justify-items: start;
+  gap: 0.5rem;
 }
 .stack {
   display: flex;
@@ -164,7 +178,7 @@
   opacity: 0.45;
   cursor: default;
 }
-.panel :is(button, a, input, textarea, select):focus-visible {
+.panel :is(button, a):focus-visible {
   outline: 2px solid var(--cane-color-green);
   outline-offset: 3px;
 }

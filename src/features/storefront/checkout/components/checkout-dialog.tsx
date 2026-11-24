@@ -5,6 +5,7 @@ import { storefrontAssets } from "@/config/storefront/assets";
 import { useStorefrontUI } from "@/features/storefront/ui-shell/storefront-ui-provider";
 import { useCheckout } from "../hooks/use-checkout";
 import { CheckoutDetails } from "./checkout-details";
+import { CheckoutRetryNotice } from "./checkout-retry-notice";
 import { CheckoutReview } from "./checkout-review";
 import { OrderResult } from "./order-result";
 import styles from "./checkout-dialog.module.css";
@@ -40,7 +41,20 @@ export function CheckoutDialog({ onViewOrder }: { onViewOrder: (href: string) =>
       >
         <Image src={storefrontAssets.icons.close.src} alt="" width={30} height={30} />
       </button>
-      <div className={styles.body}>
+      <div
+        className={`${styles.body} ${styles.stack}`}
+        onClickCapture={(event) => {
+          // A repeated click can land on a different action after the panel resizes.
+          if (
+            event.detail > 1 &&
+            event.target instanceof Element &&
+            event.target.closest("button, a[href]")
+          ) {
+            event.preventDefault();
+            event.stopPropagation();
+          }
+        }}
+      >
         {checkout.result ? (
           <OrderResult
             result={checkout.result}
@@ -51,23 +65,19 @@ export function CheckoutDialog({ onViewOrder }: { onViewOrder: (href: string) =>
         ) : (
           <>
             {shop.isError ? (
-              <div role="alert">
-                <p>Store information is unavailable. Your details and cart are kept.</p>
-                <button
-                  type="button"
-                  className={styles.secondary}
-                  onClick={() => void shop.refetch()}
-                >
-                  Retry store information
-                </button>
-              </div>
+              <CheckoutRetryNotice
+                message="Store information is unavailable. Your details and cart are kept."
+                retryLabel="Retry store information"
+                onRetry={() => void shop.refetch()}
+              />
             ) : shop.isPending ? (
               <p role="status">Loading store information…</p>
             ) : null}
             {shop.data && !shop.isError && !shop.data.acceptingOrders ? (
-              <p role="status" className={styles.notice}>
-                CANE is not accepting new orders right now. Your cart is kept.
-              </p>
+              <div role="status" className={styles.pausedNotice}>
+                <strong>CANE is not accepting new orders right now.</strong>
+                <p>Your cart is kept.</p>
+              </div>
             ) : null}
             {checkout.step === "details" ? (
               <CheckoutDetails checkout={checkout} />
