@@ -111,6 +111,15 @@ chạy sau Nginx/HTTPS. Phép đo gồm tải HTTP lấy giá, báo giá và t�
 tải làm mới Dashboard, đọc chi tiết và thao tác chuẩn bị đơn. Xem
 [số liệu và cấu hình phép đo trong workspace CANE](../cane-mvp/docs/pm/wp07-execution.md#wp07-nfr-001-staging).
 
+## Kết quả kiểm trình duyệt và thiết bị WP07
+
+Ngày 24/11/2026, NFR-002 và NFR-008 đạt theo ma trận đã duyệt trên Windows,
+iPhone và Android thật. Bản vá FE gồm xử lý dải gợi ý cuộn che nút đặt hàng
+và giữ form đăng nhập Admin trong khung khi Safari mở bàn phím. Bản tinh chỉnh
+lớp mờ và khoảng đệm checkout được kiểm lại trên Chrome local.
+[Ma trận, phiên bản và bằng chứng kiểm](../cane-mvp/docs/pm/wp07-browser-device-test-plan.md#wp07-browser-device-followup) ·
+[Mốc bàn giao QA](../cane-mvp/docs/pm/wp07-execution.md#wp07-browser-device-closeout).
+
 Commit theo Conventional Commits, ví dụ `chore(toolchain): align frontend tools`;
 chỉ stage mã, cấu hình và tài liệu cần thiết sau khi kiểm đạt. Không stage env,
 dependency, build, ảnh chụp hoặc báo cáo/heap snapshot của lượt thử.

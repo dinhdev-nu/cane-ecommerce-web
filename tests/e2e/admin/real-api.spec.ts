@@ -72,11 +72,16 @@ for (const fulfillment of ["delivery", "pickup"] as const)
         await page.getByRole("button", { name: "Chờ tiền", exact: true }).click();
       await openOrder(page, number);
       if (payment === "bank_transfer") {
-        await page
-          .getByRole("dialog")
-          .getByRole("button", { name: "Xác nhận đã nhận tiền", exact: true })
-          .click();
         const dialog = page.getByRole("dialog");
+        const confirmPayment = dialog.getByRole("button", {
+          name: "Xác nhận đã nhận tiền",
+          exact: true,
+        });
+        await confirmPayment.click();
+        await expect(dialog.getByRole("heading", { name: "Xác nhận đã nhận tiền" })).toBeVisible();
+        await page.keyboard.press("Escape");
+        await expect(confirmPayment).toBeFocused();
+        await confirmPayment.click();
         await dialog.getByLabel(/Số tiền đã nhận/).fill(String(placed.order.totalVnd));
         await dialog
           .getByLabel("Mã giao dịch thật", { exact: true })

@@ -1,38 +1,56 @@
-.end {
-  flex-shrink: 0;
-  height: 1px;
-  margin-top: -1px;
-  pointer-events: none;
+:global(.storefront-dialog).withScrollHint {
+  --panel-scroll-focus-inset: 8px;
+
+  padding: 0;
+  overflow: hidden;
+}
+:global(.storefront-dialog).withScrollHint[open] {
+  display: flex;
+  flex-direction: column;
+}
+.withScrollHint > .viewport {
+  min-height: 0;
+  flex-shrink: 1;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scroll-padding-block-end: var(--panel-scroll-focus-inset);
+}
+.content {
+  position: relative;
+  padding: var(--panel-scroll-padding);
+  padding-block-end: var(--panel-scroll-focus-inset);
 }
 .hint {
-  position: sticky;
-  bottom: calc(-1 * var(--panel-scroll-padding));
+  position: relative;
   z-index: 1;
+  display: grid;
+  place-items: center;
   flex-shrink: 0;
-  height: 0;
+  /* Use the panel's existing bottom padding so hiding the hint leaves no extra gap. */
+  block-size: calc(var(--panel-scroll-padding) - var(--panel-scroll-focus-inset));
+  background: var(--panel-scroll-surface);
+  font-size: 11px;
+  line-height: 16px;
+  letter-spacing: 1px;
   pointer-events: none;
-  visibility: hidden;
 }
-.hint[data-visible="true"] {
-  visibility: visible;
-}
-.label {
+.hint[data-visible="true"]::before {
+  content: "";
   position: absolute;
-  inset: auto calc(-1 * var(--panel-scroll-padding)) 0;
+  inset: auto 0 100%;
+  height: 12px;
+  background: linear-gradient(to bottom, transparent, var(--panel-scroll-surface));
+}
+.withScrollHint:has(.viewport :focus-visible) .hint::before {
+  display: none;
+}
+.hint span {
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 6px;
-  min-height: 42px;
-  padding: 18px 0 8px;
-  background: linear-gradient(to bottom, transparent, var(--panel-scroll-surface) 55%);
-  color: inherit;
-  font-size: 11px;
-  line-height: 16px;
-  letter-spacing: 1px;
-  white-space: nowrap;
 }
-.label svg {
+.hint svg {
   width: 16px;
   height: 16px;
 }

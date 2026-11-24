@@ -1,7 +1,6 @@
 "use client";
 
 import { useRef } from "react";
-import { storefrontAssets } from "@/config/storefront/assets";
 import {
   initialIntroMarkup as design,
   initialIntroViewport as viewport,
@@ -109,16 +108,7 @@ export function InitialIntro() {
         aria-valuemax={100}
         aria-valuenow={0}
       >
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={storefrontAssets.intro.progress.track.src} alt="" width={1536} height={16} />
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src={storefrontAssets.intro.progress.fill.src}
-          alt=""
-          width={1536}
-          height={16}
-          data-intro-progress-fill
-        />
+        <span data-intro-progress-fill aria-hidden="true" />
       </div>
     </div>
   );

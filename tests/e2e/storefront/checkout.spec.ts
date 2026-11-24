@@ -38,15 +38,25 @@ async function details(page: Page, pickup = false, pathname = "/products", backg
   await cart.getByRole("button", { name: "CHECKOUT", exact: true }).click();
   const dialog = page.locator("#storefront-checkout");
   await expect(dialog).toHaveAttribute("open", "");
-  if (pickup) await dialog.getByRole("button", { name: "Pick up", exact: true }).click();
-  await dialog.getByLabel("FULL NAME", { exact: true }).fill("Guest Test");
+  const pickupButton = dialog.getByRole("button", { name: "Pick up", exact: true });
+  if (pickup) await pickupButton.click();
+  await pickupButton.focus();
+  await page.keyboard.press("Tab");
+  const name = dialog.getByLabel("FULL NAME", { exact: true });
+  await expect(name).toBeFocused();
+  await name.fill("Guest Test");
   await dialog.getByLabel("PHONE NUMBER", { exact: true }).fill("0338 825 982");
   await dialog.getByLabel("EMAIL FOR ORDER UPDATES", { exact: true }).fill("guest@example.invalid");
   if (!pickup) {
     await dialog.getByLabel("WARD", { exact: true }).selectOption("19885");
     await dialog.getByLabel("STREET AND HOUSE NUMBER", { exact: true }).fill("MOCK house 12");
   }
-  await dialog.getByRole("button", { name: "REVIEW ORDER", exact: true }).click();
+  const review = dialog.getByRole("button", { name: "REVIEW ORDER", exact: true });
+  await expect(review).toBeEnabled();
+  await dialog.getByLabel("NOTE (OPTIONAL)", { exact: true }).focus();
+  await page.keyboard.press("Tab");
+  await expect(review).toBeFocused();
+  await review.press("Enter");
   return dialog;
 }
 

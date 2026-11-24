@@ -6,6 +6,8 @@ import {
   missingPath,
   openPanel,
   panelCircuit,
+  revealHeader,
+  revealProductCard,
   routeCircuit,
   seedCart,
   waitForPanelsClosed,
@@ -48,6 +50,47 @@ test("menu/cart/checkout preserve inert, keyboard access and focus restoration",
   await menu.getByRole("link", { name: "CONTACT", exact: true }).click();
   await waitForStorefront(page, "/contact");
   await waitForPanelsClosed(page);
+});
+
+test("touch leaves action controls unfocused and Tab still enters the open panel", async ({
+  page,
+}, testInfo) => {
+  test.skip(!testInfo.project.use.hasTouch, "Requires touch input");
+  await page.goto("/products");
+  await waitForStorefront(page, "/products");
+
+  const card = page.getByRole("article", { name: "Cane Juice · Bottle", exact: true });
+  await revealProductCard(card);
+  const add = card.getByRole("button", { name: "Add Cane Juice · Bottle to cart" });
+  await add.tap();
+  await expect(add).not.toBeFocused();
+  const cartToggle = page.getByRole("button", { name: "Open cart, 1 items", exact: true });
+  await expect(cartToggle).toBeVisible();
+
+  await revealHeader(page);
+  const menuToggle = page.getByRole("button", { name: "MENU", exact: true });
+  await menuToggle.tap();
+  const menu = page.locator("#storefront-menu");
+  const title = menu.locator("#menu-title");
+  await expect(title).toBeFocused();
+  await expect(title).toHaveCSS("outline-style", "none");
+  await page.keyboard.press("Tab");
+  await expect(menu.getByRole("link", { name: "HOME", exact: true })).toBeFocused();
+  await page.keyboard.press("Escape");
+  await waitForPanelsClosed(page);
+  await expect(menuToggle).toBeFocused();
+  await menuToggle.press("Enter");
+  await expect(menu.getByRole("link", { name: "HOME", exact: true })).toBeFocused();
+  await page.keyboard.press("Escape");
+  await waitForPanelsClosed(page);
+
+  await cartToggle.tap();
+  const cart = page.locator("#storefront-cart");
+  await expect(cart.locator("#cart-title")).toBeFocused();
+  await cart.getByRole("button", { name: "CHECKOUT", exact: true }).tap();
+  const checkout = page.locator("#storefront-checkout");
+  await expect(checkout.locator("#checkout-title")).toBeFocused();
+  await expect(checkout.getByRole("button", { name: "Close checkout" })).not.toBeFocused();
 });
 
 test("breakpoint and reduced-motion changes clean up active presentations", async ({ page }) => {

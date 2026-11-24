@@ -1,7 +1,15 @@
 "use client";
 
-import { useEffect, useCallback, useLayoutEffect, useRef, type RefObject } from "react";
+import {
+  useEffect,
+  useCallback,
+  useEffectEvent,
+  useLayoutEffect,
+  useRef,
+  type RefObject,
+} from "react";
 import { usePathname } from "next/navigation";
+import { useStorefrontUI } from "@/features/storefront/ui-shell/storefront-ui-provider";
 
 function isHiddenHeaderControl(element: HTMLElement) {
   return element.closest('header[data-hidden="true"]') !== null;
@@ -14,11 +22,12 @@ function revealDialogControl(target: HTMLElement, dialog: HTMLDialogElement) {
     parent && dialog.contains(parent);
     parent = parent.parentElement
   ) {
-    if (!/(auto|scroll)/.test(getComputedStyle(parent).overflowY)) continue;
+    const style = getComputedStyle(parent);
+    if (!/(auto|scroll)/.test(style.overflowY)) continue;
     const bounds = parent.getBoundingClientRect();
     const control = target.getBoundingClientRect();
     const top = bounds.top + parent.clientTop;
-    const bottom = top + parent.clientHeight;
+    const bottom = top + parent.clientHeight - (parseFloat(style.scrollPaddingBottom) || 0);
     if (control.top < top) parent.scrollTop -= top - control.top;
     else if (control.bottom > bottom) parent.scrollTop += control.bottom - bottom;
   }
@@ -31,6 +40,8 @@ export function useStorefrontDialog(
   onClose: () => void,
 ) {
   const pathname = usePathname();
+  const { lastInputWasTouch } = useStorefrontUI();
+  const requestClose = useEffectEvent(onClose);
   const previousFocus = useRef<Element | null>(null);
   const focusFrame = useRef<number | null>(null);
   useLayoutEffect(() => {
@@ -38,16 +49,28 @@ export function useStorefrontDialog(
     if (!dialog || !open) return;
     const doc = dialog.ownerDocument;
     previousFocus.current = doc.activeElement;
+    const labelId = dialog.getAttribute("aria-labelledby");
+    const title = lastInputWasTouch.current && labelId ? doc.getElementById(labelId) : null;
+    const touchTitle = title && dialog.contains(title) ? title : null;
+    // The native show() call can focus a control before the passive effect runs.
+    if (touchTitle) {
+      touchTitle.tabIndex = -1;
+      touchTitle.setAttribute("autofocus", "");
+      touchTitle.setAttribute("data-dialog-touch-title", "");
+    }
     const listeners = new AbortController();
     const controls = () =>
       Array.from(
         doc.querySelectorAll<HTMLElement>(
-          `#${dialog.id} a[href], #${dialog.id} button:not([disabled]), [data-overlay-control]`,
+          `#${dialog.id} :is(a[href], button, input, select, textarea, [tabindex]), [data-overlay-control]`,
         ),
       ).filter(
         (control) =>
+          control.tabIndex >= 0 &&
+          !control.matches(":disabled") &&
           control.getClientRects().length > 0 &&
-          !control.closest("[inert]") &&
+          getComputedStyle(control).visibility === "visible" &&
+          !control.closest("[inert], [hidden]") &&
           !isHiddenHeaderControl(control),
       );
     doc.addEventListener(
@@ -55,7 +78,7 @@ export function useStorefrontDialog(
       (event) => {
         if (event.key === "Escape") {
           event.preventDefault();
-          onClose();
+          requestClose();
         } else if (event.key === "Tab") {
           const targets = controls();
           const index = targets.indexOf(doc.activeElement as HTMLElement);
@@ -65,7 +88,10 @@ export function useStorefrontDialog(
               : index - 1
             : (index + 1) % targets.length;
           event.preventDefault();
-          const target = targets[next];
+          const target =
+            index < 0 && !event.shiftKey
+              ? (targets.find((control) => dialog.contains(control)) ?? targets[next])
+              : targets[next];
           target?.focus({ preventScroll: true });
           if (target && dialog.contains(target)) revealDialogControl(target, dialog);
         }
@@ -76,37 +102,48 @@ export function useStorefrontDialog(
       "cancel",
       (event) => {
         event.preventDefault();
-        onClose();
+        requestClose();
       },
       { signal: listeners.signal },
     );
-    return () => listeners.abort();
-  }, [ref, open, onClose]);
+    return () => {
+      listeners.abort();
+      touchTitle?.removeAttribute("autofocus");
+      touchTitle?.removeAttribute("data-dialog-touch-title");
+      touchTitle?.removeAttribute("tabindex");
+    };
+  }, [ref, open, lastInputWasTouch]);
   useEffect(() => {
-    if (open)
-      ref.current
-        ?.querySelector<HTMLElement>("a[href], button:not([disabled])")
-        ?.focus({ preventScroll: true });
+    const dialog = ref.current;
+    if (!open || !dialog) return;
+    const target =
+      dialog.querySelector<HTMLElement>("[data-dialog-touch-title]") ??
+      dialog.querySelector<HTMLElement>("a[href], button:not([disabled])");
+    if (dialog.ownerDocument.activeElement !== target) target?.focus({ preventScroll: true });
   }, [ref, open]);
   const restoreFocus = useCallback(() => {
     if (focusFrame.current !== null) cancelAnimationFrame(focusFrame.current);
     // The provider removes inert/scroll lock before the next frame.
     focusFrame.current = requestAnimationFrame(() => {
       focusFrame.current = null;
+      if (lastInputWasTouch.current) return;
       const doc = ref.current?.ownerDocument;
       if (!doc || doc.querySelector('dialog[data-state="open"][open]')) return;
       const previous = previousFocus.current;
       const target =
         previous instanceof HTMLElement &&
+        previous !== doc.body &&
         previous.isConnected &&
         previous.getClientRects().length > 0 &&
         !isHiddenHeaderControl(previous) &&
         !previous.closest("[inert], dialog:not([open])")
           ? previous
-          : doc.querySelector<HTMLElement>("[data-cart-trigger]");
+          : (doc.querySelector<HTMLElement>(
+              `[data-overlay-control][aria-controls="${ref.current?.id}"]`,
+            ) ?? doc.querySelector<HTMLElement>("[data-cart-trigger]"));
       target?.focus({ preventScroll: true });
     });
-  }, [ref]);
+  }, [ref, lastInputWasTouch]);
   useLayoutEffect(() => {
     const dialog = ref.current;
     return () => {

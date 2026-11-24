@@ -91,7 +91,7 @@ export function SettingsEditor({
         }}
         className="admin-stack"
       >
-        <header className="admin-toolbar">
+        <header className="admin-toolbar admin-settings-editor-header">
           <div className="admin-actions">
             <button
               type="button"

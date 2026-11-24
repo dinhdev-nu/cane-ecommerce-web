@@ -87,7 +87,7 @@ export function CatalogScreen() {
           <h1>Kho & giá</h1>
           <p className="admin-muted">Số còn bán được</p>
         </div>
-        <div className="admin-actions">
+        <div className="admin-actions admin-stock-tools">
           <label className="admin-search">
             <AdminIcon name="search" />
             <input

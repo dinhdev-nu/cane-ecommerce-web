@@ -543,20 +543,6 @@ export const storefrontAssets = {
       figmaNodeId: "500:6047",
     },
   },
-  intro: {
-    progress: {
-      track: {
-        src: "/svg/decorations/intro/intro-progress-track.svg",
-        viewBox: [0, 0, 1536, 15.359985],
-        figmaNodeId: "584:3696",
-      },
-      fill: {
-        src: "/svg/decorations/intro/intro-progress-fill.svg",
-        viewBox: [0, 0, 1536, 15.359985],
-        figmaNodeId: "584:3697",
-      },
-    },
-  },
   heroLetters: [
     {
       src: "/svg/decorations/hero/letter-01-s.svg",

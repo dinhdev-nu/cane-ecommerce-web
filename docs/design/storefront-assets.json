@@ -12385,56 +12385,6 @@
       "bytes": 852
     },
     {
-      "nodeId": "584:3696",
-      "name": "progress-track",
-      "method": "decoded-fig-geometry",
-      "viewBox": [
-        0,
-        0,
-        1536,
-        15.359985
-      ],
-      "placements": [
-        {
-          "nodeId": "584:3696",
-          "name": "progress-track",
-          "size": {
-            "x": 1536,
-            "y": 15.3599853515625
-          }
-        }
-      ],
-      "key": "intro-progress-track",
-      "path": "/svg/decorations/intro/intro-progress-track.svg",
-      "sha256": "beba4de039eaf96f399bd18c63323427afddd376d825bc60c8dc7230e968dc46",
-      "bytes": 338
-    },
-    {
-      "nodeId": "584:3697",
-      "name": "progress-fill",
-      "method": "decoded-fig-geometry",
-      "viewBox": [
-        0,
-        0,
-        1536,
-        15.359985
-      ],
-      "placements": [
-        {
-          "nodeId": "584:3697",
-          "name": "progress-fill",
-          "size": {
-            "x": 1536,
-            "y": 15.3599853515625
-          }
-        }
-      ],
-      "key": "intro-progress-fill",
-      "path": "/svg/decorations/intro/intro-progress-fill.svg",
-      "sha256": "b5b99f511a0713308f73179dac8cf3e1e52f7ecf12208de8d93a9f22b20ce56b",
-      "bytes": 338
-    },
-    {
       "key": "contact-wave",
       "nodeId": "720:2660",
       "name": "SVG",
