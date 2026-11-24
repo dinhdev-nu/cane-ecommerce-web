@@ -113,7 +113,7 @@ Nguồn chung: [CANE — Assets sản phẩm, 572:7130](https://www.figma.com/de
 
 Bộ CRAV Face & Hands (`612:5132`) là nguồn tham chiếu của các phần đã được kế thừa. Đối với Hero và Freshly Pressed, ưu tiên node mang tên CANE trong trang chính.
 
-SVG nằm trong `public/svg/decorations/` và `public/svg/icons/`. Giữ mắt, lông mày, tay và các chữ vector Hero riêng. Runtime mắt dùng sáu path trong `gaze-rest.svg` cùng ma trận ở `src/lib/motion/gaze.ts`; chín SVG hướng nhìn còn lại là đầu vào cần thiết để sinh lại dữ liệu bằng `prepare-gaze.mjs`. Intro chỉ tải hai progress vector; curtain/cover được dựng trực tiếp bằng path animation nên sáu bản SVG tĩnh đã bỏ. Shape của nút Shop giữ geometry inline; không cần file oval riêng. Logo header vẫn dùng text **Modak**. Máy bay trong Landing dùng IMAGE fill, được lưu dưới dạng ảnh gốc.
+SVG nằm trong `public/svg/decorations/` và `public/svg/icons/`. Giữ mắt, lông mày, tay và các chữ vector Hero riêng. Runtime mắt dùng sáu path trong `gaze-rest.svg` cùng ma trận ở `src/lib/motion/gaze.ts`; chín SVG hướng nhìn còn lại là đầu vào cần thiết để sinh lại dữ liệu bằng `prepare-gaze.mjs`. Intro vẽ curtain/cover bằng path animation và thanh tiến độ sát hai mép bằng CSS. Màu của ray và phần chạy giữ theo các node Figma `584:3696` và `584:3697`. Shape của nút Shop giữ geometry inline. Logo header vẫn dùng text **Modak**. Máy bay trong Landing dùng IMAGE fill, được lưu dưới dạng ảnh gốc.
 
 ## Intro đã được duyệt
 

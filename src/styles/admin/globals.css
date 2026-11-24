@@ -16,6 +16,9 @@
   overflow: auto;
   scrollbar-gutter: stable;
 }
+.admin-order-board .admin-order-cards:empty {
+  display: none;
+}
 @media (max-width: 1200px) {
   .admin-order-board .admin-order-cards {
     max-height: none;
@@ -59,6 +62,15 @@
 }
 .admin-line > span:first-child {
   min-width: 0;
+}
+.admin-order-item {
+  justify-content: flex-start;
+  gap: 12px;
+}
+.admin-order-item > span {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 .admin-money {
   flex-shrink: 0;
@@ -432,11 +444,6 @@
   .admin-search {
     flex: 1;
   }
-  .admin-field :where(input, select, textarea),
-  .admin-control,
-  .admin-search input {
-    font-size: 16px;
-  }
   .admin-segmented {
     overflow: auto;
     border-radius: 22px;
@@ -462,6 +469,12 @@
   }
   .admin-orders-tools > .admin-button {
     flex: 1;
+  }
+  .admin-stock-tools {
+    width: 100%;
+  }
+  .admin-stock-tools .admin-search {
+    flex-basis: 100%;
   }
   .admin-order-board {
     display: block;
@@ -499,7 +512,7 @@
     margin-bottom: var(--admin-space-medium);
   }
   .admin-order-tabs button {
-    padding: 6px var(--admin-space-small);
+    padding: 6px 4px;
     overflow-wrap: anywhere;
   }
   .admin-mobile-columns button[aria-pressed="true"] {
@@ -509,6 +522,9 @@
   .admin-order-column {
     min-height: 300px;
     padding: 14px 10px;
+  }
+  .admin-order-board > .admin-order-column:has(> .admin-order-cards:empty + .admin-empty) {
+    min-height: 0;
   }
   .admin-card-title {
     font-size: 16px;
@@ -684,6 +700,11 @@ html[data-cane-area="admin"]:has(dialog[open]) {
   min-height: 36px;
   padding: 7px 14px;
   font-size: 12px;
+}
+.admin-button.admin-order-payment-action {
+  justify-self: start;
+  padding: 6px 12px;
+  font-size: 13px;
 }
 .admin-button--icon {
   padding: var(--admin-space-small);
@@ -1153,6 +1174,11 @@ html[data-cane-area="admin"]:has(dialog[open]) {
   }
 }
 @media (max-width: 1000px) {
+  .admin-field :where(input, select, textarea),
+  .admin-control,
+  .admin-search input {
+    font-size: 16px;
+  }
   .admin-header {
     padding: 20px 24px;
     gap: 16px;
@@ -1208,6 +1234,9 @@ html[data-cane-area="admin"]:has(dialog[open]) {
   .admin-toolbar {
     gap: var(--admin-space-medium);
     margin-bottom: var(--admin-space-medium);
+  }
+  .admin-settings-editor-header > .admin-button--primary {
+    margin-inline-start: auto;
   }
   .admin-toolbar h1 + p {
     font-size: 14px;

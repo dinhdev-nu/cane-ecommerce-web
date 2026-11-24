@@ -48,8 +48,16 @@ test("private fragment reload, tabs, cancel and no persistent order token", asyn
   await expect(detail.getByRole("tab", { name: "Updates" })).toBeFocused();
   await expect(detail.getByText("Order placed", { exact: true })).toBeVisible();
   await detail.getByRole("button", { name: "Request cancel", exact: true }).click();
-  await detail.getByLabel("Reason (optional)").fill("Plans changed");
-  await detail.getByRole("button", { name: "Send cancellation request", exact: true }).click();
+  const reason = detail.getByLabel("Reason (optional)");
+  await detail.getByRole("button", { name: "Keep order", exact: true }).focus();
+  await page.keyboard.press("Shift+Tab");
+  await expect(reason).toBeFocused();
+  await reason.fill("Plans changed");
+  await page.keyboard.press("Tab");
+  await page.keyboard.press("Tab");
+  const send = detail.getByRole("button", { name: "Send cancellation request", exact: true });
+  await expect(send).toBeFocused();
+  await send.press("Enter");
   await expect(detail.getByText(/Cancellation requested\. CANE will review/)).toBeVisible();
   expect(cancels).toBe(1);
   await page.reload();

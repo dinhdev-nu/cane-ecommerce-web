@@ -41,6 +41,9 @@ html {
 .storefront-dialog[data-state="closed"] {
   pointer-events: none;
 }
+.storefront-dialog [data-dialog-touch-title]:focus {
+  outline: none;
+}
 body {
   margin: 0;
 }

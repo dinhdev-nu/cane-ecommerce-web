@@ -63,7 +63,7 @@
   transition: border-color 200ms ease;
 }
 .field::placeholder {
-  color: rgb(246 235 214 / 30%);
+  color: rgb(246 235 214 / 85%);
   opacity: 1;
 }
 .field:focus-visible {

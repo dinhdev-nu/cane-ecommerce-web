@@ -1,6 +1,16 @@
 "use client";
 
-import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+  type RefObject,
+} from "react";
 import { usePathname } from "next/navigation";
 import { useOverlayBackground } from "@/hooks/use-overlay-background";
 
@@ -8,6 +18,7 @@ export type StorefrontPanel = "menu" | "cart" | "checkout" | "order";
 type StorefrontUI = {
   activePanel: StorefrontPanel | null;
   exitingPanels: StorefrontPanel[];
+  lastInputWasTouch: RefObject<boolean>;
   openPanel: (panel: StorefrontPanel) => void;
   closePanel: () => void;
   panelExited: (panel: StorefrontPanel) => void;
@@ -16,6 +27,35 @@ const UIContext = createContext<StorefrontUI | null>(null);
 
 export function StorefrontUIProvider({ children }: { children: ReactNode }) {
   const pathname = usePathname();
+  const lastInputWasTouch = useRef(false);
+  useEffect(() => {
+    const listeners = new AbortController();
+    const options = { capture: true, signal: listeners.signal };
+    document.addEventListener(
+      "pointerdown",
+      (event) => {
+        lastInputWasTouch.current = event.pointerType === "touch";
+      },
+      options,
+    );
+    document.addEventListener(
+      "keydown",
+      () => {
+        lastInputWasTouch.current = false;
+      },
+      options,
+    );
+    document.addEventListener(
+      "click",
+      (event) => {
+        // Keyboard and assistive technology can activate controls without pointerdown.
+        if (event.detail === 0 && !(event instanceof PointerEvent && event.pointerType === "touch"))
+          lastInputWasTouch.current = false;
+      },
+      options,
+    );
+    return () => listeners.abort();
+  }, []);
   const [panelState, setPanelState] = useState<{
     pathname: string;
     panel: StorefrontPanel | null;
@@ -72,7 +112,7 @@ export function StorefrontUIProvider({ children }: { children: ReactNode }) {
     );
   }, []);
   const value = useMemo(
-    () => ({ activePanel, exitingPanels, openPanel, closePanel, panelExited }),
+    () => ({ activePanel, exitingPanels, lastInputWasTouch, openPanel, closePanel, panelExited }),
     [activePanel, exitingPanels, openPanel, closePanel, panelExited],
   );
 

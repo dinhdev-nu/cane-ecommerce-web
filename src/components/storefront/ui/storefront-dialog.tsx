@@ -3,7 +3,8 @@ import { useCallback, useRef, type ReactNode } from "react";
 import { usePanelMotion } from "../motion/panels/use-panel-motion";
 import type { PanelMotionVariant } from "@/lib/motion/panel-presets";
 import { useStorefrontDialog } from "./use-storefront-dialog";
-import { PanelScrollHint } from "./panel-scroll-hint";
+import { ScrollablePanelContent } from "./panel-scroll-hint";
+import styles from "./panel-scroll-hint.module.css";
 export function StorefrontDialog({
   children,
   id,
@@ -39,10 +40,13 @@ export function StorefrontDialog({
       aria-labelledby={labelId}
       data-state={open ? "open" : "closed"}
       data-motion={motion}
-      className={`storefront-dialog ${className}`}
+      className={`storefront-dialog ${className}${showScrollHint ? ` ${styles.withScrollHint}` : ""}`}
     >
-      {children}
-      {showScrollHint ? <PanelScrollHint scrollRef={ref} active={open} /> : null}
+      {showScrollHint ? (
+        <ScrollablePanelContent active={open}>{children}</ScrollablePanelContent>
+      ) : (
+        children
+      )}
     </dialog>
   );
 }

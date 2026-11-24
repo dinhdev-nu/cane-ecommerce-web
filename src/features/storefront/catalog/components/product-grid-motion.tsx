@@ -72,7 +72,9 @@ export function ProductGridMotion({
 
           // Tab navigation must expose the focused control immediately.
           const showFocusedCard = contextSafe((event: FocusEvent) => {
-            if (!(event.target instanceof Element)) return;
+            // Pointer focus must not move the card between pointerdown and pointerup.
+            if (!(event.target instanceof Element) || !event.target.matches(":focus-visible"))
+              return;
             const card = event.target.closest<HTMLElement>("[data-product-reveal]");
             if (!card || !grid.contains(card)) return;
             revealed.add(card);
@@ -80,10 +82,38 @@ export function ProductGridMotion({
             gsap.set(card, { opacity: 1, y: 0, clearProps: "opacity,transform" });
           });
           const onFocus = (event: FocusEvent) => showFocusedCard(event);
-          grid.addEventListener("focusin", onFocus);
+
+          let pressedTweens: gsap.core.Tween[] = [];
+          const resumeReveal = () => {
+            pressedTweens.forEach((tween) => tween.resume());
+            pressedTweens = [];
+          };
+          const holdReveal = (event: PointerEvent) => {
+            if (!event.isPrimary || event.button !== 0 || !(event.target instanceof Element))
+              return;
+            const card = event.target
+              .closest("button")
+              ?.closest<HTMLElement>("[data-product-reveal]");
+            if (!card) return;
+            resumeReveal();
+            // Keep the button under the pointer for the duration of the press.
+            pressedTweens = gsap.getTweensOf(card, true);
+            pressedTweens.forEach((tween) => tween.pause());
+          };
+          const releasePointer = (event: PointerEvent) => {
+            if (event.isPrimary) resumeReveal();
+          };
+          const listeners = new AbortController();
+          const options = { signal: listeners.signal };
+          grid.addEventListener("focusin", onFocus, options);
+          grid.addEventListener("pointerdown", holdReveal, options);
+          grid.addEventListener("pointerleave", releasePointer, options);
+          window.addEventListener("pointerup", releasePointer, options);
+          window.addEventListener("pointercancel", releasePointer, options);
+          window.addEventListener("blur", resumeReveal, options);
           return () => {
             cancelWait();
-            grid.removeEventListener("focusin", onFocus);
+            listeners.abort();
           };
         },
         root,

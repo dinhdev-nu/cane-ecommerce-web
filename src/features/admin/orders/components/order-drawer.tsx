@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useAdmin } from "@/providers/admin/admin-provider";
 import { AdminDialog } from "@/components/admin/ui/dialog";
@@ -30,6 +30,9 @@ export function OrderDrawer({
   const [action, setAction] = useState<{ kind: OrderAction; detail: OrderDetail } | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<unknown>(null);
+  const actionId = useId();
+  const dismissedAction = useRef<OrderAction | null>(null);
+  const showingAction = action !== null;
   const query = useQuery({
     queryKey: ["admin", "order", id],
     queryFn: ({ signal }) => readOrder(client, id, signal),
@@ -43,6 +46,13 @@ export function OrderDrawer({
     },
     [id, queries],
   );
+  useEffect(() => {
+    if (showingAction || !dismissedAction.current) return;
+    // The detail drawer and its buttons remount when an action is dismissed.
+    const kind = dismissedAction.current;
+    dismissedAction.current = null;
+    document.getElementById(`${actionId}-${kind}`)?.focus();
+  }, [actionId, showingAction]);
   async function begin(kind: OrderAction) {
     setLoading(true);
     setError(null);
@@ -63,8 +73,9 @@ export function OrderDrawer({
   const actionButton = (kind: OrderAction) =>
     actions.includes(kind) ? (
       <button
-        className={`admin-button${kind === "cancel" || kind === "close-delivery-issue" ? " admin-button--danger" : ""}`}
+        className={`admin-button${kind === "cancel" || kind === "close-delivery-issue" ? " admin-button--danger" : ""}${kind === "confirm-payment" ? " admin-order-payment-action" : ""}`}
         disabled={loading}
+        id={`${actionId}-${kind}`}
         key={kind}
         onClick={() => void begin(kind)}
       >
@@ -76,7 +87,10 @@ export function OrderDrawer({
       <OrderActionDialog
         detail={action.detail}
         action={action.kind}
-        onClose={() => setAction(null)}
+        onClose={() => {
+          dismissedAction.current = action.kind;
+          setAction(null);
+        }}
         onRefresh={() => query.refetch({ throwOnError: true })}
         onDone={() => {
           setAction(null);
@@ -129,7 +143,7 @@ export function OrderDrawer({
             <section className="admin-detail-section">
               <h3>Món trong đơn</h3>
               {detail.items.map((item) => (
-                <div className="admin-line" key={item.sku}>
+                <div className="admin-line admin-order-item" key={item.sku}>
                   {adminCatalog[item.sku as keyof typeof adminCatalog] ? (
                     <Image
                       src={adminCatalog[item.sku as keyof typeof adminCatalog].image}
@@ -140,9 +154,9 @@ export function OrderDrawer({
                     />
                   ) : null}
                   <span>
-                    {item.name} · {item.unitLabel} × {item.quantity}
+                    {item.name}
                     <small className="admin-table-sub">
-                      {money(item.unitPriceVnd)} / {item.unitLabel}
+                      {item.quantity} × {money(item.unitPriceVnd)} · {item.unitLabel}
                     </small>
                   </span>
                   <strong className="admin-money">{money(item.lineTotalVnd)}</strong>
@@ -186,9 +200,9 @@ export function OrderDrawer({
               <h3>Thanh toán · {order.paymentMethod === "cod" ? "COD" : "Chuyển khoản"}</h3>
               <div className="admin-line">
                 <span>{paymentLabels[order.paymentStatus]}</span>
-                <strong>{money(order.totalVnd)}</strong>
-                {actionButton("confirm-payment")}
+                <strong className="admin-money">{money(order.totalVnd)}</strong>
               </div>
+              {actionButton("confirm-payment")}
             </section>
             {order.cancelRequestedAt ? (
               <p className="admin-notice">

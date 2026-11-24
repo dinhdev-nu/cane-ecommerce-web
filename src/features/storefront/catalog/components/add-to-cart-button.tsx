@@ -22,27 +22,30 @@ export function AddToCartButton({ id, name }: { id: ProductId; name: string }) {
       const media = gsap.matchMedia();
       media.add(
         "(prefers-reduced-motion: no-preference)",
-        (_context, contextSafe) => {
+        (context, contextSafe) => {
           if (!contextSafe) return;
           let tween: gsap.core.Tween | null = null;
-          const play = contextSafe(() => {
-            tween?.kill();
-            tween = gsap.fromTo(
-              card,
-              { scale: 1 },
-              {
-                scale: 1.05,
-                duration: 0.2,
-                repeat: 1,
-                yoyo: true,
-                ease: "back.out(2)",
-                clearProps: "transform",
-              },
-            );
-          });
+          const play = contextSafe(() =>
+            context.ignore(() => {
+              tween?.kill();
+              tween = gsap.to(card, {
+                keyframes: [
+                  { scale: 1.03, duration: 0.12, ease: "sine.out" },
+                  { scale: 1, duration: 0.16, ease: "sine.inOut" },
+                ],
+                onComplete: () => {
+                  gsap.set(card, { clearProps: "transform" });
+                  tween = null;
+                },
+              });
+            }),
+          );
           pulse.current = () => play();
           return () => {
-            tween?.kill();
+            if (tween) {
+              tween.kill();
+              gsap.set(card, { scale: 1, clearProps: "transform" });
+            }
             pulse.current = null;
           };
         },
@@ -59,6 +62,10 @@ export function AddToCartButton({ id, name }: { id: ProductId; name: string }) {
       type="button"
       className={styles.add}
       aria-label={`Add ${name} to cart`}
+      onPointerDown={(event) => {
+        // Keep tap feedback independent of the keyboard focus styles.
+        if (event.pointerType === "touch") event.preventDefault();
+      }}
       onClick={() => {
         addItem(id);
         pulse.current?.();
