@@ -1284,6 +1284,17 @@ html[data-cane-area="admin"]:has(dialog[open]) {
   }
 }
 @media (max-width: 600px), (max-height: 560px) {
+  .admin-navigation {
+    padding-block: 4px max(8px, env(safe-area-inset-bottom));
+  }
+  .admin-dock {
+    padding-block: 4px;
+  }
+  .admin-dock a {
+    min-height: 44px;
+    gap: 3px;
+    padding-block: 4px;
+  }
   .admin-dialog {
     padding: var(--admin-space-control);
   }
