@@ -31,7 +31,7 @@ export function OrderTable({
                 </button>
                 <small className="admin-table-sub">{moment(order.createdAt)}</small>
               </td>
-              <td>{order.recipient.name}</td>
+              <td>{order.recipient.name ?? "Đã xóa thông tin người nhận"}</td>
               <td>
                 <span className="admin-actions">
                   <AdminIcon name={order.fulfillmentMethod === "delivery" ? "truck" : "clock"} />

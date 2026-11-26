@@ -54,7 +54,7 @@ export function OrderCard({
           <time dateTime={order.createdAt}>{moment(order.createdAt)}</time>
         </span>
         <span className="admin-card-title">
-          <strong>{order.recipient.name}</strong>
+          <strong>{order.recipient.name ?? "Đã xóa thông tin người nhận"}</strong>
           <strong>{money(order.totalVnd)}</strong>
         </span>
         <span className="admin-card-preview">

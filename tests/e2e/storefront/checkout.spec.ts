@@ -48,6 +48,8 @@ async function details(page: Page, pickup = false, pathname = "/products", backg
   if (pickup) await pickupButton.click();
   await pickupButton.focus();
   await page.keyboard.press("Tab");
+  await expect(dialog.getByRole("link", { name: /chính sách dữ liệu cá nhân/ })).toBeFocused();
+  await page.keyboard.press("Tab");
   const name = dialog.getByLabel("FULL NAME", { exact: true });
   await expect(name).toBeFocused();
   await name.fill("Guest Test");

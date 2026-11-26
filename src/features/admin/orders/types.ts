@@ -32,7 +32,7 @@ export type OrderSummary = {
   paymentStatus: PaymentStatus;
   paymentMethod: "cod" | "bank_transfer";
   fulfillmentMethod: "delivery" | "pickup";
-  recipient: { name: string };
+  recipient: { name: string | null };
   totalVnd: number;
   deliveryIssue: boolean;
   cancelRequested: boolean;
@@ -90,8 +90,8 @@ export type Payment = {
 };
 export type OrderDetail = {
   order: Omit<OrderSummary, "recipient" | "cancelRequested"> & {
-    recipient: { name: string; phone: string; email: string };
-    address: { wardCode: string; wardName: string; line1: string } | null;
+    recipient: { name: string | null; phone: string | null; email: string | null };
+    address: { wardCode: string; wardName: string; line1: string | null } | null;
     storeSnapshot: {
       name: string;
       address: string;

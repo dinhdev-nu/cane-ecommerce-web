@@ -121,12 +121,16 @@ export function OrderDrawer({
             <OrderProgress order={order} />
             <section className="admin-detail-section">
               <h3>{order.fulfillmentMethod === "delivery" ? "Giao hàng" : "Lấy tại cửa hàng"}</h3>
-              <strong>{order.recipient.name}</strong>
-              <a href={`tel:${order.recipient.phone}`}>{order.recipient.phone}</a>
-              <a href={`mailto:${order.recipient.email}`}>{order.recipient.email}</a>
+              <strong>{order.recipient.name ?? "Thông tin người nhận đã xóa"}</strong>
+              {order.recipient.phone ? (
+                <a href={`tel:${order.recipient.phone}`}>{order.recipient.phone}</a>
+              ) : null}
+              {order.recipient.email ? (
+                <a href={`mailto:${order.recipient.email}`}>{order.recipient.email}</a>
+              ) : null}
               <p>
                 {order.address
-                  ? `${order.address.line1}, ${order.address.wardName}`
+                  ? [order.address.line1, order.address.wardName].filter(Boolean).join(", ")
                   : order.storeSnapshot
                     ? `${order.storeSnapshot.name} · ${order.storeSnapshot.address}`
                     : "—"}
@@ -247,9 +251,13 @@ export function OrderDrawer({
             ) : null}
             <section className="admin-detail-section">
               <h3>Link đơn hàng</h3>
-              <p>
-                Phiên bản {order.linkVersion} · Hạn {moment(order.linkExpiresAt)}
-              </p>
+              {order.recipient.email ? (
+                <p>
+                  Phiên bản {order.linkVersion} · Hạn {moment(order.linkExpiresAt)}
+                </p>
+              ) : (
+                <p>Link đã thu hồi khi xử lý thông tin người nhận.</p>
+              )}
               {actionButton("resend-link")}
             </section>
             <section className="admin-detail-section">

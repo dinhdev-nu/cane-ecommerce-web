@@ -212,6 +212,11 @@
   font-size: 0.9rem;
   line-height: 1.4;
 }
+
+.supporting a {
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
 .lines {
   list-style: none;
   margin: 0;

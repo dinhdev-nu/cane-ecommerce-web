@@ -12,7 +12,12 @@ export function ShopInformation() {
   const phone = supportHref(shop?.support?.phone, "phone");
   const zalo = supportHref(shop?.support?.zaloUrl, "zalo");
   return (
-    <section className={styles.information} aria-label="Shop information" data-shop-information>
+    <section
+      id="shop-information"
+      className={styles.information}
+      aria-label="Shop information"
+      data-shop-information
+    >
       {!shop ? (
         <p role="status">
           {!hydrated || query.isPending ? (
