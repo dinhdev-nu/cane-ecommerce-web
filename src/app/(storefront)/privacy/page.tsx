@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import styles from "./privacy.module.css";
 
 export const metadata: Metadata = {
@@ -50,8 +49,8 @@ export default function PrivacyPage() {
         <h2>Liên hệ về dữ liệu của anh/chị</h2>
         <p>
           Anh/chị có thể yêu cầu xem, chỉnh sửa, xóa hoặc hạn chế xử lý dữ liệu, hoặc gửi khiếu nại
-          qua <Link href="/contact">kênh hỗ trợ của CANE</Link>. CANE có thể cần xác minh thông tin
-          đơn ở mức tối thiểu trước khi xử lý yêu cầu.
+          qua <a href="#shop-information">điện thoại hoặc Zalo của CANE</a>. CANE có thể cần xác
+          minh thông tin đơn ở mức tối thiểu trước khi xử lý yêu cầu.
         </p>
       </article>
     </main>
