@@ -3,6 +3,7 @@ export const storefrontRoutes = {
   home: "/",
   products: "/products",
   contact: "/contact",
+  privacy: "/privacy",
 } as const;
 
 export const storefrontMenuLinks: readonly {

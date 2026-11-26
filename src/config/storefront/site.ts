@@ -50,6 +50,7 @@ export const storefrontBrand = {
 
 type SiteEnvironment = {
   NEXT_PUBLIC_SITE_URL?: string;
+  CANE_PUBLIC_SUPPORT_EMAIL?: string;
   SITE_ENV?: string;
   NODE_ENV?: string;
   VERCEL_ENV?: string;
@@ -92,7 +93,11 @@ export function getStorefrontSite(environment: SiteEnvironment = process.env) {
   if (production && (url.protocol !== "https:" || localHost)) {
     throw new Error("Production SEO requires NEXT_PUBLIC_SITE_URL to be a public HTTPS origin.");
   }
-  return { ...storefrontBrand, url, deployment, indexable: production };
+  const supportEmail = environment.CANE_PUBLIC_SUPPORT_EMAIL?.trim() || undefined;
+  if (supportEmail && !/^[\w.+-]+@[\w-]+(?:\.[\w-]+)+$/.test(supportEmail)) {
+    throw new Error("CANE_PUBLIC_SUPPORT_EMAIL must be a single public email address.");
+  }
+  return { ...storefrontBrand, url, deployment, indexable: production, supportEmail };
 }
 
 export type StorefrontSite = ReturnType<typeof getStorefrontSite>;

@@ -25,7 +25,7 @@ export function CheckoutDialog({ onViewOrder }: { onViewOrder: (href: string) =>
       onClose={close}
       motion="checkout"
       onExited={() => panelExited("checkout")}
-      className={styles.panel}
+      className={`${styles.panel} storefront-copyable`}
       showScrollHint
     >
       <p className={styles.kicker}>

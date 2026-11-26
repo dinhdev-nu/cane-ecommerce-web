@@ -20,7 +20,7 @@ export function OrderDetailDialog() {
       open={open}
       onClose={closePanel}
       motion="checkout"
-      className={styles.panel}
+      className={`${styles.panel} storefront-copyable`}
       showScrollHint
       onExited={() => {
         panelExited("order");

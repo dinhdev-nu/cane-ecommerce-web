@@ -1,17 +1,13 @@
-import Link from "next/link";
-import Image from "next/image";
 import type { ComponentProps } from "react";
-import { storefrontBrand } from "@/config/storefront/site";
-import { ShopInformation } from "@/features/storefront/shop/components/shop-information";
-import { storefrontRoutes } from "@/constants/storefront-navigation";
 import { storefrontAssets as a } from "@/config/storefront/assets";
 import { Artboard, positionStyle } from "@/components/storefront/ui/artboard";
 import { Artwork } from "@/components/storefront/ui/artwork";
 import { DesignText } from "@/components/storefront/ui/design-text";
 import styles from "./site-footer.module.css";
 import { MobileFooter } from "./mobile-footer";
-import { RollingLabel } from "../ui/rolling-label";
 import { SiteFooterMotion } from "./site-footer-motion";
+import { FooterSocialLinks } from "./footer-social-links";
+import { FooterHeading, FooterLocation } from "./footer-content";
 
 function FooterFlightArtwork({
   box,
@@ -38,25 +34,7 @@ export function SiteFooter() {
   return (
     <SiteFooterMotion>
       <Artboard id="footer-wide-art" height={750} label="Cane footer" className={styles.art}>
-        <DesignText
-          box={[1129, 5.32, 328, 50]}
-          font="mouse"
-          size={43}
-          lineHeight={50}
-          color="#005236"
-          align="left"
-        >
-          {"GOODNESS TRAVELS FURTHER"}
-        </DesignText>
-        <span
-          data-footer-underline
-          aria-hidden="true"
-          style={{
-            ...positionStyle([63, 68, 1394, 2]),
-            background: "#45b894",
-            pointerEvents: "none",
-          }}
-        />
+        <FooterHeading />
         <DesignText
           box={[106, 345, 1308, 269]}
           font="modak"
@@ -99,51 +77,10 @@ export function SiteFooter() {
           box={[1144, 506, 252, 168]}
           fit="cover"
         />
-        <DesignText
-          box={[100, 685, 264, 42]}
-          font="mouse"
-          size={27.5025}
-          lineHeight={41.47}
-          color="#163b27"
-          align="left"
-        >
-          {"© 2024 CANE. SWEETER TOMORROW."}
-        </DesignText>
-        <nav aria-label="Footer" className={styles.nav} data-footer-nav>
-          <Link href={storefrontRoutes.home} data-roll-trigger data-navigation-top>
-            <RollingLabel>HOME</RollingLabel>
-          </Link>
-          <Link href={storefrontRoutes.products} data-roll-trigger>
-            <RollingLabel>PRODUCTS</RollingLabel>
-          </Link>
-          <Link href="/#pure" data-roll-trigger data-navigation-section="pure">
-            <RollingLabel>STORY</RollingLabel>
-          </Link>
-          <Link href={storefrontRoutes.contact} data-roll-trigger>
-            <RollingLabel>CONTACT</RollingLabel>
-          </Link>
-        </nav>
-        <div className={styles.social}>
-          <span data-motion="lines">FOLLOW US</span>
-          {(["instagram", "facebook", "youtube"] as const).map((name) => (
-            <span key={name} aria-label={`${name} profile has not been confirmed`}>
-              {storefrontBrand.socialProfiles[name] ? (
-                <a
-                  href={storefrontBrand.socialProfiles[name]!}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  <Image src={a.icons[name].src} alt={name} width={48} height={48} />
-                </a>
-              ) : (
-                <Image src={a.icons[name].src} alt="" width={48} height={48} />
-              )}
-            </span>
-          ))}
-        </div>
+        <FooterSocialLinks className={styles.social} />
+        <FooterLocation />
       </Artboard>
       <MobileFooter />
-      <ShopInformation />
     </SiteFooterMotion>
   );
 }

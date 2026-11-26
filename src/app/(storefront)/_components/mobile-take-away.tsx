@@ -17,6 +17,8 @@ export function MobileTakeAway() {
         Fresh cane juice, tea, candy, and pure flavor treats, packed with care for wherever your day
         takes you.
         <br />A little sunshine, ready to go.
+        <br />
+        In-store pickup details at checkout.
       </p>
       <div className={styles.journey} data-mobile-journey>
         <svg

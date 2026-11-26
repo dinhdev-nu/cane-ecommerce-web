@@ -1,0 +1,29 @@
+.support {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0 1rem;
+}
+
+.support a,
+.support button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.support button {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font: inherit;
+}
+
+.zaloMark {
+  width: var(--cane-footer-icon-size);
+  height: var(--cane-footer-icon-size);
+  background: url("./zalo-mark.svg") center / contain no-repeat;
+}

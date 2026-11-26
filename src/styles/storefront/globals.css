@@ -27,6 +27,14 @@ html {
      finish before it mounts, including cold URLs and browser restoration. */
   scroll-behavior: auto;
 }
+[data-cane-area="storefront"] {
+  -webkit-user-select: none;
+  user-select: none;
+}
+[data-cane-area="storefront"] :is(.storefront-copyable, input, textarea, select) {
+  -webkit-user-select: text;
+  user-select: text;
+}
 /* Hide rails without disabling wheel, touch, keyboard or carousel scrolling. */
 * {
   scrollbar-width: none;

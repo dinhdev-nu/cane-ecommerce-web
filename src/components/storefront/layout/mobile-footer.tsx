@@ -1,31 +1,15 @@
-import Link from "next/link";
-import Image from "next/image";
-import { storefrontBrand } from "@/config/storefront/site";
-import { storefrontRoutes } from "@/constants/storefront-navigation";
 import { storefrontAssets as a } from "@/config/storefront/assets";
 import { Artboard } from "../ui/artboard";
 import { Artwork } from "../ui/artwork";
 import { DesignText } from "../ui/design-text";
 import styles from "./site-footer.module.css";
-import { RollingLabel } from "../ui/rolling-label";
+import { FooterSocialLinks } from "./footer-social-links";
+import { FooterHeading, FooterLocation } from "./footer-content";
 
 export function MobileFooter() {
   return (
     <div className={styles.mobile} data-footer-compact>
-      <nav aria-label="Footer" data-footer-nav>
-        <Link href={storefrontRoutes.home} data-roll-trigger data-navigation-top>
-          <RollingLabel>HOME</RollingLabel>
-        </Link>
-        <Link href={storefrontRoutes.products} data-roll-trigger>
-          <RollingLabel>PRODUCTS</RollingLabel>
-        </Link>
-        <Link href="/#pure" data-roll-trigger data-navigation-section="pure">
-          <RollingLabel>STORY</RollingLabel>
-        </Link>
-        <Link href={storefrontRoutes.contact} data-roll-trigger>
-          <RollingLabel>CONTACT</RollingLabel>
-        </Link>
-      </nav>
+      <FooterHeading />
       <Artboard id="footer-compact-art" height={700} className={styles.mobileArt}>
         <DesignText
           box={[106, 260, 1308, 269]}
@@ -75,28 +59,8 @@ export function MobileFooter() {
           />
         </span>
       </Artboard>
-      <span className={styles.mobileUnderline} data-footer-underline aria-hidden="true" />
-      <div className={styles.mobileSocial}>
-        <span data-motion="lines">FOLLOW US</span>
-        {(["instagram", "facebook", "youtube"] as const).map((name) => (
-          <span key={name} aria-label={`${name} profile has not been confirmed`}>
-            {storefrontBrand.socialProfiles[name] ? (
-              <a
-                href={storefrontBrand.socialProfiles[name]!}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                <Image src={a.icons[name].src} alt={name} width={32} height={32} />
-              </a>
-            ) : (
-              <Image src={a.icons[name].src} alt="" width={32} height={32} />
-            )}
-          </span>
-        ))}
-      </div>
-      <p className={styles.copyright} data-motion="lines">
-        © 2024 CANE. SWEETER TOMORROW.
-      </p>
+      <FooterSocialLinks className={styles.mobileSocial} />
+      <FooterLocation />
     </div>
   );
 }

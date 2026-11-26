@@ -15,6 +15,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang={storefrontBrand.language}
+      data-cane-area="storefront"
       data-scroll-behavior="smooth"
       className={`${storefrontFontVariables} h-full antialiased`}
       suppressHydrationWarning
