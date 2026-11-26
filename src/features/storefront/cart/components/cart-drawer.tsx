@@ -38,7 +38,7 @@ export function CartDrawer() {
       onClose={closePanel}
       motion="cart"
       onExited={() => panelExited("cart")}
-      className={styles.panel}
+      className={`${styles.panel} storefront-copyable`}
     >
       <header className={styles.heading}>
         <h2 id="cart-title">YOUR CART {quantity.toString()}</h2>

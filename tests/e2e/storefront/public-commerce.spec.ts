@@ -153,22 +153,18 @@ test("missing SKU makes the whole total unknown; paused shop and all availabilit
   await expect(cart.locator("[data-cart-total]")).toHaveText("ESTIMATE: —");
   await expect(cart.locator("li")).toHaveCount(2);
   await expect(cart.locator("li").last()).toContainText("70.000đ");
-  await expect(page.locator("[data-shop-information]")).toContainText(
-    "New orders are currently paused",
+  await cart.getByRole("button", { name: "CHECKOUT", exact: true }).click();
+  const checkout = page.locator("#storefront-checkout");
+  await expect(checkout).toContainText("CANE is not accepting new orders right now.");
+  await expect(checkout.getByRole("link", { name: /chính sách dữ liệu cá nhân/ })).toHaveAttribute(
+    "href",
+    "/privacy",
   );
 });
 
-test("shop failure is independent of prices and contact message is preserved", async ({ page }) => {
-  let failed = true;
+test("contact preserves the message with a shop API failure", async ({ page }) => {
   await page.route("**/api/v1/shop", (route) =>
-    failed
-      ? route.fulfill({ status: 503, json: { code: "TEMPORARY_UNAVAILABLE" } })
-      : route.fulfill({
-          json: {
-            ...mockShop,
-            support: { phone: "0338825982", zaloUrl: "https://zalo.me/0338825982" },
-          },
-        }),
+    route.fulfill({ status: 503, json: { code: "TEMPORARY_UNAVAILABLE" } }),
   );
   await page.goto("/contact");
   await waitForStorefront(page, "/contact");
@@ -181,16 +177,45 @@ test("shop failure is independent of prices and contact message is preserved", a
   await expect(page.getByLabel("Your sweet idea", { exact: true })).toHaveValue(
     "Please keep this message.",
   );
-  const shop = page.locator("[data-shop-information]");
-  await expect(shop).toContainText("Shop information is unavailable");
-  failed = false;
-  await shop.getByRole("button", { name: "Retry shop information", exact: true }).click();
-  await expect(shop.getByRole("link", { name: "0338825982" })).toHaveAttribute(
+});
+
+test("privacy releases the intro and the footer groups Zalo with the social icons", async ({
+  page,
+}) => {
+  await page.route("**/api/v1/shop", (route) =>
+    route.fulfill({
+      json: {
+        ...mockShop,
+        support: { phone: "0338825982", zaloUrl: "https://zalo.me/0338825982" },
+      },
+    }),
+  );
+  await page.goto("/privacy");
+  // Seeing readiness during the intro distinguishes the normal reveal from the fail-open.
+  await expect(page.locator('[data-intro-page-ready="true"]')).toHaveCount(1);
+  const policy = await waitForStorefront(page, "/privacy");
+  await expect(policy.getByRole("heading", { level: 1 })).toHaveText("Chính sách dữ liệu cá nhân");
+  await expect(policy.getByRole("link", { name: "0338825982" })).toHaveAttribute(
     "href",
     "tel:0338825982",
   );
-  await expect(shop.getByRole("link", { name: "Zalo", exact: true })).toHaveAttribute(
+  await expect(policy.getByRole("link", { name: "Zalo", exact: true })).toHaveAttribute(
     "href",
     "https://zalo.me/0338825982",
   );
+  const social = page.locator("[data-footer-social]:visible");
+  const footer = page.locator("footer").filter({ has: social });
+  await expect(footer).toContainText("© 2026 CANE");
+  await expect(footer.locator('a[href="/privacy"]')).toHaveCount(0);
+  const zalo = social.getByRole("link", { name: "Zalo", exact: true });
+  await expect(zalo).toHaveAttribute("href", "https://zalo.me/0338825982");
+  await expect(zalo.locator("[data-zalo-mark]")).toBeVisible();
+  await expect(page.getByText("MOCK browser shop")).toHaveCount(0);
+  await page
+    .getByRole("navigation", { name: "Footer" })
+    .getByRole("link", { name: "CONTACT" })
+    .click();
+  await expect(page.locator('[data-transition-stage="covering"]')).toHaveCount(1);
+  const contact = await waitForStorefront(page, "/contact");
+  await expect(contact.getByRole("link", { name: /Zalo|0338825982/ })).toHaveCount(0);
 });

@@ -4,6 +4,7 @@ import { type RefObject } from "react";
 import { usePathname } from "next/navigation";
 import { useGSAP } from "@gsap/react";
 import { gsap } from "gsap";
+import { storefrontRoutes } from "@/constants/storefront-navigation";
 import { isStorefrontMotionPath } from "@/lib/motion/transition-config";
 
 gsap.registerPlugin(useGSAP);
@@ -32,7 +33,8 @@ export function useIngredientCursor(ref: RefObject<HTMLDivElement | null>) {
   useGSAP(
     () => {
       const root = ref.current;
-      if (!root || !isStorefrontMotionPath(pathname)) return;
+      if (!root || pathname === storefrontRoutes.privacy || !isStorefrontMotionPath(pathname))
+        return;
       const rope = root.querySelector<SVGPathElement>("[data-cursor-rope]");
       const tokens = Array.from(root.querySelectorAll<HTMLElement>("[data-cursor-token]"));
       if (!rope || tokens.length !== knots.length) return;

@@ -16,6 +16,7 @@ export default function GlobalNotFound() {
   return (
     <html
       lang={storefrontBrand.language}
+      data-cane-area="storefront"
       data-scroll-behavior="smooth"
       className={storefrontNotFoundFontVariables}
       suppressHydrationWarning

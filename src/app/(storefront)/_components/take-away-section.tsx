@@ -124,6 +124,9 @@ export function TakeAwaySection() {
         >
           {"A little sunshine, ready to go."}
         </DesignText>
+        <DesignText box={[76.35, 927, 406, 31]} size={27.6} lineHeight={30.41}>
+          {"In-store pickup details at checkout."}
+        </DesignText>
         <DesignText
           box={[109.9996, 366.309, 225, 39]}
           matrix={[0.9925, -0.1219, 0.1219, 0.9925]}
