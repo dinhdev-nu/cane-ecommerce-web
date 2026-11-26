@@ -61,6 +61,14 @@ export function CheckoutDetails({ checkout }: { checkout: ReturnType<typeof useC
           Pick up
         </button>
       </fieldset>
+      <p className={styles.supporting} lang="vi">
+        CANE dùng thông tin anh/chị cung cấp để xử lý đơn, giao hoặc hẹn lấy hàng và gửi cập nhật.
+        Xem{" "}
+        <a href="/privacy" target="_blank" rel="noopener">
+          chính sách dữ liệu cá nhân (mở tab mới)
+        </a>{" "}
+        để biết thời hạn lưu và cách yêu cầu chỉnh sửa hoặc xóa.
+      </p>
       <div className={styles.columns}>
         {field(
           "recipient.name",
