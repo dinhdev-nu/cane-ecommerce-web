@@ -4,7 +4,7 @@ Bản gốc 10/10/2026; bổ sung Contact và màu Freshly Pressed ngày 15/10/2
 
 ## Bổ sung Cane-404 — 15/10/2026
 
-Frame `772:2636` (Cane-404, 1536 × 673.6) được đọc từ layer và panel Design trên Chrome, theo xác nhận của người dùng khi Figma MCP hết hạn mức. Không chỉnh file Figma. Sau bản UI tĩnh, bổ sung motion theo yêu cầu ngày 15/10/2026, đối chiếu trực tiếp [Crav 404](https://www.cravburgers.shop/adasd) trên Chrome.
+Khung Figma `772:2636` (1536 × 673.6) xác định bố cục Cane-404. Motion ngày 15/10/2026 dùng [Crav 404](https://www.cravburgers.shop/adasd) làm mẫu đối chiếu.
 
 - Nhóm nội dung giữa theo frame; UH-OH dùng Modak 43px, line-height 38.7px, xoay -7°; 404 dùng Mouse Memoirs 230.4px, line-height 195.8px ở 1536px. Stroke CSS desktop 1vw theo Crav, `paint-order: stroke fill`; không nhân đôi viền ngoài. Copy Mouse Memoirs 27.6px, ba dòng; CTA 16.1px, tracking 0.4px, gap 12.3px.
 - Giữ màu từ token hiện có: cream `#F6EBD6`, green `#1B5B35`, ink `#163B27`, lime `#D0DF46`. Theo yêu cầu bổ sung, dùng đủ bốn ảnh bay của footer: cup, syrup, sugar-cubes-and-leaves và peeled-cane-segments. Bốn làn 18/38/62/84%, rộng 10/8/11/12vw theo Crav; ảnh mobile nhân scale 1.5 ở ≤768px. Chỉ tween transform/opacity, dừng khi document ẩn hoặc scene ngoài viewport; observer và GSAP context đều cleanup. Reduced motion/không JavaScript dùng bố trí ảnh tĩnh.

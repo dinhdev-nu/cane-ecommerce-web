@@ -19,15 +19,8 @@ không gom cả màn hình, nghiệp vụ, API, state và animation vào một f
 Cấu trúc tham chiếu được phép mở rộng hoặc điều chỉnh khi công việc thực tế cần.
 Chỉ tạo file/thư mục cần dùng và cập nhật hướng dẫn khi thay đổi kiến trúc có ý nghĩa.
 
-## WP02 — phạm vi giao diện và nhánh
+## Bảo trì giao diện và catalog
 
-Theo chỉ dẫn chủ dự án ngày 14/11/2026, giữ giao diện, design token, asset, CSS và
-motion hiện tại của project FE. Tài liệu UI trong `cane-mvp` là tham khảo chức năng;
-không dựng lại giao diện theo mockup cũ. Kiến trúc/nghiệp vụ/API vẫn theo hợp đồng
-hiện hành. Dùng một nhánh `wp02-catalog-storefront-cart` xuyên suốt WP02, không tạo
-nhánh theo từng task. Hỏi chủ dự án khi có yêu cầu chưa rõ/mâu thuẫn, lựa chọn ảnh
-hưởng hành vi sản phẩm hoặc thiếu quyền; không suy ra dữ liệu mở bán từ artwork.
+Khi sửa storefront, lấy giao diện, design token, asset, CSS và motion đã nghiệm thu của FE làm mốc đối chiếu. Tra hợp đồng trong `cane-mvp` cho hành vi và API. Hỏi chủ dự án khi thay đổi ảnh hưởng hành vi sản phẩm hoặc yêu cầu còn mâu thuẫn.
 
-Ngày 14/11/2026, chủ dự án đã chốt bộ tên/quy cách chín SKU theo bảng trong
-`cane-mvp/docs/pm/wp02-01-02-execution.md`: dùng các giá trị đã chốt, không giữ null.
-Ly 500 ml là dung tích ly phục vụ có đá, không là 500 ml nước mía nguyên chất.
+Tên và quy cách của chín SKU đã được chủ dự án chốt. Ly 500 ml là dung tích ly phục vụ có đá. Khi sửa catalog, đối chiếu [quyết định về chín SKU](../cane-mvp/evidence/wp02/wp02-01-02-execution.md) và dữ liệu BE trước khi cập nhật FE.

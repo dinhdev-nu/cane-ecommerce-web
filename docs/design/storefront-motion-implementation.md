@@ -1,8 +1,8 @@
 # Triển khai motion storefront CANE
 
-Ngày: 10/10/2026. Tham chiếu: https://www.cravburgers.shop/menu và [báo cáo audit](storefront-animation-comparison.md).
+Ngày 10/10/2026, nhóm đối chiếu Landing và Products của CANE với trang Menu của CRAV trên Chrome desktop 1536 × 674. Lượt quan sát dùng chuột, cuộn và lấy mẫu transform/opacity để so hành vi. Bảng dưới ghi kết quả triển khai 18 nhóm khác biệt. Màu, font, asset và bố cục theo thiết kế CANE. Chủ dự án để animation tiêu đề/nội dung theo từ hoặc dòng sang lượt sau.
 
-Đã xử lý 18 nhóm khác biệt chuyển động trong audit. Màu, font, asset và bố cục CANE được giữ làm nền tảng; riêng animation tiêu đề/nội dung theo từ/dòng khi vào viewport được người dùng để sang lượt sau.
+Để tra từng số đo và mức ưu tiên trước sửa, dùng `git show c9b10b2:docs/design/storefront-animation-comparison.md` trong clone FE hoặc tra ZIP v3. [Trang tham chiếu tại thời điểm đối chiếu](https://www.cravburgers.shop/menu)
 
 ## Các thay đổi
 
