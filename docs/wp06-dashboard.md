@@ -1,7 +1,7 @@
 # WP06 — Dashboard
 
 Nguồn: `../cane-mvp/docs/pm/wp06-implementation-plan.md`, API/processing và
-Dashboard design hiện hành. Kết quả kiểm ở `wp06-execution.md` trong cane-mvp.
+Dashboard design hiện hành. Xem [hồ sơ thực hiện và kiểm WP06](../../cane-mvp/evidence/wp06/wp06-execution.md).
 Next.js và eslint-config-next khóa **16.4.5** theo CR-013; không thay stack còn lại.
 
 ## Cấu trúc và thiết kế
@@ -108,7 +108,7 @@ thái và bật lại Operator fixture bằng CLI thật khi được giao chạ
 
 Audit ban đầu phát hiện form set tồn lấy expectedStockQty từ live query và form
 hoàn khoản phụ vẫn mở dù GET mới trả refunded. Đây là A01/P1 và A02/P2 trong hồ sơ
-[audit WP06](../../cane-mvp/docs/pm/wp06-code-audit.md#audit-read-only).
+[audit WP06](../../cane-mvp/evidence/wp06/wp06-code-audit.md#audit-read-only).
 Test worker có A03/P3: export dùng paymentDueAt thay vì paymentReminderAt.
 Theo yêu cầu sửa tiếp theo, cả ba đã được xử lý và xác minh local:
 
@@ -161,7 +161,7 @@ Regression lâu dài ở `tests/e2e/admin/ui-accessibility.spec.ts`. Bộ kiểm
 động đạt14/14 desktop/mobile; 12unit admin, lint/typecheck/build/format đạt.
 Ảnh, 14 kiểm tương tác, geometry và manifest source ở artifact ngoài repo
 `wp06-admin-ui-review`, thư mục bản cuối `verified`/`e2e-final`. Chi tiết và
-giới hạn tại [audit UI](../../cane-mvp/docs/pm/wp06-admin-ui-audit.md).
+giới hạn tại [audit UI](../../cane-mvp/evidence/wp06/wp06-admin-ui-audit.md).
 
 Figma live không truy cập được qua Browser Use; chủ dự án cho bỏ thao tác live.
 Đối chiếu bản xuất có provenance ngày28/10 trong cane-mvp, không tuyên bố đã
@@ -175,7 +175,7 @@ dependency/config dùng chung. Có kiểm diff và kiểm runtime token admin kh
 footer sticky đè trường nhập ở dialog thấp, tab mobile bị cắt, grid nhóm Giao
 hàng kéo main tràn354px tại320px. Ngoài ra có số tiền dòng món bị ngắt và UUID
 khoản thu ở tablet bị ép quá hẹp. Audit trước chưa xem đủ ảnh, kết luận hoàn
-tất đã được đính chính tại [hồ sơ §6](../../cane-mvp/docs/pm/wp06-admin-ui-audit.md#wp06-ui-followup).
+tất đã được đính chính tại [hồ sơ §6](../../cane-mvp/evidence/wp06/wp06-admin-ui-audit.md#wp06-ui-followup).
 
 - Shell dùng grid header/main/navigation: main cuộn, dock có hàng riêng.
 - Dialog có body cuộn, footer trong flow riêng. Summary khoản thu ở cùng body

@@ -4,7 +4,7 @@ Kiểm tra **10/10/2026**. Hai route `/` và `/products` đã triển khai từ 
 
 ## Nguồn và đối chiếu
 
-Theo yêu cầu trực tiếp của người dùng, dùng browser/computer use khi Figma MCP chạm quota. Đọc canvas/panel thiết kế, xuất `.fig` gốc và PNG 1× của đúng hai frame; resolve instance override và thứ tự lớp. Không suy nội dung từ tên layer cũ.
+Nguồn đối chiếu gồm hai frame Figma và ảnh export 1×. Mỗi lần so cần ghi riêng viewport, DPR và cách cắt ảnh.
 
 - Snapshot `Untitled (1).fig`, export `2026-10-10T02:26:00.971Z`.
 - Baseline Landing 1521 × 10094; Products 1521 × 4852.
@@ -76,19 +76,11 @@ PNG dùng Next Image với slot/sizes, lazy dưới fold. Hero eager để chữ
 
 Đo sơ bộ Products production bằng PerformanceObserver, local warm cache, không throttle, 1520 × 1000: **LCP 136 ms, CLS 0**, 45 resource, encoded body khoảng 1.85 MB, bảy font/chín JS. Đo trước thay đổi eager hero; là chẩn đoán local, không phải Lighthouse/cold cache hay kết quả mạng thực tế.
 
-## Giới hạn và phần nối tiếp
+## Giới hạn của lượt kiểm ngày 10/10
 
-- Chưa có frame mobile chính thức: responsive là adaptation desktop.
-- Intro `580:2612` / `584:2612` không có trigger prototype nối từ frame trang; chưa chọn intro tự chạy. Asset canvas vẫn giữ nhưng không tải vào route.
-- Cup, Raw Cane Sugar, Whole Cane Sugar có `Price — awaiting input`: giữ `priceCents: null`, không suy giá hoặc cộng như giá 0.
-- Checkout concept đã triển khai đúng popup demo trong Figma. API đặt hàng/thanh toán là hạng mục nối tiếp.
-- Social dẫn tới trang chủ Instagram/Facebook/YouTube theo lựa chọn trực tiếp của người dùng; giữ icon gốc.
+Lượt này kiểm bản frontend trước khi tích hợp checkout thật. Responsive lúc đó dựa trên thiết kế desktop. Các mốc intro, giá còn trống, checkout demo và link mạng xã hội phản ánh build ngày 10/10. Tra [hồ sơ WP02](../../../cane-mvp/evidence/wp02/wp02-execution.md) cho catalog động và [QA thiết bị WP07](../../../cane-mvp/evidence/wp07/wp07-browser-device-test-plan.md) cho bản đã nghiệm thu.
 
-## Cấu trúc và commits
-
-Page ghép section, CSS riêng; cart state/tính tiền ở feature, mắt ở motion. Taste dùng chung tại `components/storefront/sections/`; địa danh dùng cùng dữ liệu desktop/mobile.
-
-Commit theo phần: nguồn/token → cart logic → CSS Modules/token → stroke vector → shared UI → gaze → Landing → Products → dữ liệu/validator → header/touch → hover/feedback → eager hero → header/badge Products → tài liệu QA/cấu trúc. Cane structure skill và tham chiếu của dự án được version riêng; các skill cục bộ khác vẫn gitignore. Chưa push hoặc publish.
+Bản ghi đầy đủ về cấu trúc commit, trạng thái từng hạng mục và đường dẫn artifact tạm được bảo toàn tại `git show c9b10b2:docs/design/storefront-qa.md` và trong ZIP v3.
 
 ## Sửa sau audit giao diện — 10/10/2026
 
