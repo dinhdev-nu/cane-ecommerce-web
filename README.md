@@ -43,13 +43,21 @@
 
 Giao diện hỗ trợ **desktop, tablet và mobile**.
 
+<a id="demo-live-preview"></a>
+
 ## <img src="assets/readme/sections/demo.gif" width="64" height="64" align="absmiddle" alt=""> Demo Live Preview
 
-<p align="center">
-  <a href="assets/readme/cane-demo.mp4"><img src="assets/readme/demo-poster.jpg" alt="Xem video demo Cane Web Ecommerce" width="640"></a>
-</p>
+<table align="center" width="640">
+<tr><td width="640">
+
+https://github.com/user-attachments/assets/a7b1fd20-bef3-420c-9b25-c509e33f3421
+
+</td></tr>
+</table>
 
 Bản quay thao tác thực tế, 62 giây: mua hàng → xử lý đơn trong Admin → theo dõi tiến độ. FE, API và database chạy local với dữ liệu mẫu.
+
+[Tải video (MP4)](assets/readme/cane-demo.mp4).
 
 ## <img src="assets/readme/sections/quick-start.gif" width="64" height="64" align="absmiddle" alt=""> Khởi chạy nhanh
 

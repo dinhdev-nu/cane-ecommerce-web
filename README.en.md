@@ -43,13 +43,21 @@
 
 The interface supports **desktop, tablet and mobile**.
 
+<a id="demo-live-preview"></a>
+
 ## <img src="assets/readme/sections/demo.gif" width="64" height="64" align="absmiddle" alt=""> Demo Live Preview
 
-<p align="center">
-  <a href="assets/readme/cane-demo.mp4"><img src="assets/readme/demo-poster.jpg" alt="Watch the Cane Web Ecommerce demo" width="640"></a>
-</p>
+<table align="center" width="640">
+<tr><td width="640">
+
+https://github.com/user-attachments/assets/a7b1fd20-bef3-420c-9b25-c509e33f3421
+
+</td></tr>
+</table>
 
 A 62-second recording of real interactions: place an order → process it in Admin → track its progress. The frontend, API and database run locally with sample data. Captions are in Vietnamese.
+
+[Download the video (MP4)](assets/readme/cane-demo.mp4).
 
 ## <img src="assets/readme/sections/quick-start.gif" width="64" height="64" align="absmiddle" alt=""> Quick start
 
