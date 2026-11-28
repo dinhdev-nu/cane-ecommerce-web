@@ -8,6 +8,8 @@ Các thư viện, test runner và luật ESLint được nhắc trong cây là �
 
 ```text
 cane/
+├── assets/
+│   └── readme/                           # Banner, demo, logo và GIF của README; không phục vụ qua app
 ├── public/
 │   ├── seo/                              # PNG thương hiệu cho OG/manifest; export từ scripts/seo, ngoài inventory Figma
 │   ├── images/

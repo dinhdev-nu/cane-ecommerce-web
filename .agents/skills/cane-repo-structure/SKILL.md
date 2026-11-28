@@ -42,6 +42,7 @@ Xác định khu vực (`storefront`, `admin` hoặc dùng chung), nghiệp vụ
 | Hàm thuần dùng chung; cấu hình/toán học animation storefront              | `src/lib/`, `src/lib/motion/`                                                                               |
 | CSS globals/token/theme theo khu vực                                      | `src/styles/storefront/` hoặc `src/styles/admin/`                                                           |
 | Ảnh, SVG và font tĩnh                                                     | `public/images/`, `public/svg/`, `public/fonts/` theo mục đích                                              |
+| Banner, logo, video, badge và GIF chỉ dùng trong README                   | `assets/readme/`, tách khỏi tài nguyên ứng dụng trong `public/`                                             |
 | Ảnh thương hiệu dùng cho SEO/manifest, không nhập từ Figma                | `public/seo/`; nguồn/export ở `scripts/seo/`; favicon, icon và Apple icon theo conventions trong `src/app/` |
 | Test cần thiết cho logic hoặc flow                                        | `tests/unit/<area>/`, `tests/e2e/<area>/`, `tests/fixtures/`                                                |
 

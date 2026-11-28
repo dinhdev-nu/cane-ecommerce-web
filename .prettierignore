@@ -1,6 +1,7 @@
 # Lockfile, source assets and generated outputs keep their canonical bytes.
 pnpm-lock.yaml
 public/
+assets/readme/
 src/styles/storefront/tokens.css
 src/lib/motion/gaze.ts
 src/lib/motion/intro-keyframes.json
