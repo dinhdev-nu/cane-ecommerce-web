@@ -1,0 +1,33 @@
+# Bảo trì Storefront
+
+Tra thiết kế màn hình, quy tắc đặt hàng và hợp đồng API tại [thiết kế Storefront](https://github.com/dinhdev-nu/cane-ecommerce-docs/blob/main/docs/02-storefront-design.md) và [thiết kế API](https://github.com/dinhdev-nu/cane-ecommerce-docs/blob/main/docs/03-api-design.md) của Cane-MVP. Hướng dẫn này ghi cách FE sử dụng các hợp đồng đó.
+
+## Chạy với Backend
+
+1. Dùng Node và pnpm theo `package.json`, cài bằng `pnpm install --frozen-lockfile`.
+2. Dựng BE theo [hướng dẫn local](https://github.com/dinhdev-nu/cane-ecommerce-api/blob/main/docs/local-development.md). Với môi trường kiểm tích hợp, dùng DB và dữ liệu thử riêng. Đặt `PUBLIC_ORIGIN` ở BE trùng origin FE.
+3. Sao chép [`.env.example`](../.env.example) thành `.env.local`. Đặt `CANE_API_UPSTREAM` bằng origin HTTP(S) tin cậy của BE trước khi chạy `pnpm dev` hoặc `pnpm build` rồi `pnpm start`. Khi đổi upstream của bản production build, build lại.
+
+Local Next.js chỉ rewrite các route được liệt kê trong [`next.config.ts`](../next.config.ts). Trên production, reverse proxy phục vụ `/api/v1` cùng origin. Giá và cấu hình cửa hàng thay đổi qua BE, độc lập với bản build FE.
+
+## Catalog, giỏ hàng và đặt đơn
+
+- Nội dung, ảnh và thứ tự SKU nằm ở FE. Giá và cấu hình cửa hàng đến từ hai query độc lập `/prices` và `/shop`. Các card và giỏ cùng dùng cache giá trong bộ nhớ. Dữ liệu lưu của giỏ chỉ có SKU và số lượng.
+- Khi lần đọc giá thất bại hoặc thiếu giá hợp lệ ở một dòng, tổng tạm tính chuyển sang chưa xác định. Khách vẫn có thể chỉnh giỏ. Backend xác nhận lại điều kiện mua, tồn, phí giao và tổng tiền ở bước báo giá và tạo đơn.
+- Checkout lấy quote mới từ BE. Khi BE trả `QUOTE_CHANGED`, hiển thị tổng mới và yêu cầu khách xác nhận lại. Khi chưa rõ kết quả gửi đơn, luồng thử lại trong phiên hiện tại dùng cùng request và `Idempotency-Key`. Trạng thái gửi này nằm trong bộ nhớ của checkout và mất khi tải lại cả trang.
+- Trang `/orders/view` nhận token qua fragment `#t=`. FE gửi token bằng `Authorization: Bearer` cho API xem hoặc yêu cầu hủy đơn. Giữ token ngoài query string, browser storage và log. Header riêng của trang được khai báo trong cấu hình Next.js.
+- Contact hiện giữ nội dung nhập và hiển thị bản xem trước. Thông tin điện thoại và Zalo được đọc từ cấu hình cửa hàng công khai.
+
+## Đồng bộ SKU với BE
+
+[`scripts/catalog/catalog-source.json`](../scripts/catalog/catalog-source.json) ghim repository BE, commit đầy đủ và SHA-256 của dữ liệu xuất. Khi đổi SKU hoặc đơn vị bán, xuất lại từ đúng commit BE bằng `scripts/catalog/Export-CatalogContract.ps1` sau khi compile hoặc package. Cập nhật commit và SHA-256 cùng nhau rồi chạy `pnpm check:catalog`.
+
+Lệnh đọc `target/catalog-contract.json` ở repo BE cùng cấp hoặc file chọn bằng `CANE_CATALOG_MANIFEST`. Nó kiểm tập SKU, đơn vị bán và file cutout của từng sản phẩm. Tên hiển thị FE và tên snapshot BE có thể khác theo vai trò. Tra [quyết định về chín SKU và quy cách ly 500 ml có đá](https://github.com/dinhdev-nu/cane-ecommerce-docs/blob/main/evidence/wp02/wp02-01-02-execution.md) trước khi sửa catalog.
+
+CI checkout BE theo commit đã ghim và xuất dữ liệu trực tiếp từ code. Nếu BE là repo riêng tư, checkout cần `CATALOG_SOURCE_TOKEN` có quyền đọc repo đó. Commit BE phải có trên remote trước khi CI của FE dùng pin mới. [Workflow FE](../.github/workflows/frontend-ci.yml)
+
+## Kiểm thử
+
+- Chạy `pnpm lint`, `pnpm typecheck`, `pnpm test:unit`, `pnpm check:catalog` và `pnpm build` với toolchain đã khóa. Khi đổi tài nguyên, chạy thêm [kiểm tra asset](design-assets.md#kiểm-tra-khi-thay-đổi).
+- Dùng [hướng dẫn Playwright Storefront](../tests/e2e/storefront/README.md) cho desktop, mobile, môi trường API thật và kiểm tra bộ nhớ. Các ca tích hợp bật `E2E_REAL_API=1` theo điều kiện của từng bộ test.
+- Tra kết quả đã ghi tại [hồ sơ WP02](https://github.com/dinhdev-nu/cane-ecommerce-docs/blob/main/evidence/wp02/wp02-execution.md) và [hồ sơ phát hành](https://github.com/dinhdev-nu/cane-ecommerce-docs/blob/main/evidence/wp07/wp07-execution.md).

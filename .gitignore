@@ -1,21 +1,15 @@
 # See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
 
-# Version the project's own structure guide; keep other local agent skills private.
-/.agents/*
-!/.agents/skills/
-/.agents/skills/*
-!/.agents/skills/cane-repo-structure/
-/.agents/skills/cane-repo-structure/*
-!/.agents/skills/cane-repo-structure/SKILL.md
-!/.agents/skills/cane-repo-structure/references/
-/.agents/skills/cane-repo-structure/references/*
-!/.agents/skills/cane-repo-structure/references/repo-structure.md
+# Local agent files
+/.agents/
 
 #Docs
 /docs/*
-!/docs/wp02-01-02-verification.md
-!/docs/wp02-storefront.md
-!/docs/wp06-dashboard.md
+!/docs/asset/
+!/docs/admin.md
+!/docs/design-assets.md
+!/docs/project-structure.md
+!/docs/storefront.md
 !/docs/design/
 /docs/design/*
 !/docs/design/admin-assets.json

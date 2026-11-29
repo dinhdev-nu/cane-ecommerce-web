@@ -1,14 +1,14 @@
 <p align="right">
-  <a href="https://cane.tbdinh.xyz/products"><img src="assets/readme/open-store.svg" alt="Mở cửa hàng CANE" width="130" height="30" align="left"></a>
+  <a href="https://cane.tbdinh.xyz/products"><img src="docs/asset/readme/open-store.svg" alt="Mở cửa hàng CANE" width="130" height="30" align="left"></a>
   <strong>Tiếng Việt</strong> · <a href="README.en.md">English</a>
 </p>
 
 <p align="center">
-  <a href="https://cane.tbdinh.xyz/"><img src="assets/readme/banner.png" alt="Cane Ecommerce gồm trang chủ desktop, trang chủ mobile và Admin mobile" width="1000"></a>
+  <a href="https://cane.tbdinh.xyz/"><img src="docs/asset/readme/banner.png" alt="Cane Ecommerce gồm trang chủ desktop, trang chủ mobile và Admin mobile" width="1000"></a>
 </p>
 
 <p align="center">
-  <img src="assets/readme/cane-logo.png" width="180" height="56" alt="Logo chữ CANE">
+  <img src="docs/asset/readme/cane-logo.png" width="180" height="56" alt="Logo chữ CANE">
 </p>
 
 <h1 align="center">Cane Web Ecommerce</h1>
@@ -22,18 +22,18 @@
   <a href="https://cane.tbdinh.xyz/">Website</a> ·
   <a href="https://www.figma.com/design/qXI0HYHbujoHSgxUrLTLq0/Untitled">Design</a> ·
   <a href="https://github.com/dinhdev-nu/cane-ecommerce-api">API &amp; Worker</a> ·
-  <a href="https://github.com/dinhdev-nu/cane-ecommerce-docs/tree/main/docs">Docs</a> ·
+  <a href="https://github.com/dinhdev-nu/cane-ecommerce-docs/blob/main/docs/README.md">Docs</a> ·
   <a href="https://github.com/dinhdev-nu/cane-ecommerce-web/actions/workflows/frontend-ci.yml">CI</a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/dinhdev-nu/cane-ecommerce-web/releases/tag/v1.0.0"><img src="assets/readme/version.svg" alt="Phiên bản v1.0.0"></a>
-  <a href="package.json"><img src="assets/readme/nextjs.svg" alt="Next.js 16.4.5"></a>
-  <a href="https://github.com/dinhdev-nu/cane-ecommerce-web/actions/workflows/frontend-ci.yml"><img src="assets/readme/ci.svg" alt="CI: GitHub Actions"></a>
-  <a href="LICENSE"><img src="assets/readme/license.svg" alt="Mã nguồn: MIT"></a>
+  <a href="https://github.com/dinhdev-nu/cane-ecommerce-web/releases/tag/v1.0.0"><img src="docs/asset/readme/version.svg" alt="Phiên bản v1.0.0"></a>
+  <a href="package.json"><img src="docs/asset/readme/nextjs.svg" alt="Next.js 16.4.5"></a>
+  <a href="https://github.com/dinhdev-nu/cane-ecommerce-web/actions/workflows/frontend-ci.yml"><img src="docs/asset/readme/ci.svg" alt="CI: GitHub Actions"></a>
+  <a href="LICENSE"><img src="docs/asset/readme/license.svg" alt="Mã nguồn: MIT"></a>
 </p>
 
-## <img src="assets/readme/sections/features.gif" width="64" height="64" align="absmiddle" alt=""> Tính năng chính
+## <img src="docs/asset/readme/sections/features.gif" width="64" height="64" align="absmiddle" alt=""> Tính năng chính
 
 | Cửa hàng                                                            | Quản trị                                                              |
 | :------------------------------------------------------------------ | :-------------------------------------------------------------------- |
@@ -45,7 +45,7 @@ Giao diện hỗ trợ **desktop, tablet và mobile**.
 
 <a id="demo-live-preview"></a>
 
-## <img src="assets/readme/sections/demo.gif" width="64" height="64" align="absmiddle" alt=""> Demo Live Preview
+## <img src="docs/asset/readme/sections/demo.gif" width="64" height="64" align="absmiddle" alt=""> Demo Live Preview
 
 <table align="center" width="640">
 <tr><td width="640">
@@ -57,9 +57,9 @@ https://github.com/user-attachments/assets/a7b1fd20-bef3-420c-9b25-c509e33f3421
 
 Bản quay thao tác thực tế, 62 giây: mua hàng → xử lý đơn trong Admin → theo dõi tiến độ. FE, API và database chạy local với dữ liệu mẫu.
 
-[Tải video (MP4)](assets/readme/cane-demo.mp4).
+[Tải video (MP4)](docs/asset/readme/cane-demo.mp4).
 
-## <img src="assets/readme/sections/quick-start.gif" width="64" height="64" align="absmiddle" alt=""> Khởi chạy nhanh
+## <img src="docs/asset/readme/sections/quick-start.gif" width="64" height="64" align="absmiddle" alt=""> Khởi chạy nhanh
 
 Cửa hàng và Admin chạy trong cùng ứng dụng FE, dùng chung các lệnh dưới đây trong **PowerShell**.
 
@@ -92,7 +92,7 @@ FE chạy tại **[localhost:3000](http://localhost:3000)**: mở [Cửa hàng](
 
 > Đặt `PUBLIC_ORIGIN=http://localhost:3000` ở BE để khớp origin của FE.
 
-## <img src="assets/readme/sections/usage.gif" width="64" height="64" align="absmiddle" alt=""> Sử dụng
+## <img src="docs/asset/readme/sections/usage.gif" width="64" height="64" align="absmiddle" alt=""> Sử dụng
 
 ### Khách hàng
 
@@ -102,13 +102,13 @@ FE chạy tại **[localhost:3000](http://localhost:3000)**: mở [Cửa hàng](
 
 ### Người quản trị
 
-1. Chuẩn bị tài khoản **Owner** hoặc **Operator** theo [hướng dẫn CLI nhân viên của BE](https://github.com/dinhdev-nu/cane-ecommerce-api/blob/main/docs/staff-commands.md).
+1. Chuẩn bị tài khoản **Owner** hoặc **Operator** theo [hướng dẫn CLI nhân viên của BE](https://github.com/dinhdev-nu/cane-ecommerce-api/blob/main/docs/data-maintenance.md#tài-khoản-nhân-viên).
 2. Mở [Admin](http://localhost:3000/admin) và đăng nhập.
 3. Xử lý đơn, cập nhật giá và tồn kho theo quyền được cấp.
 
 <a id="seo-và-môi-trường"></a>
 
-## <img src="assets/readme/sections/configuration.gif" width="64" height="64" align="absmiddle" alt=""> Cấu hình
+## <img src="docs/asset/readme/sections/configuration.gif" width="64" height="64" align="absmiddle" alt=""> Cấu hình
 
 Các giá trị local có sẵn trong [`.env.example`](.env.example). Cửa hàng và Admin dùng chung cấu hình trong `.env.local`.
 
@@ -139,7 +139,7 @@ pnpm start
 
 </details>
 
-## <img src="assets/readme/sections/contributing.gif" width="64" height="64" align="absmiddle" alt=""> Phát triển và đóng góp
+## <img src="docs/asset/readme/sections/contributing.gif" width="64" height="64" align="absmiddle" alt=""> Phát triển và đóng góp
 
 Đọc [hướng dẫn đóng góp](CONTRIBUTING.md) trước khi mở Issue hoặc PR.
 
@@ -180,7 +180,7 @@ Xem [hướng dẫn E2E và kiểm tra bộ nhớ](tests/e2e/storefront/README.m
 <details open>
 <summary><strong>Kiểm thử Admin</strong></summary>
 
-Chuẩn bị **Google Chrome**, API, database, dữ liệu kiểm thử local và tài khoản Owner/Operator theo [hướng dẫn kiểm thử Admin](docs/wp06-dashboard.md#kiểm-local). Build FE với API đã cấu hình và chạy sẵn bản production; origin FE phải khớp `PUBLIC_ORIGIN` ở BE.
+Chuẩn bị **Google Chrome**, API, database, dữ liệu kiểm thử local và tài khoản Owner/Operator theo [hướng dẫn kiểm thử Admin](docs/admin.md#kiểm-local). Build FE với API đã cấu hình và chạy sẵn bản production; origin FE phải khớp `PUBLIC_ORIGIN` ở BE.
 
 Trong một cửa sổ PowerShell riêng, đặt origin FE đang chạy và các đường dẫn riêng ngoài repo. File `E2E_ADMIN_INPUTS` chứa các khóa `owner`, `operator`, `password`; thay hai đường dẫn ví dụ dưới đây bằng file và thư mục kiểm thử đã chuẩn bị.
 
@@ -196,30 +196,32 @@ Chạy nhóm này trên môi trường kiểm thử local riêng vì các ca Adm
 
 </details>
 
-Cấu trúc source: [route, feature và ranh giới Cửa hàng/Admin](.agents/skills/cane-repo-structure/references/repo-structure.md).
-
 Khi thay đổi SKU, đối chiếu [revision và manifest BE](scripts/catalog/catalog-source.json). [CI](https://github.com/dinhdev-nu/cane-ecommerce-web/actions/workflows/frontend-ci.yml) tự động kiểm tra catalog và chất lượng source.
 
-## <img src="assets/readme/sections/documentation.gif" width="64" height="64" align="absmiddle" alt=""> Tài liệu
+## <img src="docs/asset/readme/sections/documentation.gif" width="64" height="64" align="absmiddle" alt=""> Tài liệu
 
-| Nội dung                         | Tài liệu                                                                                                                                                                      |
-| -------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Hệ thống, kiến trúc và vận hành  | [Cane-MVP](https://github.com/dinhdev-nu/cane-ecommerce-docs/tree/main/docs)                                                                                                  |
-| Nghiệm thu và bản phát hành      | [Hồ sơ WP07](https://github.com/dinhdev-nu/cane-ecommerce-docs/blob/main/evidence/wp07/wp07-execution.md)                                                                     |
-| Thiết kế giao diện Figma         | [Cửa hàng](https://www.figma.com/design/qXI0HYHbujoHSgxUrLTLq0/Untitled?node-id=0-1) · [Admin](https://www.figma.com/design/qXI0HYHbujoHSgxUrLTLq0/Untitled?node-id=780-2636) |
-| Cửa hàng và tích hợp API         | [Hướng dẫn storefront](docs/wp02-storefront.md)                                                                                                                               |
-| Admin và phân quyền              | [Hướng dẫn Admin](docs/wp06-dashboard.md)                                                                                                                                     |
-| Thiết kế, ảnh, font và animation | [Nguồn tài nguyên và hướng dẫn cập nhật](docs/storefront-design-source.md)                                                                                                    |
-| API, dữ liệu và vận hành backend | [API & Worker](https://github.com/dinhdev-nu/cane-ecommerce-api#readme)                                                                                                       |
+| Nội dung                         | Tài liệu                                                                                                                                                                                                        |
+| -------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Hệ thống, kiến trúc và vận hành  | [Cane-MVP](https://github.com/dinhdev-nu/cane-ecommerce-docs/blob/main/docs/README.md)                                                                                                                          |
+| Bàn giao và bảo trì              | [Hướng dẫn bàn giao](https://github.com/dinhdev-nu/cane-ecommerce-docs/blob/main/tai-lieu-goc/README.md) · [Vận hành](https://github.com/dinhdev-nu/cane-ecommerce-docs/blob/main/docs/03-operations-design.md) |
+| Nghiệm thu và bản phát hành      | [Hồ sơ WP07](https://github.com/dinhdev-nu/cane-ecommerce-docs/blob/main/evidence/wp07/wp07-execution.md)                                                                                                       |
+| Thiết kế giao diện Figma         | [Cửa hàng](https://www.figma.com/design/qXI0HYHbujoHSgxUrLTLq0/Untitled?node-id=0-1) · [Admin](https://www.figma.com/design/qXI0HYHbujoHSgxUrLTLq0/Untitled?node-id=780-2636)                                   |
+| Cấu trúc dự án                   | [Route, feature và ranh giới giao diện](docs/project-structure.md)                                                                                                                                              |
+| Cửa hàng và tích hợp API         | [Hướng dẫn storefront](docs/storefront.md)                                                                                                                                                                      |
+| Admin và phân quyền              | [Hướng dẫn Admin](docs/admin.md)                                                                                                                                                                                |
+| Thiết kế, ảnh, font và animation | [Nguồn tài nguyên và hướng dẫn cập nhật](docs/design-assets.md)                                                                                                                                                 |
+| API, dữ liệu và vận hành backend | [API & Worker](https://github.com/dinhdev-nu/cane-ecommerce-api#readme)                                                                                                                                         |
 
-## <img src="assets/readme/sections/security.gif" width="64" height="64" align="absmiddle" alt=""> Bảo mật
+Tài liệu Cane-MVP cần quyền truy cập trên GitHub.
+
+## <img src="docs/asset/readme/sections/security.gif" width="64" height="64" align="absmiddle" alt=""> Bảo mật
 
 Báo cáo lỗ hổng theo [chính sách bảo mật](SECURITY.md). Loại bỏ mật khẩu, token và thông tin khách hàng khỏi Issue, PR, log và ảnh công khai.
 
-## <img src="assets/readme/sections/license.gif" width="64" height="64" align="absmiddle" alt=""> Giấy phép
+## <img src="docs/asset/readme/sections/license.gif" width="64" height="64" align="absmiddle" alt=""> Giấy phép
 
 Mã nguồn và tài liệu do dự án sở hữu được phát hành theo [MIT](LICENSE). Giấy phép này áp dụng cho repo FE; BE và tài liệu hệ thống có phạm vi riêng.
 
 - **Font:** Cane Grove VN (từ Mouse Memoirs), Cane Mallow VN (từ Modak) và Barlow Condensed giữ SIL OFL 1.1 cùng các thông báo gốc: [Mouse Memoirs](public/fonts/storefront/mouse-memoirs/OFL.txt), [Modak](public/fonts/storefront/modak/OFL.txt), [Barlow Condensed](public/fonts/storefront/barlow-condensed/OFL.txt).
-- **Thiết kế và hình ảnh:** xem [nguồn tài nguyên](docs/storefront-design-source.md), gồm các thành phần kế thừa CRAV. Các tài nguyên này không thuộc phạm vi MIT trừ khi có giấy phép riêng; cần có quyền phù hợp hoặc thay thế trước khi tái sử dụng, phân phối. Logo, banner, ảnh chụp và video giữ các quyền của tài nguyên bên trong; MIT không cấp quyền thương hiệu.
+- **Thiết kế và hình ảnh:** xem [nguồn tài nguyên](docs/design-assets.md), gồm các thành phần kế thừa CRAV. Các tài nguyên này không thuộc phạm vi MIT trừ khi có giấy phép riêng; cần có quyền phù hợp hoặc thay thế trước khi tái sử dụng, phân phối. Logo, banner, ảnh chụp và video giữ các quyền của tài nguyên bên trong; MIT không cấp quyền thương hiệu.
 - **Thư viện và phần vá:** giữ giấy phép, thông báo của từng dependency, bao gồm [phần vá GSAP](patches/README.md); đối chiếu đúng phiên bản trong `pnpm-lock.yaml`.
