@@ -1,5 +1,6 @@
 "use client";
 import Image from "next/image";
+import { useRef } from "react";
 import { StorefrontDialog } from "@/components/storefront/ui/storefront-dialog";
 import { storefrontAssets } from "@/config/storefront/assets";
 import { useStorefrontUI } from "@/features/storefront/ui-shell/storefront-ui-provider";
@@ -7,12 +8,14 @@ import { useCheckout } from "../hooks/use-checkout";
 import { CheckoutDetails } from "./checkout-details";
 import { CheckoutRetryNotice } from "./checkout-retry-notice";
 import { CheckoutReview } from "./checkout-review";
+import { CheckoutVerificationNotice } from "./checkout-verification-notice";
 import { OrderResult } from "./order-result";
 import styles from "./checkout-dialog.module.css";
 
 export function CheckoutDialog({ onViewOrder }: { onViewOrder: (href: string) => boolean }) {
   const { activePanel, closePanel, openPanel, panelExited } = useStorefrontUI();
   const checkout = useCheckout(activePanel === "checkout");
+  const closeRef = useRef<HTMLButtonElement>(null);
   const close = () => {
     if (!checkout.sending) closePanel();
   };
@@ -29,10 +32,14 @@ export function CheckoutDialog({ onViewOrder }: { onViewOrder: (href: string) =>
       showScrollHint
     >
       <p className={styles.kicker}>
-        CANE{checkout.result ? "" : ` · ${checkout.step === "details" ? "1" : "2"} / 2`}
+        CANE
+        {checkout.result || checkout.verificationRequired
+          ? ""
+          : ` · ${checkout.step === "details" ? "1" : "2"} / 2`}
       </p>
       <h2 id="checkout-title">{checkout.result ? "THANK YOU!" : "CHECKOUT"}</h2>
       <button
+        ref={closeRef}
         type="button"
         className={styles.close}
         aria-label="Close checkout"
@@ -61,6 +68,15 @@ export function CheckoutDialog({ onViewOrder }: { onViewOrder: (href: string) =>
             support={shop.data?.support}
             restart={checkout.restart}
             onViewOrder={onViewOrder}
+          />
+        ) : checkout.verificationRequired ? (
+          <CheckoutVerificationNotice
+            support={shop.data?.support}
+            onOpenContact={close}
+            onContinue={() => {
+              closeRef.current?.focus({ preventScroll: true });
+              checkout.acknowledgeVerification();
+            }}
           />
         ) : (
           <>
