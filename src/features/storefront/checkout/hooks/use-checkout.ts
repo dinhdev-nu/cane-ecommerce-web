@@ -7,6 +7,11 @@ import { useShop } from "../../shop/hooks/use-shop";
 import { pricesKey } from "../../catalog/prices-api";
 import { checkoutError, placeOrder, type CheckoutError } from "../api";
 import { emptyForm, orderRequest, quoteInput, validateDetails } from "../form";
+import {
+  needsOrderVerification,
+  setOrderVerificationRequired,
+  useOrderVerificationRequired,
+} from "../order-verification";
 import type { CheckoutForm, OrderRequest, OrderResult, Quote } from "../types";
 import { useCheckoutQuote } from "./use-checkout-quote";
 
@@ -28,6 +33,7 @@ export function useCheckout(open: boolean) {
   const [error, setError] = useState<CheckoutError | null>(null);
   const [pending, setPending] = useState<PendingOrder | null>(null);
   const pendingRef = useRef<PendingOrder | null>(null);
+  const verificationRequired = useOrderVerificationRequired() && !pending;
   const sendingRef = useRef(false);
   const [sending, setSending] = useState(false);
   const [retrySeconds, setRetrySeconds] = useState(0);
@@ -39,7 +45,13 @@ export function useCheckout(open: boolean) {
   const validDetails = Object.keys(detailsErrors).length === 0;
   const quoteQuery = useCheckoutQuote(
     input,
-    open && step === "review" && !pending && !result && !shop.isError && !shop.isFetching,
+    open &&
+      step === "review" &&
+      !pending &&
+      !verificationRequired &&
+      !result &&
+      !shop.isError &&
+      !shop.isFetching,
   );
   const changedQuote = changed?.signature === signature ? changed.quote : null;
   const quote = changedQuote ?? quoteQuery.data;
@@ -66,6 +78,7 @@ export function useCheckout(open: boolean) {
     let request = pendingRef.current;
     if (!request) {
       if (
+        needsOrderVerification() ||
         !input ||
         !quote?.canSubmit ||
         quote.totalVnd === null ||
@@ -86,9 +99,11 @@ export function useCheckout(open: boolean) {
     sendingRef.current = true;
     setSending(true);
     setError(null);
+    setOrderVerificationRequired(true);
     try {
       const created = await placeOrder(request.body, request.key);
       consumePurchased(request.purchased);
+      setOrderVerificationRequired(false);
       setResult(created);
       setForm(emptyForm());
       setChanged(null);
@@ -104,6 +119,7 @@ export function useCheckout(open: boolean) {
         [400, 403, 409, 422].includes(rejected.status) &&
         !["REQUEST_IN_PROGRESS", "IDEMPOTENCY_MISMATCH"].includes(rejected.code);
       if (definitive) {
+        setOrderVerificationRequired(false);
         pendingRef.current = null;
         setPending(null);
         if (rejected.quote) setChanged({ signature, quote: rejected.quote });
@@ -113,6 +129,9 @@ export function useCheckout(open: boolean) {
       sendingRef.current = false;
       setSending(false);
     }
+  }
+  function acknowledgeVerification() {
+    if (!pendingRef.current) setOrderVerificationRequired(false);
   }
   function restart() {
     if (pendingRef.current) return;
@@ -131,6 +150,8 @@ export function useCheckout(open: boolean) {
     result,
     error,
     pending,
+    verificationRequired,
+    acknowledgeVerification,
     sending,
     retrySeconds,
     shop,

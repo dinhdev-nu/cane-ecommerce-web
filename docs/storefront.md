@@ -14,7 +14,8 @@ Local Next.js chỉ rewrite các route được liệt kê trong [`next.config.t
 
 - Nội dung, ảnh và thứ tự SKU nằm ở FE. Giá và cấu hình cửa hàng đến từ hai query độc lập `/prices` và `/shop`. Các card và giỏ cùng dùng cache giá trong bộ nhớ. Dữ liệu lưu của giỏ chỉ có SKU và số lượng.
 - Khi lần đọc giá thất bại hoặc thiếu giá hợp lệ ở một dòng, tổng tạm tính chuyển sang chưa xác định. Khách vẫn có thể chỉnh giỏ. Backend xác nhận lại điều kiện mua, tồn, phí giao và tổng tiền ở bước báo giá và tạo đơn.
-- Checkout lấy quote mới từ BE. Khi BE trả `QUOTE_CHANGED`, hiển thị tổng mới và yêu cầu khách xác nhận lại. Khi chưa rõ kết quả gửi đơn, luồng thử lại trong phiên hiện tại dùng cùng request và `Idempotency-Key`. Trạng thái gửi này nằm trong bộ nhớ của checkout và mất khi tải lại cả trang.
+- Checkout lấy quote mới từ BE. Khi BE trả `QUOTE_CHANGED`, hiển thị tổng mới và yêu cầu khách xác nhận lại. Khi chưa rõ kết quả gửi đơn, nút thử lại trên cùng trang dùng đúng request và `Idempotency-Key` đang giữ trong bộ nhớ.
+- Trước khi gửi đơn, checkout lưu một cờ xác minh trong `sessionStorage` của tab. Sau khi tải lại với cờ còn hiệu lực, giỏ hàng được khôi phục và checkout hướng dẫn khách kiểm tra email hoặc liên hệ CANE trước khi tiếp tục. Cờ được xóa khi nhận kết quả thành công, nhận lỗi từ chối xác định hoặc khi khách xác nhận đã kiểm tra. Nội dung yêu cầu, dữ liệu người nhận, khóa chống lặp và link riêng chỉ nằm trong bộ nhớ. Yêu cầu mới chỉ được gửi khi khách bấm đặt đơn.
 - Trang `/orders/view` nhận token qua fragment `#t=`. FE gửi token bằng `Authorization: Bearer` cho API xem hoặc yêu cầu hủy đơn. Giữ token ngoài query string, browser storage và log. Header riêng của trang được khai báo trong cấu hình Next.js.
 - Contact hiện giữ nội dung nhập và hiển thị bản xem trước. Thông tin điện thoại và Zalo được đọc từ cấu hình cửa hàng công khai.
 

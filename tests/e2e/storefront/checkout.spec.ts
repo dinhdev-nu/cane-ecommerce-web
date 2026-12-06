@@ -1,4 +1,4 @@
-import type { Locator, Page } from "@playwright/test";
+import type { Locator, Page, Route } from "@playwright/test";
 import {
   test,
   expect,
@@ -18,19 +18,24 @@ test.skip(
   Boolean(process.env.E2E_REAL_API),
   "Mock checkout cases run separately from real API acceptance.",
 );
+const orderVerificationKey = "cane-checkout-order-verification:v1";
+
 test.use({ expectedApiStatuses: [409, 422, 503] });
 test.beforeEach(async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.route("**/api/v1/shop", (route) => route.fulfill({ json: checkoutShop }));
-  await page.addInitScript(() =>
+  await page.addInitScript(() => {
+    const seeded = "cane-e2e-checkout-cart-seeded";
+    if (sessionStorage.getItem(seeded)) return;
     localStorage.setItem(
       "cane-storefront-cart",
       JSON.stringify({
         version: 1,
         state: { lines: [{ productId: "cane-juice-bottle", quantity: 1 }] },
       }),
-    ),
-  );
+    );
+    sessionStorage.setItem(seeded, "1");
+  });
   await page.route("**/api/v1/checkout/quote", (route) =>
     route.fulfill({ json: checkoutQuote(route.request().postDataJSON()) }),
   );
@@ -40,10 +45,20 @@ async function details(page: Page, pickup = false, pathname = "/products", backg
   await page.goto(pathname);
   await waitForStorefront(page, pathname);
   if (backgroundScroll) await page.evaluate((y) => window.scrollTo(0, y), backgroundScroll);
+  const dialog = await openCheckout(page);
+  await reviewDetails(page, dialog, pickup);
+  return dialog;
+}
+
+async function openCheckout(page: Page) {
   const cart = await openPanel(page, "cart");
   await cart.getByRole("button", { name: "CHECKOUT", exact: true }).click();
   const dialog = page.locator("#storefront-checkout");
   await expect(dialog).toHaveAttribute("open", "");
+  return dialog;
+}
+
+async function reviewDetails(page: Page, dialog: Locator, pickup: boolean) {
   const pickupButton = dialog.getByRole("button", { name: "Pick up", exact: true });
   if (pickup) await pickupButton.click();
   await pickupButton.focus();
@@ -65,7 +80,23 @@ async function details(page: Page, pickup = false, pathname = "/products", backg
   await page.keyboard.press("Tab");
   await expect(review).toBeFocused();
   await review.press("Enter");
-  return dialog;
+}
+
+async function recordOrders(page: Page, firstResponse: (route: Route) => Promise<void>) {
+  const writes: { raw: string | null; key: string }[] = [];
+  const orders = new Map<string, ReturnType<typeof checkoutResult>>();
+  await page.route("**/api/v1/orders", async (route) => {
+    const request = route.request();
+    const key = request.headers()["idempotency-key"];
+    writes.push({ key, raw: request.postData() });
+    const existing = orders.get(key);
+    if (existing) return route.fulfill({ status: 200, json: existing });
+    const result = checkoutResult(request.postDataJSON(), new URL(request.url()).origin);
+    orders.set(key, result);
+    if (orders.size === 1) return firstResponse(route);
+    return route.fulfill({ status: 201, json: result });
+  });
+  return { writes, orders };
 }
 
 async function expectVerticalGap(above: Locator, below: Locator, pixels: number) {
@@ -311,6 +342,9 @@ test("QUOTE_CHANGED needs explicit confirmation and reuses the original idempote
   const dialog = await details(page);
   await dialog.getByRole("button", { name: /^PLACE ORDER/ }).click();
   await expect(dialog.getByRole("button", { name: /^CONFIRM NEW TOTAL.*29.000đ/ })).toBeEnabled();
+  expect(
+    await page.evaluate((key) => sessionStorage.getItem(key), orderVerificationKey),
+  ).toBeNull();
   expect(writes).toHaveLength(1);
   await dialog.getByRole("button", { name: /^CONFIRM NEW TOTAL/ }).click();
   await expect(dialog.getByRole("heading", { name: "THANK YOU!" })).toBeVisible();
@@ -322,41 +356,127 @@ test("QUOTE_CHANGED needs explicit confirmation and reuses the original idempote
 test("ambiguous 503 locks edits, respects Retry-After and retries exactly the same body/key", async ({
   page,
 }) => {
-  const writes: { raw: string | null; key: string | undefined }[] = [];
-  await page.route("**/api/v1/orders", (route) => {
-    writes.push({
-      raw: route.request().postData(),
-      key: route.request().headers()["idempotency-key"],
-    });
-    if (writes.length === 1)
-      return route.fulfill({
-        status: 503,
-        headers: { "retry-after": "2", "x-request-id": "mock-request" },
-        json: {
-          error: {
-            code: "TEMPORARY_UNAVAILABLE",
-            message: "Unknown",
-            fieldErrors: {},
-            itemErrors: [],
-          },
+  const { writes, orders } = await recordOrders(page, (route) =>
+    route.fulfill({
+      status: 503,
+      headers: { "retry-after": "2", "x-request-id": "mock-request" },
+      json: {
+        error: {
+          code: "TEMPORARY_UNAVAILABLE",
+          message: "Unknown",
+          fieldErrors: {},
+          itemErrors: [],
         },
-      });
-    return route.fulfill({
-      status: 200,
-      json: checkoutResult(route.request().postDataJSON(), new URL(route.request().url()).origin),
-    });
-  });
+      },
+    }),
+  );
   const dialog = await details(page, true);
   await dialog.getByRole("button", { name: /^PLACE ORDER/ }).click();
   await expect(dialog.getByRole("button", { name: /^WAIT/ })).toBeDisabled();
   await expect(dialog.getByRole("button", { name: "‹ Details", exact: true })).toBeDisabled();
   await expect(dialog.getByRole("button", { name: "Edit cart", exact: true })).toBeDisabled();
   await expect(dialog.getByText(/mock-request/)).toBeVisible();
+  expect(orders.size).toBe(1);
+  await dialog.getByRole("button", { name: "Close checkout", exact: true }).click();
+  await waitForPanelsClosed(page);
+  await openCheckout(page);
   await dialog.getByRole("button", { name: "RETRY SAME REQUEST", exact: true }).click();
   await expect(dialog.getByRole("heading", { name: "THANK YOU!" })).toBeVisible();
   expect(writes).toHaveLength(2);
   expect(writes[1]).toEqual(writes[0]);
+  expect(orders.size).toBe(1);
+  expect(
+    await page.evaluate((key) => sessionStorage.getItem(key), orderVerificationKey),
+  ).toBeNull();
 });
+
+for (const reloadWhileSending of [false, true]) {
+  test(`checkout verifies the previous order when reloaded ${reloadWhileSending ? "while sending" : "after losing the response"}`, async ({
+    page,
+  }) => {
+    const pathname = reloadWhileSending ? "/contact" : "/products";
+    const releaseResponse = Promise.withResolvers<void>();
+    const { writes, orders } = await recordOrders(page, async (route) => {
+      if (reloadWhileSending) await releaseResponse.promise;
+      await route.abort("aborted");
+    });
+    const dialog = await details(page, false, pathname);
+    const cartBefore = await page.evaluate(() => localStorage.getItem("cane-storefront-cart"));
+    expect(cartBefore).toContain("cane-juice-bottle");
+    await dialog.getByRole("button", { name: /^PLACE ORDER/ }).click();
+
+    try {
+      await expect.poll(() => orders.size).toBe(1);
+      await expect(
+        dialog.getByRole("button", {
+          name: reloadWhileSending ? "SENDING ORDER…" : "RETRY SAME REQUEST",
+          exact: true,
+        }),
+      ).toBeVisible();
+      const storage = await page.evaluate(() =>
+        JSON.stringify({ local: { ...localStorage }, session: { ...sessionStorage } }),
+      );
+      expect(storage).not.toContain(writes[0].key);
+      expect(storage).not.toMatch(
+        /Guest Test|guest@example|0338 825 982|MOCK house|mock.private.token/,
+      );
+      if (reloadWhileSending) {
+        await page.route("**/api/v1/shop", (route) =>
+          route.fulfill({ json: { ...checkoutShop, support: null } }),
+        );
+      }
+      page.once("dialog", (warning) => warning.accept());
+      await page.reload();
+    } finally {
+      releaseResponse.resolve();
+    }
+
+    await waitForStorefront(page, pathname);
+    expect(await page.evaluate(() => localStorage.getItem("cane-storefront-cart"))).toBe(
+      cartBefore,
+    );
+    await openCheckout(page);
+    await expect(dialog.getByText(/Check your confirmation email/)).toBeVisible();
+    expect(await page.evaluate((key) => sessionStorage.getItem(key), orderVerificationKey)).toBe(
+      "1",
+    );
+    if (reloadWhileSending) {
+      await dialog.getByRole("link", { name: "Contact CANE" }).click();
+      await expect(page).toHaveURL(/\/contact#contact$/);
+      await waitForPanelsClosed(page);
+      await openCheckout(page);
+      await expect(dialog.getByText(/Check your confirmation email/)).toBeVisible();
+    } else {
+      await expect(dialog.getByRole("link", { name: "Call CANE" })).toHaveAttribute(
+        "href",
+        "tel:0338825982",
+      );
+      await expect(dialog.getByRole("link", { name: "Contact on Zalo" })).toHaveAttribute(
+        "href",
+        "https://zalo.me/0338825982",
+      );
+    }
+    await expect(
+      dialog.getByRole("button", { name: /^(PLACE ORDER|RETRY SAME REQUEST|REVIEW ORDER)/ }),
+    ).toHaveCount(0);
+    expect(writes).toHaveLength(1);
+
+    await dialog.getByRole("button", { name: /CONTINUE TO CHECKOUT/ }).press("Enter");
+    await expect(dialog.getByRole("button", { name: "Close checkout" })).toBeFocused();
+    await expect(dialog.getByLabel("FULL NAME", { exact: true })).toHaveValue("");
+    await expect(dialog.getByRole("button", { name: "REVIEW ORDER" })).toBeDisabled();
+    expect(
+      await page.evaluate((key) => sessionStorage.getItem(key), orderVerificationKey),
+    ).toBeNull();
+    expect(writes).toHaveLength(1);
+
+    await reviewDetails(page, dialog, false);
+    await dialog.getByRole("button", { name: /^PLACE ORDER/ }).click();
+    await expect(dialog.getByRole("heading", { name: "THANK YOU!" })).toBeVisible();
+    expect(writes).toHaveLength(2);
+    expect(orders.size).toBe(2);
+  });
+}
 
 test("a stale quote cannot replace the current address quote; unsupported delivery remains unknown", async ({
   page,
