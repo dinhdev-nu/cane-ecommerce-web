@@ -104,6 +104,7 @@ test("the story trail follows scrolling in both directions and respects reduced 
   const main = await waitForStorefront(page, "/story");
   const timeline = main.locator("[data-story-motion]");
   const art = main.locator("[data-story-art]").first();
+  const wide = await page.evaluate(() => matchMedia("(min-width: 64.0625rem)").matches);
   const scrollAlongTrail = (progress: number) =>
     timeline.evaluate((element, progress) => {
       const wide = matchMedia("(min-width: 64.0625rem)").matches;
@@ -111,19 +112,65 @@ test("the story trail follows scrolling in both directions and respects reduced 
       const segment = element.querySelector("[data-story-trail] path")!.getBoundingClientRect();
       const from = wide ? segment.top : first.getBoundingClientRect().bottom;
       const to = wide ? segment.bottom : second.getBoundingClientRect().top;
-      window.scrollTo(0, Math.round(scrollY + from + (to - from) * progress - innerHeight * 0.62));
+      window.scrollTo({
+        top: Math.round(scrollY + from + (to - from) * progress - innerHeight * 0.62),
+        behavior: "instant",
+      });
     }, progress);
   const artPosition = () =>
     art.evaluate((element) => {
-      const { x, y, width } = element.getBoundingClientRect();
-      return { x: x + width / 2, y: y + scrollY };
+      const { x, y, width, height } = element.getBoundingClientRect();
+      return { x: x + width / 2, y: y + height / 2 + scrollY };
     });
+  const distance = (a: { x: number; y: number }, b: { x: number; y: number }) =>
+    Math.hypot(a.x - b.x, a.y - b.y);
+  const settledArtPosition = async () => {
+    if (wide) {
+      await expect
+        .poll(() =>
+          art.evaluate((element) => {
+            const path =
+              element.parentElement!.querySelector<SVGPathElement>("[data-story-trail] path")!;
+            const matrix = path.getScreenCTM()!;
+            const length = path.getTotalLength();
+            const from = path.getPointAtLength(0).matrixTransform(matrix);
+            const to = path.getPointAtLength(length).matrixTransform(matrix);
+            const progress = Math.max(
+              0,
+              Math.min(1, (innerHeight * 0.62 - from.y) / (to.y - from.y)),
+            );
+            const expected = path.getPointAtLength(length * progress).matrixTransform(matrix);
+            const bounds = element.getBoundingClientRect();
+            return Math.hypot(
+              bounds.x + bounds.width / 2 - expected.x,
+              bounds.y + bounds.height / 2 - expected.y,
+            );
+          }),
+        )
+        .toBeLessThan(8);
+    }
+    // A scrubbed tween can still be moving after it becomes visible or crosses 12px.
+    let previous = await artPosition();
+    let stableSamples = 0;
+    await expect
+      .poll(
+        async () => {
+          const current = await artPosition();
+          stableSamples = distance(previous, current) <= 0.5 ? stableSamples + 1 : 0;
+          previous = current;
+          return stableSamples;
+        },
+        { intervals: [100] },
+      )
+      .toBeGreaterThanOrEqual(3);
+    return artPosition();
+  };
 
   const chapter = main.locator("[data-story-chapter]").first();
   const card = chapter.locator("[data-story-card]");
   await chapter.evaluate((element) => {
     const { top, height } = element.getBoundingClientRect();
-    window.scrollTo(0, scrollY + top + height / 2 - innerHeight * 0.62);
+    window.scrollTo({ top: scrollY + top + height / 2 - innerHeight * 0.62, behavior: "instant" });
   });
   await expect
     .poll(() => card.evaluate((element) => new DOMMatrix(getComputedStyle(element).transform).a))
@@ -142,33 +189,22 @@ test("the story trail follows scrolling in both directions and respects reduced 
   await expect
     .poll(() => art.evaluate((element) => Number(getComputedStyle(element).opacity)))
     .toBe(1);
-  const start = await artPosition();
+  const start = await settledArtPosition();
   await scrollAlongTrail(0.68);
-  await expect.poll(async () => (await artPosition()).y - start.y).toBeGreaterThan(12);
-  const end = await artPosition();
+  await expect.poll(async () => distance(await artPosition(), start)).toBeGreaterThan(12);
+  const end = await settledArtPosition();
+  expect(distance(end, start)).toBeGreaterThan(12);
   await expect(art.locator("img")).not.toHaveCSS("rotate", "none");
-  if (await page.evaluate(() => matchMedia("(min-width: 64.0625rem)").matches)) {
+  if (wide) {
     expect(Math.abs(end.x - start.x)).toBeGreaterThan(20);
-    const distance = await art.evaluate((element) => {
-      const path = element.parentElement!.querySelector<SVGPathElement>("[data-story-trail] path")!;
-      const matrix = path.getScreenCTM()!;
-      const length = path.getTotalLength();
-      const bounds = element.getBoundingClientRect();
-      const center = { x: bounds.x + bounds.width / 2, y: bounds.y + bounds.height / 2 };
-      return Math.min(
-        ...Array.from({ length: 201 }, (_, index) => {
-          const point = path.getPointAtLength((length * index) / 200);
-          const screen = new DOMPoint(point.x, point.y).matrixTransform(matrix);
-          return Math.hypot(center.x - screen.x, center.y - screen.y);
-        }),
-      );
-    });
-    expect(distance).toBeLessThan(8);
   } else {
     expect(Math.abs(end.x - (await page.evaluate(() => innerWidth / 2)))).toBeLessThan(2);
   }
   await scrollAlongTrail(0.28);
-  await expect.poll(async () => end.y - (await artPosition()).y).toBeGreaterThan(12);
+  await expect.poll(async () => distance(end, await artPosition())).toBeGreaterThan(12);
+  const returned = await settledArtPosition();
+  expect(distance(returned, start)).toBeLessThan(3);
+  expect(distance(returned, end)).toBeGreaterThan(12);
 
   await page.emulateMedia({ reducedMotion: "reduce" });
   await expect(timeline).toHaveCount(0);
