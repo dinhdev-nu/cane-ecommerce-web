@@ -11,7 +11,7 @@ import styles from "@/styles/storefront/sections.module.css";
 // Approved Figma section 259:41. Art is positioned in this section's local space.
 export function FreshlyPressedSection() {
   return (
-    <div id="fresh">
+    <div id="fresh" data-header-tone="light">
       <Artboard height={1100} label="Freshly pressed" className={styles.fresh}>
         <Artwork
           asset={a["decorations"]["freshly-pressed-background"]}

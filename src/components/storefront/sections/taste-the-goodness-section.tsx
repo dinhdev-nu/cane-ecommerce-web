@@ -10,7 +10,7 @@ import styles from "@/styles/storefront/sections.module.css";
 export function TasteTheGoodnessSection({
   precedingSection = "take-away",
 }: {
-  precedingSection?: "take-away" | "catalog" | "contact";
+  precedingSection?: "take-away" | "catalog" | "contact" | "our-story";
 }) {
   const fromCatalog = precedingSection === "catalog";
   const withWave = precedingSection !== "catalog";

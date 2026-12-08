@@ -27,7 +27,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/dinhdev-nu/cane-ecommerce-web/releases/tag/v1.0.0"><img src="docs/asset/readme/version.svg" alt="Version v1.0.0"></a>
+  <a href="https://github.com/dinhdev-nu/cane-ecommerce-web/releases/tag/v1.1.0"><img src="docs/asset/readme/version.svg" alt="Version v1.1.0"></a>
   <a href="package.json"><img src="docs/asset/readme/nextjs.svg" alt="Next.js 16.4.5"></a>
   <a href="https://github.com/dinhdev-nu/cane-ecommerce-web/actions/workflows/frontend-ci.yml"><img src="docs/asset/readme/ci.svg" alt="CI: GitHub Actions"></a>
   <a href="LICENSE"><img src="docs/asset/readme/license.svg" alt="Source code: MIT"></a>

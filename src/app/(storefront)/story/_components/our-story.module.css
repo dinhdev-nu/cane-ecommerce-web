@@ -1,0 +1,619 @@
+.hero {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  min-block-size: 80svh;
+  padding: calc(var(--cane-size-header) + 2rem) var(--cane-gutter) 5rem;
+  background: var(--cane-color-green);
+  color: var(--cane-color-cream);
+  text-align: center;
+  overflow: clip;
+}
+
+.heroPhoto {
+  z-index: -2;
+  object-fit: cover;
+  object-position: 60% center;
+}
+
+.hero::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background:
+    linear-gradient(
+      to bottom,
+      color-mix(in srgb, var(--cane-color-cream) 50%, transparent),
+      transparent calc(var(--cane-size-header) + 2rem)
+    ),
+    linear-gradient(
+      to top,
+      color-mix(in srgb, var(--cane-color-ink) 26%, transparent),
+      transparent 44%
+    );
+}
+
+.heroCopy {
+  display: grid;
+  justify-items: center;
+}
+
+.heading,
+.kicker,
+.chapterTitle,
+.copy {
+  margin: 0;
+  text-transform: uppercase;
+}
+
+.heading {
+  font-family: var(--font-mouse-memoirs), sans-serif;
+  font-size: clamp(3.5rem, 23cqw, 10.5rem);
+  font-weight: 400;
+  line-height: var(--cane-heading-line);
+}
+
+.outlined {
+  color: var(--cane-color-green);
+  -webkit-text-stroke: clamp(0.2rem, 1cqw, 1.25rem) var(--cane-color-white);
+  paint-order: stroke fill;
+}
+
+.hero .outlined {
+  -webkit-text-stroke-color: var(--cane-color-cream);
+}
+
+.hero .heading {
+  margin-block-start: clamp(1rem, 2cqw, 2rem);
+  font-size: clamp(3.75rem, 29.5cqw, 11.25rem);
+}
+
+.kicker,
+.chapterTitle {
+  width: fit-content;
+  font-family: var(--font-modak), sans-serif;
+  font-weight: 400;
+  line-height: 1.05;
+  color: var(--cane-color-green);
+}
+
+.kicker {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.24em;
+  font-size: clamp(1.35rem, 4.25cqw, 2.7rem);
+  line-height: 0.9;
+  -webkit-text-stroke: 0.34em var(--cane-color-cream);
+  paint-order: stroke fill;
+  rotate: 5deg;
+}
+
+.copy {
+  max-inline-size: 32ch;
+  font-size: clamp(1.15rem, 2.65cqw, 1.75rem);
+  line-height: 1.15;
+  text-wrap: pretty;
+}
+
+.heroCopy .copy {
+  max-inline-size: 44ch;
+  margin-block-start: clamp(0.8rem, 1.4cqw, 1.5rem);
+  color: var(--cane-color-cream);
+}
+
+.heroWave,
+.rootsWave {
+  position: absolute;
+  inset-inline: 0;
+  display: block;
+  inline-size: 100%;
+  block-size: clamp(3.5rem, 10cqw, 10rem);
+  pointer-events: none;
+}
+
+.heroWave {
+  z-index: -1;
+  inset-block-start: -8cqw;
+  block-size: 20.6cqw;
+}
+
+.joy {
+  --joy-gap: 9cqw;
+
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  justify-items: center;
+  align-items: start;
+  gap: var(--joy-gap);
+  padding: 16cqw var(--cane-gutter) 16cqw;
+  background: var(--cane-color-green);
+  color: var(--cane-color-cream);
+}
+
+.joyHeading {
+  text-align: center;
+}
+
+.joyMedia {
+  position: relative;
+  inline-size: 100%;
+}
+
+.harvest,
+.chapterPhoto {
+  display: block;
+  inline-size: 100%;
+  object-fit: cover;
+  border-radius: var(--cane-radius-18);
+}
+
+.harvest {
+  block-size: auto;
+  aspect-ratio: 0.82;
+  object-position: 90% center;
+}
+
+.joyCopy {
+  display: grid;
+  justify-items: center;
+  gap: clamp(1.15rem, 3.2cqw, 2.75rem);
+  text-align: center;
+}
+
+.joyCopy > a[data-tone="cream"] {
+  --shop-fill: var(--cane-color-green);
+  color: var(--cane-color-cream);
+}
+
+.juiceMascot,
+.mascot {
+  position: absolute;
+  z-index: 1;
+  aspect-ratio: 1312 / 1199;
+}
+
+.juiceMascot {
+  inset-block-start: 2cqw;
+  inset-inline-start: calc(-1 * var(--cane-gutter));
+  inline-size: 35cqw;
+  rotate: -8deg;
+}
+
+.mascot {
+  inset-block-start: 32cqw;
+  inset-inline-end: calc(-1 * var(--cane-gutter));
+  inline-size: 45cqw;
+  rotate: 8deg;
+}
+
+.juiceMascot img,
+.mascot img {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: contain;
+}
+
+.roots {
+  position: relative;
+  padding: 30cqw var(--cane-gutter) clamp(3rem, 7cqw, 8rem);
+  background: var(--cane-color-intro-light);
+  color: var(--cane-color-ink);
+}
+
+.rootsWave {
+  inset-block-start: -1px;
+  block-size: 20cqw;
+}
+
+.timeline {
+  position: relative;
+  isolation: isolate;
+}
+
+.rootsIntro {
+  display: grid;
+  justify-items: center;
+  gap: clamp(0.9rem, 2cqw, 1.75rem);
+  margin-block-end: 26cqw;
+  text-align: center;
+}
+
+.rootsIntro .heading {
+  font-size: clamp(3.5rem, 24cqw, 15.4rem);
+}
+
+.trail,
+.trailArt {
+  position: absolute;
+  display: none;
+  pointer-events: none;
+}
+
+.timeline[data-story-motion] .trailArt {
+  display: block;
+  inset: 0 auto auto 0;
+  transform: translate(-50%, -50%);
+  opacity: 0;
+}
+
+.trailArt {
+  inline-size: 15cqw;
+}
+
+.trailArt > img {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+  rotate: var(--story-rotation, 0deg);
+}
+
+.chapters {
+  --chapter-gap: clamp(8rem, calc(56cqw - 3.25rem), 34rem);
+
+  display: grid;
+  justify-items: center;
+  gap: var(--chapter-gap);
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.chapter {
+  position: relative;
+  z-index: 3;
+  inline-size: min(60cqw, 100%);
+  min-inline-size: 0;
+}
+
+.chapterContent {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  gap: 3cqw;
+  text-align: center;
+}
+
+.chapterTitle {
+  max-inline-size: 92cqw;
+  font-size: clamp(1rem, 5.5cqw, 2.75rem);
+  line-height: 1.15;
+  -webkit-text-stroke: clamp(2px, 0.8cqw, 4px) var(--cane-color-white);
+  paint-order: stroke fill;
+  white-space: nowrap;
+}
+
+.chapter:nth-child(2) .chapterTitle {
+  color: var(--cane-color-gold);
+}
+
+.chapter:nth-child(3) .chapterTitle {
+  color: var(--cane-color-sunshine);
+}
+
+.chapter:nth-child(4) .chapterTitle {
+  color: color-mix(in oklab, var(--cane-color-gold) 58%, var(--cane-color-ink));
+}
+
+.chapter:nth-child(5) .chapterTitle {
+  color: var(--cane-color-ink);
+}
+
+.chapterTitle > span {
+  display: inline-block;
+}
+
+.chapterRevealText {
+  display: inline-block;
+}
+
+.chapterPhotoFrame {
+  inline-size: 100%;
+  justify-self: stretch;
+}
+
+.chapter .copy {
+  line-height: 1.1;
+}
+
+.chapterPhoto {
+  block-size: auto;
+  aspect-ratio: 4 / 3;
+}
+
+@media (width < 64.0625rem) {
+  .joyHeading {
+    font-size: clamp(3.5rem, 24cqw, 15.4rem);
+  }
+
+  .joyCopy {
+    inline-size: 100%;
+  }
+
+  .joyCopy .copy,
+  .roots .copy {
+    max-inline-size: min(100%, 43ch);
+    font-size: clamp(1.15rem, 4.5cqw, 2.65rem);
+  }
+
+  .chapter .copy {
+    font-size: clamp(1rem, 5cqw, 3.2rem);
+  }
+
+  .chapterPhoto {
+    border-radius: clamp(var(--cane-radius-18), 5cqw, 3.2rem);
+  }
+
+  .chapter {
+    /* Keep the gap rail below the travelling artwork in the timeline's stack. */
+    z-index: auto;
+  }
+
+  .chapter > [data-story-card] {
+    position: relative;
+    z-index: 3;
+  }
+
+  .chapter:not(:last-child)::after {
+    content: "";
+    position: absolute;
+    z-index: 0;
+    inset-block-start: 100%;
+    inset-inline-start: 50%;
+    block-size: var(--chapter-gap);
+    inline-size: 4px;
+    background: repeating-linear-gradient(
+      to bottom,
+      rgb(11 86 53 / 45%) 0 10px,
+      transparent 10px 24px
+    );
+    transform: translateX(-50%);
+  }
+
+  .trailArt {
+    z-index: 1;
+  }
+}
+
+@media (width < 23rem) {
+  .rootsIntro {
+    margin-block-end: 22cqw;
+  }
+
+  .chapters {
+    --chapter-gap: clamp(6.5rem, 34cqw, 8rem);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .chapterContent {
+    transition:
+      scale 260ms ease-out,
+      rotate 260ms ease-out;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .chapter:hover .chapterContent {
+    scale: 1.025;
+    rotate: -2deg;
+  }
+
+  .chapter:nth-child(even):hover .chapterContent {
+    rotate: 2deg;
+  }
+}
+
+@media (min-width: 64.0625rem) {
+  .hero {
+    min-block-size: clamp(34rem, 57cqw, 70rem);
+    padding-block-end: 11cqw;
+  }
+
+  .heroPhoto {
+    object-position: center;
+  }
+
+  .heading {
+    font-size: clamp(6rem, 15.15cqw, 15rem);
+  }
+
+  .hero .heading {
+    font-size: clamp(6rem, 15cqw, 18rem);
+  }
+
+  .joy {
+    grid-template-columns: minmax(0, 34fr) minmax(0, 34fr) minmax(0, 25fr);
+    justify-items: stretch;
+    gap: 3cqw;
+    margin-block-start: -5cqw;
+    padding-block: 8cqw clamp(2.25rem, 3cqw, 6rem);
+    padding-inline: max(var(--cane-spacing-12), 2.5cqw);
+  }
+
+  .joyHeading {
+    position: relative;
+    z-index: 1;
+    inline-size: max-content;
+    text-align: start;
+  }
+
+  .harvest {
+    justify-self: center;
+    max-inline-size: min(30cqw, 39rem);
+    block-size: clamp(39.375rem, 39.375cqw, 54rem);
+  }
+
+  .joyMedia {
+    margin-block-start: 18cqw;
+  }
+
+  .juiceMascot {
+    inset-block-start: 7cqw;
+    inset-inline-start: auto;
+    inset-inline-end: calc(100% + 8cqw);
+    inline-size: 25cqw;
+  }
+
+  .mascot {
+    inset-block-start: -8cqw;
+    inset-inline-end: -28cqw;
+    inline-size: 22cqw;
+  }
+
+  .joyCopy {
+    align-self: end;
+    justify-items: start;
+    margin-block-end: clamp(2rem, 4cqw, 4rem);
+    text-align: start;
+  }
+
+  .joyCopy > a {
+    justify-self: center;
+    inline-size: clamp(7rem, 14cqw, 13rem);
+    block-size: clamp(3rem, 6cqw, 5.6rem);
+    font-size: clamp(1.125rem, 1.8cqw, 1.75rem);
+  }
+
+  .roots {
+    padding-block-start: clamp(14rem, 22cqw, 29rem);
+    padding-inline: max(var(--cane-spacing-12), 2.5cqw);
+  }
+
+  .rootsIntro {
+    position: absolute;
+    z-index: 1;
+    justify-items: start;
+    max-inline-size: 52%;
+    margin: 0;
+    text-align: start;
+  }
+
+  .rootsIntro .heading {
+    font-size: clamp(6rem, 15.15cqw, 15rem);
+    white-space: nowrap;
+  }
+
+  .chapters {
+    --wide-spacing: max(0px, calc(6cqw - 5.7rem));
+
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: calc(2.5cqw + var(--wide-spacing));
+    padding-block-start: calc(20.5cqw + var(--wide-spacing));
+    padding-inline: 4.6cqw 5.2cqw;
+  }
+
+  .chapter {
+    align-self: end;
+    inline-size: min(100%, 25cqw, 34rem);
+  }
+
+  .chapterContent {
+    justify-items: start;
+    gap: 1.5cqw;
+    text-align: start;
+  }
+
+  .chapter:nth-child(even) {
+    align-self: start;
+  }
+
+  .chapter:first-child {
+    margin-block-end: min(8.5cqw, 11rem);
+    margin-inline-end: 7cqw;
+  }
+
+  .chapterTitle {
+    font-size: clamp(1.125rem, 1.8cqw, 2.25rem);
+    line-height: 0.9;
+    -webkit-text-stroke-width: 5px;
+    rotate: 7deg;
+  }
+
+  .chapter:nth-child(odd):not(:last-child) .chapterTitle {
+    justify-self: end;
+  }
+
+  .chapter:nth-child(even) .chapterTitle {
+    rotate: -7deg;
+  }
+
+  .chapter:nth-child(3) .chapterTitle {
+    rotate: 12deg;
+  }
+
+  .chapter:nth-child(4) .chapterTitle {
+    rotate: -12deg;
+  }
+
+  .chapter:nth-child(5) .chapterTitle {
+    rotate: 6deg;
+  }
+
+  .chapterPhoto {
+    /* Reserve the exported 1200 × 816 ratio before lazy images decode. */
+    aspect-ratio: 25 / 17;
+  }
+
+  .chapter .copy {
+    position: relative;
+    /* The rail and travelling artwork pass behind the complete story card. */
+    background: var(--cane-color-intro-light);
+    box-shadow: 0 0 0 0.2em var(--cane-color-intro-light);
+    font-size: clamp(1.125rem, 1.8cqw, 2.25rem);
+  }
+
+  .trail,
+  .trailArt {
+    display: block;
+  }
+
+  .trail {
+    z-index: 0;
+    inset: 6% 0 auto;
+    inline-size: 100%;
+    block-size: 91%;
+    fill: none;
+    /* Match Take Away's green, weight, opacity and round dashes at every width. */
+    stroke: #0b5635;
+    stroke-opacity: 0.48;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-dasharray: 2.2357cqw 2.1042cqw;
+    stroke-width: 0.3945cqw;
+  }
+
+  .timeline[data-story-path-ready] .trail {
+    inset: 0;
+    block-size: 100%;
+  }
+
+  .trailArt {
+    z-index: 2;
+  }
+
+  .trailCane {
+    inline-size: clamp(5.5rem, 10cqw, 11rem);
+    inset: 28% auto auto 37%;
+  }
+
+  .trailKumquat {
+    inline-size: clamp(4.5rem, 8cqw, 9rem);
+    inset: 40% 8% auto auto;
+  }
+
+  .trailSyrup {
+    inline-size: clamp(3.5rem, 5.5cqw, 6rem);
+    inset: 65% auto auto 40%;
+  }
+
+  .trailPeeledCane {
+    inline-size: clamp(5rem, 9cqw, 10rem);
+    inset: 88% auto auto 52%;
+  }
+}

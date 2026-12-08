@@ -34,7 +34,7 @@ export function Artwork({
   className?: string;
   radius?: number;
   sizes?: string;
-  motion?: "hero" | "letter" | "inertia" | "parallax" | "none";
+  motion?: "hero" | "letter" | "inertia" | "none";
   media?: string;
 }) {
   const vb = asset.viewBox;

@@ -32,6 +32,16 @@ export function JourneyStop({ destination }: { destination: JourneyDestination }
   const pictures = bounds([d.place, d.product, ...(d.extra ? [d.extra.box] : [])]);
   const label = bounds([d.badge, d.label]);
   const stop = bounds([pictures, label]);
+  const productBox = resized(d.product, 0.6, true);
+  const productDx = (d.place[0] + d.place[2] / 2 - productBox[0] - productBox[2] / 2) * 0.12;
+  const productDy = (d.place[1] + d.place[3] / 2 - productBox[1] - productBox[3] / 2) * 0.12;
+  // Keep the Huế product and sugar bowl together as they move toward the landmark.
+  const nearPlace = (box: DesignBox): DesignBox => [
+    box[0] + productDx,
+    box[1] + productDy,
+    box[2],
+    box[3],
+  ];
   return (
     <div
       style={positionStyle(stop)}
@@ -43,13 +53,13 @@ export function JourneyStop({ destination }: { destination: JourneyDestination }
         <Artwork asset={place} box={relativeTo(resized(d.place, 0.9), pictures)} />
         <Artwork
           asset={product}
-          box={relativeTo(resized(d.product, 0.6, true), pictures)}
+          box={relativeTo(nearPlace(productBox), pictures)}
           fit={d.productFit}
         />
         {d.extra ? (
           <Artwork
             asset={d.extra.asset}
-            box={relativeTo(resized(d.extra.box, 0.6, true), pictures)}
+            box={relativeTo(nearPlace(resized(d.extra.box, 0.6, true)), pictures)}
           />
         ) : null}
       </div>

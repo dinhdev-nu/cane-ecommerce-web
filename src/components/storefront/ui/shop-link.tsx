@@ -2,19 +2,21 @@
 
 import Link from "next/link";
 import { useRef } from "react";
+import { storefrontRoutes } from "@/constants/storefront-navigation";
 import { useBlobMorph } from "../motion/buttons/use-blob-morph";
 import { shopBlob } from "@/lib/motion/shop-blob";
 import { StickerSurface } from "../motion/stickers/sticker-surface";
 import { designUnit, positionStyle, type DesignBox } from "./artboard";
 import styles from "./shop-link.module.css";
-export function ShopLink({ box }: { box?: DesignBox }) {
+export function ShopLink({ box, tone = "green" }: { box?: DesignBox; tone?: "green" | "cream" }) {
   const ref = useRef<HTMLAnchorElement>(null);
   useBlobMorph(ref);
   return (
     <Link
-      href="/products"
+      href={storefrontRoutes.products}
       aria-label="SHOP NOW"
       ref={ref}
+      data-tone={tone}
       className={`${styles.link} ${box ? "" : styles.mobile}`}
       style={
         box
@@ -36,8 +38,8 @@ export function ShopLink({ box }: { box?: DesignBox }) {
             data-blob-path
             d={shopBlob.normal}
             transform="translate(3.3759 1.8432)"
-            fill="var(--cane-color-green)"
-            stroke="white"
+            fill="var(--shop-fill)"
+            stroke="var(--shop-stroke)"
             strokeWidth="2.676"
           />
         </svg>

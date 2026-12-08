@@ -20,6 +20,7 @@ export type GsapHeapSummary = {
   contexts: number;
   tweens: number;
   timelines: number;
+  scrollTriggers: number;
   contextAnimations: number;
   contextEntries: number;
   largestContexts: { heapId: number; entries: number; animations: number }[];
@@ -45,6 +46,7 @@ export function summarizeGsapHeap(snapshot: HeapSnapshot): GsapHeapSummary {
   const contexts: { offset: number; data: number }[] = [];
   let tweens = 0;
   let timelines = 0;
+  let scrollTriggers = 0;
   let cursor = 0;
   for (let offset = 0; offset < nodes.length; offset += nf.length) {
     starts.set(offset, cursor);
@@ -73,6 +75,16 @@ export function summarizeGsapHeap(snapshot: HeapSnapshot): GsapHeapSummary {
         properties.has("id")
       )
         contexts.push({ offset, data: properties.get("data")! });
+      if (
+        properties.has("trigger") &&
+        properties.has("scroller") &&
+        properties.has("start") &&
+        properties.has("end") &&
+        properties.has("refresh") &&
+        properties.has("getVelocity") &&
+        properties.has("endAnimation")
+      )
+        scrollTriggers++;
     }
     cursor = end;
   }
@@ -97,6 +109,7 @@ export function summarizeGsapHeap(snapshot: HeapSnapshot): GsapHeapSummary {
     contexts: contexts.length,
     tweens,
     timelines,
+    scrollTriggers,
     contextAnimations: retained.size,
     contextEntries: summaries.reduce((sum, value) => sum + value.entries, 0),
     largestContexts: summaries.sort((a, b) => b.animations - a.animations).slice(0, 8),

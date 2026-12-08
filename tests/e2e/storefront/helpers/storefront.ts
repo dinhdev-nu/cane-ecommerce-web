@@ -158,6 +158,11 @@ export async function routeCircuit(page: Page) {
     .getByRole("link", { name: "PRODUCTS", exact: true })
     .click();
   await waitForStorefront(page, "/products");
+  await page.getByRole("contentinfo").getByRole("link", { name: "STORY", exact: true }).click();
+  const story = await waitForStorefront(page, "/story");
+  // Exercise the retained route's own motion boundary, not just its navigation link.
+  await expect(story.locator("[data-story-motion]")).toHaveCount(1);
+  await expect(story.locator("[data-story-chapter]")).toHaveCount(5);
   await page.getByRole("contentinfo").getByRole("link", { name: "CONTACT", exact: true }).click();
   await waitForStorefront(page, "/contact");
   await revealHeader(page);

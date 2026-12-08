@@ -2,6 +2,7 @@
 export const storefrontRoutes = {
   home: "/",
   products: "/products",
+  ourStory: "/story",
   contact: "/contact",
   privacy: "/privacy",
 } as const;
@@ -14,7 +15,7 @@ export const storefrontMenuLinks: readonly {
 }[] = [
   { title: "HOME", href: storefrontRoutes.home, top: true },
   { title: "ABOUT", href: "/#classics", section: "classics" },
-  { title: "OUR STORY", href: "/#pure", section: "pure" },
+  { title: "OUR STORY", href: storefrontRoutes.ourStory },
   { title: "TAKE AWAY", href: "/#takeAway", section: "takeAway" },
   { title: "CONTACT", href: storefrontRoutes.contact },
 ];

@@ -46,8 +46,9 @@ for (const [source, label, section] of [
 
     // Editorial scrolling should not insert a separate Back entry.
     const historyLength = await page.evaluate(() => history.length);
-    await page.getByRole("contentinfo").getByRole("link", { name: "STORY", exact: true }).click();
-    await expectSection(page, "pure");
+    const homeMenu = await openPanel(page, "menu");
+    await homeMenu.getByRole("link", { name: label, exact: true }).click();
+    await expectSection(page, section);
     expect(await page.evaluate(() => history.length)).toBe(historyLength);
     expect(await page.evaluate(() => history.state?.__NA)).toBe(true);
     await page.goBack();
@@ -63,7 +64,6 @@ test("Home sections wait for menu exit, and logo/Home return to the top", async 
   const historyLength = await page.evaluate(() => history.length);
   for (const [label, id] of [
     ["ABOUT", "classics"],
-    ["OUR STORY", "pure"],
     ["TAKE AWAY", "takeAway"],
   ]) {
     const menu = await openPanel(page, "menu");
@@ -133,10 +133,10 @@ test("a section destination survives a reduced-motion change during cover", asyn
   await page.goto("/contact");
   await waitForStorefront(page, "/contact");
   const menu = await openPanel(page, "menu");
-  await menu.getByRole("link", { name: "OUR STORY", exact: true }).click();
+  await menu.getByRole("link", { name: "ABOUT", exact: true }).click();
   await expect(page.locator('[data-transition-stage="covering"]')).toHaveCount(1);
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await expectSection(page, "pure");
+  await expectSection(page, "classics");
   // The same controller must still process later clicks in static mode.
   await revealHeader(page);
   await page.getByRole("link", { name: "CANE home", exact: true }).click();
