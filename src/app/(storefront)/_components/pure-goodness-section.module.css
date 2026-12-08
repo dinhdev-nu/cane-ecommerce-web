@@ -1,0 +1,101 @@
+.section {
+  position: relative;
+  z-index: 7;
+  width: 100%;
+  padding: 14vw 2.5vw;
+  color: var(--cane-color-green);
+  text-align: center;
+}
+.content {
+  position: relative;
+  padding-top: 2vw;
+}
+.kicker {
+  margin: 0;
+  font: 400 8vw/0.9 var(--font-modak);
+  -webkit-text-stroke: 1vw white;
+  paint-order: stroke fill;
+}
+.heading {
+  display: flex;
+  flex-direction: column;
+  gap: 1vw;
+  margin: 10vw auto 0;
+  font: 400 24vw/0.75 var(--font-mouse-memoirs);
+  -webkit-text-stroke: 1vw white;
+  paint-order: stroke fill;
+}
+.line {
+  display: block;
+  white-space: nowrap;
+}
+.reveal {
+  display: inline-block;
+}
+.ingredient {
+  position: absolute;
+  pointer-events: none;
+}
+.ingredient img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.syrup {
+  top: 27vw;
+  right: 0;
+  width: 18vw;
+  z-index: 1;
+}
+.kumquat {
+  top: 65vw;
+  left: 2.5vw;
+  width: 28vw;
+  z-index: 2;
+}
+.sugar {
+  right: 0;
+  bottom: -4vw;
+  width: 20vw;
+  z-index: 3;
+}
+.cane {
+  top: 20vw;
+  left: 2.5vw;
+  width: 32vw;
+  z-index: 4;
+}
+@media (min-width: 64.0625rem) {
+  .section {
+    /* Leave room for the font's painted edge below its tight line box. */
+    padding-block: 4vw 2vw;
+  }
+  .kicker {
+    font-size: 2.8vw;
+    transform: rotate(-7deg);
+  }
+  .heading {
+    margin-top: 3vw;
+    font-size: 15vw;
+  }
+  .syrup {
+    top: 16vw;
+    right: 8vw;
+    width: 14vw;
+  }
+  .kumquat {
+    top: 37vw;
+    left: 12vw;
+    width: 20vw;
+  }
+  .sugar {
+    right: 11vw;
+    bottom: -3vw;
+    width: 18vw;
+  }
+  .cane {
+    top: 5vw;
+    left: 13vw;
+    width: 24vw;
+  }
+}

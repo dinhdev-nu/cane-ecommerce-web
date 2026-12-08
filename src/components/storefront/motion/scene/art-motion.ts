@@ -15,8 +15,9 @@ export function createArtMotion(
 ) {
   const cleanups: (() => void)[] = [];
   // Snapshot visibility before tween/trigger setup starts writing styles.
-  const allTargets = [...root.querySelectorAll<HTMLElement>("[data-motion]")];
-  const visible = allTargets.filter((element) => element.getClientRects().length);
+  const visible = [...root.querySelectorAll<HTMLElement>("[data-motion]")].filter(
+    (element) => element.getClientRects().length,
+  );
   const targets = (motion: string) =>
     visible.filter((element) => element.dataset.motion === motion);
   const motionChild = (element: HTMLElement) =>
@@ -127,28 +128,6 @@ export function createArtMotion(
     document.addEventListener("visibilitychange", visibility);
     cleanups.push(() => document.removeEventListener("visibilitychange", visibility));
   });
-  // Hidden responsive siblings still count in the authored parallax sequence.
-  allTargets
-    .filter((element) => element.dataset.motion === "parallax")
-    .forEach((element, index) => {
-      if (!visible.includes(element)) return;
-      const target = element.dataset.motionChild ? motionChild(element) : element;
-      gsap.fromTo(
-        target,
-        { y: () => window.innerHeight * 0.06 },
-        {
-          y: () => -window.innerHeight * [0.07, 0.05, 0.09, 0.06][index % 4],
-          ease: "none",
-          scrollTrigger: {
-            trigger: element.closest("section"),
-            start: "top bottom",
-            end: "bottom top",
-            scrub: 1,
-            invalidateOnRefresh: true,
-          },
-        },
-      );
-    });
   if (matchMedia("(hover: hover) and (pointer: fine)").matches) {
     targets("inertia").forEach((element) => {
       const target = element.dataset.motionChild ? motionChild(element) : element;

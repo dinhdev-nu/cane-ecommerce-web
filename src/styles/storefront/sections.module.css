@@ -56,9 +56,6 @@
   height: 2px;
   background: var(--cane-color-cream);
 }
-.pure {
-  z-index: 7;
-}
 .takeAway,
 .taste {
   z-index: 1;
@@ -95,7 +92,6 @@
 .classics,
 .fresh,
 .crafted,
-.pure,
 .takeAway,
 .taste,
 .productsHero {

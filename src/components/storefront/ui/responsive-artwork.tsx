@@ -28,7 +28,7 @@ export function ResponsiveArtwork({
   style?: CSSProperties;
   eager?: boolean;
   sizes?: string;
-  motion?: "hero" | "letter" | "inertia" | "parallax" | "none";
+  motion?: "hero" | "letter" | "inertia" | "none";
   media?: string;
 }) {
   const AssetImage = media ? MediaImage : Image;
