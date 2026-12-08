@@ -106,7 +106,7 @@ test("both source and destination must belong to supported storefront routes", (
 test("an explicit 404 source can return through curtains only to known storefront routes", () => {
   const missing = "https://cane.test/a/missing-page";
   assert.equal(getStorefrontNavigation("/contact", missing), null);
-  for (const href of ["/", "/products", "/contact"])
+  for (const href of ["/", "/products", "/contact", "/story"])
     assert.deepEqual(getStorefrontNavigation(href, missing, { sourceIsNotFound: true }), {
       kind: "route",
       destination: { href, pathname: href },

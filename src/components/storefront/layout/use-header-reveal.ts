@@ -9,14 +9,13 @@ export function useHeaderReveal(ref: RefObject<HTMLElement | null>, pathname: st
     if (!header) return;
     let lastY = Math.max(0, window.scrollY);
     let frame = 0;
+    const darkSectionSelector = `main[data-page-path="${CSS.escape(pathname)}"] [data-header-tone="light"]`;
     header.dataset.hidden = "false";
     const update = () => {
       frame = 0;
       const y = Math.max(0, window.scrollY);
       const delta = y - lastY;
-      const darkSection = document.getElementById(
-        pathname === "/contact" ? "contact-hero" : "fresh",
-      );
+      const darkSection = document.querySelector(darkSectionSelector);
       const bounds = darkSection?.getBoundingClientRect();
       const sampleY = header.offsetHeight / 2;
       // The active route's green section needs light controls.

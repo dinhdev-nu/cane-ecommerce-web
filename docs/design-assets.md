@@ -14,6 +14,8 @@ Khi xuất lại từ Figma, giữ đúng layer CANE, geometry, transform, fill,
 
 Các màn CRAV là tham chiếu cho những phần được kế thừa vào CANE. Kiểm quyền sử dụng trước khi phân phối lại thiết kế, ảnh, SVG, video, logo hoặc phần kế thừa. Font mang giấy phép đi kèm trong `public/fonts/`. [Danh mục nguồn font](design/font-sources.json) lưu phiên bản, đường dẫn nguồn và SHA-256.
 
+Our Story dùng ảnh gốc từ bản sao `Cane.fig`. Manifest ghi node, SHA-1 của image paint và vùng cắt theo layer cho hero, ảnh thu hoạch và năm ảnh chương. Mascot ở `1025:4550` dùng cùng ảnh gốc với mascot Contact. Hai mascot `contact-sugarcane` và `contact-juice` được dùng chung giữa hai trang qua asset Storefront và `StickerSurface`, không xuất thêm bản sao ảnh.
+
 ## Font và token
 
 Storefront dùng Cane Grove VN cho vai trò Mouse Memoirs 400 và Cane Mallow VN cho vai trò Modak 400. Cả hai là bản Việt hóa v0.101. Barlow Condensed 700 tiếp tục dùng cho tên sản phẩm ở Our Classics. [`src/config/storefront/fonts.ts`](../src/config/storefront/fonts.ts) là cấu hình runtime. Giữ CSS variable theo vai trò, chỉ preload Cane Grove VN và kiểm line-height, căn chữ và mask khi thay font. Admin dùng Inter và theme riêng.

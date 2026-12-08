@@ -102,12 +102,17 @@ test("local and preview builds block crawling and publish no sitemap URLs", () =
   }
 });
 
-test("public SEO emits only the three real routes using the configured origin", () => {
+test("public SEO emits the indexable storefront routes using the configured origin", () => {
   const site = getStorefrontSite(publicEnvironment);
   assert.equal(createRootMetadata(site).robots.index, true);
   assert.deepEqual(
     createSitemap(site).map((entry) => entry.url),
-    ["https://example.com/", "https://example.com/products", "https://example.com/contact"],
+    [
+      "https://example.com/",
+      "https://example.com/products",
+      "https://example.com/contact",
+      "https://example.com/story",
+    ],
   );
   assert.equal(createRobots(site).sitemap, "https://example.com/sitemap.xml");
   assert.deepEqual(createRobots(site).rules, { userAgent: "*", allow: "/" });
@@ -115,7 +120,7 @@ test("public SEO emits only the three real routes using the configured origin", 
 
 test("each route owns its canonical and social title instead of inheriting Home", () => {
   const site = getStorefrontSite(publicEnvironment);
-  for (const page of ["home", "products", "contact"]) {
+  for (const page of ["home", "products", "contact", "ourStory"]) {
     const metadata = createPageMetadata(page, site);
     assert.equal(metadata.alternates.canonical, site.pages[page].path);
     assert.equal(metadata.openGraph.url, site.pages[page].path);

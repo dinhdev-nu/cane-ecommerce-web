@@ -13,7 +13,7 @@ export function FooterHeading() {
         <Link href={storefrontRoutes.products} data-roll-trigger>
           <RollingLabel>PRODUCTS</RollingLabel>
         </Link>
-        <Link href="/#pure" data-roll-trigger data-navigation-section="pure">
+        <Link href={storefrontRoutes.ourStory} data-roll-trigger>
           <RollingLabel>STORY</RollingLabel>
         </Link>
         <Link href={storefrontRoutes.contact} data-roll-trigger>

@@ -1,11 +1,21 @@
 .link {
+  --shop-fill: var(--cane-color-green);
+  --shop-stroke: var(--cane-color-white);
   display: flex;
   align-items: center;
   justify-content: center;
   background: transparent;
-  color: white;
+  color: var(--cane-color-white);
   text-decoration: none;
   border: 0;
+}
+.link[data-tone="cream"] {
+  --shop-fill: var(--cane-color-cream);
+  --shop-stroke: var(--cane-color-cream);
+  color: var(--cane-color-green);
+}
+.link[data-tone="cream"]:focus-visible {
+  outline-color: var(--cane-color-cream);
 }
 .mobile {
   position: relative;

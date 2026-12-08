@@ -41,6 +41,12 @@ export const storefrontBrand = {
       description:
         "Got a sweet idea? Get in touch with CANE for questions, feedback and collaborations. Let's make something good together.",
     },
+    ourStory: {
+      path: "/story",
+      title: "Our Story",
+      description:
+        "Discover how CANE finds more ways to enjoy sugarcane, from a familiar stalk to the flavours and people behind every pack.",
+    },
   },
   notFound: {
     title: "404 | CANE",

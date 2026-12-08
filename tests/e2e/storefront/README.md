@@ -62,6 +62,8 @@ or memory checks. `E2E_ARTIFACTS_DIR` can separate each run's evidence.
 - `navigation.spec.ts`: editorial sections across routes, clean URLs and history,
   Home/logo scrolling, rapid clicks, retained-page skip links, product deep links,
   and section continuation through reduced motion and the global 404.
+- `our-story.spec.ts`, `section-motion.spec.ts`, `story-entrances.spec.ts`: Story
+  content, responsive journey geometry, layering, entrances and motion cleanup.
 - `helpers/storefront.ts`: real user interactions and observable ready states.
   No application hooks are exposed for the tests.
 - `helpers/memory.ts`: CDP collection and JSON reports, outside runtime code.
@@ -74,16 +76,17 @@ Panel scenario: seed one cart item through the UI, then repeat
 menu open/close -> cart -> checkout -> close. Two warmup circuits are excluded;
 measure at 0, 5, 10, 15 and 20 further circuits.
 
-Route scenario: Home -> Products -> Contact -> Home using real links. Two complete
+Route scenario: Home -> Products -> Story -> Contact -> Home using real links. Two complete
 warmup circuits load all route modules/assets and exercise Next Activity reuse;
-measure at 0, 3, 6, 9 and 12 further circuits (36 measured navigations).
+measure at 0, 3, 6, 9 and 12 further circuits (48 measured navigations).
 
 Each checkpoint finishes finite entrances, collects garbage twice, and records:
 
 - live JavaScript heap, available embedder/backing-storage metrics;
 - document/DOM node/event-listener counts;
 - a full `.heapsnapshot` readable in Chrome DevTools;
-- live GSAP tween/timeline counts and animations referenced by `Context.data`.
+- live GSAP tween/timeline and ScrollTrigger counts, plus animations referenced
+  by `Context.data`.
 
 Continuous animation remains enabled. Data is parsed in the test process, without
 retaining inspected browser objects or JSHandles. Snapshots show **live references**;
@@ -91,7 +94,7 @@ the sum of object shallow sizes is not reported as retained memory.
 
 The test fails if it cannot recognize GSAP contexts/animations. After warmup it
 allows at most 12 additional context-owned animations, 4 contexts, 8 live tweens,
-2 timelines, 3 MiB heap growth,
+2 timelines, 2 ScrollTriggers, 3 MiB heap growth,
 128 KiB/circuit heap slope, 200 additional DOM nodes and 20 listeners. These are
 regression budgets for this fixed workload, not universal leak thresholds. Structural
 animation counts catch small but persistent leaks hidden by noisy heap byte totals.

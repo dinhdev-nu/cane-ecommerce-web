@@ -36,6 +36,26 @@ for (const scenario of ["panels", "routes"] as const) {
       // Fail loudly if a GSAP/V8 update makes the shape-based probe inapplicable.
       expect(samples[0].gsap.contexts, "GSAP contexts must be detected").toBeGreaterThan(0);
       expect(samples[0].gsap.contextAnimations).toBeGreaterThan(10);
+      expect(samples[0].gsap.scrollTriggers, "ScrollTriggers must be detected").toBeGreaterThan(0);
+      // Every route checkpoint ends on the same warmed Home presentation after
+      // visiting Our Story. Catch retained controllers at any checkpoint, even
+      // if a later collection happens to remove them before the final sample.
+      if (scenario === "routes") {
+        for (const sample of samples.slice(1)) {
+          expect
+            .soft(
+              sample.gsap.scrollTriggers - samples[0].gsap.scrollTriggers,
+              `ScrollTrigger growth after ${sample.cycles} route circuits`,
+            )
+            .toBeLessThanOrEqual(2);
+          expect
+            .soft(
+              sample.gsap.timelines - samples[0].gsap.timelines,
+              `Timeline growth after ${sample.cycles} route circuits`,
+            )
+            .toBeLessThanOrEqual(2);
+        }
+      }
       // Structural retention is the sensitive guard; byte budgets allow bounded
       // React/Next caches and V8 noise rather than treating every allocation as a leak.
       expect
@@ -46,6 +66,7 @@ for (const scenario of ["panels", "routes"] as const) {
         .soft(trend.tweenGrowth, "Live tweens, including those outside Context.data")
         .toBeLessThanOrEqual(8);
       expect.soft(trend.timelineGrowth).toBeLessThanOrEqual(2);
+      expect.soft(trend.scrollTriggerGrowth).toBeLessThanOrEqual(2);
       expect
         .soft(trend.heapGrowthBytes, "Live JS heap growth after warmup")
         .toBeLessThan(3 * 1024 * 1024);

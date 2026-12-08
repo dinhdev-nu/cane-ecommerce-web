@@ -120,6 +120,48 @@ export const storefrontAssets = {
     },
   },
   images: {
+    "our-story-hero": {
+      src: "/images/storefront/our-story/freshly-pressed-goodness.webp",
+      width: 1672,
+      height: 941,
+      figmaNodeId: "1018:4344",
+    },
+    "our-story-harvest": {
+      src: "/images/storefront/our-story/purple-cane-harvest.webp",
+      width: 1200,
+      height: 1227,
+      figmaNodeId: "1025:4551",
+    },
+    "our-story-something-familiar": {
+      src: "/images/storefront/our-story/sun-grown-cane.webp",
+      width: 512,
+      height: 348,
+      figmaNodeId: "1018:4377",
+    },
+    "our-story-a-different-view": {
+      src: "/images/storefront/our-story/cut-purple-cane.webp",
+      width: 1200,
+      height: 816,
+      figmaNodeId: "1018:4387",
+    },
+    "our-story-finding-cane": {
+      src: "/images/storefront/our-story/cane-tasting.webp",
+      width: 1200,
+      height: 816,
+      figmaNodeId: "1018:4397",
+    },
+    "our-story-the-people-behind": {
+      src: "/images/storefront/our-story/packing-cane-tea.webp",
+      width: 1200,
+      height: 816,
+      figmaNodeId: "1018:4407",
+    },
+    "our-story-the-story-goes-on": {
+      src: "/images/storefront/our-story/sharing-cane.webp",
+      width: 1200,
+      height: 816,
+      figmaNodeId: "1018:4417",
+    },
     "contact-sugarcane": {
       src: "/images/storefront/contact-sugarcane.webp",
       width: 1312,
@@ -424,11 +466,6 @@ export const storefrontAssets = {
       src: "/svg/decorations/take-away-top-wave.svg",
       viewBox: [-31.310098, 0, 1552.110147, 300],
       figmaNodeId: "259:110",
-    },
-    "take-away-route": {
-      src: "/svg/decorations/take-away-route.svg",
-      viewBox: [0, 0, 1520.800049, 3250],
-      figmaNodeId: "259:113",
     },
     "take-away-grass-dark": {
       src: "/svg/decorations/take-away-grass-dark.svg",

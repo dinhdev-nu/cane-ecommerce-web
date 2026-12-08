@@ -8319,6 +8319,147 @@
       "height": 1199,
       "method": "original Figma image paint from local copy, lossless WebP",
       "verifiedAt": "2026-10-15"
+    },
+    {
+      "name": "our-story-hero",
+      "path": "/images/storefront/our-story/freshly-pressed-goodness.webp",
+      "source": {
+        "frame": "1018:4340",
+        "nodeId": "1018:4344",
+        "imageSha1": "fa531ed3f841593ac1488bbdcad6a1e3d795a697",
+        "width": 1672,
+        "height": 941
+      },
+      "width": 1672,
+      "height": 941,
+      "bytes": 157086,
+      "sha256": "6b5ca43374594b182ac0b89c8d7b8324473cc1dfe873a561db43425b74534ca4"
+    },
+    {
+      "name": "our-story-harvest",
+      "path": "/images/storefront/our-story/purple-cane-harvest.webp",
+      "source": {
+        "frame": "1018:4500",
+        "nodeId": "1025:4551",
+        "imageSha1": "9ac8cc4e7f370770d5f18ae58fed29e62dd7704f",
+        "width": 1254,
+        "height": 1254,
+        "crop": {
+          "left": 14,
+          "top": 0,
+          "width": 1226,
+          "height": 1254
+        }
+      },
+      "width": 1200,
+      "height": 1227,
+      "bytes": 294150,
+      "sha256": "305d11df40c4985f154a65b4abfa2ce7823a84fb89b6ef9bc0ac3acaf92f9e23"
+    },
+    {
+      "name": "our-story-something-familiar",
+      "path": "/images/storefront/our-story/sun-grown-cane.webp",
+      "source": {
+        "frame": "1018:4359",
+        "nodeId": "1018:4377",
+        "imageSha1": "3f3d7a16c57697b51ef77ceaaa1dd4717631896d",
+        "width": 1536,
+        "height": 1024,
+        "crop": {
+          "left": 0,
+          "top": 82,
+          "width": 512,
+          "height": 348
+        }
+      },
+      "width": 512,
+      "height": 348,
+      "bytes": 48638,
+      "sha256": "2c1ca66dd5b60b973cd88ecc911668e74adb2a0f8777b4425949565e7fc7b54b"
+    },
+    {
+      "name": "our-story-a-different-view",
+      "path": "/images/storefront/our-story/cut-purple-cane.webp",
+      "source": {
+        "frame": "1018:4359",
+        "nodeId": "1018:4387",
+        "imageSha1": "eecb2601da52bb56c416f59be5223e92e9f5cd61",
+        "width": 1536,
+        "height": 1024,
+        "crop": {
+          "left": 15,
+          "top": 0,
+          "width": 1506,
+          "height": 1024
+        }
+      },
+      "width": 1200,
+      "height": 816,
+      "bytes": 135046,
+      "sha256": "f55cea28eb01f2befbeb6f389f041f137ace8696e344acf78a4a57666188b582"
+    },
+    {
+      "name": "our-story-finding-cane",
+      "path": "/images/storefront/our-story/cane-tasting.webp",
+      "source": {
+        "frame": "1018:4359",
+        "nodeId": "1018:4397",
+        "imageSha1": "c5dfc1fb9059ba741c2ae7e845a534aa23fe2983",
+        "width": 1536,
+        "height": 1024,
+        "crop": {
+          "left": 15,
+          "top": 0,
+          "width": 1506,
+          "height": 1024
+        }
+      },
+      "width": 1200,
+      "height": 816,
+      "bytes": 142420,
+      "sha256": "5316b57f176f3bef829e7505df0c39b7a50ca179bdc290b28264014a94bbca27"
+    },
+    {
+      "name": "our-story-the-people-behind",
+      "path": "/images/storefront/our-story/packing-cane-tea.webp",
+      "source": {
+        "frame": "1018:4359",
+        "nodeId": "1018:4407",
+        "imageSha1": "5212e9e527f57f218dd29cb19abb940586737124",
+        "width": 1536,
+        "height": 1024,
+        "crop": {
+          "left": 15,
+          "top": 0,
+          "width": 1506,
+          "height": 1024
+        }
+      },
+      "width": 1200,
+      "height": 816,
+      "bytes": 160248,
+      "sha256": "24f84491d076f4df76251c809e41122f4506d68d9dee2cd9aabf8ff5315bb710"
+    },
+    {
+      "name": "our-story-the-story-goes-on",
+      "path": "/images/storefront/our-story/sharing-cane.webp",
+      "source": {
+        "frame": "1018:4359",
+        "nodeId": "1018:4417",
+        "imageSha1": "062f7f876f4b79a8767dc09921b033c64ef1a9ca",
+        "width": 1536,
+        "height": 1024,
+        "crop": {
+          "left": 15,
+          "top": 0,
+          "width": 1506,
+          "height": 1024
+        }
+      },
+      "width": 1200,
+      "height": 816,
+      "bytes": 162984,
+      "sha256": "d4c80c3077c3d42fab1682680d212dfb2e72107eb64404d732486f5196f2861d"
     }
   ],
   "svgs": [
@@ -10561,73 +10702,6 @@
       "key": "take-away-top-wave"
     },
     {
-      "nodeId": "259:113",
-      "name": "SVG",
-      "path": "/svg/decorations/take-away-route.svg",
-      "sha256": "2d2515a70b7f096c8deffcb919ea15edb0768f8eda96aa6a63d7d8df9518745a",
-      "bytes": 257530,
-      "method": "decoded-fig-geometry",
-      "viewBox": [
-        0,
-        0,
-        1520.800049,
-        3250
-      ],
-      "placements": [
-        {
-          "nodeId": "259:113",
-          "name": "SVG",
-          "size": {
-            "x": 1520.800048828125,
-            "y": 3250
-          }
-        },
-        {
-          "nodeId": "500:6124",
-          "name": "SVG",
-          "size": {
-            "x": 1520.800048828125,
-            "y": 3250
-          },
-          "viewBox": [
-            0,
-            0,
-            1520.800049,
-            3250
-          ]
-        },
-        {
-          "nodeId": "500:6753",
-          "name": "SVG",
-          "size": {
-            "x": 1520.800048828125,
-            "y": 3250
-          },
-          "viewBox": [
-            0,
-            0,
-            1520.800049,
-            3250
-          ]
-        },
-        {
-          "nodeId": "500:7471",
-          "name": "SVG",
-          "size": {
-            "x": 1520.800048828125,
-            "y": 3250
-          },
-          "viewBox": [
-            0,
-            0,
-            1520.800049,
-            3250
-          ]
-        }
-      ],
-      "key": "take-away-route"
-    },
-    {
       "nodeId": "449:68",
       "name": "Cỏ — SVG",
       "path": "/svg/decorations/take-away-grass-dark.svg",
@@ -12429,7 +12503,6 @@
       "subset": "latin-vietnamese"
     }
   ],
-
   "filter": {
     "caneNodes": 6446,
     "visibleNodes": 4728,

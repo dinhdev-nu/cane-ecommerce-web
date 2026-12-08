@@ -74,6 +74,7 @@ export function memoryTrend(samples: MemorySample[]) {
     contextGrowth: last.gsap.contexts - first.gsap.contexts,
     tweenGrowth: last.gsap.tweens - first.gsap.tweens,
     timelineGrowth: last.gsap.timelines - first.gsap.timelines,
+    scrollTriggerGrowth: last.gsap.scrollTriggers - first.gsap.scrollTriggers,
     domNodeGrowth: last.domNodes - first.domNodes,
     listenerGrowth: last.eventListeners - first.eventListeners,
   };

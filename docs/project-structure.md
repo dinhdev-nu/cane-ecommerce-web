@@ -62,6 +62,9 @@ src/app/
 │   ├── contact/
 │   │   ├── page.tsx                       # /contact
 │   │   └── _components/                   # Hero và form của Contact
+│   ├── story/
+│   │   ├── page.tsx                       # /story
+│   │   └── _components/                   # Phần mở đầu và năm chặng thương hiệu
 │   ├── privacy/
 │   │   ├── page.tsx                       # /privacy
 │   │   └── privacy.module.css
@@ -96,6 +99,8 @@ src/app/
 - Route group chỉ tổ chức source. Hai root layout tự khai báo `html`, `body` và nạp CSS toàn cục, font, metadata, provider của khu vực. Điều hướng giữa Storefront và Admin đi qua document. Global 404 tự dựng document và dùng phần giao diện/motion cần thiết của Storefront.
 - `page.tsx` và `layout.tsx` ghép màn hình, khai báo metadata khi cần và điều phối dữ liệu phía server phù hợp với route. Dùng Server Component cho nội dung có thể dựng trên server. Giới hạn Client Component ở phần tương tác cần browser, state hoặc effect.
 - `_components/` chứa UI, CSS Module, dữ liệu hoặc motion chỉ phục vụ route đó. Giữ data desktop và mobile cạnh cùng thành phần khi cùng nội dung. Dùng tên file kebab-case theo mục đích, giữ các tên đặc biệt của Next.js cho route.
+- Our Story dùng URL `/story`; liên kết menu/footer, canonical và sitemap cùng dùng URL này.
+- Trong `story/_components/`, `story-timeline-motion.tsx` quản lý đường ray và artwork di chuyển; `story-chapter-reveals.ts` quản lý hiệu ứng xuất hiện riêng của title, ảnh và mô tả. Hai phần dùng chung vòng đời media/context và chỉ chạy khi người dùng cho phép chuyển động.
 - Guard trong `(protected)` phục vụ điều hướng và ghép shell. Backend xác thực và kiểm quyền ở các endpoint quản trị. `robots`, metadata và header `noindex` điều khiển lập chỉ mục.
 
 ## Giao diện và feature

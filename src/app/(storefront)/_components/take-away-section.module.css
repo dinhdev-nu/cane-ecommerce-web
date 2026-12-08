@@ -1,0 +1,30 @@
+.scene {
+  isolation: isolate;
+  /* Cần Thơ extends into the next wave's green area above its background. */
+  z-index: 2;
+  overflow: visible;
+}
+
+.route {
+  fill: none;
+  stroke: #0b5635;
+  stroke-width: 6;
+  stroke-opacity: 0.48;
+  stroke-dasharray: 34 32;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* The route and scenery stay behind the flight; destinations occlude it. */
+.scene > :global(.journey-plane) {
+  z-index: 2;
+}
+
+.departureWave {
+  /* The live cream contour covers the plane; the rest of the SVG is transparent. */
+  z-index: 3;
+}
+
+.scene > [data-journey-stop] {
+  z-index: 3;
+}

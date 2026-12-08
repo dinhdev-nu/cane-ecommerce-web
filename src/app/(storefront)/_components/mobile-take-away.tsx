@@ -23,17 +23,17 @@ export function MobileTakeAway() {
       <div className={styles.journey} data-mobile-journey>
         <svg
           className={styles.route}
-          viewBox="0 0 2 100"
+          viewBox="0 0 6 1000"
           preserveAspectRatio="none"
           aria-hidden="true"
         >
           <path
             data-mobile-journey-route
-            d="M1 0 V100"
+            d="M3 0 V1000"
             fill="none"
             stroke="currentColor"
-            strokeWidth="1"
-            strokeDasharray="3 5"
+            strokeWidth="3.2"
+            strokeDasharray="10 14"
             vectorEffect="non-scaling-stroke"
           />
         </svg>

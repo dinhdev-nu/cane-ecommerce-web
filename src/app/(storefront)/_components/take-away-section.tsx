@@ -1,12 +1,15 @@
 import { MobileTakeAway } from "./mobile-take-away";
 import { storefrontAssets as a } from "@/config/storefront/assets";
-import { Artboard } from "@/components/storefront/ui/artboard";
+import { Artboard, DESIGN_WIDTH } from "@/components/storefront/ui/artboard";
 import { Artwork } from "@/components/storefront/ui/artwork";
 import { DesignText } from "@/components/storefront/ui/design-text";
 import { journeyDestinations, journeyDesktopRoute } from "./journey-destinations";
 import { JourneyStop } from "./journey-stop";
 import { JourneyMotion } from "./journey-motion";
 import styles from "@/styles/storefront/sections.module.css";
+import sceneStyles from "./take-away-section.module.css";
+
+const DESKTOP_HEIGHT = 3100;
 
 // Approved Figma section 259:107. Art is positioned in this section's local space.
 export function TakeAwaySection() {
@@ -14,9 +17,9 @@ export function TakeAwaySection() {
     <JourneyMotion>
       <Artboard
         id="travel-desktop"
-        height={3250}
+        height={DESKTOP_HEIGHT}
         label="Take away"
-        className={styles.takeAway}
+        className={`${styles.takeAway} ${sceneStyles.scene}`}
         background="#dee95a"
       >
         <Artwork
@@ -26,10 +29,14 @@ export function TakeAwaySection() {
           fit="cover"
           className="journey-plane"
         />
-        <Artwork asset={a["decorations"]["take-away-top-wave"]} box={[0, 0, 1520.8, 300]} />
-        <Artwork asset={a["decorations"]["take-away-route"]} box={[0, 0, 1520.8, 3250]} />
+        <Artwork
+          asset={a["decorations"]["take-away-top-wave"]}
+          box={[0, 0, 1520.8, 300]}
+          className={sceneStyles.departureWave}
+        />
         <svg
-          viewBox="0 0 1520.8 3250"
+          className={sceneStyles.route}
+          viewBox={`0 0 ${DESIGN_WIDTH} ${DESKTOP_HEIGHT}`}
           preserveAspectRatio="none"
           aria-hidden="true"
           style={{
@@ -40,7 +47,7 @@ export function TakeAwaySection() {
             pointerEvents: "none",
           }}
         >
-          <path data-journey-route d={journeyDesktopRoute} fill="none" />
+          <path data-journey-route d={journeyDesktopRoute} />
         </svg>
         <Artwork asset={a["decorations"]["take-away-cloud"]} box={[87, 1572.0811, 203.5, 73.7]} />
         <Artwork

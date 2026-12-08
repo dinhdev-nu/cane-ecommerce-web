@@ -9,7 +9,12 @@ export function ContactHero() {
   const sugarcane = a.images["contact-sugarcane"];
   const juice = a.images["contact-juice"];
   return (
-    <section id="contact-hero" aria-labelledby="contact-title" className={styles.hero}>
+    <section
+      id="contact-hero"
+      aria-labelledby="contact-title"
+      className={styles.hero}
+      data-header-tone="light"
+    >
       <div className={styles.content}>
         <p className={styles.kicker} data-motion="pop">
           SAY HELLO
