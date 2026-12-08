@@ -49,7 +49,8 @@ export function createStoryChapterReveals(
           duration: text ? 0.65 : 0.45,
           delay: text ? 0.15 : 0,
           ease: text ? "power3.out" : "back.out(2.2)",
-          onComplete: () => revealed.add(target),
+          // A breakpoint change may interrupt a visible entrance before it completes.
+          onStart: () => revealed.add(target),
         },
       );
       ScrollTrigger.create({

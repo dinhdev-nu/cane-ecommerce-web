@@ -10,7 +10,8 @@ test("story titles, photos and copy enter at their own viewport positions", asyn
   const chapters = main.locator("[data-story-chapter]");
   const parts = "[data-story-title], [data-story-photo] img, [data-story-copy]";
 
-  for (const chapter of await chapters.all()) {
+  const chapterList = await chapters.all();
+  for (const [index, chapter] of chapterList.entries()) {
     const title = chapter.locator("[data-story-title]");
     const photo = chapter.locator("[data-story-photo] img");
     const copy = chapter.locator("[data-story-copy]");
@@ -35,6 +36,22 @@ test("story titles, photos and copy enter at their own viewport positions", asyn
     await expect(copy).toHaveCSS("opacity", "0");
 
     await enter("p");
+    if (index === chapterList.length - 1) {
+      await expect
+        .poll(
+          () =>
+            copy.evaluate((element) => {
+              const opacity = Number(getComputedStyle(element).opacity);
+              return opacity > 0 && opacity < 0.75;
+            }),
+          { intervals: [25] },
+        )
+        .toBe(true);
+      // Resize during the entrance, before GSAP's completion callback can run.
+      await page.setViewportSize(
+        isMobile ? { width: 844, height: 390 } : { width: 1024, height: 768 },
+      );
+    }
     await expect(copy).toHaveCSS("opacity", "1");
     await expect
       .poll(() =>
@@ -52,7 +69,7 @@ test("story titles, photos and copy enter at their own viewport positions", asyn
       .toBe(true);
   }
 
-  // Completed entrances stay visible when the media context is rebuilt.
+  // Started entrances stay visible when the media context is rebuilt.
   const sizes = isMobile
     ? [
         { width: 844, height: 390 },
