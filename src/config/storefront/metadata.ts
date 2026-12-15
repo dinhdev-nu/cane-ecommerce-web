@@ -1,7 +1,31 @@
 import type { Metadata, MetadataRoute } from "next";
-import type { StorefrontSite } from "./site";
+import { siteCopy, type localizedSite } from "./localized-site";
+import { localizedPath, storefrontPathname, type Locale } from "@/lib/storefront-locale";
+
+type StorefrontSite = ReturnType<typeof localizedSite> | import("./site").StorefrontSite;
 
 export type StorefrontPage = keyof StorefrontSite["pages"];
+
+export function pageAlternates(canonical: string) {
+  const vi = storefrontPathname(canonical);
+  return { canonical, languages: { vi, en: localizedPath(vi, "en") } };
+}
+
+export function createPrivacyMetadata(locale: Locale): Metadata {
+  return {
+    ...siteCopy[locale].privacy,
+    alternates: pageAlternates(localizedPath("/privacy", locale)),
+  };
+}
+
+export function createOrderMetadata(locale: Locale): Metadata {
+  return {
+    ...siteCopy[locale].order,
+    robots: { index: false, follow: false, noarchive: true },
+    referrer: "no-referrer",
+    alternates: { canonical: null },
+  };
+}
 
 export function createPageMetadata(page: StorefrontPage, site: StorefrontSite): Metadata {
   const content = site.pages[page];
@@ -90,7 +114,7 @@ export function createSiteStructuredData(site: StorefrontSite) {
       {
         "@type": "WebSite",
         "@id": new URL("/#website", site.url).href,
-        url: site.url.href,
+        url: new URL(site.pages.home.path, site.url).href,
         name: site.name,
         description: site.description,
         inLanguage: site.language,

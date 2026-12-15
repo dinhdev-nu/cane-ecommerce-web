@@ -58,6 +58,16 @@ test("cross-page storefront destinations preserve search and href spelling", () 
   });
 });
 
+test("English storefront links retain their prefix during navigation", () => {
+  assert.deepEqual(getStorefrontNavigation("/en/products", home + "en"), {
+    kind: "route",
+    destination: { href: "/en/products", pathname: "/en/products" },
+  });
+  assert.equal(isStorefrontMotionPath("/en/privacy"), true);
+  assert.equal(isStorefrontMotionPath("/en/orders/view"), false);
+  assert.equal(isStorefrontMotionPath("/energy"), false);
+});
+
 test("same-path searches, trailing slashes and anchors bypass curtains", () => {
   for (const href of ["/", "/?q=x", "#main"])
     assert.notEqual(getStorefrontNavigation(href, home)?.kind, "route", href);

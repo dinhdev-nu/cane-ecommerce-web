@@ -1,15 +1,35 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { getStorefrontSite } from "../../../src/config/storefront/site.ts";
-import {
+import { registerHooks } from "node:module";
+
+// Resolve the storefront alias for Node's native TypeScript test runner.
+const hook = registerHooks({
+  resolve(specifier, context, next) {
+    if (specifier === "./localized-site" || specifier === "./site")
+      return next(`${specifier}.ts`, context);
+    if (specifier === "@/lib/storefront-locale")
+      return {
+        url: new URL("../../../src/lib/storefront-locale.ts", import.meta.url).href,
+        shortCircuit: true,
+      };
+    return next(specifier, context);
+  },
+});
+const {
+  pageAlternates,
   createNotFoundMetadata,
   createPageMetadata,
+  createOrderMetadata,
+  createPrivacyMetadata,
   createRobots,
   createRootMetadata,
   createSiteStructuredData,
   createSitemap,
   serializeStructuredData,
-} from "../../../src/config/storefront/metadata.ts";
+} = await import("../../../src/config/storefront/metadata.ts");
+const { siteCopy } = await import("../../../src/config/storefront/localized-site.ts");
+hook.deregister();
 
 const publicEnvironment = {
   // Reserved documentation origin, never used as the application's domain.
@@ -116,6 +136,37 @@ test("public SEO emits the indexable storefront routes using the configured orig
   );
   assert.equal(createRobots(site).sitemap, "https://example.com/sitemap.xml");
   assert.deepEqual(createRobots(site).rules, { userAgent: "*", allow: "/" });
+});
+
+test("public pages link both languages and preserve their own canonical URL", () => {
+  for (const [vi, en] of [
+    ["/", "/en"],
+    ["/products", "/en/products"],
+    ["/contact", "/en/contact"],
+    ["/story", "/en/story"],
+    ["/privacy", "/en/privacy"],
+  ]) {
+    for (const canonical of [vi, en])
+      assert.deepEqual(pageAlternates(canonical), { canonical, languages: { vi, en } });
+  }
+});
+
+test("policy and private order metadata use their own locale and indexing rules", () => {
+  for (const locale of ["vi", "en"]) {
+    const privacy = createPrivacyMetadata(locale);
+    const order = createOrderMetadata(locale);
+    assert.equal(privacy.title, siteCopy[locale].privacy.title);
+    assert.equal(privacy.description, siteCopy[locale].privacy.description);
+    assert.deepEqual(
+      privacy.alternates,
+      pageAlternates(locale === "vi" ? "/privacy" : "/en/privacy"),
+    );
+    assert.equal(order.title, siteCopy[locale].order.title);
+    assert.equal(order.description, siteCopy[locale].order.description);
+    assert.deepEqual(order.robots, { index: false, follow: false, noarchive: true });
+    assert.equal(order.referrer, "no-referrer");
+    assert.deepEqual(order.alternates, { canonical: null });
+  }
 });
 
 test("each route owns its canonical and social title instead of inheriting Home", () => {
