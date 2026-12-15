@@ -1,3 +1,4 @@
+import type { Locale } from "@/lib/storefront-locale";
 import { Artwork } from "@/components/storefront/ui/artwork";
 import { DesignText } from "@/components/storefront/ui/design-text";
 import { AutoplayRail } from "@/components/storefront/motion/carousel/autoplay-rail";
@@ -9,7 +10,7 @@ import styles from "@/styles/storefront/sections.module.css";
 const IMAGE_SCALE = 0.9;
 const STICKER_DROP = 40;
 
-function Products({ repeated = false }: { repeated?: boolean }) {
+function Products({ locale, repeated = false }: { locale: Locale; repeated?: boolean }) {
   return classicProducts.map((pick) => {
     const [x, y, width, height] = pick.imageBox;
     const imageBox: DesignBox = [
@@ -26,7 +27,7 @@ function Products({ repeated = false }: { repeated?: boolean }) {
           matrix={pick.stickerMatrix}
           motion={repeated ? "none" : "lines"}
         >
-          {pick.sticker}
+          {pick.sticker[locale]}
         </ClassicsBadge>
         <Artwork asset={pick.image} box={imageBox} />
         <DesignText
@@ -39,22 +40,22 @@ function Products({ repeated = false }: { repeated?: boolean }) {
           align="center"
           motion={repeated ? "none" : undefined}
         >
-          {pick.name}
+          {pick.name[locale]}
         </DesignText>
       </div>
     );
   });
 }
 
-export function DesktopClassicsCarousel() {
+export function DesktopClassicsCarousel({ locale }: { locale: Locale }) {
   return (
     <div className={styles.classicRail}>
       <AutoplayRail
         className={styles.classicCarousel}
         groupClassName={styles.classicGroup}
-        repeated={<Products repeated />}
+        repeated={<Products locale={locale} repeated />}
       >
-        <Products />
+        <Products locale={locale} />
       </AutoplayRail>
     </div>
   );

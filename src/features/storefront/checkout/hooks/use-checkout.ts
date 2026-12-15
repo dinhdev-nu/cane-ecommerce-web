@@ -1,4 +1,5 @@
 "use client";
+import { useLocale, useLocaleDraft } from "@/components/storefront/locale";
 import { useEffect, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useCartActions, useCartStore } from "../../cart/cart-provider";
@@ -19,6 +20,7 @@ type PendingOrder = { body: OrderRequest; key: string; purchased: CartState };
 
 /** Mounted with the shared overlay: closing/reopening does not discard an ambiguous order request. */
 export function useCheckout(open: boolean) {
+  const locale = useLocale();
   const lines = useCartStore((s) => s.lines);
   const { consumePurchased } = useCartActions();
   const client = useQueryClient();
@@ -32,6 +34,9 @@ export function useCheckout(open: boolean) {
   const [result, setResult] = useState<OrderResult | null>(null);
   const [error, setError] = useState<CheckoutError | null>(null);
   const [pending, setPending] = useState<PendingOrder | null>(null);
+  const hasDetails =
+    form.name || form.phone || form.email || form.note || form.line1 || form.wardCode;
+  useLocaleDraft(pending ? "pending" : hasDetails ? "checkout" : null);
   const pendingRef = useRef<PendingOrder | null>(null);
   const verificationRequired = useOrderVerificationRequired() && !pending;
   const sendingRef = useRef(false);
@@ -41,7 +46,7 @@ export function useCheckout(open: boolean) {
   const [changed, setChanged] = useState<{ signature: string; quote: Quote } | null>(null);
   const input = quoteInput(form, lines);
   const signature = JSON.stringify(input);
-  const detailsErrors = validateDetails(form);
+  const detailsErrors = validateDetails(form, locale);
   const validDetails = Object.keys(detailsErrors).length === 0;
   const quoteQuery = useCheckoutQuote(
     input,

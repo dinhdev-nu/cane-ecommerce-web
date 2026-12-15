@@ -8,14 +8,14 @@ export const storefrontRoutes = {
 } as const;
 
 export const storefrontMenuLinks: readonly {
-  title: string;
+  id: "home" | "about" | "ourStory" | "takeAway" | "contact";
   href: string;
   section?: string;
   top?: boolean;
 }[] = [
-  { title: "HOME", href: storefrontRoutes.home, top: true },
-  { title: "ABOUT", href: "/#classics", section: "classics" },
-  { title: "OUR STORY", href: storefrontRoutes.ourStory },
-  { title: "TAKE AWAY", href: "/#takeAway", section: "takeAway" },
-  { title: "CONTACT", href: storefrontRoutes.contact },
+  { id: "home", href: storefrontRoutes.home, top: true },
+  { id: "about", href: "/#classics", section: "classics" },
+  { id: "ourStory", href: storefrontRoutes.ourStory },
+  { id: "takeAway", href: "/#takeAway", section: "takeAway" },
+  { id: "contact", href: storefrontRoutes.contact },
 ];

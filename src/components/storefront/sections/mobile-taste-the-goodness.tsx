@@ -1,19 +1,24 @@
+import type { Locale } from "@/lib/storefront-locale";
+import { tasteCopy } from "./taste-copy";
 import { ShopLink } from "../ui/shop-link";
 import { ResponsiveArtwork } from "../ui/responsive-artwork";
 import { MobileStory } from "../ui/mobile-story";
 import { storefrontAssets as a } from "@/config/storefront/assets";
 import styles from "./mobile-taste-the-goodness.module.css";
 export function MobileTasteTheGoodness({
+  locale,
   withWave = true,
   fromContact = false,
 }: {
+  locale: Locale;
   withWave?: boolean;
   fromContact?: boolean;
 }) {
+  const copy = tasteCopy[locale];
   return (
     <MobileStory
-      kicker="TAKE A BRIGHTER DAY"
-      title={"TASTE THE\nGOODNESS"}
+      kicker={copy.kicker}
+      title={copy.heading}
       className={`${styles.story} ${withWave || fromContact ? "" : styles.catalogJoin}`}
     >
       {withWave && (
@@ -23,28 +28,28 @@ export function MobileTasteTheGoodness({
         />
       )}
       <p data-motion="lines">
-        PURE FLAVOR. REAL BENEFITS.
+        {copy.body[0]}
         <br />
-        MORE GOOD TOGETHER FROM CANE
+        {copy.body[1]}
         <br />
-        IN EVERY SIP AND BITE.
+        {copy.body[2]}
       </p>
       <ShopLink />
       <div className={styles.photo}>
         <ResponsiveArtwork
           asset={a.images["lifestyle-drinking"]}
-          alt="Enjoying fresh cane juice"
+          alt={copy.alt}
           className={styles.mainPhoto}
         />
         <span className={styles.people}>
-          SWEET PEOPLE
+          {copy.people.slice(0, 2).join(" ")}
           <br />
-          HAPPIER DAYS
+          {copy.people.slice(2).join(" ")}
         </span>
         <span className={styles.drink}>
-          MORE
+          {copy.drink[0]}
           <br />
-          THAN A DRINK
+          {copy.drink[1]}
         </span>
         <ResponsiveArtwork asset={a.images["purple-cane"]} className={styles.cane} />
         <ResponsiveArtwork asset={a.images["sugar-and-leaves-gen"]} className={styles.leaves} />

@@ -1,4 +1,6 @@
 "use client";
+import { useLocale } from "@/components/storefront/locale";
+import { shellCopy } from "@/components/storefront/shell-copy";
 
 import { useRef, type ReactNode } from "react";
 import { useAutoplayRail } from "./use-autoplay-rail";
@@ -15,6 +17,7 @@ export function AutoplayRail({
   className?: string;
   groupClassName?: string;
 }) {
+  const copy = shellCopy[useLocale()];
   const railRef = useRef<HTMLDivElement>(null);
   const groupRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
@@ -26,7 +29,7 @@ export function AutoplayRail({
         ref={railRef}
         className={styles.viewport}
         role="region"
-        aria-label="Our classics"
+        aria-label={copy.classicsCarousel}
         tabIndex={0}
       >
         <div ref={trackRef} className={styles.track} data-autoplay-track>

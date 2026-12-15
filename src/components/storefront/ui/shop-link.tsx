@@ -1,4 +1,7 @@
 "use client";
+import { useLocale } from "@/components/storefront/locale";
+import { shellCopy } from "@/components/storefront/shell-copy";
+import { localizedPath } from "@/lib/storefront-locale";
 
 import Link from "next/link";
 import { useRef } from "react";
@@ -9,12 +12,14 @@ import { StickerSurface } from "../motion/stickers/sticker-surface";
 import { designUnit, positionStyle, type DesignBox } from "./artboard";
 import styles from "./shop-link.module.css";
 export function ShopLink({ box, tone = "green" }: { box?: DesignBox; tone?: "green" | "cream" }) {
+  const locale = useLocale();
+  const label = shellCopy[locale].shopNow;
   const ref = useRef<HTMLAnchorElement>(null);
   useBlobMorph(ref);
   return (
     <Link
-      href={storefrontRoutes.products}
-      aria-label="SHOP NOW"
+      href={localizedPath(storefrontRoutes.products, locale)}
+      aria-label={label}
       ref={ref}
       data-tone={tone}
       className={`${styles.link} ${box ? "" : styles.mobile}`}
@@ -43,7 +48,7 @@ export function ShopLink({ box, tone = "green" }: { box?: DesignBox; tone?: "gre
             strokeWidth="2.676"
           />
         </svg>
-        <span className={styles.label}>SHOP NOW</span>
+        <span className={styles.label}>{label}</span>
       </StickerSurface>
     </Link>
   );

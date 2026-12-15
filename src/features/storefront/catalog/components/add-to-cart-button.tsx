@@ -4,13 +4,16 @@ import Image from "next/image";
 import { gsap } from "gsap";
 import { useGSAP } from "@gsap/react";
 import { storefrontAssets } from "@/config/storefront/assets";
+import { useLocale } from "@/components/storefront/locale";
 import { useCartActions } from "../../cart/cart-provider";
+import { catalogCopy } from "../catalog-copy";
 import type { ProductId } from "../types";
 import styles from "./product-card.module.css";
 
 gsap.registerPlugin(useGSAP);
 
 export function AddToCartButton({ id, name }: { id: ProductId; name: string }) {
+  const copy = catalogCopy[useLocale()];
   const { addItem } = useCartActions();
   const button = useRef<HTMLButtonElement>(null);
   const pulse = useRef<(() => void) | null>(null);
@@ -61,7 +64,7 @@ export function AddToCartButton({ id, name }: { id: ProductId; name: string }) {
       ref={button}
       type="button"
       className={styles.add}
-      aria-label={`Add ${name} to cart`}
+      aria-label={copy.addToCart(name)}
       onPointerDown={(event) => {
         // Keep tap feedback independent of the keyboard focus styles.
         if (event.pointerType === "touch") event.preventDefault();

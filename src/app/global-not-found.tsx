@@ -1,21 +1,17 @@
 import { createNotFoundMetadata } from "@/config/storefront/metadata";
-import { getStorefrontSite, storefrontBrand } from "@/config/storefront/site";
+import { localizedSite } from "@/config/storefront/localized-site";
 import { storefrontNotFoundFontVariables } from "@/config/storefront/fonts";
-import { StorefrontMotionProviders } from "@/providers/storefront/storefront-motion-providers";
 import { MotionPrepaint } from "@/components/storefront/motion/scene/motion-prepaint";
-import { SiteHeader } from "@/components/storefront/layout/site-header";
-import { MenuOverlay } from "@/components/storefront/layout/menu-overlay";
-import { OverlayBackdrop } from "@/components/storefront/layout/overlay-backdrop";
-import { StorefrontNotFound } from "./_components/storefront-not-found";
+import { MissingContent } from "./_components/missing-content";
 import "@/styles/storefront/globals.css";
 import styles from "./_components/storefront-not-found.module.css";
 
-export const metadata = createNotFoundMetadata(getStorefrontSite());
+export const metadata = createNotFoundMetadata(localizedSite("vi"));
 
 export default function GlobalNotFound() {
   return (
     <html
-      lang={storefrontBrand.language}
+      lang="vi"
       data-cane-area="storefront"
       data-scroll-behavior="smooth"
       className={storefrontNotFoundFontVariables}
@@ -25,15 +21,7 @@ export default function GlobalNotFound() {
         <MotionPrepaint />
       </head>
       <body className={styles.document}>
-        <StorefrontMotionProviders>
-          <a className="skip-link" href="#main" data-overlay-background>
-            Skip to content
-          </a>
-          <SiteHeader />
-          <StorefrontNotFound />
-          <OverlayBackdrop />
-          <MenuOverlay />
-        </StorefrontMotionProviders>
+        <MissingContent />
       </body>
     </html>
   );

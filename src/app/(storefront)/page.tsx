@@ -1,17 +1,7 @@
-import { HomeContent } from "./_components/home-content";
-import { StorefrontMotion } from "@/components/storefront/motion/scene/storefront-motion";
+import { LandingPage } from "@/app/(storefront)/_components/page-content";
 import { createPageMetadata } from "@/config/storefront/metadata";
-import { getStorefrontSite } from "@/config/storefront/site";
-import { SiteStructuredData } from "@/components/storefront/seo/site-structured-data";
-
-export const metadata = createPageMetadata("home", getStorefrontSite());
-export default function LandingPage() {
-  return (
-    <main id="main" data-page-path="/" tabIndex={-1} className="storefront-main">
-      <SiteStructuredData />
-      <StorefrontMotion>
-        <HomeContent />
-      </StorefrontMotion>
-    </main>
-  );
+import { localizedSite } from "@/config/storefront/localized-site";
+export const metadata = createPageMetadata("home", localizedSite("vi"));
+export default function Page() {
+  return <LandingPage locale="vi" />;
 }

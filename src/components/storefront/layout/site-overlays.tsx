@@ -1,4 +1,5 @@
 "use client";
+import { storefrontPathname } from "@/lib/storefront-locale";
 import { usePathname } from "next/navigation";
 import { MenuOverlay } from "./menu-overlay";
 import { CartDrawer } from "@/features/storefront/cart/components/cart-drawer";
@@ -16,7 +17,7 @@ export function SiteOverlays() {
   return (
     <>
       <OverlayBackdrop />
-      {pathname === "/orders/view" ? null : <FloatingCartButton />}
+      {storefrontPathname(pathname) === "/orders/view" ? null : <FloatingCartButton />}
       <CartFeedback />
       <MenuOverlay />
       <CartDrawer />

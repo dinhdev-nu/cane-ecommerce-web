@@ -27,11 +27,21 @@ export type OrderRequest = QuoteInput & {
   note: string | null;
   expectedTotalVnd: number;
 };
+export const orderStatuses = [
+  "awaiting_payment",
+  "confirmed",
+  "preparing",
+  "ready_for_pickup",
+  "shipping",
+  "completed",
+  "cancelled",
+] as const;
+export const paymentStatuses = ["unpaid", "paid", "refund_pending", "refunded"] as const;
 export type OrderResult = {
   order: {
     orderNumber: string;
-    status: string;
-    paymentStatus: string;
+    status: (typeof orderStatuses)[number];
+    paymentStatus: (typeof paymentStatuses)[number];
     fulfillmentMethod: "delivery" | "pickup";
     subtotalVnd: number;
     shippingFeeVnd: number;

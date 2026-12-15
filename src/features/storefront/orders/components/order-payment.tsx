@@ -1,96 +1,95 @@
 "use client";
+import { useLocale } from "@/components/storefront/locale";
 import { useState } from "react";
+import { formatOrderTime } from "../order-labels";
+import { orderCopy } from "../order-copy";
+import { commerceCopy } from "../../commerce-copy";
 import { formatVnd } from "@/lib/money";
 import type { GuestOrder } from "../types";
 import styles from "./order-detail.module.css";
 
 export function OrderPayment({ data }: { data: GuestOrder }) {
+  const locale = useLocale();
+  const copy = orderCopy[locale].payment;
+  const common = commerceCopy[locale];
   const [copied, setCopied] = useState("");
   const bank = data.bankInstructions,
     order = data.order;
-  async function copy(value: string) {
+  async function copyToClipboard(value: string) {
     try {
       await navigator.clipboard.writeText(value);
-      setCopied("Copied.");
+      setCopied(common.copied);
     } catch {
-      setCopied("Select the text and copy it manually.");
+      setCopied(copy.copyManually);
     }
   }
-  if (order.status !== "awaiting_payment")
-    return (
-      <p>
-        The payment badge shows the current status. Contact CANE if you need help with a payment or
-        refund.
-      </p>
-    );
+  if (order.status !== "awaiting_payment") return <p>{copy.status}</p>;
   return (
     <div className={styles.stack}>
       {bank ? (
         <>
           <p>
-            <small>BANK</small>
+            <small>{common.bank}</small>
             <br />
             {bank.bankName}
           </p>
           <p>
-            <small>ACCOUNT NAME</small>
+            <small>{common.accountName}</small>
             <br />
             {bank.accountName}
           </p>
           <div className={styles.between}>
             <p>
-              <small>ACCOUNT NUMBER</small>
+              <small>{common.accountNumber}</small>
               <br />
               {bank.accountNo}
             </p>
             <button
               type="button"
               className={styles.button}
-              onClick={() => void copy(bank.accountNo)}
+              onClick={() => void copyToClipboard(bank.accountNo)}
             >
-              Copy account number
+              {common.copyAccountNumber}
             </button>
           </div>
           <div className={styles.between}>
             <p>
-              <small>TRANSFER CONTENT</small>
+              <small>{common.transferContent}</small>
               <br />
               {bank.transferContent}
             </p>
             <button
               type="button"
               className={styles.button}
-              onClick={() => void copy(bank.transferContent)}
+              onClick={() => void copyToClipboard(bank.transferContent)}
             >
-              Copy transfer content
+              {common.copyTransferContent}
             </button>
           </div>
           <p>
-            AMOUNT: <strong>{formatVnd(bank.amountVnd)}</strong>
+            {copy.amount} <strong>{formatVnd(bank.amountVnd)}</strong>
           </p>
         </>
       ) : (
-        <p role="status">
-          Bank instructions are unavailable. Contact CANE before transferring money.
-        </p>
+        <p role="status">{copy.instructionsUnavailable}</p>
       )}
       <p>
         {order.bankConfirmationMode === "manual"
-          ? "CANE will check and confirm your transfer. The reminder time does not automatically cancel your order."
-          : "Payment is awaiting confirmation. Refresh this page for the current status."}
+          ? copy.manualConfirmation
+          : copy.awaitingConfirmation}
       </p>
       {order.paymentReminderAt ? (
         <p>
-          Reminder time:{" "}
+          {copy.reminder}{" "}
           <time dateTime={order.paymentReminderAt}>
-            {new Date(order.paymentReminderAt).toLocaleString()}
+            {formatOrderTime(order.paymentReminderAt, locale)}
           </time>
         </p>
       ) : null}
       {order.expiresAt ? (
         <p>
-          Payment deadline:{" "}
-          <time dateTime={order.expiresAt}>{new Date(order.expiresAt).toLocaleString()}</time>
+          {copy.deadline}{" "}
+          <time dateTime={order.expiresAt}>{formatOrderTime(order.expiresAt, locale)}</time>
         </p>
       ) : null}
       {copied ? <p role="status">{copied}</p> : null}

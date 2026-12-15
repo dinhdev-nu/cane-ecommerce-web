@@ -29,4 +29,6 @@ export type GuestOrder = {
   support: { phone: string | null; zaloUrl: string | null } | null;
 };
 export type OrderSession = { id: string; token: string; startedAt: number };
+export type CancelState =
+  { state: "idle" | "sending" | "sent" } | { state: "error"; error: "conflict" | "unconfirmed" };
 export type CancelResult = { orderNumber: string; cancelRequested: true; requestedAt: string };

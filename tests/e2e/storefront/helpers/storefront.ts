@@ -1,7 +1,7 @@
 import { test as base, expect, type Locator, type Page } from "@playwright/test";
 import { mockPrices, mockShop } from "../../../fixtures/storefront/public-data";
 
-export const missingPath = "/e2e-missing-page";
+export const missingPath = "/en/e2e-missing-page";
 
 export const test = base.extend<{
   runtimeErrors: string[];
@@ -157,15 +157,15 @@ export async function routeCircuit(page: Page) {
     .getByRole("navigation", { name: "Main navigation", exact: true })
     .getByRole("link", { name: "PRODUCTS", exact: true })
     .click();
-  await waitForStorefront(page, "/products");
+  await waitForStorefront(page, "/en/products");
   await page.getByRole("contentinfo").getByRole("link", { name: "STORY", exact: true }).click();
-  const story = await waitForStorefront(page, "/story");
+  const story = await waitForStorefront(page, "/en/story");
   // Exercise the retained route's own motion boundary, not just its navigation link.
   await expect(story.locator("[data-story-motion]")).toHaveCount(1);
   await expect(story.locator("[data-story-chapter]")).toHaveCount(5);
   await page.getByRole("contentinfo").getByRole("link", { name: "CONTACT", exact: true }).click();
-  await waitForStorefront(page, "/contact");
+  await waitForStorefront(page, "/en/contact");
   await revealHeader(page);
   await page.getByRole("link", { name: "CANE home", exact: true }).click();
-  await waitForStorefront(page, "/");
+  await waitForStorefront(page, "/en");
 }

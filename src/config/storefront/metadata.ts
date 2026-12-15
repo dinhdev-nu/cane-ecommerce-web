@@ -1,7 +1,31 @@
 import type { Metadata, MetadataRoute } from "next";
-import type { StorefrontSite } from "./site";
+import { siteCopy, type localizedSite } from "./localized-site";
+import { localizedPath, storefrontPathname, type Locale } from "@/lib/storefront-locale";
+
+type StorefrontSite = ReturnType<typeof localizedSite> | import("./site").StorefrontSite;
 
 export type StorefrontPage = keyof StorefrontSite["pages"];
+
+export function pageAlternates(canonical: string) {
+  const vi = storefrontPathname(canonical);
+  return { canonical, languages: { vi, en: localizedPath(vi, "en") } };
+}
+
+export function createPrivacyMetadata(locale: Locale): Metadata {
+  return {
+    ...siteCopy[locale].privacy,
+    alternates: pageAlternates(localizedPath("/privacy", locale)),
+  };
+}
+
+export function createOrderMetadata(locale: Locale): Metadata {
+  return {
+    ...siteCopy[locale].order,
+    robots: { index: false, follow: false, noarchive: true },
+    referrer: "no-referrer",
+    alternates: { canonical: null },
+  };
+}
 
 export function createPageMetadata(page: StorefrontPage, site: StorefrontSite): Metadata {
   const content = site.pages[page];
@@ -9,7 +33,7 @@ export function createPageMetadata(page: StorefrontPage, site: StorefrontSite): 
   return {
     title: page === "home" ? { absolute: title } : content.title,
     description: content.description,
-    alternates: { canonical: content.path },
+    alternates: pageAlternates(content.path),
     openGraph: {
       type: "website",
       siteName: site.name,
@@ -76,9 +100,11 @@ export function createRobots(site: StorefrontSite): MetadataRoute.Robots {
 export function createSitemap(site: StorefrontSite): MetadataRoute.Sitemap {
   // Do not advertise local/preview origins as public search destinations.
   if (!site.indexable) return [];
-  return Object.values(site.pages).map(({ path }) => ({
-    url: new URL(path, site.url).href,
-  }));
+  return Object.values(site.pages).flatMap(({ path }) =>
+    Object.values(pageAlternates(path).languages).map((href) => ({
+      url: new URL(href, site.url).href,
+    })),
+  );
 }
 
 export function createSiteStructuredData(site: StorefrontSite) {
@@ -90,7 +116,7 @@ export function createSiteStructuredData(site: StorefrontSite) {
       {
         "@type": "WebSite",
         "@id": new URL("/#website", site.url).href,
-        url: site.url.href,
+        url: new URL(site.pages.home.path, site.url).href,
         name: site.name,
         description: site.description,
         inLanguage: site.language,

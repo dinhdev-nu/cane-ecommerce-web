@@ -34,9 +34,6 @@
   paint-order: stroke fill;
   transform: none;
 }
-.heroStickers span:first-child {
-  transform: none;
-}
 .heroArt {
   position: absolute;
   top: 63vw;
@@ -272,4 +269,29 @@
   top: auto;
   /* The exported wave has 5.43 design pixels of transparent bottom padding. */
   bottom: calc(-0.357vw - 1px);
+}
+
+/* Let extra lines grow below the artwork while retaining the original bottom inset. */
+:global(html[lang="vi"]) .heroCopy {
+  position: static;
+  min-height: inherit;
+  padding-block: 165vw 3vw;
+  align-content: end;
+}
+:global(html[lang="vi"]) .heroCopy p,
+:global(html[lang="vi"]) .classicsCopy {
+  text-wrap: balance;
+}
+:global(html[lang="vi"]) .classicsHeading {
+  line-height: 0.93;
+}
+@media (max-width: 22.5rem) {
+  :global(html[lang="vi"]) .heroCopy p {
+    padding-inline-end: var(--cane-fab-size);
+  }
+}
+@media (min-aspect-ratio: 7/4) and (max-height: 30rem) {
+  :global(html[lang="vi"]) .heroWords {
+    left: 2vw;
+  }
 }

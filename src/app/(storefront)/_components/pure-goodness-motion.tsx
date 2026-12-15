@@ -10,9 +10,11 @@ gsap.registerPlugin(useGSAP, ScrollTrigger);
 
 export function PureGoodnessMotion({
   children,
+  label,
   className,
 }: {
   children: ReactNode;
+  label: string;
   className: string;
 }) {
   const root = useRef<HTMLElement>(null);
@@ -52,7 +54,7 @@ export function PureGoodnessMotion({
   );
 
   return (
-    <section id="pure" aria-label="Pure goodness" ref={root} className={className}>
+    <section id="pure" aria-label={label} ref={root} className={className}>
       {children}
     </section>
   );

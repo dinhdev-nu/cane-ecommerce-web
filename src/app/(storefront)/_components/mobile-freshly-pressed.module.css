@@ -7,6 +7,9 @@
   /* The next section owns the wave and overlaps Classics' tail, as on CRAV. */
   margin-top: -10vw;
 }
+:global(html[lang="vi"]) .fresh {
+  --story-padding-top: calc(7vw + 0.75rem);
+}
 .fresh > p[data-motion="pop"] {
   position: relative;
   top: var(--fresh-copy-offset);

@@ -44,10 +44,44 @@
   }
 }
 .panel p {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  white-space: nowrap;
   font-size: var(--cane-menu-caption-size);
   line-height: 1.5;
   letter-spacing: var(--cane-menu-caption-tracking);
   border-top: 1px solid var(--cane-color-border-on-green);
   margin: var(--cane-menu-caption-gap) 0 0;
   padding-top: calc(var(--cane-menu-caption-gap) * 0.662);
+}
+@media (min-width: 64.0625rem) {
+  .panel p:lang(en) {
+    letter-spacing: 0.09em;
+  }
+}
+.languages {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.36em;
+  font-size: max(1rem, 1.12em);
+  line-height: 1;
+  letter-spacing: 0.05em;
+}
+.languages [aria-current],
+.languages button:is(:hover, :focus-visible) {
+  color: var(--cane-color-lime);
+}
+.languages [aria-current] {
+  text-decoration: underline;
+  text-underline-offset: 0.16em;
+}
+.languages button {
+  position: relative;
+}
+/* Expand the touch target into the existing padding, keeping the caption on one line. */
+.languages button::after {
+  content: "";
+  position: absolute;
+  inset: -1.3rem -0.8rem -0.45rem;
 }

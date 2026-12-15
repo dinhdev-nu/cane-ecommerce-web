@@ -1,7 +1,8 @@
 import type { MetadataRoute } from "next";
-import { storefrontBrand } from "@/config/storefront/site";
+import { localizedSite } from "@/config/storefront/localized-site";
 
 export default function manifest(): MetadataRoute.Manifest {
+  const storefrontBrand = localizedSite("vi");
   return {
     name: storefrontBrand.name,
     short_name: storefrontBrand.name,

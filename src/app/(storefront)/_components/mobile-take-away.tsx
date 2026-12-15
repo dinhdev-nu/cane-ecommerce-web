@@ -1,24 +1,27 @@
+import type { Locale } from "@/lib/storefront-locale";
+import { homeCopy } from "./home-copy";
 import { MobileStory } from "@/components/storefront/ui/mobile-story";
 import { ResponsiveArtwork } from "@/components/storefront/ui/responsive-artwork";
 import { storefrontAssets as a } from "@/config/storefront/assets";
 import { journeyDestinations } from "./journey-destinations";
 import styles from "./mobile-take-away.module.css";
-export function MobileTakeAway() {
+export function MobileTakeAway({ locale }: { locale: Locale }) {
+  const copy = homeCopy[locale].travel;
   return (
     <MobileStory
       tone="lime"
-      kicker="TAKE AWAY"
-      title={"GOODNESS THAT\nTRAVELS WITH\nYOU"}
+      kicker={copy.kicker}
+      title={copy.mobileHeading}
       id="travel-mobile"
       className={styles.story}
     >
       <ResponsiveArtwork asset={a.decorations["take-away-top-wave"]} className={styles.wave} />
       <p data-motion="lines">
-        Fresh cane juice, tea, candy, and pure flavor treats, packed with care for wherever your day
-        takes you.
-        <br />A little sunshine, ready to go.
+        {copy.description.join(" ")}
         <br />
-        In-store pickup details at checkout.
+        {copy.tagline}
+        <br />
+        {copy.pickup}
       </p>
       <div className={styles.journey} data-mobile-journey>
         <svg
@@ -48,7 +51,7 @@ export function MobileTakeAway() {
           </span>
         ))}
         <ol className={styles.destinations}>
-          {journeyDestinations.map((item, index) => (
+          {journeyDestinations[locale].map((item, index) => (
             <li key={item.name} data-mobile-journey-stop>
               <h3>{item.name}</h3>
               <div className={styles.pictures}>

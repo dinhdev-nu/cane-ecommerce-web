@@ -16,8 +16,8 @@ for (const scenario of ["panels", "routes"] as const) {
     test.setTimeout(300_000);
     const circuit = scenario === "panels" ? panelCircuit : routeCircuit;
     const batch = scenario === "panels" ? 5 : 3;
-    await page.goto(scenario === "panels" ? "/products" : "/");
-    await waitForStorefront(page, scenario === "panels" ? "/products" : "/");
+    await page.goto(scenario === "panels" ? "/en/products" : "/en");
+    await waitForStorefront(page, scenario === "panels" ? "/en/products" : "/en");
     if (scenario === "panels") await seedCart(page);
     // Cache warming is excluded from growth: visit all routes and all panels twice.
     for (let i = 0; i < 2; i++) await circuit(page);

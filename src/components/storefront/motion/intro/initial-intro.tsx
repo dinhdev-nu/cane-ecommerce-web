@@ -1,4 +1,5 @@
 "use client";
+import { useLocale } from "@/components/storefront/locale";
 
 import { useRef } from "react";
 import {
@@ -6,11 +7,13 @@ import {
   initialIntroViewport as viewport,
 } from "@/lib/motion/intro-config";
 import { transitionWavePath } from "@/lib/motion/transition-config";
+import { introCopy } from "./intro-copy";
 import { useInitialIntro } from "./use-initial-intro";
 import styles from "./initial-intro.module.css";
 
 /** One loader per document, shared by both storefront routes. Parsing-time CSS opts it in. */
 export function InitialIntro() {
+  const copy = introCopy[useLocale()];
   const root = useRef<HTMLDivElement>(null);
   useInitialIntro(root);
   return (
@@ -19,7 +22,7 @@ export function InitialIntro() {
       className={styles.intro}
       data-initial-intro
       role="status"
-      aria-label="Loading Cane"
+      aria-label={copy.loading}
     >
       {[styles.gold, styles.sunshine, styles.green].map((color, index) => (
         <svg
@@ -81,7 +84,7 @@ export function InitialIntro() {
             viewBox={`0 0 ${design.width} ${design.height}`}
           >
             <g data-intro-node={design.status.id} className={styles.label}>
-              {design.captions.map((caption) => (
+              {design.captions.map((caption, index) => (
                 <g key={caption.id} data-intro-node={caption.id} opacity="0">
                   <text
                     x={caption.width / 2}
@@ -91,7 +94,7 @@ export function InitialIntro() {
                     fontSize={caption.fontSize}
                     letterSpacing={`${caption.letterSpacing}em`}
                   >
-                    {caption.text}
+                    {copy.captions[index]}
                   </text>
                 </g>
               ))}
@@ -103,7 +106,7 @@ export function InitialIntro() {
         className={styles.progress}
         data-intro-progress
         role="progressbar"
-        aria-label="Loading progress"
+        aria-label={copy.progress}
         aria-valuemin={0}
         aria-valuemax={100}
         aria-valuenow={0}

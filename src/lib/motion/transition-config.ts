@@ -1,3 +1,4 @@
+import { storefrontPathname } from "@/lib/storefront-locale";
 import { storefrontRoutes } from "@/constants/storefront-navigation";
 
 /** CRAV's three-wave timing, adapted to the Cane palette. */
@@ -30,6 +31,6 @@ export function normalizeMotionPathname(pathname: string) {
 }
 
 export function isStorefrontMotionPath(pathname: string) {
-  const path = normalizeMotionPathname(pathname);
+  const path = normalizeMotionPathname(storefrontPathname(pathname));
   return Object.values(storefrontRoutes).some((route) => route === path);
 }

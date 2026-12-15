@@ -1,3 +1,5 @@
+import type { Locale } from "@/lib/storefront-locale";
+import { homeCopy } from "./home-copy";
 import { MobileTakeAway } from "./mobile-take-away";
 import { storefrontAssets as a } from "@/config/storefront/assets";
 import { Artboard, DESIGN_WIDTH } from "@/components/storefront/ui/artboard";
@@ -12,13 +14,14 @@ import sceneStyles from "./take-away-section.module.css";
 const DESKTOP_HEIGHT = 3100;
 
 // Approved Figma section 259:107. Art is positioned in this section's local space.
-export function TakeAwaySection() {
+export function TakeAwaySection({ locale }: { locale: Locale }) {
+  const copy = homeCopy[locale].travel;
   return (
     <JourneyMotion>
       <Artboard
         id="travel-desktop"
         height={DESKTOP_HEIGHT}
-        label="Take away"
+        label={copy.label}
         className={`${styles.takeAway} ${sceneStyles.scene}`}
         background="#dee95a"
       >
@@ -109,7 +112,7 @@ export function TakeAwaySection() {
           color="#064d31"
           align="left"
         >
-          {"Fresh cane juice, tea, candy, and pure flavor treats,"}
+          {copy.description[0]}
         </DesignText>
         <DesignText
           box={[76.35, 858.2002, 406, 31]}
@@ -119,7 +122,7 @@ export function TakeAwaySection() {
           color="#064d31"
           align="left"
         >
-          {"packed with care for wherever your day takes you."}
+          {copy.description[1]}
         </DesignText>
         <DesignText
           box={[76.35, 889.2002, 233, 31]}
@@ -129,10 +132,10 @@ export function TakeAwaySection() {
           color="#064d31"
           align="left"
         >
-          {"A little sunshine, ready to go."}
+          {copy.tagline}
         </DesignText>
         <DesignText box={[76.35, 927, 406, 31]} size={27.6} lineHeight={30.41}>
-          {"In-store pickup details at checkout."}
+          {copy.pickup}
         </DesignText>
         <DesignText
           box={[109.9996, 366.309, 225, 39]}
@@ -145,26 +148,26 @@ export function TakeAwaySection() {
           outline="#ffffff"
           outlineWidth="1vw"
         >
-          {"TAKE AWAY"}
+          {copy.kicker}
         </DesignText>
         <DesignText
-          box={[56.9996, 405.2001, 1169, 392]}
+          box={[56.9996, locale === "vi" ? 368 : 405.2001, 1169, 392]}
           font="mouse"
-          size="15vw"
-          lineHeight="0.85"
+          size={locale === "vi" ? "13.6vw" : "15vw"}
+          lineHeight={locale === "vi" ? "1.12" : "0.85"}
           color="#ffffff"
           align="left"
           outline="rgb(222 233 90 / 30%)"
           outlineWidth="1vw"
           as="h2"
         >
-          {"GOODNESS THAT\nTRAVELS WITH YOU"}
+          {copy.heading}
         </DesignText>
-        {journeyDestinations.map((destination) => (
+        {journeyDestinations[locale].map((destination) => (
           <JourneyStop key={destination.name} destination={destination} />
         ))}
       </Artboard>
-      <MobileTakeAway />
+      <MobileTakeAway locale={locale} />
     </JourneyMotion>
   );
 }

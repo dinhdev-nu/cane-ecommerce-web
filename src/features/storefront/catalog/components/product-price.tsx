@@ -1,10 +1,16 @@
 "use client";
 import { formatVnd } from "@/lib/money";
+import { useLocale } from "@/components/storefront/locale";
 import { useHydrated } from "@/hooks/use-hydrated";
+import { commerceCopy } from "../../commerce-copy";
+import { catalogCopy } from "../catalog-copy";
 import { usePrices } from "../hooks/use-prices";
 import styles from "./product-card.module.css";
 
 export function ProductPrice({ sku }: { sku: string }) {
+  const locale = useLocale();
+  const copy = catalogCopy[locale];
+  const common = commerceCopy[locale];
   const hydrated = useHydrated();
   const query = usePrices(hydrated);
   const price =
@@ -14,16 +20,16 @@ export function ProductPrice({ sku }: { sku: string }) {
       {price ? (
         formatVnd(price.priceVnd)
       ) : !hydrated || query.isPending ? (
-        "Loading price…"
+        copy.loadingPrice
       ) : (
         <>
-          Price unavailable.{" "}
+          {`${common.priceUnavailable}.`}{" "}
           <button
             type="button"
             onClick={() => void query.refetch({ cancelRefetch: false })}
             disabled={query.isFetching}
           >
-            Retry price
+            {copy.retryPrice}
           </button>
         </>
       )}

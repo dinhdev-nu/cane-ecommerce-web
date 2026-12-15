@@ -47,3 +47,8 @@
     font-size: 15vw;
   }
 }
+
+:global(html[lang="vi"]) .hero h1 {
+  line-height: 1.13;
+  margin-block: -0.22em -0.12em;
+}

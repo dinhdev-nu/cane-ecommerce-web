@@ -1,3 +1,5 @@
+import type { Locale } from "@/lib/storefront-locale";
+import { homeCopy } from "./home-copy";
 import { MobileHero } from "./mobile-hero";
 import { storefrontMotionMedia } from "@/lib/motion/media";
 import { storefrontAssets as a } from "@/config/storefront/assets";
@@ -8,10 +10,11 @@ import { BannerEyes } from "@/components/storefront/motion/eyes/banner-eyes";
 import styles from "@/styles/storefront/sections.module.css";
 
 // Approved Figma section 259:7. Art is positioned in this section's local space.
-export function HeroSection() {
+export function HeroSection({ locale }: { locale: Locale }) {
+  const copy = homeCopy[locale].hero;
   return (
     <div id="hero">
-      <Artboard height={673.6} label="Sweet Cane" className={styles.hero}>
+      <Artboard height={673.6} label={copy.label} className={styles.hero}>
         <div data-motion="badge" style={positionStyle([1032, 447, 282, 76])}>
           <Artwork
             media={storefrontMotionMedia.wide}
@@ -29,7 +32,7 @@ export function HeroSection() {
             align="left"
             motion="none"
           >
-            {"Drinks · Tea · Snacks · More"}
+            {copy.category}
           </DesignText>
         </div>
         <DesignText
@@ -40,9 +43,7 @@ export function HeroSection() {
           color="#155336"
           align="left"
         >
-          {
-            "Pressed fresh from sun-ripened cane,\nour signature juice brings a little\nsunshine to every sip."
-          }
+          {copy.left.join("\n")}
         </DesignText>
         <DesignText
           box={[1175.4, 595.14, 308, 83]}
@@ -52,9 +53,7 @@ export function HeroSection() {
           color="#155336"
           align="right"
         >
-          {
-            "Discover golden cane syrup, raw sugar\nand little sweet treats, all crafted\nfrom one extraordinary plant."
-          }
+          {copy.right.join("\n")}
         </DesignText>
         <Artwork
           media={storefrontMotionMedia.wide}
@@ -135,7 +134,7 @@ export function HeroSection() {
           outline="#ffffff"
           outlineWidth="1vw"
         >
-          {"PRESSED"}
+          {copy.pressed[0]}
         </DesignText>
         <DesignText
           box={[168.2689, 201.6044, 128, 39]}
@@ -148,7 +147,7 @@ export function HeroSection() {
           outline="#ffffff"
           outlineWidth="1vw"
         >
-          {"FRESH"}
+          {copy.pressed[1]}
         </DesignText>
         <DesignText
           box={[1286.618, 369.068, 102, 39]}
@@ -161,7 +160,7 @@ export function HeroSection() {
           outline="#ffffff"
           outlineWidth="1vw"
         >
-          {"PURE"}
+          {copy.pure[0]}
         </DesignText>
         <DesignText
           box={[1295.1953, 406.8409, 105, 39]}
@@ -174,7 +173,7 @@ export function HeroSection() {
           outline="#ffffff"
           outlineWidth="1vw"
         >
-          {"CANE"}
+          {copy.pure[1]}
         </DesignText>
         <div data-motion="hero" style={positionStyle([441, 60, 664, 567])}>
           <Artwork
@@ -185,9 +184,9 @@ export function HeroSection() {
           />
           <BannerEyes contained />
         </div>
-        <h1 className="sr-only">Sweet Cane — pressed fresh, pure cane</h1>
+        <h1 className="sr-only">{copy.description}</h1>
       </Artboard>
-      <MobileHero />
+      <MobileHero locale={locale} />
     </div>
   );
 }

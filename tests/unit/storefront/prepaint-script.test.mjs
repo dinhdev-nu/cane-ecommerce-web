@@ -159,14 +159,16 @@ test("reload removes an anchor while preserving the path, query and router histo
 });
 
 test("reload preserves a private guest order fragment while still resetting scroll", () => {
-  const result = prepaint({
-    navigation: "reload",
-    pathname: "/orders/view",
-    hash: "#t=mock.private.token",
-  });
-  assert.equal(result.history.replacedUrl, undefined);
-  assert.equal(result.scroll.top, 0);
-  assert.equal(result.history.scrollRestoration, "manual");
+  for (const pathname of ["/orders/view", "/en/orders/view"]) {
+    const result = prepaint({
+      navigation: "reload",
+      pathname,
+      hash: "#t=mock.private.token",
+    });
+    assert.equal(result.history.replacedUrl, undefined);
+    assert.equal(result.scroll.top, 0);
+    assert.equal(result.history.scrollRestoration, "manual");
+  }
 });
 
 test("ordinary navigation, browser history and fresh explicit anchors retain their scroll behavior", () => {

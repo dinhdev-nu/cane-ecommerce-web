@@ -213,3 +213,18 @@
     height: 6vw;
   }
 }
+
+@media (max-width: 64rem) and (min-aspect-ratio: 1/1) {
+  :global(html[lang="vi"]) .main:not([data-flight-ready]) .sugar {
+    top: 28%;
+    right: 18%;
+    width: 13vw;
+    height: 9vw;
+  }
+  :global(html[lang="vi"]) .main:not([data-flight-ready]) .cane {
+    bottom: 12%;
+    left: 3%;
+    width: 15vw;
+    height: 8vw;
+  }
+}

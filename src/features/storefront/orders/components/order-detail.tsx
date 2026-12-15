@@ -1,36 +1,37 @@
 "use client";
+import { useLocale } from "@/components/storefront/locale";
+import {
+  formatOrderTime,
+  orderItemName,
+  orderLabels,
+  orderUnitLabel,
+  timelineLabel,
+} from "../order-labels";
+import { orderCopy } from "../order-copy";
+import { commerceCopy } from "../../commerce-copy";
 import { useId, useRef, useState, type KeyboardEvent } from "react";
 import { formatVnd } from "@/lib/money";
 import { supportHref } from "../../shop/schema";
 import { canRequestCancel } from "../session";
 import { OrderPayment } from "./order-payment";
-import type { GuestOrder } from "../types";
+import type { CancelState, GuestOrder } from "../types";
 import styles from "./order-detail.module.css";
 
-const labels: Record<string, string> = {
-  awaiting_payment: "Awaiting payment",
-  confirmed: "Confirmed",
-  preparing: "Preparing",
-  ready_for_pickup: "Ready for pickup",
-  shipping: "Shipping",
-  completed: "Completed",
-  cancelled: "Cancelled",
-  unpaid: "Unpaid",
-  paid: "Paid",
-  refund_pending: "Refund pending",
-  refunded: "Refunded",
-};
-const tabs = ["Details", "Payment", "Updates"] as const;
 type Props = {
   data: GuestOrder;
   refreshing: boolean;
   refresh: () => void;
   cancelOrder: (reason: string) => Promise<void>;
-  cancel: { state: "idle" | "sending" | "sent" | "error"; message?: string };
+  cancel: CancelState;
 };
 
 export function OrderDetail({ data, refreshing, refresh, cancelOrder, cancel }: Props) {
   const { order } = data;
+  const locale = useLocale();
+  const { details: copy, cancellation } = orderCopy[locale];
+  const common = commerceCopy[locale];
+  const labels = orderLabels[locale];
+  const fulfillment = order.fulfillmentMethod === "pickup" ? copy.pickup : common.delivery;
   const [tab, setTab] = useState(0),
     [confirming, setConfirming] = useState(false),
     [reason, setReason] = useState("");
@@ -64,22 +65,16 @@ export function OrderDetail({ data, refreshing, refresh, cancelOrder, cancel }: 
           <strong className={styles.badge}>{labels[order.status]}</strong>
           <span className={styles.outline}>{labels[order.paymentStatus]}</span>
         </div>
-        <span>{order.fulfillmentMethod === "pickup" ? "Pickup" : "Delivery"}</span>
+        <span>{fulfillment}</span>
       </div>
       {order.deliveryIssue ? (
         <p role="status" className={styles.notice}>
-          The delivery needs attention. Contact CANE for help.
+          {copy.deliveryIssue}
         </p>
       ) : null}
-      {order.cancelKind ? (
-        <p className={styles.notice}>
-          {order.cancelKind === "delivery_failed"
-            ? "This order was closed after unsuccessful delivery."
-            : "This order was cancelled before handover."}
-        </p>
-      ) : null}
-      <div className={styles.tabs} role="tablist" aria-label="Order information">
-        {tabs.map((label, index) => (
+      {order.cancelKind ? <p className={styles.notice}>{copy.closed[order.cancelKind]}</p> : null}
+      <div className={styles.tabs} role="tablist" aria-label={copy.tabList}>
+        {copy.tabs.map((label, index) => (
           <button
             key={label}
             ref={(element) => {
@@ -110,9 +105,10 @@ export function OrderDetail({ data, refreshing, refresh, cancelOrder, cancel }: 
           {order.items.map((item, index) => (
             <li key={index}>
               <div>
-                <strong>{item.name}</strong>
+                <strong>{orderItemName(item.name, locale)}</strong>
                 <small>
-                  {item.unitLabel} · {item.quantity} × {formatVnd(item.unitPriceVnd)}
+                  {orderUnitLabel(item.unitLabel, locale)} · {item.quantity} ×{" "}
+                  {formatVnd(item.unitPriceVnd)}
                 </small>
               </div>
               <span>{formatVnd(item.lineTotalVnd)}</span>
@@ -121,20 +117,20 @@ export function OrderDetail({ data, refreshing, refresh, cancelOrder, cancel }: 
         </ul>
         <dl className={styles.totals}>
           <div>
-            <dt>Subtotal</dt>
+            <dt>{common.subtotal}</dt>
             <dd>{formatVnd(order.totals.subtotalVnd)}</dd>
           </div>
           <div>
-            <dt>{order.fulfillmentMethod === "pickup" ? "Pickup" : "Delivery"}</dt>
+            <dt>{copy.fee[order.fulfillmentMethod]}</dt>
             <dd>{formatVnd(order.totals.shippingFeeVnd)}</dd>
           </div>
           <div>
-            <dt>TOTAL</dt>
+            <dt>{common.total}</dt>
             <dd>{formatVnd(order.totals.totalVnd)}</dd>
           </div>
         </dl>
         <p>
-          <small>{order.fulfillmentMethod === "pickup" ? "PICKUP" : "DELIVERY TO"}</small>
+          <small>{copy.destination[order.fulfillmentMethod]}</small>
           <br />
           {order.recipient.name} · {order.recipient.phoneMasked}
           <br />
@@ -161,19 +157,18 @@ export function OrderDetail({ data, refreshing, refresh, cancelOrder, cancel }: 
           <ol className={styles.timeline}>
             {data.timeline.map((event, index) => (
               <li key={index}>
-                <strong>{event.label}</strong>
-                <time dateTime={event.at}>{new Date(event.at).toLocaleString()}</time>
+                <strong>{timelineLabel(event.label, locale)}</strong>
+                <time dateTime={event.at}>{formatOrderTime(event.at, locale)}</time>
               </li>
             ))}
           </ol>
         ) : (
-          <p>No public updates yet.</p>
+          <p>{copy.noUpdates}</p>
         )}
       </section>
       {requested ? (
         <p role="status" className={styles.notice}>
-          Cancellation requested. CANE will review it. Your order has not been cancelled by this
-          request.
+          {cancellation.requested}
         </p>
       ) : null}
       {confirming && canCancel ? (
@@ -184,9 +179,9 @@ export function OrderDetail({ data, refreshing, refresh, cancelOrder, cancel }: 
             void cancelOrder(reason);
           }}
         >
-          <p>This asks CANE to review your request. It does not cancel the order immediately.</p>
+          <p>{cancellation.confirmation}</p>
           <label className={styles.field}>
-            Reason (optional)
+            {cancellation.reason}
             <textarea
               value={reason}
               maxLength={1000}
@@ -202,23 +197,23 @@ export function OrderDetail({ data, refreshing, refresh, cancelOrder, cancel }: 
               disabled={cancel.state === "sending"}
               onClick={() => setConfirming(false)}
             >
-              Keep order
+              {cancellation.keep}
             </button>
             <button className={styles.primary} disabled={cancel.state === "sending"} type="submit">
-              {cancel.state === "sending" ? "Sending…" : "Send cancellation request"}
+              {cancel.state === "sending" ? cancellation.sending : cancellation.send}
             </button>
           </div>
         </form>
       ) : null}
       {cancel.state === "error" ? (
         <p role="alert" className={styles.notice}>
-          {cancel.message}
+          {cancellation.errors[cancel.error]}
         </p>
       ) : null}
       <div className={styles.actions}>
         {phone ? (
           <a href={phone} referrerPolicy="no-referrer">
-            Call CANE
+            {common.callCane}
           </a>
         ) : null}
         {zalo ? (
@@ -228,16 +223,14 @@ export function OrderDetail({ data, refreshing, refresh, cancelOrder, cancel }: 
         ) : null}
         {canCancel && !confirming ? (
           <button type="button" className={styles.button} onClick={() => setConfirming(true)}>
-            Request cancel
+            {cancellation.request}
           </button>
         ) : null}
       </div>
-      {!phone && !zalo ? <p>Support details are currently unavailable. Try again later.</p> : null}
+      {!phone && !zalo ? <p>{copy.supportUnavailable}</p> : null}
       <div className={styles.between}>
         <small>
-          {order.status === "awaiting_payment"
-            ? "Automatic updates run for up to five minutes while this view is open."
-            : "Refresh to see the latest update."}
+          {order.status === "awaiting_payment" ? copy.automaticUpdates : copy.manualUpdates}
         </small>
         <button
           className={styles.button}
@@ -245,7 +238,7 @@ export function OrderDetail({ data, refreshing, refresh, cancelOrder, cancel }: 
           type="button"
           onClick={refresh}
         >
-          {refreshing ? "Refreshing…" : "Refresh order"}
+          {refreshing ? copy.refreshing : copy.refresh}
         </button>
       </div>
     </div>

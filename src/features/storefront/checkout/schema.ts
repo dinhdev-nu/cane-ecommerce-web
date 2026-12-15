@@ -1,6 +1,12 @@
 import { isVnd } from "@/lib/money";
 import { boolean, nullableText, object } from "@/services/http/json";
-import type { ItemError, OrderResult, Quote } from "./types";
+import {
+  orderStatuses,
+  paymentStatuses,
+  type ItemError,
+  type OrderResult,
+  type Quote,
+} from "./types";
 
 function text(value: unknown): string {
   if (typeof value !== "string" || !value.trim()) throw new TypeError("Invalid checkout text");
@@ -134,16 +140,8 @@ export function parseOrderResult(value: unknown): OrderResult {
     row = object(root.order);
   const order: OrderResult["order"] = {
     orderNumber: text(row.orderNumber),
-    status: choice(row.status, [
-      "awaiting_payment",
-      "confirmed",
-      "preparing",
-      "ready_for_pickup",
-      "shipping",
-      "completed",
-      "cancelled",
-    ]),
-    paymentStatus: choice(row.paymentStatus, ["unpaid", "paid", "refund_pending", "refunded"]),
+    status: choice(row.status, orderStatuses),
+    paymentStatus: choice(row.paymentStatus, paymentStatuses),
     fulfillmentMethod: choice(row.fulfillmentMethod, ["delivery", "pickup"]),
     subtotalVnd: money(row.subtotalVnd),
     shippingFeeVnd: money(row.shippingFeeVnd),

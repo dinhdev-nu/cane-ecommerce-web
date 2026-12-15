@@ -1,3 +1,5 @@
+import type { Locale } from "@/lib/storefront-locale";
+import { shellCopy } from "@/components/storefront/shell-copy";
 import type { ComponentProps } from "react";
 import { storefrontAssets as a } from "@/config/storefront/assets";
 import { Artboard, positionStyle } from "@/components/storefront/ui/artboard";
@@ -30,11 +32,16 @@ function FooterFlightArtwork({
 }
 
 // Approved Figma Footer 259:185 / 470:1712.
-export function SiteFooter() {
+export function SiteFooter({ locale }: { locale: Locale }) {
   return (
     <SiteFooterMotion>
-      <Artboard id="footer-wide-art" height={750} label="Cane footer" className={styles.art}>
-        <FooterHeading />
+      <Artboard
+        id="footer-wide-art"
+        height={750}
+        label={shellCopy[locale].footer.label}
+        className={styles.art}
+      >
+        <FooterHeading locale={locale} />
         <DesignText
           box={[106, 345, 1308, 269]}
           font="modak"
@@ -77,10 +84,10 @@ export function SiteFooter() {
           box={[1144, 506, 252, 168]}
           fit="cover"
         />
-        <FooterSocialLinks className={styles.social} />
-        <FooterLocation />
+        <FooterSocialLinks locale={locale} className={styles.social} />
+        <FooterLocation locale={locale} />
       </Artboard>
-      <MobileFooter />
+      <MobileFooter locale={locale} />
     </SiteFooterMotion>
   );
 }

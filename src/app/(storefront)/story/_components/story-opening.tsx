@@ -1,11 +1,14 @@
+import type { Locale } from "@/lib/storefront-locale";
 import Image from "next/image";
 import { ResponsiveArtwork } from "@/components/storefront/ui/responsive-artwork";
 import { ShopLink } from "@/components/storefront/ui/shop-link";
 import { StickerSurface } from "@/components/storefront/motion/stickers/sticker-surface";
 import { storefrontAssets as assets } from "@/config/storefront/assets";
+import { storyCopy } from "./story-copy";
 import styles from "./our-story.module.css";
 
-export function StoryOpening() {
+export function StoryOpening({ locale }: { locale: Locale }) {
+  const copy = storyCopy[locale];
   return (
     <>
       <section aria-labelledby="story-title" className={styles.hero}>
@@ -20,14 +23,14 @@ export function StoryOpening() {
         />
         <div className={styles.heroCopy}>
           <p className={styles.kicker} data-motion="pop">
-            <span>Our</span> <span>Story</span>
+            <span>{copy.hero.kicker[0]}</span> <span>{copy.hero.kicker[1]}</span>
           </p>
           <h1 id="story-title" className={`${styles.heading} ${styles.outlined}`} data-motion="pop">
-            Rooted in
-            <br /> Goodness
+            {copy.hero.heading[0]}
+            <br /> {copy.hero.heading[1]}
           </h1>
           <p className={styles.copy} data-motion="lines">
-            One familiar plant. More ways to enjoy it. That’s where the CANE story begins.
+            {copy.hero.body}
           </p>
         </div>
       </section>
@@ -38,13 +41,13 @@ export function StoryOpening() {
           className={styles.heroWave}
         />
         <h2 id="story-joy" className={`${styles.heading} ${styles.joyHeading}`} data-motion="pop">
-          From Cane
-          <br /> to Joy
+          {copy.joy.heading[0]}
+          <br /> {copy.joy.heading[1]}
         </h2>
         <div className={styles.joyMedia}>
           <ResponsiveArtwork
             asset={assets.images["our-story-harvest"]}
-            alt="A farmer gathering sugarcane beside CANE juice and sweet treats"
+            alt={copy.joy.alt}
             sizes="(min-width: 64.0625rem) min(30vw, 39rem), 92vw"
             className={styles.harvest}
           />
@@ -67,8 +70,7 @@ export function StoryOpening() {
         </div>
         <div className={styles.joyCopy}>
           <p className={styles.copy} data-motion="lines">
-            A fresh sip. A spoonful of syrup. A little sweet treat. From one familiar plant, CANE
-            finds more ways to brighten everyday moments.
+            {copy.joy.body}
           </p>
           <ShopLink tone="cream" />
         </div>

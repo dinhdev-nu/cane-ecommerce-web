@@ -1,4 +1,6 @@
 "use client";
+import { useLocale } from "@/components/storefront/locale";
+import { shellCopy } from "@/components/storefront/shell-copy";
 
 import { useLayoutEffect, useRef, type ReactNode } from "react";
 import styles from "./panel-scroll-hint.module.css";
@@ -10,6 +12,7 @@ export function ScrollablePanelContent({
   children: ReactNode;
   active: boolean;
 }) {
+  const copy = shellCopy[useLocale()];
   const scrollRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
   const hintRef = useRef<HTMLDivElement>(null);
@@ -46,7 +49,7 @@ export function ScrollablePanelContent({
       </div>
       <div ref={hintRef} className={styles.hint} aria-hidden="true">
         <span>
-          SCROLL FOR MORE
+          {copy.scrollForMore}
           <svg viewBox="0 0 16 16" fill="none">
             <path
               d="m4 6 4 4 4-4"

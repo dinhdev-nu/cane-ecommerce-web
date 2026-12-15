@@ -4,7 +4,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { GuestApiError } from "@/services/http/guest-client";
 import { getGuestOrder, requestCancel } from "../api";
 import { canPoll } from "../session";
-import type { OrderSession } from "../types";
+import type { CancelState, OrderSession } from "../types";
 const subscribeVisibility = (notify: () => void) => {
   document.addEventListener("visibilitychange", notify);
   return () => document.removeEventListener("visibilitychange", notify);
@@ -16,11 +16,10 @@ export function useGuestOrder(session: OrderSession | null, active: boolean) {
   const sessionId = session?.id;
   const visible = useSyncExternalStore(subscribeVisibility, visibleNow, () => true);
   const controller = useRef<AbortController | null>(null);
-  const [cancel, setCancel] = useState<{
-    sessionId: string | undefined;
-    state: "idle" | "sending" | "sent" | "error";
-    message?: string;
-  }>({ sessionId, state: "idle" });
+  const [cancel, setCancel] = useState<CancelState & { sessionId: string | undefined }>({
+    sessionId,
+    state: "idle",
+  });
   const query = useQuery({
     queryKey: ["guest-order", sessionId ?? "absent"],
     enabled: active && !!session,
@@ -76,10 +75,10 @@ export function useGuestOrder(session: OrderSession | null, active: boolean) {
       setCancel({
         sessionId: session.id,
         state: "error",
-        message:
+        error:
           error instanceof GuestApiError && error.code === "STATE_CONFLICT"
-            ? "The order has changed. Refresh its details before trying again."
-            : "We could not confirm your request. Refresh the order before retrying; your request may already be recorded.",
+            ? "conflict"
+            : "unconfirmed",
       });
     } finally {
       if (controller.current === abort) controller.current = null;

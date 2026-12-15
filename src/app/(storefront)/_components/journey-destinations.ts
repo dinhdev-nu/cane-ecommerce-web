@@ -1,3 +1,4 @@
+import type { Locale } from "@/lib/storefront-locale";
 import { storefrontAssets as a } from "@/config/storefront/assets";
 import type { DesignBox, DesignMatrix } from "@/components/storefront/ui/artboard";
 
@@ -8,6 +9,7 @@ export { journeyDesktopRoute } from "./journey-route";
 // Seven approved destinations in Take Away, 259:107. Coordinates remain local to this artboard.
 export type JourneyDestination = {
   name: string;
+  englishName?: string;
   place: { src: string; width: number; height: number };
   product: { src: string; width: number; height: number };
   desktop: {
@@ -95,6 +97,7 @@ const authoredDestinations: readonly JourneyDestination[] = [
   },
   {
     name: "TP. HỒ CHÍ MINH",
+    englishName: "HO CHI MINH CITY",
     place: a.images["cane-06-tp-ho-chi-minh"],
     product: a.images["take-away-ho-chi-minh-product"],
     desktop: {
@@ -122,7 +125,7 @@ const authoredDestinations: readonly JourneyDestination[] = [
 ];
 
 // Move the complete desktop group together. Mobile uses its existing flow layout.
-export const journeyDestinations: readonly JourneyDestination[] = authoredDestinations.map(
+const destinations: readonly JourneyDestination[] = authoredDestinations.map(
   (destination, index) => {
     const d = destination.desktop;
     const anchor = journeyRouteAnchors[index];
@@ -142,3 +145,8 @@ export const journeyDestinations: readonly JourneyDestination[] = authoredDestin
     };
   },
 );
+
+export const journeyDestinations = {
+  vi: destinations,
+  en: destinations.map((stop) => (stop.englishName ? { ...stop, name: stop.englishName } : stop)),
+} satisfies Record<Locale, readonly JourneyDestination[]>;

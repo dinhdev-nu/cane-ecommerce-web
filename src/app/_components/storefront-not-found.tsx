@@ -1,12 +1,17 @@
+import { useLocale } from "@/components/storefront/locale";
+import { localizedPath } from "@/lib/storefront-locale";
 import Link from "next/link";
 import { storefrontAssets as a } from "@/config/storefront/assets";
 import { ResponsiveArtwork } from "@/components/storefront/ui/responsive-artwork";
 import { RollingLabel } from "@/components/storefront/ui/rolling-label";
 import { NotFoundMotion } from "./not-found-motion";
+import { notFoundCopy } from "./not-found-copy";
 import styles from "./storefront-not-found.module.css";
 
 // Cane-404 (772:2636), using all four floating footer ingredients by request.
 export function StorefrontNotFound() {
+  const locale = useLocale();
+  const copy = notFoundCopy[locale];
   return (
     <NotFoundMotion>
       <div className={styles.scene}>
@@ -18,7 +23,7 @@ export function StorefrontNotFound() {
             data-motion-origin="50% 90%"
             data-motion-variant="random"
             data-motion-start="top 92%"
-            aria-label="404 — Page not found"
+            aria-label={copy.heading}
           >
             404
           </h1>
@@ -26,23 +31,23 @@ export function StorefrontNotFound() {
             className={styles.copy}
             data-motion="lines"
             data-motion-delay="0.4"
-            aria-label="Looks like you took a wrong turn. Nothing sweet here :) Head back and taste some real Cane goodness!"
+            aria-label={copy.description}
           >
-            LOOKS LIKE YOU TOOK A WRONG TURN.
+            {copy.lines[0]}
             <br />
-            NOTHING SWEET HERE :) HEAD BACK AND
+            {copy.lines[1]}
             <br />
-            TASTE SOME REAL CANE GOODNESS!
+            {copy.lines[2]}
           </p>
-          <nav className={styles.actions} aria-label="Find your way back">
-            <Link className={styles.primary} href="/" data-roll-trigger>
-              <RollingLabel>BACK HOME</RollingLabel>
+          <nav className={styles.actions} aria-label={copy.navigation}>
+            <Link className={styles.primary} href={localizedPath("/", locale)} data-roll-trigger>
+              <RollingLabel>{copy.home}</RollingLabel>
             </Link>
-            <Link href="/products" data-roll-trigger>
-              <RollingLabel>VIEW PRODUCTS</RollingLabel>
+            <Link href={localizedPath("/products", locale)} data-roll-trigger>
+              <RollingLabel>{copy.products}</RollingLabel>
             </Link>
-            <Link href="/contact" data-roll-trigger>
-              <RollingLabel>CONTACT</RollingLabel>
+            <Link href={localizedPath("/contact", locale)} data-roll-trigger>
+              <RollingLabel>{copy.contact}</RollingLabel>
             </Link>
           </nav>
         </div>

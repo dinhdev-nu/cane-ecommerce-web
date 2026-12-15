@@ -1,4 +1,6 @@
 "use client";
+import { useLocale } from "@/components/storefront/locale";
+import { shellCopy } from "@/components/storefront/shell-copy";
 
 import { useRef } from "react";
 import { hiddenTransitionWave } from "@/lib/motion/transition-config";
@@ -7,6 +9,7 @@ import styles from "./page-transition.module.css";
 
 /** Mount once beside route content in the shared storefront layout. */
 export function PageTransition() {
+  const copy = shellCopy[useLocale()];
   const ref = useRef<HTMLDivElement>(null);
   usePageTransition(ref);
 
@@ -24,7 +27,7 @@ export function PageTransition() {
         </svg>
       ))}
       <div className={styles.label} data-transition-label>
-        SWEETENING…
+        {copy.pageTransition}
       </div>
     </div>
   );

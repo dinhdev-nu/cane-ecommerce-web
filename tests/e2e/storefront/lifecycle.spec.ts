@@ -15,13 +15,13 @@ import {
 } from "./helpers/storefront";
 
 test("cold intro, route reuse and browser history release the correct page", async ({ page }) => {
-  await page.goto("/");
-  await waitForStorefront(page, "/");
+  await page.goto("/en");
+  await waitForStorefront(page, "/en");
   await routeCircuit(page);
   await page.goBack();
-  await waitForStorefront(page, "/contact");
+  await waitForStorefront(page, "/en/contact");
   await page.goForward();
-  await waitForStorefront(page, "/");
+  await waitForStorefront(page, "/en");
   await routeCircuit(page);
   await expect(page.locator("main:visible")).toHaveCount(1);
 });
@@ -29,8 +29,8 @@ test("cold intro, route reuse and browser history release the correct page", asy
 test("menu/cart/checkout preserve inert, keyboard access and focus restoration", async ({
   page,
 }) => {
-  await page.goto("/products");
-  await waitForStorefront(page, "/products");
+  await page.goto("/en/products");
+  await waitForStorefront(page, "/en/products");
   await seedCart(page);
   await panelCircuit(page);
   await openPanel(page, "cart");
@@ -48,7 +48,7 @@ test("menu/cart/checkout preserve inert, keyboard access and focus restoration",
     )
     .toBe(true);
   await menu.getByRole("link", { name: "CONTACT", exact: true }).click();
-  await waitForStorefront(page, "/contact");
+  await waitForStorefront(page, "/en/contact");
   await waitForPanelsClosed(page);
 });
 
@@ -56,8 +56,8 @@ test("touch leaves action controls unfocused and Tab still enters the open panel
   page,
 }, testInfo) => {
   test.skip(!testInfo.project.use.hasTouch, "Requires touch input");
-  await page.goto("/products");
-  await waitForStorefront(page, "/products");
+  await page.goto("/en/products");
+  await waitForStorefront(page, "/en/products");
 
   const card = page.getByRole("article", { name: "Cane Juice · Bottle", exact: true });
   await revealProductCard(card);
@@ -94,15 +94,15 @@ test("touch leaves action controls unfocused and Tab still enters the open panel
 });
 
 test("breakpoint and reduced-motion changes clean up active presentations", async ({ page }) => {
-  await page.goto("/products");
-  await waitForStorefront(page, "/products");
+  await page.goto("/en/products");
+  await waitForStorefront(page, "/en/products");
   await openPanel(page, "menu");
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.keyboard.press("Escape");
   await waitForPanelsClosed(page);
   for (const width of [1024, 1025, 768, 390, 1536]) {
     await page.setViewportSize({ width, height: 844 });
-    await waitForStorefront(page, "/products");
+    await waitForStorefront(page, "/en/products");
     await expect
       .poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
       .toBe(true);
@@ -116,8 +116,8 @@ test("breakpoint and reduced-motion changes clean up active presentations", asyn
 test("reopening a closing panel cancels its exit without releasing the background", async ({
   page,
 }) => {
-  await page.goto("/products");
-  await waitForStorefront(page, "/products");
+  await page.goto("/en/products");
+  await waitForStorefront(page, "/en/products");
   const menu = await openPanel(page, "menu");
   await page.getByRole("button", { name: "CLOSE", exact: true }).click();
   await expect(menu).toHaveAttribute("inert", "");
@@ -139,16 +139,16 @@ test("a delayed destination stays covered until its route is ready", async ({ pa
     await route.continue();
   });
   try {
-    await page.goto("/");
-    await waitForStorefront(page, "/");
+    await page.goto("/en");
+    await waitForStorefront(page, "/en");
     await page
       .getByRole("navigation", { name: "Main navigation", exact: true })
       .getByRole("link", { name: "PRODUCTS", exact: true })
       .click();
     await expect(page.locator('[data-transition-stage="waiting"]')).toHaveCount(1);
-    await expect(page.locator("html")).toHaveAttribute("data-route-motion-hold", "/products");
+    await expect(page.locator("html")).toHaveAttribute("data-route-motion-hold", "/en/products");
     release();
-    await waitForStorefront(page, "/products");
+    await waitForStorefront(page, "/en/products");
   } finally {
     release();
   }
@@ -157,15 +157,15 @@ test("a delayed destination stays covered until its route is ready", async ({ pa
 test("switching to reduced motion during cover preserves the requested navigation", async ({
   page,
 }) => {
-  await page.goto("/");
-  await waitForStorefront(page, "/");
+  await page.goto("/en");
+  await waitForStorefront(page, "/en");
   await page
     .getByRole("navigation", { name: "Main navigation", exact: true })
     .getByRole("link", { name: "PRODUCTS", exact: true })
     .click();
   await expect(page.locator('[data-transition-stage="covering"]')).toHaveCount(1);
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await waitForStorefront(page, "/products");
+  await waitForStorefront(page, "/en/products");
 });
 
 test("404 document handoff reveals the destination without restarting intro", async ({ page }) => {
@@ -186,7 +186,7 @@ test("404 document handoff reveals the destination without restarting intro", as
     });
   });
   await page.getByRole("link", { name: "VIEW PRODUCTS", exact: true }).click();
-  await waitForStorefront(page, "/products");
+  await waitForStorefront(page, "/en/products");
   expect(await page.evaluate(() => Reflect.get(window, "__e2eIntroStates"))).toEqual([]);
   await expect(page.locator("html")).not.toHaveAttribute("data-storefront-handoff", /.+/);
 });
@@ -208,8 +208,8 @@ test("cold reduced-motion load renders content without requesting intro tracks",
   page.on("request", (request) => {
     if (request.resourceType() === "script") normalScripts.add(request.url());
   });
-  await page.goto("/contact");
-  await waitForStorefront(page, "/contact");
+  await page.goto("/en/contact");
+  await waitForStorefront(page, "/en/contact");
   expect(
     introChunks.every((chunk) =>
       [...normalScripts].some((url) => new URL(url).pathname.endsWith(`/${chunk}`)),
@@ -221,7 +221,7 @@ test("cold reduced-motion load renders content without requesting intro tracks",
     if (request.resourceType() === "script") reducedScripts.add(request.url());
   });
   await page.reload();
-  await waitForStorefront(page, "/contact");
+  await waitForStorefront(page, "/en/contact");
   await expect(page.getByLabel("Your email")).toBeVisible();
   expect(
     [...reducedScripts].filter((url) =>
