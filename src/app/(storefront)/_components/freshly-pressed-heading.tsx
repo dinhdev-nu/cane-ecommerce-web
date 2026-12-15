@@ -3,7 +3,7 @@ import { homeCopy } from "./home-copy";
 import styles from "./mobile-freshly-pressed.module.css";
 // Original curved glyph placement, scaled to the current 230.4-unit type size.
 // Wide and compact layouts share the same curve and per-glyph reveal wrappers.
-const glyphPositions = [
+const englishPositions = [
   [
     [1.4, 27.45, 0.131],
     [72.96, 18.02, 0.094],
@@ -29,14 +29,24 @@ const glyphPositions = [
     [664.86, 15.85, -0.126],
   ],
 ] as const;
+// The English positions follow the advance of each letter in SWEET THAT / FEELS GOOD.
+// Vietnamese has different advances and needs extra clearance for vowel marks.
+const vietnamesePositions = [
+  [22, 121, 203, 294, 362, 401, 500, 578, 662],
+  [39, 163, 247, 315, 355, 426, 510, 609],
+].map((row) =>
+  row.map((x) => {
+    const dx = x - 378.5;
+    return [x, (dx * dx) / 5350, -Math.atan(dx / 2675)] as const;
+  }),
+);
 
 export function freshTitleRows(locale: Locale) {
   const words = homeCopy[locale].fresh.heading.toUpperCase().split(" ");
   const lines = [words.slice(0, 2).join(" "), words.slice(2).join(" ")];
-  return glyphPositions.map((positions, row) =>
-    positions
-      .slice(0, lines[row].length)
-      .map(([x, y, rotation], index) => [lines[row][index], x, y, rotation] as const),
+  const positions = locale === "vi" ? vietnamesePositions : englishPositions;
+  return positions.map((row, line) =>
+    row.map(([x, y, rotation], index) => [lines[line][index], x, y, rotation] as const),
   );
 }
 
@@ -46,7 +56,10 @@ export function FreshlyPressedHeading({ locale }: { locale: Locale }) {
       <svg data-motion="arc" className={styles.curvedHeading} viewBox="-48 -10 864 400" aria-hidden>
         <g fontFamily="var(--font-mouse-memoirs)" fontSize="230.4" fill="#fff5df">
           {freshTitleRows(locale).map((row, index) => (
-            <g key={index} transform={`translate(0 ${170 + index * 172.8})`}>
+            <g
+              key={index}
+              transform={`translate(0 ${locale === "vi" ? 136 + index * 222 : 170 + index * 172.8})`}
+            >
               {row.map(([char, x, y, rotation], glyph) => (
                 <g key={glyph} data-pop-glyph>
                   <text x={x} y={y} transform={`rotate(${(-rotation * 180) / Math.PI} ${x} ${y})`}>

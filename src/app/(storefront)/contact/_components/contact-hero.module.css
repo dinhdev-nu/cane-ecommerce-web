@@ -169,3 +169,15 @@
     transition: none;
   }
 }
+
+:global(html[lang="vi"]) .title {
+  font-size: 13vw;
+  line-height: 1.05;
+}
+
+@media (min-width: 48rem) {
+  :global(html[lang="vi"]) .title {
+    top: 5.2cqw;
+    font-size: 7.1cqw;
+  }
+}

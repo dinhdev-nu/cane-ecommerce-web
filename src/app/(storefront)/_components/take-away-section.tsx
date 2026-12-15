@@ -151,10 +151,10 @@ export function TakeAwaySection({ locale }: { locale: Locale }) {
           {copy.kicker}
         </DesignText>
         <DesignText
-          box={[56.9996, 405.2001, 1169, 392]}
+          box={[56.9996, locale === "vi" ? 368 : 405.2001, 1169, 392]}
           font="mouse"
-          size="15vw"
-          lineHeight="0.85"
+          size={locale === "vi" ? "13.6vw" : "15vw"}
+          lineHeight={locale === "vi" ? "1.12" : "0.85"}
           color="#ffffff"
           align="left"
           outline="rgb(222 233 90 / 30%)"

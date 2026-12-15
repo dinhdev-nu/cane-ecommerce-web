@@ -74,3 +74,7 @@
   bottom: 0;
   left: 38%;
 }
+
+:global(html[lang="vi"]) .story {
+  --cane-heading-line: 0.96;
+}

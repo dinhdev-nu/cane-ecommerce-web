@@ -29,10 +29,10 @@ export function OurClassicsSection({ locale }: { locale: Locale }) {
           {"CANE"}
         </DesignText>
         <DesignText
-          box={[335, 258, 855, 357]}
+          box={[335, locale === "vi" ? 222 : 258, 855, 357]}
           font="mouse"
-          size="15vw"
-          lineHeight="0.75"
+          size={locale === "vi" ? "13.5vw" : "15vw"}
+          lineHeight={locale === "vi" ? "0.92" : "0.75"}
           color="#114f38"
           align="center"
           outline="#ffffff"

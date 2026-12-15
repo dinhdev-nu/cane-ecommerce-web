@@ -33,10 +33,10 @@ export function ProductsHero({ locale }: { locale: Locale }) {
           eager
         />
         <DesignText
-          box={[270.4, 80, 980, 392]}
+          box={[270.4, locale === "vi" ? 36 : 80, 980, 392]}
           font="mouse"
-          size="15vw"
-          lineHeight="0.85"
+          size={locale === "vi" ? "13.4vw" : "15vw"}
+          lineHeight={locale === "vi" ? "1.12" : "0.85"}
           color="#e5ac51"
           align="center"
           outline="#ffffff"

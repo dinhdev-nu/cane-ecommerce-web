@@ -85,6 +85,9 @@
     opacity 400ms cubic-bezier(0.45, 0.85, 0.34, 1.12),
     transform 400ms cubic-bezier(0.45, 0.85, 0.34, 1.12);
 }
+:global(html[lang="vi"]) .info {
+  top: 34%;
+}
 .infoTitle {
   position: absolute;
   top: 6.214%;

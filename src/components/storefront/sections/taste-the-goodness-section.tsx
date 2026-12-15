@@ -31,7 +31,7 @@ export function TasteTheGoodnessSection({
         {withWave && <Artwork asset={wave} box={[0, 0, 1520.8, 300]} />}
         <div className={styles.tasteContent}>
           <DesignText
-            box={[70, 353.48, 361, 39]}
+            box={[70, locale === "vi" ? 333 : 353.48, 361, 39]}
             matrix={[0.9925, -0.1219, 0.1219, 0.9925]}
             font="modak"
             size={35.5862}
@@ -44,10 +44,10 @@ export function TasteTheGoodnessSection({
             {copy.kicker}
           </DesignText>
           <DesignText
-            box={[70, 426.48, 536, 346]}
+            box={[70, locale === "vi" ? 415 : 426.48, 536, 346]}
             font="mouse"
             size={193.262}
-            lineHeight="0.75"
+            lineHeight={locale === "vi" ? "0.94" : "0.75"}
             color="#1b5b35"
             align="left"
             outline="#ffffff"

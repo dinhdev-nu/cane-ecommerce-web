@@ -147,3 +147,10 @@
   width: 5vw;
   height: auto;
 }
+
+:global(html[lang="vi"]) .story {
+  --cane-heading-line: 1;
+}
+:global(html[lang="vi"]) .story > p[data-motion="lines"] {
+  text-wrap: balance;
+}

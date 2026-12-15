@@ -99,3 +99,7 @@
     width: 24vw;
   }
 }
+
+:global(html[lang="vi"]) .heading {
+  gap: 0.2em;
+}

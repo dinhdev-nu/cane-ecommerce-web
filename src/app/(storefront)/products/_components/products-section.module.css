@@ -42,3 +42,7 @@
   grid-template-columns: repeat(var(--cane-catalog-columns), minmax(0, 1fr));
   gap: var(--cane-catalog-gap);
 }
+
+:global(html[lang="vi"]) .flowTitle h2 {
+  line-height: 1.15;
+}
