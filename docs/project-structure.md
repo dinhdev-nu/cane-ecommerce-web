@@ -50,6 +50,10 @@ Lệnh phát triển, build và kiểm tra chạy từ gốc repo bằng pnpm. G
 
 ## Route và layout
 
+Storefront dùng tiếng Việt mặc định ở các đường dẫn gốc. Tiếng Anh dùng mã `en` và đường dẫn `/en`. Các route trong `src/app/en/` dùng chung nội dung và bố cục ở `src/app/(storefront)/`. Route truyền ngôn ngữ cho các section, `LocaleProvider` cung cấp cùng giá trị cho các phần tương tác. Dùng `localizedPath` trong `src/lib/storefront-locale.ts` cho liên kết nội bộ. Bộ chuyển ngôn ngữ trong menu giữ đường dẫn trang, tham số truy vấn và fragment. Admin và địa chỉ API giữ nguyên.
+
+Đổi VI/EN giữa hai root layout sẽ tải lại trang. Contact và Checkout dùng `useLocaleDraft` để báo cho menu biết khi nào cần hỏi trước khi bỏ nội dung chưa gửi. `LocaleProvider` chỉ giữ cờ trạng thái trong bộ nhớ. Với đơn đang gửi hoặc chưa rõ kết quả, Checkout tiếp tục dùng cảnh báo `beforeunload` để tránh hỏi hai lần.
+
 ```text
 src/app/
 ├── (storefront)/
@@ -72,6 +76,7 @@ src/app/
 │       └── view/
 │           ├── page.tsx                   # /orders/view
 │           └── _components/               # Nền của trang xem đơn
+├── en/                                    # Bản tiếng Anh của các trang Storefront
 ├── (admin)/
 │   ├── layout.tsx                         # Root layout riêng, có theme và AdminProvider
 │   └── admin/
@@ -96,10 +101,10 @@ src/app/
 └── apple-icon.png
 ```
 
-- Route group chỉ tổ chức source. Hai root layout tự khai báo `html`, `body` và nạp CSS toàn cục, font, metadata, provider của khu vực. Điều hướng giữa Storefront và Admin đi qua document. Global 404 tự dựng document và dùng phần giao diện/motion cần thiết của Storefront.
+- Route group chỉ tổ chức source. Các root layout tự khai báo `html`, `body` và nạp CSS toàn cục, font, metadata, provider của khu vực. Điều hướng giữa Storefront và Admin đi qua document. Global 404 tự dựng document và dùng phần giao diện/motion cần thiết của Storefront.
 - `page.tsx` và `layout.tsx` ghép màn hình, khai báo metadata khi cần và điều phối dữ liệu phía server phù hợp với route. Dùng Server Component cho nội dung có thể dựng trên server. Giới hạn Client Component ở phần tương tác cần browser, state hoặc effect.
 - `_components/` chứa UI, CSS Module, dữ liệu hoặc motion chỉ phục vụ route đó. Giữ data desktop và mobile cạnh cùng thành phần khi cùng nội dung. Dùng tên file kebab-case theo mục đích, giữ các tên đặc biệt của Next.js cho route.
-- Our Story dùng URL `/story`; liên kết menu/footer, canonical và sitemap cùng dùng URL này.
+- Our Story dùng `/story` cho tiếng Việt và `/en/story` cho tiếng Anh. Liên kết menu, footer, canonical và sitemap theo cùng quy ước.
 - Trong `story/_components/`, `story-timeline-motion.tsx` quản lý đường ray và artwork di chuyển; `story-chapter-reveals.ts` quản lý hiệu ứng xuất hiện riêng của title, ảnh và mô tả. Hai phần dùng chung vòng đời media/context và chỉ chạy khi người dùng cho phép chuyển động.
 - Guard trong `(protected)` phục vụ điều hướng và ghép shell. Backend xác thực và kiểm quyền ở các endpoint quản trị. `robots`, metadata và header `noindex` điều khiển lập chỉ mục.
 
@@ -171,6 +176,13 @@ src/features/
 | Tách logic dùng chung            | Giữ helper, state và type trong feature khi cùng phục vụ một nghiệp vụ. Dùng `src/hooks/` hoặc `src/lib/` cho logic trung tính có nhu cầu dùng chung thực tế.                            |
 
 Giữ chiều phụ thuộc từ route và shell xuống feature, rồi tới transport hoặc module dùng chung. Storefront và Admin dùng client, UI có style và feature của khu vực mình. Khi cần chia sẻ giữa hai khu vực, đưa phần contract hoặc phép tính trung tính xuống module dùng chung và tránh vòng import. Tách file khi phần UI, transport, validation hoặc motion có trách nhiệm độc lập. Handler nhỏ có thể nằm cạnh component.
+
+### Nội dung Storefront bằng tiếng Việt và tiếng Anh
+
+- Đặt bản dịch trong `*-copy.ts` cạnh trang hoặc feature sử dụng. Dùng `satisfies Record<Locale, typeof en>` để TypeScript kiểm tra đủ khóa và kiểu tham số cho cả hai bản. Xem [bản dịch Checkout](../src/features/storefront/checkout/checkout-copy.ts).
+- Component chọn `const copy = checkoutCopy[locale]` rồi dùng các khóa theo ý nghĩa. Giữ điều kiện nghiệp vụ trong component hoặc hook. Đưa câu có biến vào hàm trong dictionary, giữ định dạng tiền và thời gian ở formatter. Những khác biệt về vị trí, cách xếp chữ và chuyển động vẫn thuộc giao diện.
+- [Shell](../src/components/storefront/shell-copy.ts) chứa nhãn điều hướng và các điều khiển dùng chung. [Commerce](../src/features/storefront/commerce-copy.ts) chứa nhãn có cùng ý nghĩa và cách viết ở nhiều feature mua hàng. Lỗi API tra tại [Checkout](../src/features/storefront/checkout/messages.ts), trạng thái và lịch sử đơn tra tại [Orders](../src/features/storefront/orders/order-labels.ts). Nội dung SEO nằm ở [cấu hình Storefront](../src/config/storefront/localized-site.ts).
+- Khi truyền từ Server Component sang Client Component, chỉ truyền dữ liệu có thể tuần tự hóa của ngôn ngữ đang dùng. Nếu nội dung chứa hàm, Client Component import trực tiếp dictionary của feature và chọn bản dịch qua `useLocale()`.
 
 ### Vòng đời motion Storefront
 
