@@ -1,26 +1,7 @@
-import { StorefrontMotion } from "@/components/storefront/motion/scene/storefront-motion";
-import { TasteTheGoodnessSection } from "@/components/storefront/sections/taste-the-goodness-section";
+import { OurStoryPage } from "@/app/(storefront)/story/_components/page-content";
 import { createPageMetadata } from "@/config/storefront/metadata";
-import { getStorefrontSite } from "@/config/storefront/site";
-import { storefrontRoutes } from "@/constants/storefront-navigation";
-import { StoryChapters } from "./_components/story-chapters";
-import { StoryOpening } from "./_components/story-opening";
-
-export const metadata = createPageMetadata("ourStory", getStorefrontSite());
-
-export default function OurStoryPage() {
-  return (
-    <main
-      id="main"
-      data-page-path={storefrontRoutes.ourStory}
-      tabIndex={-1}
-      className="storefront-main"
-    >
-      <StorefrontMotion>
-        <StoryOpening />
-        <StoryChapters />
-        <TasteTheGoodnessSection precedingSection="our-story" />
-      </StorefrontMotion>
-    </main>
-  );
+import { localizedSite } from "@/config/storefront/localized-site";
+export const metadata = createPageMetadata("ourStory", localizedSite("vi"));
+export default function Page() {
+  return <OurStoryPage locale="vi" />;
 }

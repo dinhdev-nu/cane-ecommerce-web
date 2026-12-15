@@ -1,3 +1,5 @@
+import type { Locale } from "@/lib/storefront-locale";
+import { validationCopy } from "./messages";
 import type { CheckoutForm, OrderRequest, QuoteInput } from "./types";
 
 export function emptyForm(): CheckoutForm {
@@ -13,23 +15,27 @@ export function emptyForm(): CheckoutForm {
   };
 }
 const length = (value: string) => [...value].length;
-export function validateDetails(form: CheckoutForm): Record<string, string> {
+// Match the single-address rules of input[type=email] before the browser shows its own message.
+const emailPattern =
+  /^[a-z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)*$/i;
+
+export function validateDetails(form: CheckoutForm, locale: Locale = "en"): Record<string, string> {
+  const copy = validationCopy[locale];
   const errors: Record<string, string> = {};
-  if (!form.name.trim() || length(form.name.trim()) > 100)
-    errors["recipient.name"] = "Enter a name of up to 100 characters.";
+  if (!form.name.trim() || length(form.name.trim()) > 100) errors["recipient.name"] = copy.name;
   if (
     !/^\+?\d{9,15}$/.test(form.phone.trim().replace(/[\s().-]/g, "")) ||
     length(form.phone.trim()) > 32
   )
-    errors["recipient.phone"] = "Enter a valid phone number (9–15 digits).";
-  if (!/^[^\s@]+@[^\s@]+$/.test(form.email.trim()) || length(form.email.trim()) > 254)
-    errors["recipient.email"] = "Enter a valid email for order updates.";
+    errors["recipient.phone"] = copy.phone;
+  if (!emailPattern.test(form.email.trim()) || length(form.email.trim()) > 254)
+    errors["recipient.email"] = copy.email;
   if (form.fulfillmentMethod === "delivery") {
-    if (!form.wardCode) errors["address.wardCode"] = "Choose a delivery ward.";
+    if (!form.wardCode) errors["address.wardCode"] = copy.ward;
     if (!form.line1.trim() || length(form.line1.trim()) > 500)
-      errors["address.line1"] = "Enter a delivery address of up to 500 characters.";
+      errors["address.line1"] = copy.address;
   }
-  if (length(form.note.trim()) > 1000) errors.note = "Use up to 1000 characters.";
+  if (length(form.note.trim()) > 1000) errors.note = copy.note;
   return errors;
 }
 export function quoteInput(

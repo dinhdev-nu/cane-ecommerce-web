@@ -1,3 +1,5 @@
+import type { Locale } from "@/lib/storefront-locale";
+import { homeCopy } from "./home-copy";
 import { MobileClassics } from "./mobile-classics";
 import { DesktopClassicsCarousel } from "./desktop-classics-carousel";
 import { ClassicsBadge } from "./classics-badge";
@@ -9,10 +11,11 @@ import { ShopLink } from "@/components/storefront/ui/shop-link";
 import styles from "@/styles/storefront/sections.module.css";
 
 // Approved Figma section 259:219. Art is positioned in this section's local space.
-export function OurClassicsSection() {
+export function OurClassicsSection({ locale }: { locale: Locale }) {
+  const copy = homeCopy[locale].classics;
   return (
     <div id="classics">
-      <Artboard height={1262.39} label="Our classics" className={styles.classics}>
+      <Artboard height={1262.39} label={copy.label} className={styles.classics}>
         <DesignText
           box={[478.8, -12, 533, 209]}
           font="modak"
@@ -36,7 +39,7 @@ export function OurClassicsSection() {
           outlineWidth="1vw"
           as="h2"
         >
-          {"FRESH · JUICY\nPURE CANE"}
+          {copy.heading.join("\n")}
         </DesignText>
         <DesignText
           box={[356, 628, 800, 40]}
@@ -46,7 +49,7 @@ export function OurClassicsSection() {
           color="#114f38"
           align="center"
         >
-          {"Freshly pressed cane juice, golden syrup, tea"}
+          {copy.intro[0]}
         </DesignText>
         <DesignText
           box={[356, 668, 800, 40]}
@@ -56,7 +59,7 @@ export function OurClassicsSection() {
           color="#114f38"
           align="center"
         >
-          {"and naturally sweet treats — made for everyday refreshment."}
+          {copy.intro[1]}
         </DesignText>
         <DesignText
           box={[621.9904, 198.6336, 290, 48]}
@@ -69,7 +72,7 @@ export function OurClassicsSection() {
           outline="#ffffff"
           outlineWidth="1vw"
         >
-          {"OUR CLASSICS"}
+          {copy.kicker}
         </DesignText>
         <Artwork
           asset={a["images"]["take-away-ho-chi-minh-product"]}
@@ -82,7 +85,7 @@ export function OurClassicsSection() {
           matrix={[0.9877, -0.1564, 0.1564, 0.9877]}
           motion="lines"
         >
-          {"NEW"}
+          {copy.badge}
         </ClassicsBadge>
         <DesignText
           box={[77.267, 601.2487, 320, 44]}
@@ -93,7 +96,7 @@ export function OurClassicsSection() {
           color="#114f38"
           align="center"
         >
-          {"BOTTLED CANE JUICE"}
+          {copy.bottle.name}
         </DesignText>
         <DesignText
           box={[81.4505, 649.066, 320, 32]}
@@ -104,7 +107,7 @@ export function OurClassicsSection() {
           color="#114f38"
           align="center"
         >
-          {"Fresh Purple Cane Juice · 300 ml"}
+          {copy.bottle.copy}
         </DesignText>
         <Artwork
           asset={a["images"]["our-classics-product-01"]}
@@ -121,7 +124,7 @@ export function OurClassicsSection() {
           color="#114f38"
           align="center"
         >
-          {"CANE CANDY"}
+          {copy.candy.name}
         </DesignText>
         <DesignText
           box={[1168.3669, 645.9007, 320, 32]}
@@ -132,20 +135,20 @@ export function OurClassicsSection() {
           color="#114f38"
           align="center"
         >
-          {"Sweet sugarcane treats · 150 g"}
+          {copy.candy.copy}
         </DesignText>
         <ClassicsBadge
           position={[1304.8031, 252.4]}
           matrix={[0.9998, 0.0175, -0.0175, 0.9998]}
           motion="lines"
         >
-          {"NEW"}
+          {copy.badge}
         </ClassicsBadge>
-        <DesktopClassicsCarousel />
+        <DesktopClassicsCarousel locale={locale} />
         <Artwork asset={a["decorations"]["classics-edge-fade"]} box={[0, 770, 1520.8, 615]} />
         <ShopLink box={[658.96, 729, 203.23, 87.55]} />
       </Artboard>
-      <MobileClassics />
+      <MobileClassics locale={locale} />
     </div>
   );
 }

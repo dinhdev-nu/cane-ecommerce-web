@@ -24,8 +24,8 @@ const catalog = [
 test("catalog prices and the shared cart survive navigation and reload", async ({
   page,
 }, testInfo) => {
-  await page.goto("/products");
-  await waitForStorefront(page, "/products");
+  await page.goto("/en/products");
+  await waitForStorefront(page, "/en/products");
   const cards = page.locator("[data-product-card]");
   await expect(cards).toHaveCount(9);
   await expect(cards.locator("h3")).toHaveText(catalog.map(({ name }) => name));
@@ -92,13 +92,13 @@ test("catalog prices and the shared cart survive navigation and reload", async (
 
   await revealHeader(page);
   await page.getByRole("link", { name: "CANE home", exact: true }).click();
-  await waitForStorefront(page, "/");
+  await waitForStorefront(page, "/en");
   cart = await openPanel(page, "cart");
   await expect(cart.getByRole("heading", { name: "YOUR CART 2", exact: true })).toBeVisible();
   await page.keyboard.press("Escape");
   await waitForPanelsClosed(page);
   await page.reload();
-  await waitForStorefront(page, "/");
+  await waitForStorefront(page, "/en");
   cart = await openPanel(page, "cart");
   await expect(cart.getByRole("heading", { name: "YOUR CART 2", exact: true })).toBeVisible();
   await cart
@@ -134,8 +134,8 @@ test("a version-1 cart restores all nine approved sale units", async ({ page }, 
       }),
     );
   }, catalog);
-  await page.goto("/products");
-  await waitForStorefront(page, "/products");
+  await page.goto("/en/products");
+  await waitForStorefront(page, "/en/products");
   const cart = await openPanel(page, "cart");
   await expect(cart.getByRole("heading", { name: "YOUR CART 9", exact: true })).toBeVisible();
   await expect(cart.locator("li h3")).toHaveText(catalog.map(({ name }) => name));

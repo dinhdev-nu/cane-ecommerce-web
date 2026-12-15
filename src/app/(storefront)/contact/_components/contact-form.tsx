@@ -2,10 +2,24 @@
 
 import { useState, type FormEvent } from "react";
 import { RollingLabel } from "@/components/storefront/ui/rolling-label";
+import { useLocaleDraft } from "@/components/storefront/locale";
+import type { ContactFormCopy } from "./contact-copy";
 import styles from "./contact-hero.module.css";
 
-export function ContactForm() {
+export function ContactForm({ copy }: { copy: ContactFormCopy }) {
   const [previewNotice, setPreviewNotice] = useState(false);
+  const [hasDraft, setHasDraft] = useState(false);
+  useLocaleDraft(hasDraft ? "contact" : null);
+
+  function handleInput(event: FormEvent<HTMLFormElement>) {
+    const field = event.target;
+    if (field instanceof HTMLInputElement || field instanceof HTMLTextAreaElement)
+      field.setCustomValidity("");
+    const data = new FormData(event.currentTarget);
+    setHasDraft(Boolean(data.get("email") || data.get("message")));
+    setPreviewNotice(false);
+  }
+
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     // UI preview only: never claim to send or clear a visitor’s message.
@@ -13,9 +27,9 @@ export function ContactForm() {
   }
 
   return (
-    <form className={styles.form} onSubmit={handleSubmit}>
+    <form className={styles.form} onInput={handleInput} onSubmit={handleSubmit}>
       <label htmlFor="contact-email" className="sr-only">
-        Your email
+        {copy.email}
       </label>
       <input
         className={styles.field}
@@ -23,26 +37,32 @@ export function ContactForm() {
         name="email"
         type="email"
         autoComplete="email"
-        placeholder="YOUR BEST EMAIL"
+        onInvalid={({ currentTarget }) =>
+          currentTarget.setCustomValidity(
+            currentTarget.validity.valueMissing ? copy.emailRequired : copy.emailInvalid,
+          )
+        }
+        placeholder={copy.emailPlaceholder}
         required
       />
       <label htmlFor="contact-message" className="sr-only">
-        Your sweet idea
+        {copy.message}
       </label>
       <textarea
         className={`${styles.field} ${styles.message}`}
         id="contact-message"
         name="message"
-        placeholder="TELL US YOUR SWEET IDEA…"
+        onInvalid={({ currentTarget }) => currentTarget.setCustomValidity(copy.messageRequired)}
+        placeholder={copy.messagePlaceholder}
         rows={2}
         required
       />
       <button className={styles.submit} type="submit" data-roll-trigger>
-        <RollingLabel>SEND MESSAGE</RollingLabel>
+        <RollingLabel>{copy.submit}</RollingLabel>
       </button>
       {previewNotice && (
         <p className={styles.notice} role="status">
-          Sending isn’t available yet. Please check back soon.
+          {copy.previewNotice}
         </p>
       )}
     </form>

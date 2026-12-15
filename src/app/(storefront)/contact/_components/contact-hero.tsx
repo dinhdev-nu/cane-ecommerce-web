@@ -1,11 +1,14 @@
+import type { Locale } from "@/lib/storefront-locale";
 import { storefrontAssets as a } from "@/config/storefront/assets";
 import { MediaImage } from "@/components/storefront/ui/media-image";
 import { StickerSurface } from "@/components/storefront/motion/stickers/sticker-surface";
+import { contactCopy } from "./contact-copy";
 import { ContactForm } from "./contact-form";
 import styles from "./contact-hero.module.css";
 
 /** Figma Cane-Contact 691:2813. Mascot bounds include the complete illustrations. */
-export function ContactHero() {
+export function ContactHero({ locale }: { locale: Locale }) {
+  const copy = contactCopy[locale];
   const sugarcane = a.images["contact-sugarcane"];
   const juice = a.images["contact-juice"];
   return (
@@ -17,7 +20,7 @@ export function ContactHero() {
     >
       <div className={styles.content}>
         <p className={styles.kicker} data-motion="pop">
-          SAY HELLO
+          {copy.kicker}
         </p>
         <h1
           id="contact-title"
@@ -26,11 +29,11 @@ export function ContactHero() {
           data-motion-delay="0.15"
           data-motion-origin="50% 90%"
         >
-          GOT A SWEET IDEA?
+          {copy.question}
           <br />
-          LET’S TALK
+          {copy.invitation}
         </h1>
-        <ContactForm />
+        <ContactForm copy={copy.form} />
       </div>
       <div
         className={`${styles.mascot} ${styles.sugarcane}`}

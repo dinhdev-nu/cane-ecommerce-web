@@ -1,3 +1,5 @@
+import type { Locale } from "@/lib/storefront-locale";
+import { homeCopy } from "./home-copy";
 import { freshTitleRows } from "./freshly-pressed-heading";
 import { MobileFreshlyPressed } from "./mobile-freshly-pressed";
 import { storefrontAssets as a } from "@/config/storefront/assets";
@@ -9,10 +11,12 @@ import { AnimatedEyes } from "@/components/storefront/motion/eyes/animated-eyes"
 import styles from "@/styles/storefront/sections.module.css";
 
 // Approved Figma section 259:41. Art is positioned in this section's local space.
-export function FreshlyPressedSection() {
+export function FreshlyPressedSection({ locale }: { locale: Locale }) {
+  const copy = homeCopy[locale].fresh;
+  const rows = freshTitleRows(locale);
   return (
     <div id="fresh" data-header-tone="light">
-      <Artboard height={1100} label="Freshly pressed" className={styles.fresh}>
+      <Artboard height={1100} label={copy.label} className={styles.fresh}>
         <Artwork
           asset={a["decorations"]["freshly-pressed-background"]}
           box={[0, 0, 1520.8, 1100]}
@@ -29,10 +33,10 @@ export function FreshlyPressedSection() {
           outlineWidth="1vw"
           align="center"
         >
-          {"GOODNESS IN EVERY SIP"}
+          {copy.kicker}
         </DesignText>
-        <ArcTitle box={[381, 388.01, 757, 24]} glyphs={freshTitleRows[0]} fontSize={230.4} />
-        <ArcTitle box={[381, 560.81, 757, 24]} glyphs={freshTitleRows[1]} fontSize={230.4} />
+        <ArcTitle box={[381, 388.01, 757, 24]} glyphs={rows[0]} fontSize={230.4} />
+        <ArcTitle box={[381, 560.81, 757, 24]} glyphs={rows[1]} fontSize={230.4} />
         <Artwork asset={a["images"]["freshly-pressed-mascot"]} box={[279.9996, 492.01, 960, 640]} />
         <DesignText
           box={[47.9732, 819.2327, 278, 96]}
@@ -43,7 +47,7 @@ export function FreshlyPressedSection() {
           color="#fff5df"
           align="center"
         >
-          {"ONE CANE\nMANY GOODNESS"}
+          {copy.benefits[0]}
         </DesignText>
         <DesignText
           box={[1257.4574, 818.7793, 235, 96]}
@@ -54,7 +58,7 @@ export function FreshlyPressedSection() {
           color="#fff5df"
           align="center"
         >
-          {"CLEAN SYRUP\nSWEET TREATS"}
+          {copy.benefits[1]}
         </DesignText>
         <Artwork asset={a["decorations"]["freshly-pressed-underline"]} box={[113, 905, 155, 29]} />
         <Artwork asset={a["decorations"]["freshly-pressed-underline"]} box={[1300, 895, 155, 29]} />
@@ -81,9 +85,9 @@ export function FreshlyPressedSection() {
           matrix={[0.9848, -0.1736, 0.1736, 0.9848]}
           fit="cover"
         />
-        <h2 className="sr-only">Sweet that feels good</h2>
+        <h2 className="sr-only">{copy.heading}</h2>
       </Artboard>
-      <MobileFreshlyPressed />
+      <MobileFreshlyPressed locale={locale} />
     </div>
   );
 }

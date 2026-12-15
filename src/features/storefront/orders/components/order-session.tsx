@@ -1,6 +1,9 @@
 "use client";
+import { useLocale } from "@/components/storefront/locale";
 import { GuestApiError } from "@/services/http/guest-client";
 import { useGuestOrder } from "../hooks/use-guest-order";
+import { orderCopy } from "../order-copy";
+import { commerceCopy } from "../../commerce-copy";
 import type { OrderSession as Session } from "../types";
 import { OrderDetail } from "./order-detail";
 import { useShop } from "../../shop/hooks/use-shop";
@@ -10,6 +13,9 @@ import styles from "./order-detail.module.css";
 export function OrderSession({ session, active }: { session: Session | null; active: boolean }) {
   const { query, cancelOrder, cancel } = useGuestOrder(session, active);
   const shop = useShop();
+  const locale = useLocale();
+  const copy = orderCopy[locale].session;
+  const common = commerceCopy[locale];
   const invalid =
     !session || (query.error instanceof GuestApiError && query.error.code === "ORDER_LINK_INVALID");
   if (invalid || query.isError) {
@@ -17,11 +23,7 @@ export function OrderSession({ session, active }: { session: Session | null; act
       zalo = supportHref(shop.data?.support?.zaloUrl, "zalo");
     return (
       <div className={styles.stack} role="alert">
-        <p>
-          {invalid
-            ? "This order link is invalid, has expired or has been replaced. Contact CANE to request a new link."
-            : "We could not load your order. Your order has not been changed."}
-        </p>
+        <p>{invalid ? copy.invalidLink : copy.loadFailed}</p>
         {!invalid ? (
           <button
             type="button"
@@ -29,13 +31,13 @@ export function OrderSession({ session, active }: { session: Session | null; act
             onClick={() => void query.refetch()}
             disabled={query.isFetching}
           >
-            Try again
+            {copy.retry}
           </button>
         ) : null}
         <div className={styles.actions}>
           {phone ? (
             <a href={phone} referrerPolicy="no-referrer">
-              Call CANE
+              {common.callCane}
             </a>
           ) : null}
           {zalo ? (
@@ -44,16 +46,14 @@ export function OrderSession({ session, active }: { session: Session | null; act
             </a>
           ) : null}
         </div>
-        {!phone && !zalo ? (
-          <p>Support details are currently unavailable. Please try again later.</p>
-        ) : null}
+        {!phone && !zalo ? <p>{copy.supportUnavailable}</p> : null}
       </div>
     );
   }
   if (!query.data)
     return (
       <p role="status" aria-live="polite">
-        Loading your order…
+        {copy.loading}
       </p>
     );
   return (

@@ -1,5 +1,16 @@
 "use client";
+import { useLocale } from "@/components/storefront/locale";
+import { commerceCopy } from "../../commerce-copy";
+import { checkoutCopy } from "../checkout-copy";
 import { formatVnd } from "@/lib/money";
+import { useCartCatalog } from "../../cart/cart-provider";
+import type { ProductId } from "../../catalog/types";
+import {
+  checkoutMessage,
+  checkoutField,
+  checkoutItemMessage,
+  orderErrorMessage,
+} from "../messages";
 import type { useCheckout } from "../hooks/use-checkout";
 import { CheckoutRetryNotice } from "./checkout-retry-notice";
 import styles from "./checkout-dialog.module.css";
@@ -11,17 +22,36 @@ export function CheckoutReview({
   checkout: ReturnType<typeof useCheckout>;
   editCart: () => void;
 }) {
+  const locale = useLocale();
+  const copy = checkoutCopy[locale];
+  const common = commerceCopy[locale];
+  const catalog = useCartCatalog();
   const { form, update, quote, pending, sending, error, changed, quoteQuery, shop } = checkout;
+  const orderMessage =
+    error && !(changed && error.code === "QUOTE_CHANGED")
+      ? orderErrorMessage(locale, error.code, Boolean(pending))
+      : null;
+  const fieldErrors = Object.entries(error?.fields ?? {});
+  const total =
+    quote?.totalVnd === null || quote?.totalVnd === undefined ? "—" : formatVnd(quote.totalVnd);
+
+  function submitLabel() {
+    if (sending) return copy.review.sending;
+    if (checkout.retrySeconds > 0) return copy.review.wait(checkout.retrySeconds);
+    if (pending) return copy.review.retry;
+    return changed ? copy.review.confirmTotal(total) : copy.review.placeOrder(total);
+  }
+
   return (
     <div className={styles.stack}>
-      <nav className={styles.between} aria-label="Checkout steps">
+      <nav className={styles.between} aria-label={copy.review.steps}>
         <button
           type="button"
           className={styles.textButton}
           disabled={Boolean(pending)}
           onClick={() => checkout.setStep("details")}
         >
-          ‹ Details
+          {copy.review.backToDetails}
         </button>
         <button
           type="button"
@@ -29,18 +59,18 @@ export function CheckoutReview({
           disabled={Boolean(pending)}
           onClick={editCart}
         >
-          Edit cart
+          {copy.review.editCart}
         </button>
       </nav>
       <fieldset className={styles.choices} disabled={Boolean(pending)}>
-        <legend className={styles.visuallyHidden}>Payment method</legend>
+        <legend className={styles.visuallyHidden}>{checkoutField(locale, "paymentMethod")}</legend>
         <button
           type="button"
           aria-pressed={form.paymentMethod === "cod"}
           disabled={!shop.data?.enabledPaymentMethods.includes("cod")}
           onClick={() => update("paymentMethod", "cod")}
         >
-          Cash (COD)
+          {copy.review.cash}
         </button>
         <button
           type="button"
@@ -48,24 +78,20 @@ export function CheckoutReview({
           disabled={!shop.data?.enabledPaymentMethods.includes("bank_transfer")}
           onClick={() => update("paymentMethod", "bank_transfer")}
         >
-          Bank transfer
+          {copy.review.bankTransfer}
         </button>
       </fieldset>
       {pending ? (
         <p role="status" className={styles.notice}>
-          {sending
-            ? "Sending your order… Please keep this page open."
-            : "The result is not confirmed yet. Keep this page open and retry the same request. Do not place a new order."}
+          {sending ? copy.review.sendingNotice : copy.review.pendingNotice}
         </p>
       ) : (
         <>
-          {quoteQuery.pending && !changed ? (
-            <p role="status">Checking items, delivery fee and total…</p>
-          ) : null}
+          {quoteQuery.pending && !changed ? <p role="status">{copy.review.loadingQuote}</p> : null}
           {quoteQuery.isError && !changed ? (
             <CheckoutRetryNotice
-              message="Could not check your order. Your cart and details are kept."
-              retryLabel="Retry quote"
+              message={copy.review.quoteUnavailable}
+              retryLabel={copy.review.retryQuote}
               onRetry={() => void quoteQuery.refetch()}
             />
           ) : null}
@@ -75,20 +101,22 @@ export function CheckoutReview({
                 {quote.items.map((item) => (
                   <li key={item.sku}>
                     <div className={styles.between}>
-                      <strong>{item.name ?? item.sku}</strong>
+                      <strong>
+                        {catalog.get(item.sku as ProductId)?.name ?? item.name ?? item.sku}
+                      </strong>
                       <span>{item.lineTotalVnd === null ? "—" : formatVnd(item.lineTotalVnd)}</span>
                     </div>
                     <small>
                       {item.quantity} ×{" "}
                       {item.unitPriceVnd === null
-                        ? "Price unavailable"
+                        ? common.priceUnavailable
                         : formatVnd(item.unitPriceVnd)}
                     </small>
                     {quote.itemErrors
                       .filter((issue) => issue.sku === item.sku)
                       .map((issue) => (
                         <p role="alert" key={issue.code}>
-                          {issue.message}
+                          {checkoutItemMessage(locale, issue)}
                         </p>
                       ))}
                   </li>
@@ -96,17 +124,17 @@ export function CheckoutReview({
               </ul>
               {Object.entries(quote.fieldErrors).map(([key, message]) => (
                 <p role="alert" key={key}>
-                  {key === "shop" ? "CANE is not accepting new orders right now." : message}
+                  {checkoutMessage(locale, key === "shop" ? "SHOP_NOT_ACCEPTING" : message)}
                 </p>
               ))}
               <dl className={styles.totals}>
                 {[
-                  ["Subtotal", quote.subtotalVnd],
+                  [common.subtotal, quote.subtotalVnd],
                   [
-                    form.fulfillmentMethod === "pickup" ? "Pickup fee" : "Delivery fee",
+                    form.fulfillmentMethod === "pickup" ? copy.pickupFee : copy.deliveryFee,
                     quote.shippingFeeVnd,
                   ],
-                  ["TOTAL", quote.totalVnd],
+                  [common.total, quote.totalVnd],
                 ].map(([label, amount]) => (
                   <div key={String(label)}>
                     <dt>{label}</dt>
@@ -118,13 +146,12 @@ export function CheckoutReview({
               quote.freeShipRemainingVnd !== null &&
               quote.freeShipRemainingVnd > 0 ? (
                 <p className={styles.supporting}>
-                  Add {formatVnd(quote.freeShipRemainingVnd)} for free delivery.
+                  {copy.review.freeDelivery(formatVnd(quote.freeShipRemainingVnd))}
                 </p>
               ) : null}
               {changed ? (
                 <p role="alert" className={styles.notice}>
-                  The total has changed. Review the new amounts above and confirm before placing
-                  your order.
+                  {copy.review.totalChanged}
                 </p>
               ) : null}
             </>
@@ -132,35 +159,31 @@ export function CheckoutReview({
           <p className={styles.supporting}>
             {form.paymentMethod === "cod"
               ? form.fulfillmentMethod === "pickup"
-                ? "Pay in cash when you collect your order."
-                : "Pay in cash when your order arrives."
-              : "Bank details are provided after your order is recorded. CANE will confirm your transfer."}
+                ? copy.review.cashOnPickup
+                : copy.review.cashOnDelivery
+              : copy.review.bankInstructions}
           </p>
         </>
       )}
-      {error ? (
+      {error && (orderMessage || fieldErrors.length || error.items.length || error.requestId) ? (
         <div role="alert">
-          <p>
-            {error.code === "QUOTE_CHANGED"
-              ? "Please confirm the updated total."
-              : error.code === "REQUEST_IN_PROGRESS"
-                ? "Your original request is still processing."
-                : pending
-                  ? "We could not confirm the result. Retry with the original request below."
-                  : "The order was not placed. Review the issues and try again."}
-          </p>
-          {Object.entries(error.fields).map(([key, message]) => (
+          {orderMessage ? <p>{orderMessage}</p> : null}
+          {fieldErrors.map(([key, message]) => (
             <p key={key}>
-              {key}: {message}
+              {checkoutField(locale, key)}: {checkoutMessage(locale, message)}
             </p>
           ))}
           {error.items.map((item, index) => (
             <p key={`${item.sku}-${index}`}>
-              {item.sku}: {item.message}
-              {item.available !== undefined ? ` Available: ${item.available}.` : ""}
+              {catalog.get(item.sku as ProductId)?.name ?? item.sku}:{" "}
+              {checkoutItemMessage(locale, item)}
             </p>
           ))}
-          {error.requestId ? <small>Support reference: {error.requestId}</small> : null}
+          {error.requestId ? (
+            <small>
+              {copy.review.supportReference} {error.requestId}
+            </small>
+          ) : null}
         </div>
       ) : null}
       <button
@@ -174,15 +197,7 @@ export function CheckoutReview({
         }
         onClick={() => void checkout.submit()}
       >
-        {sending
-          ? "SENDING ORDER…"
-          : checkout.retrySeconds > 0
-            ? `WAIT ${checkout.retrySeconds}s`
-            : pending
-              ? "RETRY SAME REQUEST"
-              : changed
-                ? `CONFIRM NEW TOTAL & PLACE ORDER · ${quote?.totalVnd === null || quote?.totalVnd === undefined ? "—" : formatVnd(quote.totalVnd)}`
-                : `PLACE ORDER · ${quote?.totalVnd === null || quote?.totalVnd === undefined ? "—" : formatVnd(quote.totalVnd)}`}
+        {submitLabel()}
       </button>
     </div>
   );

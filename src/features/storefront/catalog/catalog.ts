@@ -1,4 +1,5 @@
 import { storefrontAssets } from "@/config/storefront/assets";
+import type { Locale } from "@/lib/storefront-locale";
 import type { Product } from "./types";
 
 // FE owns presentation and display order; prices come from the public BE API.
@@ -86,3 +87,78 @@ export const products: readonly Product[] = [
     use: "COOKING",
   },
 ];
+
+const vietnameseCopy: Record<Product["id"], Omit<Product, "id" | "image">> = {
+  "cane-juice-bottle": {
+    name: "Nước mía · Chai",
+    description: "Nước mía đóng chai 300 ml, dùng ngay.",
+    unitLabel: "Chai 300 ml",
+    format: "CHAI",
+    use: "UỐNG",
+  },
+  "cane-juice-cup": {
+    name: "Nước mía · Ly",
+    description: "Nước mía dùng với đá trong ly 500 ml, kèm nắp và ống hút.",
+    unitLabel: "Ly 500 ml (có đá)",
+    format: "LY",
+    use: "UỐNG",
+  },
+  "cane-tea": {
+    name: "Trà mía",
+    description: "Mía sấy khô dạng miếng để pha trà, đóng túi 100 g.",
+    unitLabel: "Túi 100 g",
+    format: "TRÀ",
+    use: "PHA TRÀ",
+  },
+  "cane-candy": {
+    name: "Kẹo mía",
+    description: "Kẹo mía gói riêng từng viên, đóng túi 150 g.",
+    unitLabel: "Túi 150 g",
+    format: "KẸO",
+    use: "ĂN VẶT",
+  },
+  "cane-syrup": {
+    name: "Siro mía",
+    description: "Siro mía đóng chai 330 ml, dùng để pha đồ uống hoặc rưới lên món ăn.",
+    unitLabel: "Chai 330 ml",
+    format: "SIRO",
+    use: "RƯỚI PHỦ",
+  },
+  "cane-molasses": {
+    name: "Mật mía",
+    description: "Mật mía đóng hũ 450 g, dùng để làm bánh và nấu ăn.",
+    unitLabel: "Hũ 450 g",
+    format: "MẬT",
+    use: "LÀM BÁNH",
+  },
+  "raw-cane-sugar": {
+    name: "Đường mía thô",
+    description: "Đường mía thô dạng hạt, đóng túi 500 g.",
+    unitLabel: "Túi 500 g",
+    format: "ĐƯỜNG",
+    use: "NẤU ĂN",
+  },
+  "whole-cane-sugar": {
+    name: "Đường mía nguyên chất",
+    description: "Đường mía nguyên chất dạng miếng, đóng túi 500 g.",
+    unitLabel: "Túi 500 g",
+    format: "ĐƯỜNG",
+    use: "NẤU ĂN",
+  },
+  "cane-vinegar": {
+    name: "Giấm mía",
+    description: "Giấm mía đóng chai 330 ml, dùng để nấu ăn.",
+    unitLabel: "Chai 330 ml",
+    format: "GIẤM",
+    use: "NẤU ĂN",
+  },
+};
+
+const vietnameseProducts = products.map((product) => ({
+  ...product,
+  ...vietnameseCopy[product.id],
+}));
+
+export function localizedProducts(locale: Locale): readonly Product[] {
+  return locale === "vi" ? vietnameseProducts : products;
+}

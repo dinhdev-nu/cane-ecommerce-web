@@ -1,3 +1,7 @@
+import { useLocale } from "@/components/storefront/locale";
+import { commerceCopy } from "../../commerce-copy";
+import { checkoutCopy } from "../checkout-copy";
+import { localizedPath } from "@/lib/storefront-locale";
 import { storefrontRoutes } from "@/constants/storefront-navigation";
 import { supportHref, type Shop } from "../../shop/schema";
 import styles from "./checkout-dialog.module.css";
@@ -11,29 +15,32 @@ export function CheckoutVerificationNotice({
   onContinue: () => void;
   onOpenContact: () => void;
 }) {
+  const locale = useLocale();
+  const copy = checkoutCopy[locale];
+  const common = commerceCopy[locale];
   const phone = supportHref(support?.phone, "phone");
   const zalo = supportHref(support?.zaloUrl, "zalo");
   return (
     <div className={`${styles.notice} ${styles.stack}`}>
-      <p role="status">
-        We couldn’t confirm the result of your previous order. Check your confirmation email or
-        contact CANE to verify whether it was received before placing another order.
-      </p>
+      <p role="status">{copy.verification.notice}</p>
       <div className={`${styles.between} ${styles.supporting}`}>
-        {phone ? <a href={phone}>Call CANE</a> : null}
+        {phone ? <a href={phone}>{common.callCane}</a> : null}
         {zalo ? (
           <a href={zalo} rel="noreferrer">
-            Contact on Zalo
+            {copy.contactZalo}
           </a>
         ) : null}
         {!phone && !zalo ? (
-          <a href={`${storefrontRoutes.contact}#contact`} onClick={onOpenContact}>
-            Contact CANE
+          <a
+            href={`${localizedPath(storefrontRoutes.contact, locale)}#contact`}
+            onClick={onOpenContact}
+          >
+            {copy.verification.contactCane}
           </a>
         ) : null}
       </div>
       <button className={styles.primary} type="button" onClick={onContinue}>
-        I’VE CHECKED · CONTINUE TO CHECKOUT
+        {copy.verification.continueCheckout}
       </button>
     </div>
   );

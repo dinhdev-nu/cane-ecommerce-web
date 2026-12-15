@@ -129,9 +129,13 @@ test("public SEO emits the indexable storefront routes using the configured orig
     createSitemap(site).map((entry) => entry.url),
     [
       "https://example.com/",
+      "https://example.com/en",
       "https://example.com/products",
+      "https://example.com/en/products",
       "https://example.com/contact",
+      "https://example.com/en/contact",
       "https://example.com/story",
+      "https://example.com/en/story",
     ],
   );
   assert.equal(createRobots(site).sitemap, "https://example.com/sitemap.xml");
@@ -139,6 +143,7 @@ test("public SEO emits the indexable storefront routes using the configured orig
 });
 
 test("public pages link both languages and preserve their own canonical URL", () => {
+  const site = getStorefrontSite(publicEnvironment);
   for (const [vi, en] of [
     ["/", "/en"],
     ["/products", "/en/products"],
@@ -149,6 +154,11 @@ test("public pages link both languages and preserve their own canonical URL", ()
     for (const canonical of [vi, en])
       assert.deepEqual(pageAlternates(canonical), { canonical, languages: { vi, en } });
   }
+  assert.deepEqual(createRootMetadata(site).alternates.languages, { vi: "/", en: "/en" });
+  assert.deepEqual(createPageMetadata("products", site).alternates.languages, {
+    vi: "/products",
+    en: "/en/products",
+  });
 });
 
 test("policy and private order metadata use their own locale and indexing rules", () => {

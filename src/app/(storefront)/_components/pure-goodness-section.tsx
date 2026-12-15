@@ -1,9 +1,10 @@
+import type { Locale } from "@/lib/storefront-locale";
+import { homeCopy } from "./home-copy";
 import { ResponsiveArtwork } from "@/components/storefront/ui/responsive-artwork";
 import { storefrontAssets as a } from "@/config/storefront/assets";
 import { PureGoodnessMotion } from "./pure-goodness-motion";
 import styles from "./pure-goodness-section.module.css";
 
-const lines = ["EVERY STEM", "FULL OF", "NATURAL", "GOODNESS"];
 const ingredients = [
   { asset: a.images["take-away-da-nang-product"], className: styles.syrup, factor: 0.07 },
   { asset: a.images.kumquat, className: styles.kumquat, factor: 0.05 },
@@ -11,11 +12,12 @@ const ingredients = [
   { asset: a.images["purple-cane"], className: styles.cane, factor: 0.06 },
 ];
 
-export function PureGoodnessSection() {
+export function PureGoodnessSection({ locale }: { locale: Locale }) {
+  const { label, kicker, lines } = homeCopy[locale].pure;
   return (
-    <PureGoodnessMotion className={styles.section}>
+    <PureGoodnessMotion label={label} className={styles.section}>
       <div className={styles.content}>
-        <p className={styles.kicker}>PURE GOODNESS</p>
+        <p className={styles.kicker}>{kicker}</p>
         <h2 className={styles.heading} aria-label={lines.join(" ")}>
           {lines.map((line, index) => (
             <span className={styles.line} key={line}>

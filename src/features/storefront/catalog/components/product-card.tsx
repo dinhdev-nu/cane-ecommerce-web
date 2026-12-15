@@ -1,4 +1,6 @@
 import Image from "next/image";
+import type { Locale } from "@/lib/storefront-locale";
+import { catalogCopy } from "../catalog-copy";
 import type { Product } from "../types";
 import { AddToCartButton } from "./add-to-cart-button";
 import { ProductInfo } from "./product-info";
@@ -6,7 +8,8 @@ import { ProductPrice } from "./product-price";
 import styles from "./product-card.module.css";
 
 /** Keep the existing card presentation while commerce data is connected separately. */
-export function ProductCard({ product }: { product: Product }) {
+export function ProductCard({ product, locale }: { product: Product; locale: Locale }) {
+  const copy = catalogCopy[locale];
   return (
     <article
       className={styles.card}
@@ -16,7 +19,7 @@ export function ProductCard({ product }: { product: Product }) {
     >
       <p id={`product-${product.id}-info`} className="sr-only">
         {product.description}
-        {` Unit: ${product.unitLabel}.`}
+        {copy.unitDescription(product.unitLabel)}
       </p>
       <div className={styles.checker} aria-hidden />
       <div className={styles.image}>

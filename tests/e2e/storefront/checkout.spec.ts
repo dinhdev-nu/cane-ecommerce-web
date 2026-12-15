@@ -41,7 +41,12 @@ test.beforeEach(async ({ page }) => {
   );
 });
 
-async function details(page: Page, pickup = false, pathname = "/products", backgroundScroll = 0) {
+async function details(
+  page: Page,
+  pickup = false,
+  pathname = "/en/products",
+  backgroundScroll = 0,
+) {
   await page.goto(pathname);
   await waitForStorefront(page, pathname);
   if (backgroundScroll) await page.evaluate((y) => window.scrollTo(0, y), backgroundScroll);
@@ -63,7 +68,7 @@ async function reviewDetails(page: Page, dialog: Locator, pickup: boolean) {
   if (pickup) await pickupButton.click();
   await pickupButton.focus();
   await page.keyboard.press("Tab");
-  await expect(dialog.getByRole("link", { name: /chính sách dữ liệu cá nhân/ })).toBeFocused();
+  await expect(dialog.getByRole("link", { name: /personal data policy/ })).toBeFocused();
   await page.keyboard.press("Tab");
   const name = dialog.getByLabel("FULL NAME", { exact: true });
   await expect(name).toBeFocused();
@@ -121,8 +126,8 @@ test("store status keeps its spacing and only reports delivery as unavailable wh
   });
 
   try {
-    await page.goto("/products");
-    await waitForStorefront(page, "/products");
+    await page.goto("/en/products");
+    await waitForStorefront(page, "/en/products");
     const cart = await openPanel(page, "cart");
     await cart.getByRole("button", { name: "CHECKOUT", exact: true }).click();
     const checkout = page.locator("#storefront-checkout");
@@ -190,8 +195,8 @@ test("panel scroll hints show their fade before scrolling, even with keyboard fo
   page,
 }) => {
   await page.setViewportSize({ width: page.viewportSize()!.width, height: 360 });
-  await page.goto("/products");
-  await waitForStorefront(page, "/products");
+  await page.goto("/en/products");
+  await waitForStorefront(page, "/en/products");
 
   async function expectVisibleHint(dialog: Locator) {
     const label = dialog.getByText("SCROLL FOR MORE", { exact: true });
@@ -226,8 +231,8 @@ test("panel scroll hints show their fade before scrolling, even with keyboard fo
   await expectVisibleHint(checkout);
 
   await page.route("**/api/v1/guest/order", (route) => route.fulfill({ json: guestOrder() }));
-  await page.goto("/orders/view#t=mock.private.token");
-  await waitForStorefront(page, "/orders/view", { overlayOpen: true });
+  await page.goto("/en/orders/view#t=mock.private.token");
+  await waitForStorefront(page, "/en/orders/view", { overlayOpen: true });
   const order = page.locator("#storefront-order");
   await expect(order.getByText("CANEABC123", { exact: true })).toBeVisible();
   await expectVisibleHint(order);
@@ -248,7 +253,7 @@ for (const fulfillment of ["delivery", "pickup"] as const)
         });
       });
       const pathname =
-        fulfillment === "delivery" ? "/products" : payment === "cod" ? "/contact" : "/";
+        fulfillment === "delivery" ? "/en/products" : payment === "cod" ? "/en/contact" : "/en";
       const dialog = await details(page, fulfillment === "pickup", pathname, 400);
       const backgroundScroll = await page.evaluate(() => scrollY);
       if (payment === "bank_transfer")
@@ -266,7 +271,7 @@ for (const fulfillment of ["delivery", "pickup"] as const)
       await expect(dialog.getByText("Unpaid", { exact: true })).toBeVisible();
       await expect(dialog.getByRole("link", { name: "VIEW ORDER", exact: true })).toHaveAttribute(
         "href",
-        "/orders/view#t=mock.private.token",
+        "/en/orders/view#t=mock.private.token",
       );
       if (payment === "bank_transfer") {
         await expect(dialog.getByText("MOCK VietinBank", { exact: true })).toBeVisible();
@@ -314,6 +319,72 @@ for (const fulfillment of ["delivery", "pickup"] as const)
     });
   }
 
+test("a language change warns before losing checkout details even after closing checkout", async ({
+  page,
+}) => {
+  await page.goto("/en/products");
+  await waitForStorefront(page, "/en/products");
+  const dialog = await openCheckout(page);
+  const email = dialog.getByLabel("EMAIL FOR ORDER UPDATES");
+  await email.fill("a@b..com");
+  await email.blur();
+  await expect(dialog.getByText("Enter a valid email for order updates.")).toBeVisible();
+  await email.fill("draft@example.invalid");
+  await expect(email).toHaveAttribute("aria-invalid", "false");
+  await page.keyboard.press("Escape");
+  await waitForPanelsClosed(page);
+  const menu = await openPanel(page, "menu");
+  const switcher = menu.getByRole("button", { name: "Chuyển sang tiếng Việt" });
+  const prompts: string[] = [];
+  page.on("dialog", async (prompt) => {
+    prompts.push(prompt.type());
+    if (prompts.length === 1) await prompt.dismiss();
+    else await prompt.accept();
+  });
+  await switcher.click();
+  expect(prompts).toEqual(["confirm"]);
+  await page.keyboard.press("Escape");
+  await waitForPanelsClosed(page);
+  await openCheckout(page);
+  await expect(email).toHaveValue("draft@example.invalid");
+  await page.keyboard.press("Escape");
+  await waitForPanelsClosed(page);
+  await openPanel(page, "menu");
+  await switcher.click();
+  await waitForStorefront(page, "/products");
+  expect(prompts).toEqual(["confirm", "confirm"]);
+  expect(
+    await page.evaluate(() => JSON.stringify([localStorage, sessionStorage, location.href])),
+  ).not.toContain("draft@example.invalid");
+});
+
+test("INSUFFICIENT_STOCK identifies the sold-out product by its display name", async ({ page }) => {
+  await page.route("**/api/v1/orders", (route) =>
+    route.fulfill({
+      status: 409,
+      json: {
+        error: {
+          code: "INSUFFICIENT_STOCK",
+          fieldErrors: {},
+          itemErrors: [
+            {
+              sku: "cane-juice-bottle",
+              code: "INSUFFICIENT_STOCK",
+              message: "Insufficient stock.",
+              available: 0,
+            },
+          ],
+        },
+      },
+    }),
+  );
+  const dialog = await details(page);
+  await dialog.getByRole("button", { name: /^PLACE ORDER/ }).click();
+  await expect(
+    dialog.getByText("Cane Juice · Bottle: Out of stock.", { exact: true }),
+  ).toBeVisible();
+});
+
 test("QUOTE_CHANGED needs explicit confirmation and reuses the original idempotency key", async ({
   page,
 }) => {
@@ -324,6 +395,7 @@ test("QUOTE_CHANGED needs explicit confirmation and reuses the original idempote
     if (writes.length === 1)
       return route.fulfill({
         status: 409,
+        headers: { "x-request-id": "quote-reference" },
         json: {
           error: {
             code: "QUOTE_CHANGED",
@@ -342,6 +414,9 @@ test("QUOTE_CHANGED needs explicit confirmation and reuses the original idempote
   const dialog = await details(page);
   await dialog.getByRole("button", { name: /^PLACE ORDER/ }).click();
   await expect(dialog.getByRole("button", { name: /^CONFIRM NEW TOTAL.*29.000đ/ })).toBeEnabled();
+  await expect(dialog.getByText(/^The total has changed\./)).toBeVisible();
+  await expect(dialog.getByText("Please confirm the updated total.")).toHaveCount(0);
+  await expect(dialog.getByText("Support reference: quote-reference")).toBeVisible();
   expect(
     await page.evaluate((key) => sessionStorage.getItem(key), orderVerificationKey),
   ).toBeNull();
@@ -394,7 +469,7 @@ for (const reloadWhileSending of [false, true]) {
   test(`checkout verifies the previous order when reloaded ${reloadWhileSending ? "while sending" : "after losing the response"}`, async ({
     page,
   }) => {
-    const pathname = reloadWhileSending ? "/contact" : "/products";
+    const pathname = reloadWhileSending ? "/en/contact" : "/en/products";
     const releaseResponse = Promise.withResolvers<void>();
     const { writes, orders } = await recordOrders(page, async (route) => {
       if (reloadWhileSending) await releaseResponse.promise;
@@ -442,7 +517,7 @@ for (const reloadWhileSending of [false, true]) {
     );
     if (reloadWhileSending) {
       await dialog.getByRole("link", { name: "Contact CANE" }).click();
-      await expect(page).toHaveURL(/\/contact#contact$/);
+      await expect(page).toHaveURL(/\/en\/contact#contact$/);
       await waitForPanelsClosed(page);
       await openCheckout(page);
       await expect(dialog.getByText(/Check your confirmation email/)).toBeVisible();

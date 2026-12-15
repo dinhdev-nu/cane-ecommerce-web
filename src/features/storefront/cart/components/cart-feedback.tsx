@@ -1,8 +1,11 @@
 "use client";
+import { useLocale } from "@/components/storefront/locale";
 import { useEffect } from "react";
+import { cartCopy } from "../cart-copy";
 import { useCartStore, useCartCatalog, useCartActions } from "../cart-provider";
 import styles from "./cart-feedback.module.css";
 export function CartFeedback() {
+  const copy = cartCopy[useLocale()];
   const feedback = useCartStore((state) => state.feedback);
   const productsById = useCartCatalog();
   const { dismissFeedback } = useCartActions();
@@ -19,10 +22,10 @@ export function CartFeedback() {
       {feedback ? (
         <>
           <span key={`announcement-${feedback.sequence}`} className="sr-only">
-            {productsById.get(feedback.productId)?.name} added to cart
+            {productsById.get(feedback.productId)?.name} {copy.addedAnnouncement}
           </span>
           <span key={feedback.sequence} aria-hidden className={styles.toast}>
-            ADDED TO CART
+            {copy.addedToast}
           </span>
         </>
       ) : null}

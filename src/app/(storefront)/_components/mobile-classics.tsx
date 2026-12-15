@@ -1,3 +1,5 @@
+import type { Locale } from "@/lib/storefront-locale";
+import { homeCopy } from "./home-copy";
 import { storefrontAssets as a } from "@/config/storefront/assets";
 import { ResponsiveArtwork } from "@/components/storefront/ui/responsive-artwork";
 import { ShopLink } from "@/components/storefront/ui/shop-link";
@@ -5,33 +7,25 @@ import { MobileStory } from "@/components/storefront/ui/mobile-story";
 import { ClassicsCarousel } from "./classics-carousel";
 import { ClassicsBadge } from "./classics-badge";
 import styles from "./mobile-sections.module.css";
-const highlights = [
-  {
-    image: a.images["take-away-ho-chi-minh-product"],
-    name: "BOTTLED CANE JUICE",
-    copy: "Fresh Purple Cane Juice · 300 ml",
-  },
-  {
-    image: a.images["our-classics-product-01"],
-    name: "CANE CANDY",
-    copy: "Sweet sugarcane treats · 150 g",
-  },
-];
-export function MobileClassics() {
+export function MobileClassics({ locale }: { locale: Locale }) {
+  const copy = homeCopy[locale].classics;
+  const highlights = [
+    { image: a.images["take-away-ho-chi-minh-product"], ...copy.bottle },
+    { image: a.images["our-classics-product-01"], ...copy.candy },
+  ];
   return (
     <MobileStory className={styles.classics}>
       <div className={styles.classicsIntro}>
         <p className={styles.classicsKicker} data-motion="pop">
-          OUR CLASSICS
+          {copy.kicker}
         </p>
         <h2 className={styles.classicsHeading} data-motion="pop">
-          FRESH · JUICY
+          {copy.heading[0]}
           <br />
-          PURE CANE
+          {copy.heading[1]}
         </h2>
         <p className={styles.classicsCopy} data-motion="lines">
-          Freshly pressed cane juice, golden syrup, tea and naturally sweet treats — made for
-          everyday refreshment.
+          {copy.intro.join(" ")}
         </p>
       </div>
       <div className={styles.classicsAction}>
@@ -40,7 +34,7 @@ export function MobileClassics() {
       <div className={styles.highlights}>
         {highlights.map((item) => (
           <div key={item.name}>
-            <ClassicsBadge className={styles.new}>NEW</ClassicsBadge>
+            <ClassicsBadge className={styles.new}>{copy.badge}</ClassicsBadge>
             <ResponsiveArtwork asset={item.image} motion="inertia" />
             <h3>{item.name}</h3>
             <p>{item.copy}</p>
@@ -48,7 +42,7 @@ export function MobileClassics() {
         ))}
       </div>
       <div className={styles.railFrame}>
-        <ClassicsCarousel />
+        <ClassicsCarousel locale={locale} />
         <div className={styles.edgeFade} aria-hidden="true">
           <ResponsiveArtwork
             asset={a.decorations["classics-edge-fade"]}

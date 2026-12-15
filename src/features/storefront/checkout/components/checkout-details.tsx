@@ -1,9 +1,17 @@
 "use client";
+import { useLocale } from "@/components/storefront/locale";
+import { commerceCopy } from "../../commerce-copy";
+import { checkoutCopy } from "../checkout-copy";
+import { localizedPath } from "@/lib/storefront-locale";
 import { useState, type ReactNode } from "react";
+import { checkoutMessage } from "../messages";
 import type { useCheckout } from "../hooks/use-checkout";
 import styles from "./checkout-dialog.module.css";
 
 export function CheckoutDetails({ checkout }: { checkout: ReturnType<typeof useCheckout> }) {
+  const locale = useLocale();
+  const copy = checkoutCopy[locale];
+  const common = commerceCopy[locale];
   const { form, update, shop, validDetails, detailsErrors, error, hasItems } = checkout;
   const [touched, setTouched] = useState<Record<string, boolean>>({});
   const data = shop.isError ? undefined : shop.data;
@@ -12,7 +20,12 @@ export function CheckoutDetails({ checkout }: { checkout: ReturnType<typeof useC
     data?.storeName && data.address && data.openingHours && data.pickupGuidance,
   );
   const field = (key: string, label: string, child: ReactNode) => {
-    const message = error?.fields[key] ?? (touched[key] ? detailsErrors[key] : undefined);
+    const serverError = error?.fields[key];
+    const message = serverError
+      ? checkoutMessage(locale, serverError)
+      : touched[key]
+        ? detailsErrors[key]
+        : undefined;
     return (
       <label
         className={styles.field}
@@ -43,14 +56,14 @@ export function CheckoutDetails({ checkout }: { checkout: ReturnType<typeof useC
       }}
     >
       <fieldset className={styles.choices}>
-        <legend className={styles.visuallyHidden}>Receive your order</legend>
+        <legend className={styles.visuallyHidden}>{copy.details.fulfillmentMethod}</legend>
         <button
           type="button"
           aria-pressed={form.fulfillmentMethod === "delivery"}
           disabled={!deliveryEnabled}
           onClick={() => update("fulfillmentMethod", "delivery")}
         >
-          Delivery
+          {common.delivery}
         </button>
         <button
           type="button"
@@ -58,21 +71,20 @@ export function CheckoutDetails({ checkout }: { checkout: ReturnType<typeof useC
           disabled={!pickup}
           onClick={() => update("fulfillmentMethod", "pickup")}
         >
-          Pick up
+          {copy.pickup}
         </button>
       </fieldset>
-      <p className={styles.supporting} lang="vi">
-        CANE dùng thông tin anh/chị cung cấp để xử lý đơn, giao hoặc hẹn lấy hàng và gửi cập nhật.
-        Xem{" "}
-        <a href="/privacy" target="_blank" rel="noopener">
-          chính sách dữ liệu cá nhân (mở tab mới)
+      <p className={styles.supporting} lang={locale}>
+        {copy.details.privacyIntro}{" "}
+        <a href={localizedPath("/privacy", locale)} target="_blank" rel="noopener">
+          {copy.details.privacyLink}
         </a>{" "}
-        để biết thời hạn lưu và cách yêu cầu chỉnh sửa hoặc xóa.
+        {copy.details.privacyOutro}
       </p>
       <div className={styles.columns}>
         {field(
           "recipient.name",
-          "FULL NAME",
+          copy.details.name,
           <input
             autoComplete="name"
             value={form.name}
@@ -83,7 +95,7 @@ export function CheckoutDetails({ checkout }: { checkout: ReturnType<typeof useC
         )}
         {field(
           "recipient.phone",
-          "PHONE NUMBER",
+          copy.details.phone,
           <input
             type="tel"
             autoComplete="tel"
@@ -96,7 +108,7 @@ export function CheckoutDetails({ checkout }: { checkout: ReturnType<typeof useC
       </div>
       {field(
         "recipient.email",
-        "EMAIL FOR ORDER UPDATES",
+        copy.details.email,
         <input
           type="email"
           autoComplete="email"
@@ -109,18 +121,18 @@ export function CheckoutDetails({ checkout }: { checkout: ReturnType<typeof useC
       {form.fulfillmentMethod === "delivery" ? (
         <>
           {deliveryEnabled === false ? (
-            <p role="status">Delivery is currently unavailable. Choose pickup when available.</p>
+            <p role="status">{copy.details.deliveryUnavailable}</p>
           ) : null}
           {field(
             "address.wardCode",
-            "WARD",
+            copy.details.ward,
             <select
               value={form.wardCode}
               onChange={(e) => update("wardCode", e.target.value)}
               required
               {...invalid("address.wardCode")}
             >
-              <option value="">Select ward</option>
+              <option value="">{copy.details.selectWard}</option>
               {data?.deliveryZones.map((zone) => (
                 <option key={zone.wardCode} value={zone.wardCode}>
                   {zone.name}
@@ -130,7 +142,7 @@ export function CheckoutDetails({ checkout }: { checkout: ReturnType<typeof useC
           )}
           {field(
             "address.line1",
-            "STREET AND HOUSE NUMBER",
+            copy.details.streetAddress,
             <input
               autoComplete="street-address"
               value={form.line1}
@@ -142,7 +154,9 @@ export function CheckoutDetails({ checkout }: { checkout: ReturnType<typeof useC
         </>
       ) : (
         <div className={styles.notice}>
-          <strong>PICK UP AT {data?.storeName}</strong>
+          <strong>
+            {copy.details.pickupAt} {data?.storeName}
+          </strong>
           <p>{data?.address}</p>
           <p>{data?.openingHours}</p>
           <p>{data?.pickupGuidance}</p>
@@ -150,7 +164,7 @@ export function CheckoutDetails({ checkout }: { checkout: ReturnType<typeof useC
       )}
       {field(
         "note",
-        "NOTE (OPTIONAL)",
+        copy.details.note,
         <textarea
           rows={2}
           value={form.note}
@@ -158,10 +172,8 @@ export function CheckoutDetails({ checkout }: { checkout: ReturnType<typeof useC
           {...invalid("note")}
         />,
       )}
-      <p className={styles.supporting}>
-        Orders placed outside opening hours are processed when the store opens.
-      </p>
-      {!hasItems ? <p role="status">Your cart is empty. Add items before checkout.</p> : null}
+      <p className={styles.supporting}>{copy.details.outsideHours}</p>
+      {!hasItems ? <p role="status">{copy.details.emptyCart}</p> : null}
       <button
         className={styles.primary}
         type="submit"
@@ -173,7 +185,7 @@ export function CheckoutDetails({ checkout }: { checkout: ReturnType<typeof useC
           (form.fulfillmentMethod === "delivery" ? !deliveryEnabled : !pickup)
         }
       >
-        REVIEW ORDER
+        {copy.details.reviewOrder}
       </button>
     </form>
   );

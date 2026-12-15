@@ -1,24 +1,15 @@
 "use client";
+import { useLocale } from "@/components/storefront/locale";
+import { commerceCopy } from "../../commerce-copy";
+import { checkoutCopy } from "../checkout-copy";
+import { localizedPath } from "@/lib/storefront-locale";
 import { useState } from "react";
 import { formatVnd } from "@/lib/money";
 import { supportHref, type Shop } from "../../shop/schema";
+import { orderLabels } from "../../orders/order-labels";
 import { orderViewHref } from "../schema";
 import type { OrderResult as Result } from "../types";
 import styles from "./checkout-dialog.module.css";
-
-const labels: Record<string, string> = {
-  awaiting_payment: "Awaiting payment",
-  confirmed: "Confirmed",
-  preparing: "Preparing",
-  ready_for_pickup: "Ready for pickup",
-  shipping: "Shipping",
-  completed: "Completed",
-  cancelled: "Cancelled",
-  unpaid: "Unpaid",
-  paid: "Paid",
-  refund_pending: "Refund pending",
-  refunded: "Refunded",
-};
 
 export function OrderResult({
   result,
@@ -31,52 +22,56 @@ export function OrderResult({
   restart: () => void;
   onViewOrder: (href: string) => boolean;
 }) {
+  const locale = useLocale();
+  const copy = checkoutCopy[locale];
+  const common = commerceCopy[locale];
+  const labels = orderLabels[locale];
   const [copyStatus, setCopyStatus] = useState("");
   const { order, bankInstructions: bank } = result;
   const href = orderViewHref(result.viewUrl, window.location.origin);
   const phone = supportHref(support?.phone, "phone"),
     zalo = supportHref(support?.zaloUrl, "zalo");
-  async function copy(value: string) {
+  async function copyToClipboard(value: string) {
     try {
       await navigator.clipboard.writeText(value);
-      setCopyStatus("Copied.");
+      setCopyStatus(common.copied);
     } catch {
-      setCopyStatus("Copy is unavailable. Select and copy the text manually.");
+      setCopyStatus(copy.result.copyFailed);
     }
   }
   return (
     <div className={styles.stack}>
       <div className={styles.between}>
         <strong className={styles.badge}>{labels[order.status]}</strong>
-        <span>{order.fulfillmentMethod === "pickup" ? "Pick up" : "Delivery"}</span>
+        <span>{order.fulfillmentMethod === "pickup" ? copy.pickup : common.delivery}</span>
       </div>
       <p>
-        Payment: <strong>{labels[order.paymentStatus]}</strong>
+        {copy.result.payment} <strong>{labels[order.paymentStatus]}</strong>
       </p>
       <div className={styles.between}>
         <div>
-          <small>ORDER / TRANSFER REFERENCE</small>
+          <small>{copy.result.reference}</small>
           <p className={styles.reference}>{order.orderNumber}</p>
         </div>
         <button
           className={styles.secondary}
           type="button"
-          onClick={() => void copy(order.orderNumber)}
+          onClick={() => void copyToClipboard(order.orderNumber)}
         >
-          Copy order number
+          {copy.result.copyOrderNumber}
         </button>
       </div>
       <dl className={styles.totals}>
         <div>
-          <dt>Subtotal</dt>
+          <dt>{common.subtotal}</dt>
           <dd>{formatVnd(order.subtotalVnd)}</dd>
         </div>
         <div>
-          <dt>{order.fulfillmentMethod === "pickup" ? "Pickup fee" : "Delivery fee"}</dt>
+          <dt>{order.fulfillmentMethod === "pickup" ? copy.pickupFee : copy.deliveryFee}</dt>
           <dd>{formatVnd(order.shippingFeeVnd)}</dd>
         </div>
         <div>
-          <dt>TOTAL</dt>
+          <dt>{common.total}</dt>
           <dd>{formatVnd(order.totalVnd)}</dd>
         </div>
       </dl>
@@ -84,61 +79,59 @@ export function OrderResult({
         <div className={`${styles.notice} ${styles.stack}`}>
           <div className={styles.columns}>
             <div>
-              <small>BANK</small>
+              <small>{common.bank}</small>
               <p>{bank.bankName}</p>
             </div>
             <div>
-              <small>ACCOUNT NAME</small>
+              <small>{common.accountName}</small>
               <p>{bank.accountName}</p>
             </div>
           </div>
           <div className={styles.between}>
             <div>
-              <small>ACCOUNT NUMBER</small>
+              <small>{common.accountNumber}</small>
               <p className={styles.reference}>{bank.accountNo}</p>
             </div>
             <button
               className={styles.secondary}
               type="button"
-              onClick={() => void copy(bank.accountNo)}
+              onClick={() => void copyToClipboard(bank.accountNo)}
             >
-              Copy account number
+              {common.copyAccountNumber}
             </button>
           </div>
           <div className={styles.between}>
             <div>
-              <small>TRANSFER CONTENT</small>
+              <small>{common.transferContent}</small>
               <p>{bank.transferContent}</p>
             </div>
             <button
               className={styles.secondary}
               type="button"
-              onClick={() => void copy(bank.transferContent)}
+              onClick={() => void copyToClipboard(bank.transferContent)}
             >
-              Copy transfer content
+              {common.copyTransferContent}
             </button>
           </div>
           <p>
-            AMOUNT TO TRANSFER: <strong>{formatVnd(bank.amountVnd)}</strong>
+            {copy.result.amount} <strong>{formatVnd(bank.amountVnd)}</strong>
           </p>
         </div>
       ) : order.status === "awaiting_payment" ? (
-        <p role="status">
-          Bank instructions are unavailable. Contact CANE before transferring money.
-        </p>
+        <p role="status">{copy.result.bankUnavailable}</p>
       ) : null}
       {order.status === "awaiting_payment" ? (
         <p>
           {order.bankConfirmationMode === "manual"
-            ? "CANE will confirm your transfer. Your order is not automatically cancelled after the reminder time."
-            : "Payment is awaiting confirmation. Check the order for the current status."}
+            ? copy.result.manualConfirmation
+            : copy.result.awaitingConfirmation}
         </p>
       ) : null}
       {copyStatus ? <p role="status">{copyStatus}</p> : null}
       {href ? (
         <a
           className={styles.primary}
-          href={href}
+          href={localizedPath(href, locale)}
           referrerPolicy="no-referrer"
           onClick={(event) => {
             if (
@@ -152,26 +145,23 @@ export function OrderResult({
               event.preventDefault();
           }}
         >
-          VIEW ORDER
+          {copy.result.viewOrder}
         </a>
       ) : (
-        <p role="status">
-          Your order is recorded, but its viewing link is unavailable. Contact CANE with the order
-          number.
-        </p>
+        <p role="status">{copy.result.linkUnavailable}</p>
       )}
       {phone || zalo ? (
         <div className={styles.between}>
-          {phone ? <a href={phone}>Call CANE</a> : null}
+          {phone ? <a href={phone}>{common.callCane}</a> : null}
           {zalo ? (
             <a href={zalo} rel="noreferrer">
-              Contact on Zalo
+              {copy.contactZalo}
             </a>
           ) : null}
         </div>
       ) : null}
       <button className={styles.secondary} type="button" onClick={restart}>
-        START A NEW ORDER
+        {copy.result.newOrder}
       </button>
     </div>
   );

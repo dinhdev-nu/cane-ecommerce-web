@@ -1,40 +1,17 @@
+import type { Locale } from "@/lib/storefront-locale";
 import { ResponsiveArtwork } from "@/components/storefront/ui/responsive-artwork";
 import { storefrontAssets as assets } from "@/config/storefront/assets";
 import { StoryTimelineMotion } from "./story-timeline-motion";
+import { storyCopy } from "./story-copy";
 import styles from "./our-story.module.css";
 
 const chapters = [
-  {
-    title: "Something Familiar",
-    copy: "A cooling sip. A familiar sweetness. Sugarcane has a place in everyday life.",
-    photo: assets.images["our-story-something-familiar"],
-    alt: "Hands holding a bundle of freshly cut sugarcane",
-  },
-  {
-    title: "A Different View",
-    copy: "We look at that familiar stalk and ask: What else could it become?",
-    photo: assets.images["our-story-a-different-view"],
-    alt: "A grower examining the cut end of a purple sugarcane stalk",
-  },
-  {
-    title: "Finding CANE",
-    copy: "Try, taste, adjust. Then try again. Ideas become flavours we want to share.",
-    photo: assets.images["our-story-finding-cane"],
-    alt: "Three sugarcane drinks being poured for a tasting",
-  },
-  {
-    title: "The People Behind",
-    copy: "Behind every pack, there are people. Working together, caring for the details.",
-    photo: assets.images["our-story-the-people-behind"],
-    alt: "Two people filling CANE tea pouches by hand",
-  },
-  {
-    title: "The Story Goes On",
-    copy: "To bring a little joy to each day, and keep finding what CANE can become.",
-    photo: assets.images["our-story-the-story-goes-on"],
-    alt: "Two people sharing drinks at a table outdoors",
-  },
-];
+  { id: "familiar", photo: assets.images["our-story-something-familiar"] },
+  { id: "differentView", photo: assets.images["our-story-a-different-view"] },
+  { id: "findingCane", photo: assets.images["our-story-finding-cane"] },
+  { id: "people", photo: assets.images["our-story-the-people-behind"] },
+  { id: "nextChapter", photo: assets.images["our-story-the-story-goes-on"] },
+] as const;
 
 const trailArt = [
   { asset: assets.images["purple-cane"], className: styles.trailCane, size: "min(10vw, 176px)" },
@@ -51,7 +28,8 @@ const trailArt = [
   },
 ];
 
-export function StoryChapters() {
+export function StoryChapters({ locale }: { locale: Locale }) {
+  const copy = storyCopy[locale];
   return (
     <section aria-labelledby="story-roots" className={styles.roots}>
       <ResponsiveArtwork asset={assets.decorations["contact-wave"]} className={styles.rootsWave} />
@@ -63,11 +41,11 @@ export function StoryChapters() {
             data-motion="pop"
             data-motion-start="top 86%"
           >
-            How CANE
-            <br /> Takes Root.
+            {copy.roots.heading[0]}
+            <br /> {copy.roots.heading[1]}
           </h2>
           <p className={styles.copy} data-motion="lines" data-motion-delay="0.25">
-            A familiar plant. A different way to see it. This is how our story takes shape.
+            {copy.roots.body}
           </p>
         </div>
         <svg
@@ -88,34 +66,37 @@ export function StoryChapters() {
           </span>
         ))}
         <ol role="list" className={styles.chapters}>
-          {chapters.map(({ title, copy, photo, alt }) => (
-            <li key={title} className={styles.chapter} data-story-chapter>
-              <div data-story-card>
-                <div className={styles.chapterContent}>
-                  <h3 className={styles.chapterTitle} data-motion="inertia">
-                    <span>
-                      <span className={styles.chapterRevealText} data-story-title>
-                        {title}
+          {chapters.map(({ id, photo }) => {
+            const chapter = copy.chapters[id];
+            return (
+              <li key={photo.src} className={styles.chapter} data-story-chapter>
+                <div data-story-card>
+                  <div className={styles.chapterContent}>
+                    <h3 className={styles.chapterTitle} data-motion="inertia">
+                      <span>
+                        <span className={styles.chapterRevealText} data-story-title>
+                          {chapter.title}
+                        </span>
                       </span>
-                    </span>
-                  </h3>
-                  <div className={styles.chapterPhotoFrame} data-story-photo>
-                    <ResponsiveArtwork
-                      asset={photo}
-                      alt={alt}
-                      sizes="(min-width: 64.0625rem) min(27vw, 37rem), 65vw"
-                      className={styles.chapterPhoto}
-                    />
+                    </h3>
+                    <div className={styles.chapterPhotoFrame} data-story-photo>
+                      <ResponsiveArtwork
+                        asset={photo}
+                        alt={chapter.alt}
+                        sizes="(min-width: 64.0625rem) min(27vw, 37rem), 65vw"
+                        className={styles.chapterPhoto}
+                      />
+                    </div>
+                    <p className={styles.copy}>
+                      <span className={styles.chapterRevealText} data-story-copy>
+                        {chapter.body}
+                      </span>
+                    </p>
                   </div>
-                  <p className={styles.copy}>
-                    <span className={styles.chapterRevealText} data-story-copy>
-                      {copy}
-                    </span>
-                  </p>
                 </div>
-              </div>
-            </li>
-          ))}
+              </li>
+            );
+          })}
         </ol>
       </StoryTimelineMotion>
     </section>

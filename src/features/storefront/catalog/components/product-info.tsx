@@ -1,6 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import { useLocale } from "@/components/storefront/locale";
+import { catalogCopy } from "../catalog-copy";
 import styles from "./product-card.module.css";
 
 /** An explicit control keeps the hover information available to touch/keyboard users. */
@@ -18,12 +20,13 @@ export function ProductInfo({
   unitLabel: string;
 }) {
   const [open, setOpen] = useState(false);
+  const copy = catalogCopy[useLocale()];
   return (
     <>
       <button
         type="button"
         className={styles.infoToggle}
-        aria-label={`Product info: ${name}`}
+        aria-label={open ? copy.hideInfoLabel(name) : copy.showInfoLabel(name)}
         aria-expanded={open}
         aria-controls={`details-${id}`}
         onClick={() => setOpen(!open)}
@@ -34,22 +37,25 @@ export function ProductInfo({
           }
         }}
       >
-        {open ? "CLOSE INFO" : "PRODUCT INFO"}
+        {open ? copy.hideInfo : copy.showInfo}
       </button>
       <div className={styles.info} id={`details-${id}`} data-open={open} aria-hidden={!open}>
         <div className={styles.infoTitle}>
-          <span>PRODUCT INFO</span>
+          <span>{copy.infoTitle}</span>
           <span>CANE</span>
         </div>
         <div className={styles.specs}>
           <div>
-            SOURCE<strong>CANE</strong>
+            {copy.source}
+            <strong>{copy.cane}</strong>
           </div>
           <div>
-            FORMAT<strong>{format}</strong>
+            {copy.format}
+            <strong>{format}</strong>
           </div>
           <div>
-            USE<strong>{use}</strong>
+            {copy.use}
+            <strong>{use}</strong>
           </div>
         </div>
         <div className={styles.infoFoot}>

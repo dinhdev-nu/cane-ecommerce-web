@@ -1,3 +1,4 @@
+import type { Locale } from "@/lib/storefront-locale";
 import { storefrontAssets as a } from "@/config/storefront/assets";
 import { Artboard } from "../ui/artboard";
 import { Artwork } from "../ui/artwork";
@@ -6,10 +7,10 @@ import styles from "./site-footer.module.css";
 import { FooterSocialLinks } from "./footer-social-links";
 import { FooterHeading, FooterLocation } from "./footer-content";
 
-export function MobileFooter() {
+export function MobileFooter({ locale }: { locale: Locale }) {
   return (
     <div className={styles.mobile} data-footer-compact>
-      <FooterHeading />
+      <FooterHeading locale={locale} />
       <Artboard id="footer-compact-art" height={700} className={styles.mobileArt}>
         <DesignText
           box={[106, 260, 1308, 269]}
@@ -59,8 +60,8 @@ export function MobileFooter() {
           />
         </span>
       </Artboard>
-      <FooterSocialLinks className={styles.mobileSocial} />
-      <FooterLocation />
+      <FooterSocialLinks locale={locale} className={styles.mobileSocial} />
+      <FooterLocation locale={locale} />
     </div>
   );
 }

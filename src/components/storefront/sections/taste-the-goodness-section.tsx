@@ -1,3 +1,5 @@
+import type { Locale } from "@/lib/storefront-locale";
+import { tasteCopy } from "./taste-copy";
 import { MobileTasteTheGoodness } from "./mobile-taste-the-goodness";
 import { storefrontAssets as a } from "@/config/storefront/assets";
 import { Artboard } from "@/components/storefront/ui/artboard";
@@ -8,10 +10,13 @@ import styles from "@/styles/storefront/sections.module.css";
 
 // Approved Figma section 259:156. Art is positioned in this section's local space.
 export function TasteTheGoodnessSection({
+  locale,
   precedingSection = "take-away",
 }: {
+  locale: Locale;
   precedingSection?: "take-away" | "catalog" | "contact" | "our-story";
 }) {
+  const copy = tasteCopy[locale];
   const fromCatalog = precedingSection === "catalog";
   const withWave = precedingSection !== "catalog";
   const wave = a.decorations[precedingSection === "contact" ? "contact-wave" : "taste-wave"];
@@ -19,7 +24,7 @@ export function TasteTheGoodnessSection({
     <div id="taste">
       <Artboard
         height={fromCatalog ? 941.48 : 1111.48}
-        label="Taste the goodness"
+        label={copy.label}
         className={`${styles.taste} ${fromCatalog ? styles.tasteFromCatalog : ""}`}
         background="#f6ebd6"
       >
@@ -36,7 +41,7 @@ export function TasteTheGoodnessSection({
             outline="#ffffff"
             outlineWidth="1vw"
           >
-            {"TAKE A BRIGHTER DAY"}
+            {copy.kicker}
           </DesignText>
           <DesignText
             box={[70, 426.48, 536, 346]}
@@ -49,7 +54,7 @@ export function TasteTheGoodnessSection({
             outlineWidth="1vw"
             as="h2"
           >
-            {"TASTE THE\nGOODNESS"}
+            {copy.heading}
           </DesignText>
           <DesignText
             box={[70, 798.48, 218, 31]}
@@ -59,7 +64,7 @@ export function TasteTheGoodnessSection({
             color="#163b27"
             align="left"
           >
-            {"PURE FLAVOR. REAL BENEFITS."}
+            {copy.body[0]}
           </DesignText>
           <DesignText
             box={[70, 829.48, 253, 31]}
@@ -69,7 +74,7 @@ export function TasteTheGoodnessSection({
             color="#163b27"
             align="left"
           >
-            {"MORE GOOD TOGETHER FROM CANE"}
+            {copy.body[1]}
           </DesignText>
           <DesignText
             box={[70, 860.48, 144, 31]}
@@ -79,7 +84,7 @@ export function TasteTheGoodnessSection({
             color="#163b27"
             align="left"
           >
-            {"IN EVERY SIP AND BITE."}
+            {copy.body[2]}
           </DesignText>
           <Artwork
             asset={a["images"]["purple-cane"]}
@@ -114,7 +119,7 @@ export function TasteTheGoodnessSection({
             className={styles.tastePhotoLabel}
             motion="pop"
           >
-            {"SWEET\nPEOPLE\nHAPPIER\nDAYS"}
+            {copy.people.join("\n")}
           </DesignText>
           <DesignText
             box={[1175, 518.6014, 288, 106.0936]}
@@ -127,12 +132,16 @@ export function TasteTheGoodnessSection({
             className={styles.tastePhotoLabel}
             motion="pop"
           >
-            {"MORE\nTHAN A DRINK"}
+            {copy.drink.join("\n")}
           </DesignText>
           <ShopLink box={[70, 921.48, 203.23, 87.55]} />
         </div>
       </Artboard>
-      <MobileTasteTheGoodness withWave={withWave} fromContact={precedingSection === "contact"} />
+      <MobileTasteTheGoodness
+        locale={locale}
+        withWave={withWave}
+        fromContact={precedingSection === "contact"}
+      />
     </div>
   );
 }

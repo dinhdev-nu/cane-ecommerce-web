@@ -32,9 +32,9 @@ test("private fragment reload, tabs, cancel and no persistent order token", asyn
       },
     });
   });
-  const response = await page.goto("/orders/view#t=mock.private.token");
+  const response = await page.goto("/en/orders/view#t=mock.private.token");
   expect(response?.headers()["referrer-policy"]).toBe("no-referrer");
-  await waitForStorefront(page, "/orders/view", { overlayOpen: true });
+  await waitForStorefront(page, "/en/orders/view", { overlayOpen: true });
   const detail = page.locator("#storefront-order");
   await expect(page.locator("main:visible #hero")).toBeAttached();
   await expect(detail.getByText("CANEABC123", { exact: true })).toBeVisible();
@@ -61,7 +61,7 @@ test("private fragment reload, tabs, cancel and no persistent order token", asyn
   await expect(detail.getByText(/Cancellation requested\. CANE will review/)).toBeVisible();
   expect(cancels).toBe(1);
   await page.reload();
-  await waitForStorefront(page, "/orders/view", { overlayOpen: true });
+  await waitForStorefront(page, "/en/orders/view", { overlayOpen: true });
   await expect(detail.getByText(/Cancellation requested\. CANE will review/)).toBeVisible();
   expect(new URL(page.url()).hash).toBe("#t=mock.private.token");
   expect(requests.every((url) => !url.includes("token") && !url.includes("?"))).toBe(true);
@@ -75,11 +75,11 @@ test("private fragment reload, tabs, cancel and no persistent order token", asyn
     await detail.evaluate((el) => el.clientWidth),
   );
   await detail.getByRole("button", { name: "Close order", exact: true }).click();
-  await waitForStorefront(page, "/");
+  await waitForStorefront(page, "/en");
   expect(new URL(page.url()).hash).toBe("");
   await expect(detail).not.toHaveAttribute("open", "");
-  await page.goto("/products");
-  await waitForStorefront(page, "/products");
+  await page.goto("/en/products");
+  await waitForStorefront(page, "/en/products");
   await expect(page.getByRole("button", { name: /Open cart/ })).toBeVisible();
 });
 
@@ -96,8 +96,8 @@ test("invalid links share one state and network failures offer explicit retry", 
         : { status: 404, json: { error: { code: "ORDER_LINK_INVALID" } } },
     );
   });
-  await page.goto("/orders/view#t=mock.expired.token");
-  await waitForStorefront(page, "/orders/view", { overlayOpen: true });
+  await page.goto("/en/orders/view#t=mock.expired.token");
+  await waitForStorefront(page, "/en/orders/view", { overlayOpen: true });
   const detail = page.locator("#storefront-order");
   await expect(detail.getByText(/We could not load your order/)).toBeVisible();
   fail = false;
@@ -105,12 +105,12 @@ test("invalid links share one state and network failures offer explicit retry", 
   await expect(detail.getByText(/This order link is invalid/)).toBeVisible();
   await expect(detail.getByRole("button", { name: "Try again" })).toHaveCount(0);
   const completedReads = reads;
-  await page.goto("/orders/view");
-  await waitForStorefront(page, "/orders/view", { overlayOpen: true });
+  await page.goto("/en/orders/view");
+  await waitForStorefront(page, "/en/orders/view", { overlayOpen: true });
   await expect(detail.getByText(/This order link is invalid/)).toBeVisible();
   expect(reads).toBe(completedReads);
   await page.keyboard.press("Escape");
-  await waitForStorefront(page, "/");
+  await waitForStorefront(page, "/en");
   await expect(detail).not.toHaveAttribute("open", "");
 });
 
@@ -138,7 +138,7 @@ test("changing fragment aborts the old order session and cannot render its late 
     }
   });
   try {
-    await page.goto("/orders/view#t=first.token");
+    await page.goto("/en/orders/view#t=first.token");
     const firstRequest = await firstStarted.promise;
     const firstFailed = page.waitForEvent("requestfailed", {
       predicate: (request) => request === firstRequest,
@@ -146,7 +146,7 @@ test("changing fragment aborts the old order session and cannot render its late 
     await page.evaluate(() => {
       location.hash = "t=second.token";
     });
-    await waitForStorefront(page, "/orders/view", { overlayOpen: true });
+    await waitForStorefront(page, "/en/orders/view", { overlayOpen: true });
     const detail = page.locator("#storefront-order");
     await expect(detail.getByText("CANEXYZ789", { exact: true })).toBeVisible();
     releaseFirst.resolve();
@@ -168,8 +168,8 @@ test("awaiting polling pauses while hidden, stops at five minutes and permits ma
     reads++;
     return route.fulfill({ json: guestOrder() });
   });
-  await page.goto("/orders/view#t=poll.token");
-  await waitForStorefront(page, "/orders/view", { overlayOpen: true });
+  await page.goto("/en/orders/view#t=poll.token");
+  await waitForStorefront(page, "/en/orders/view", { overlayOpen: true });
   const detail = page.locator("#storefront-order");
   await expect(detail.getByText("CANEABC123", { exact: true })).toBeVisible();
   const refresh = detail.getByRole("button", { name: "Refresh order", exact: true });
@@ -217,27 +217,27 @@ test("direct order link runs the storefront intro before opening the modal over 
     reads++;
     return route.fulfill({ json: guestOrder() });
   });
-  await page.goto("/orders/view#t=intro.token", { waitUntil: "domcontentloaded" });
+  await page.goto("/en/orders/view#t=intro.token", { waitUntil: "domcontentloaded" });
   await expect(page.locator("html")).toHaveAttribute("data-initial-intro", "pending");
   await expect(page.locator('[data-initial-intro-ready="true"]')).toBeVisible();
   const dialog = page.locator("#storefront-order");
   await expect(dialog).not.toHaveAttribute("open", "");
   expect(reads).toBe(0);
   await expect(page.locator("html")).not.toHaveAttribute("data-initial-intro", "pending");
-  const backdrop = page.locator('main[data-page-path="/orders/view"]');
+  const backdrop = page.locator('main[data-page-path="/en/orders/view"]');
   await expect
     .poll(() => backdrop.locator("#hero [data-entrance-active]").count())
     .toBeGreaterThan(0);
   await expect(dialog).not.toHaveAttribute("open", "");
   expect(reads).toBe(0);
-  await waitForStorefront(page, "/orders/view", { overlayOpen: true });
+  await waitForStorefront(page, "/en/orders/view", { overlayOpen: true });
   await expect(page.locator("main:visible #hero")).toBeAttached();
   await expect(dialog.getByText("CANEABC123", { exact: true })).toBeVisible();
   const backgroundNode = await backdrop.elementHandle();
   const height = (await dialog.boundingBox())!.height;
   const homeRequests: string[] = [];
   const recordHomeRequest = (request: Request) => {
-    if (new URL(request.url()).pathname === "/") homeRequests.push(request.url());
+    if (new URL(request.url()).pathname === "/en") homeRequests.push(request.url());
   };
   page.on("request", recordHomeRequest);
   await dialog.getByRole("button", { name: "Close order", exact: true }).click();
@@ -252,16 +252,16 @@ test("direct order link runs the storefront intro before opening the modal over 
   expect(exiting.text).toContain("CANEABC123");
   expect(exiting.text).not.toContain("Loading your order");
   expect(exiting.height).toBeGreaterThan(height * 0.75);
-  await waitForStorefront(page, "/");
+  await waitForStorefront(page, "/en");
   expect(new URL(page.url()).hash).toBe("");
   expect(
     await backgroundNode!.evaluate(
       (element) =>
-        element.isConnected && document.querySelector('main[data-page-path="/"]') === element,
+        element.isConnected && document.querySelector('main[data-page-path="/en"]') === element,
     ),
   ).toBe(true);
   expect(homeRequests).toEqual([]);
   page.off("request", recordHomeRequest);
   await page.locator("header").getByRole("link", { name: "PRODUCTS", exact: true }).click();
-  await waitForStorefront(page, "/products");
+  await waitForStorefront(page, "/en/products");
 });

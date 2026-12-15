@@ -25,8 +25,8 @@ test("nine-line cart and VND remain inside the viewport across storefront breakp
       ),
     mockPrices.items,
   );
-  await page.goto("/products");
-  await waitForStorefront(page, "/products");
+  await page.goto("/en/products");
+  await waitForStorefront(page, "/en/products");
   for (const width of [320, 375, 390, 768, 1024, 1025, 1280, 1536]) {
     await page.setViewportSize({ width, height: 900 });
     const cart = await openPanel(page, "cart");
@@ -76,8 +76,8 @@ test("safe maximum price is exact and overflowing quantity never becomes a parti
       }),
     ),
   );
-  await page.goto("/products");
-  await waitForStorefront(page, "/products");
+  await page.goto("/en/products");
+  await waitForStorefront(page, "/en/products");
   await expect(page.locator("[data-product-price]").first()).toHaveText("9.007.199.254.740.991đ");
   const cart = await openPanel(page, "cart");
   await expect(cart.locator("[data-cart-total]")).toHaveText("ESTIMATE: —");
@@ -94,8 +94,8 @@ test("one shared price request, failed refresh invalidates old totals, retry pre
       ? route.fulfill({ status: 503, json: { code: "TEMPORARY_UNAVAILABLE" } })
       : route.fulfill({ json: mockPrices });
   });
-  await page.goto("/products");
-  await waitForStorefront(page, "/products");
+  await page.goto("/en/products");
+  await waitForStorefront(page, "/en/products");
   await expect(page.locator("[data-product-price]").first()).toHaveText("12.000đ");
   expect(calls).toBe(1);
   await seedCart(page);
@@ -143,8 +143,8 @@ test("missing SKU makes the whole total unknown; paused shop and all availabilit
       }),
     ),
   );
-  await page.goto("/products");
-  await waitForStorefront(page, "/products");
+  await page.goto("/en/products");
+  await waitForStorefront(page, "/en/products");
   const cards = page.locator("[data-product-card]");
   await expect(cards).toHaveCount(9);
   for (const button of await cards.getByRole("button", { name: /^Add .+ to cart$/ }).all())
@@ -156,9 +156,9 @@ test("missing SKU makes the whole total unknown; paused shop and all availabilit
   await cart.getByRole("button", { name: "CHECKOUT", exact: true }).click();
   const checkout = page.locator("#storefront-checkout");
   await expect(checkout).toContainText("CANE is not accepting new orders right now.");
-  await expect(checkout.getByRole("link", { name: /chính sách dữ liệu cá nhân/ })).toHaveAttribute(
+  await expect(checkout.getByRole("link", { name: /personal data policy/ })).toHaveAttribute(
     "href",
-    "/privacy",
+    "/en/privacy",
   );
 });
 
@@ -166,8 +166,8 @@ test("contact preserves the message with a shop API failure", async ({ page }) =
   await page.route("**/api/v1/shop", (route) =>
     route.fulfill({ status: 503, json: { code: "TEMPORARY_UNAVAILABLE" } }),
   );
-  await page.goto("/contact");
-  await waitForStorefront(page, "/contact");
+  await page.goto("/en/contact");
+  await waitForStorefront(page, "/en/contact");
   await page.getByLabel("Your email", { exact: true }).fill("visitor@example.com");
   await page.getByLabel("Your sweet idea", { exact: true }).fill("Please keep this message.");
   await page.getByRole("button", { name: "SEND MESSAGE", exact: true }).click();
@@ -190,11 +190,11 @@ test("privacy releases the intro and the footer groups Zalo with the social icon
       },
     }),
   );
-  await page.goto("/privacy");
+  await page.goto("/en/privacy");
   // Seeing readiness during the intro distinguishes the normal reveal from the fail-open.
   await expect(page.locator('[data-intro-page-ready="true"]')).toHaveCount(1);
-  const policy = await waitForStorefront(page, "/privacy");
-  await expect(policy.getByRole("heading", { level: 1 })).toHaveText("Chính sách dữ liệu cá nhân");
+  const policy = await waitForStorefront(page, "/en/privacy");
+  await expect(policy.getByRole("heading", { level: 1 })).toHaveText("Personal Data Policy");
   await expect(policy.getByRole("link", { name: "0338825982" })).toHaveAttribute(
     "href",
     "tel:0338825982",
@@ -206,7 +206,7 @@ test("privacy releases the intro and the footer groups Zalo with the social icon
   const social = page.locator("[data-footer-social]:visible");
   const footer = page.locator("footer").filter({ has: social });
   await expect(footer).toContainText("© 2026 CANE");
-  await expect(footer.locator('a[href="/privacy"]')).toHaveCount(0);
+  await expect(footer.locator('a[href="/en/privacy"]')).toHaveCount(0);
   const zalo = social.getByRole("link", { name: "Zalo", exact: true });
   await expect(zalo).toHaveAttribute("href", "https://zalo.me/0338825982");
   await expect(zalo.locator("[data-zalo-mark]")).toBeVisible();
@@ -216,6 +216,6 @@ test("privacy releases the intro and the footer groups Zalo with the social icon
     .getByRole("link", { name: "CONTACT" })
     .click();
   await expect(page.locator('[data-transition-stage="covering"]')).toHaveCount(1);
-  const contact = await waitForStorefront(page, "/contact");
+  const contact = await waitForStorefront(page, "/en/contact");
   await expect(contact.getByRole("link", { name: /Zalo|0338825982/ })).toHaveCount(0);
 });

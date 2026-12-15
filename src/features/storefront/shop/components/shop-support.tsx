@@ -1,8 +1,9 @@
 "use client";
-
+import { useLocale } from "@/components/storefront/locale";
 import { useHydrated } from "@/hooks/use-hydrated";
 import { useShop } from "../hooks/use-shop";
 import { supportHref } from "../schema";
+import { shopCopy } from "../shop-copy";
 import styles from "./shop-support.module.css";
 
 export function ShopSupport({
@@ -12,6 +13,7 @@ export function ShopSupport({
   zaloIconOnly?: boolean;
   email?: string;
 }) {
+  const copy = shopCopy[useLocale()];
   const query = useShop();
   const hydrated = useHydrated();
   // A failed refresh can still leave the last successful contact in the shared cache.
@@ -36,7 +38,7 @@ export function ShopSupport({
   if (zaloIconOnly) return zaloLink;
 
   return (
-    <div role="group" aria-label="Hỗ trợ từ CANE" className={styles.support}>
+    <div role="group" aria-label={copy.support} className={styles.support}>
       {email ? <a href={`mailto:${email}`}>{email}</a> : null}
       {phone || zalo ? (
         <>
@@ -46,9 +48,7 @@ export function ShopSupport({
       ) : !email ? (
         <>
           <span role="status">
-            {!hydrated || query.isPending
-              ? "Đang tải thông tin liên hệ…"
-              : "Hiện chưa có thông tin liên hệ."}
+            {!hydrated || query.isPending ? copy.loading : copy.unavailable}
           </span>
           {hydrated && query.isError ? (
             <button
@@ -56,7 +56,7 @@ export function ShopSupport({
               onClick={() => void query.refetch({ cancelRefetch: false })}
               disabled={query.isFetching}
             >
-              Thử tải lại
+              {copy.retry}
             </button>
           ) : null}
         </>

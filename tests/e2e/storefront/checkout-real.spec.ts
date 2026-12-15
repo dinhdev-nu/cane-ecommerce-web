@@ -18,8 +18,8 @@ for (const fulfillment of ["delivery", "pickup"] as const)
           }),
         ),
       );
-      await page.goto("/products");
-      await waitForStorefront(page, "/products");
+      await page.goto("/en/products");
+      await waitForStorefront(page, "/en/products");
       const cart = await openPanel(page, "cart");
       await cart.getByRole("button", { name: "CHECKOUT", exact: true }).click();
       const dialog = page.locator("#storefront-checkout");
@@ -51,7 +51,7 @@ for (const fulfillment of ["delivery", "pickup"] as const)
       await expect(dialog.getByRole("heading", { name: "THANK YOU!" })).toBeVisible();
       await expect(dialog.getByRole("link", { name: "VIEW ORDER", exact: true })).toHaveAttribute(
         "href",
-        /^\/orders\/view#t=/,
+        /^\/en\/orders\/view#t=/,
       );
       const request = response.request();
       const replay = await page.request.post("/api/v1/orders", {
@@ -73,7 +73,7 @@ for (const fulfillment of ["delivery", "pickup"] as const)
       await detail.getByRole("button", { name: "Close order", exact: true }).click();
       await expect(detail).not.toHaveAttribute("open", "");
       await page.goto(href!);
-      await waitForStorefront(page, "/orders/view", { overlayOpen: true });
+      await waitForStorefront(page, "/en/orders/view", { overlayOpen: true });
       const linkedDetail = page.locator("#storefront-order");
       await expect(linkedDetail.getByText(result.order.orderNumber, { exact: true })).toBeVisible();
       await expect(linkedDetail.getByText("WP05 MOCK Guest", { exact: false })).toBeVisible();

@@ -1,11 +1,14 @@
 import { storefrontAssets as a } from "@/config/storefront/assets";
+import type { Locale } from "@/lib/storefront-locale";
 import { storefrontMotionMedia } from "@/lib/motion/media";
 import { ResponsiveArtwork } from "@/components/storefront/ui/responsive-artwork";
+import { productsCopy } from "./products-copy";
 import styles from "./mobile-products-hero.module.css";
-import { productsHeroContent } from "./products-hero-content";
-export function MobileProductsHero() {
+
+export function MobileProductsHero({ locale }: { locale: Locale }) {
+  const copy = productsCopy[locale].hero;
   return (
-    <section className={styles.hero} aria-label={productsHeroContent.label}>
+    <section className={styles.hero} aria-label={copy.label}>
       <ResponsiveArtwork
         asset={a.images["menu-hero"]}
         media={storefrontMotionMedia.compact}
@@ -21,7 +24,7 @@ export function MobileProductsHero() {
           sizes="(min-width: 64.0625rem) 1px, 25vw"
           eager
         />
-        <h1 data-motion="pop">{productsHeroContent.headline}</h1>
+        <h1 data-motion="pop">{copy.headline}</h1>
       </div>
       <ResponsiveArtwork asset={a.decorations["products-top-wave"]} className={styles.wave} eager />
     </section>

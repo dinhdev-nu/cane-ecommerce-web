@@ -11,11 +11,11 @@ test("Our Story opens directly and keeps its chapters readable across storefront
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
-  const response = await page.goto("/story");
+  const response = await page.goto("/en/story");
   expect(response?.status()).toBe(200);
-  const main = await waitForStorefront(page, "/story");
+  const main = await waitForStorefront(page, "/en/story");
   await expect(page).toHaveTitle("Our Story | CANE");
-  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", /\/story$/);
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", /\/en\/story$/);
   await expect(main.getByRole("heading", { level: 1 })).toHaveText(/Rooted in\s*Goodness/i);
 
   const kicker = main.getByText("Our Story", { exact: true });
@@ -68,19 +68,19 @@ test("Our Story opens directly and keeps its chapters readable across storefront
     .getByRole("link", { name: "SHOP NOW" });
   await expect(firstShopLink).toBeFocused();
   await firstShopLink.press("Enter");
-  await waitForStorefront(page, "/products");
+  await waitForStorefront(page, "/en/products");
   await page.goBack();
-  await waitForStorefront(page, "/story");
+  await waitForStorefront(page, "/en/story");
   await main.locator("#taste").getByRole("link", { name: "SHOP NOW" }).click();
-  await waitForStorefront(page, "/products");
+  await waitForStorefront(page, "/en/products");
 });
 
 test("the storefront menu remains readable when revealed over the green story section", async ({
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/story");
-  const main = await waitForStorefront(page, "/story");
+  await page.goto("/en/story");
+  const main = await waitForStorefront(page, "/en/story");
   const joy = main.getByRole("region", { name: /from cane to joy/i });
   const header = page.getByRole("banner");
   const menu = header.getByRole("button", { name: "MENU", exact: true });
@@ -100,8 +100,8 @@ test("the storefront menu remains readable when revealed over the green story se
 test("the story trail follows scrolling in both directions and respects reduced motion", async ({
   page,
 }) => {
-  await page.goto("/story");
-  const main = await waitForStorefront(page, "/story");
+  await page.goto("/en/story");
+  const main = await waitForStorefront(page, "/en/story");
   const timeline = main.locator("[data-story-motion]");
   const art = main.locator("[data-story-art]").first();
   const wide = await page.evaluate(() => matchMedia("(min-width: 64.0625rem)").matches);
@@ -222,8 +222,8 @@ test("the story trail follows scrolling in both directions and respects reduced 
 });
 
 test("menu and footer open Our Story and old Pure Goodness links still work", async ({ page }) => {
-  await page.goto("/products");
-  await waitForStorefront(page, "/products");
+  await page.goto("/en/products");
+  await waitForStorefront(page, "/en/products");
   await seedCart(page);
   const documentStarted = await page.evaluate(() => performance.timeOrigin);
   const menu = await openPanel(page, "menu");
@@ -231,18 +231,18 @@ test("menu and footer open Our Story and old Pure Goodness links still work", as
   await storyLink.focus();
   await storyLink.press("Enter");
   await expect(page.locator('[data-transition-stage="covering"]')).toHaveCount(1);
-  await waitForStorefront(page, "/story");
+  await waitForStorefront(page, "/en/story");
   await waitForPanelsClosed(page);
   expect(await page.evaluate(() => performance.timeOrigin)).toBe(documentStarted);
   await expect(page.getByRole("button", { name: "Open cart, 1 items", exact: true })).toBeVisible();
 
   await page.goBack();
-  await waitForStorefront(page, "/products");
+  await waitForStorefront(page, "/en/products");
   await page.getByRole("contentinfo").getByRole("link", { name: "STORY", exact: true }).click();
-  await waitForStorefront(page, "/story");
-  await page.goto("/#pure");
-  const home = await waitForStorefront(page, "/");
-  await expect(page).toHaveURL(/\/#pure$/);
+  await waitForStorefront(page, "/en/story");
+  await page.goto("/en#pure");
+  const home = await waitForStorefront(page, "/en");
+  await expect(page).toHaveURL(/\/en#pure$/);
   await expect(home.locator("#pure")).toBeInViewport();
 });
 
@@ -250,14 +250,14 @@ test("story artwork keeps the correct scroll position through live responsive ch
   page,
 }, testInfo) => {
   test.setTimeout(90_000);
-  await page.goto("/story");
-  const main = await waitForStorefront(page, "/story");
+  await page.goto("/en/story");
+  const main = await waitForStorefront(page, "/en/story");
   const widths = testInfo.project.use.hasTouch
     ? [390, 844, 390]
     : [1536, 1200, 1025, 1024, 820, 768, 576, 430, 390, 360, 320, 1920];
   for (const width of widths) {
     await page.setViewportSize({ width, height: width < 600 ? 844 : 900 });
-    await waitForStorefront(page, "/story");
+    await waitForStorefront(page, "/en/story");
     const timeline = main.locator("[data-story-motion]");
     await timeline.evaluate((root) => {
       const box = root.getBoundingClientRect();
@@ -340,8 +340,8 @@ test("delayed story photos keep the timeline geometry stable", async ({ page }) 
     await route.continue();
   });
   try {
-    await page.goto("/story");
-    const main = await waitForStorefront(page, "/story");
+    await page.goto("/en/story");
+    const main = await waitForStorefront(page, "/en/story");
     const photos = main.locator("[data-story-chapter] img");
     for (const photo of await photos.all()) {
       const bounds = await photo.boundingBox();

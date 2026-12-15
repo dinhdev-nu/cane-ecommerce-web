@@ -1,4 +1,6 @@
 "use client";
+import { useLocale } from "@/components/storefront/locale";
+import { localizedPath } from "@/lib/storefront-locale";
 import { useEffect } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import Image from "next/image";
@@ -7,6 +9,8 @@ import { storefrontAssets } from "@/config/storefront/assets";
 import { StorefrontDialog } from "@/components/storefront/ui/storefront-dialog";
 import { RollingLabel } from "@/components/storefront/ui/rolling-label";
 import { useStorefrontUI } from "@/features/storefront/ui-shell/storefront-ui-provider";
+import { commerceCopy } from "../../commerce-copy";
+import { cartCopy } from "../cart-copy";
 import { useCartStore, useCartQuantity, useCartCatalog, useCartActions } from "../cart-provider";
 import styles from "./cart.module.css";
 import { usePrices } from "../../catalog/hooks/use-prices";
@@ -16,6 +20,9 @@ import { cartSubtotal } from "../pricing";
 import { formatVnd, lineAmount } from "@/lib/money";
 
 export function CartDrawer() {
+  const locale = useLocale();
+  const copy = cartCopy[locale];
+  const common = commerceCopy[locale];
   const { activePanel, closePanel, openPanel, panelExited } = useStorefrontUI();
   const lines = useCartStore((state) => state.lines);
   const quantity = useCartQuantity();
@@ -41,18 +48,22 @@ export function CartDrawer() {
       className={`${styles.panel} storefront-copyable`}
     >
       <header className={styles.heading}>
-        <h2 id="cart-title">YOUR CART {quantity.toString()}</h2>
+        <h2 id="cart-title">
+          {copy.title} {quantity.toString()}
+        </h2>
         <span data-cart-total aria-live="polite">
-          ESTIMATE: {lines.length && subtotal !== null ? formatVnd(subtotal) : "—"}
+          {copy.estimate}: {lines.length && subtotal !== null ? formatVnd(subtotal) : "—"}
         </span>
       </header>
       <div className={styles.scrollArea}>
-        <p className={styles.ready}>
-          {lines.length ? "YOUR GOODNESS PICKS." : "YOUR CART IS WAITING FOR GOODNESS."}
-        </p>
+        <p className={styles.ready}>{lines.length ? copy.selection : copy.empty}</p>
         {lines.length === 0 ? (
-          <Link href="/products" onClick={closePanel} className={styles.browse}>
-            EXPLORE CANE PICKS
+          <Link
+            href={localizedPath("/products", locale)}
+            onClick={closePanel}
+            className={styles.browse}
+          >
+            {copy.browse}
           </Link>
         ) : (
           <ul className={styles.lines}>
@@ -68,24 +79,26 @@ export function CartDrawer() {
                   <div>
                     <h3>{product.name}</h3>
                     <p>
-                      {product.unitLabel} · QTY {line.quantity}
+                      {product.unitLabel} · {copy.quantity} {line.quantity}
                     </p>
                     <p data-cart-line-price>
-                      {price === undefined ? "Price unavailable" : `${formatVnd(price)} each`} ·{" "}
-                      {amount === null ? "—" : formatVnd(amount)}
+                      {price === undefined
+                        ? common.priceUnavailable
+                        : copy.unitPrice(formatVnd(price))}{" "}
+                      · {amount === null ? "—" : formatVnd(amount)}
                     </p>
                   </div>
                   <div className={styles.controls}>
                     <button
                       type="button"
-                      aria-label={`Decrease ${product.name} quantity`}
+                      aria-label={copy.decrease(product.name)}
                       onClick={() => setQuantity(line.productId, line.quantity - 1)}
                     >
                       <Image src={storefrontAssets.icons.minus.src} alt="" width={17} height={17} />
                     </button>
                     <button
                       type="button"
-                      aria-label={`Remove ${product.name}`}
+                      aria-label={copy.remove(product.name)}
                       onClick={() => removeItem(line.productId)}
                     >
                       <Image src={storefrontAssets.icons.trash.src} alt="" width={17} height={17} />
@@ -100,17 +113,17 @@ export function CartDrawer() {
           <p className={styles.pending}>
             {subtotal === null ? (
               <>
-                The entire estimate is unavailable.{" "}
+                {copy.estimateUnavailable}{" "}
                 <button
                   type="button"
                   disabled={prices.isFetching}
                   onClick={() => void refetch({ cancelRefetch: false })}
                 >
-                  Retry prices
+                  {copy.retryPrices}
                 </button>
               </>
             ) : (
-              "Estimate excludes delivery. Adding items does not reserve stock. Final price and availability are checked at checkout."
+              copy.estimateNote
             )}
           </p>
         ) : null}
@@ -129,7 +142,7 @@ export function CartDrawer() {
           aria-haspopup="dialog"
           aria-controls="storefront-checkout"
         >
-          <RollingLabel>CHECKOUT</RollingLabel>
+          <RollingLabel>{common.checkout}</RollingLabel>
         </button>
       ) : null}
     </StorefrontDialog>

@@ -33,7 +33,7 @@ export function createPageMetadata(page: StorefrontPage, site: StorefrontSite): 
   return {
     title: page === "home" ? { absolute: title } : content.title,
     description: content.description,
-    alternates: { canonical: content.path },
+    alternates: pageAlternates(content.path),
     openGraph: {
       type: "website",
       siteName: site.name,
@@ -100,9 +100,11 @@ export function createRobots(site: StorefrontSite): MetadataRoute.Robots {
 export function createSitemap(site: StorefrontSite): MetadataRoute.Sitemap {
   // Do not advertise local/preview origins as public search destinations.
   if (!site.indexable) return [];
-  return Object.values(site.pages).map(({ path }) => ({
-    url: new URL(path, site.url).href,
-  }));
+  return Object.values(site.pages).flatMap(({ path }) =>
+    Object.values(pageAlternates(path).languages).map((href) => ({
+      url: new URL(href, site.url).href,
+    })),
+  );
 }
 
 export function createSiteStructuredData(site: StorefrontSite) {
