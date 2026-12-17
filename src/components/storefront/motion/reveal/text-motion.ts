@@ -30,8 +30,9 @@ export function createTextMotion(
       accessibleLabel: (
         element.getAttribute("aria-label") ||
         element.innerText ||
-        element.textContent ||
-        ""
+        Array.from(element.childNodes, (node) =>
+          node instanceof HTMLBRElement ? " " : node.textContent,
+        ).join("")
       )
         .replace(/\s+/g, " ")
         .trim(),
@@ -75,7 +76,14 @@ export function createTextMotion(
           // textContent concatenates <br> and nested blocks; keep the readable heading.
           element.setAttribute("aria-label", accessibleLabel);
           // SplitText leaves spans inline; masks must retain the authored line breaks.
-          if (split.masks.length) gsap.set(split.masks, { display: "block", position: "relative" });
+          if (split.masks.length) {
+            gsap.set(split.masks, {
+              display: "block",
+              position: "relative",
+              overflow: "visible",
+              clipPath: "inset(-0.4em -100% -0.25em)",
+            });
+          }
           const units = lines ? split.lines : chars ? split.chars : split.words;
           if (!units.length) {
             if (entered)
@@ -98,7 +106,7 @@ export function createTextMotion(
             lazy: false,
             yPercent: lines ? 100 : 0,
             y: lines
-              ? 0
+              ? "0.65em" // Clear both mask extensions (0.4em above and 0.25em below).
               : randomPop
                 ? () => gsap.utils.random(18, 40)
                 : (index: number) => 18 + (index % 4) * 7,

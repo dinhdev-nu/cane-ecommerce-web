@@ -40,7 +40,12 @@ export function FooterHeading({ locale }: { locale: Locale }) {
 
 export function FooterLocation({ locale }: { locale: Locale }) {
   return (
-    <p lang={locale} className={styles.location} data-motion="lines">
+    <p
+      lang={locale}
+      className={styles.location}
+      data-motion="lines"
+      data-motion-start="bottom bottom"
+    >
       {shellCopy[locale].footer.location}
     </p>
   );
