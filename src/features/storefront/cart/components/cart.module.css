@@ -207,8 +207,8 @@
 }
 
 /* On short landscape screens, leave room for a complete row beside the cart trigger. */
-@media (min-width: 30rem) and (max-width: 64rem) and (max-height: 28rem) {
-  :global(html[lang="vi"]) .panel {
+@media (min-width: 30rem) and (max-height: 28rem) {
+  .panel {
     --cart-side-clearance: calc(
       var(--cane-fab-size) + 2 * var(--cane-fab-gap) + env(safe-area-inset-right) +
         var(--scrollbar-gap, 0px)
@@ -223,10 +223,10 @@
       100dvh - var(--cart-top-clearance) - var(--cane-fab-gap) - env(safe-area-inset-bottom)
     );
   }
-  :global(html[lang="vi"]) .ready {
+  .ready {
     margin-bottom: 0.375rem;
   }
-  :global(html[lang="vi"]) .pending {
+  .pending {
     margin-top: 0.375rem;
   }
 }

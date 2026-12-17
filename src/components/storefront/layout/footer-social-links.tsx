@@ -9,7 +9,9 @@ export function FooterSocialLinks({ className, locale }: { className: string; lo
   const copy = shellCopy[locale].footer;
   return (
     <div className={className} data-footer-social>
-      <span data-motion="lines">{copy.followUs}</span>
+      <span data-motion="lines" data-motion-start="bottom bottom">
+        {copy.followUs}
+      </span>
       {(["instagram", "facebook", "youtube"] as const).map((name) => {
         const href = storefrontBrand.socialProfiles[name];
         return href ? (

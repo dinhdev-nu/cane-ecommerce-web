@@ -285,11 +285,6 @@
 :global(html[lang="vi"]) .classicsHeading {
   line-height: 0.93;
 }
-@media (max-width: 22.5rem) {
-  :global(html[lang="vi"]) .heroCopy p {
-    padding-inline-end: var(--cane-fab-size);
-  }
-}
 @media (min-aspect-ratio: 7/4) and (max-height: 30rem) {
   :global(html[lang="vi"]) .heroWords {
     left: 2vw;

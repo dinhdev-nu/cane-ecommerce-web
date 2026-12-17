@@ -28,7 +28,7 @@ export function MissingContent() {
           {shellCopy[locale].skipToContent}
         </a>
         <SiteHeader />
-        <StorefrontNotFound />
+        <StorefrontNotFound key={locale} />
         <OverlayBackdrop />
         <MenuOverlay />
       </StorefrontMotionProviders>
