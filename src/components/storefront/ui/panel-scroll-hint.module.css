@@ -12,7 +12,7 @@
 }
 .withScrollHint > .viewport {
   min-height: 0;
-  flex-shrink: 1;
+  flex: 1 1 auto;
   overflow: auto;
   overscroll-behavior: contain;
   scroll-padding-block-end: calc(var(--panel-scroll-fade-size) + var(--panel-scroll-focus-inset));
@@ -45,6 +45,9 @@
 }
 .hint:not([data-visible]) span {
   visibility: hidden;
+}
+.withScrollHint[data-resizing] .hint {
+  opacity: 0;
 }
 .hint span {
   display: flex;

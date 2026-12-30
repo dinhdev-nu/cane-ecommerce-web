@@ -43,7 +43,7 @@ export function ScrollablePanelContent({
 
   return (
     <>
-      <div ref={scrollRef} className={styles.viewport}>
+      <div ref={scrollRef} className={styles.viewport} data-panel-scroll="">
         <div ref={contentRef} className={styles.content}>
           {children}
         </div>

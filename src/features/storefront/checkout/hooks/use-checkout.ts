@@ -16,7 +16,13 @@ import {
 import type { CheckoutForm, OrderRequest, OrderResult, Quote } from "../types";
 import { useCheckoutQuote } from "./use-checkout-quote";
 
-type PendingOrder = { body: OrderRequest; key: string; purchased: CartState };
+type PendingOrder = {
+  body: OrderRequest;
+  key: string;
+  purchased: CartState;
+  quote: Quote;
+  signature: string;
+};
 
 /** Mounted with the shared overlay: closing/reopening does not discard an ambiguous order request. */
 export function useCheckout(open: boolean) {
@@ -30,7 +36,7 @@ export function useCheckout(open: boolean) {
     if (open) void refetch({ cancelRefetch: false });
   }, [open, refetch]);
   const [form, setForm] = useState<CheckoutForm>(emptyForm);
-  const [step, setStep] = useState<"details" | "review">("details");
+  const [step, setStep] = useState<"details" | "checking" | "review">("details");
   const [result, setResult] = useState<OrderResult | null>(null);
   const [error, setError] = useState<CheckoutError | null>(null);
   const [pending, setPending] = useState<PendingOrder | null>(null);
@@ -41,13 +47,16 @@ export function useCheckout(open: boolean) {
   const verificationRequired = useOrderVerificationRequired() && !pending;
   const sendingRef = useRef(false);
   const [sending, setSending] = useState(false);
+  const [paymentPreview, setPaymentPreview] = useState<{ quote: Quote; lines: CartState } | null>(
+    null,
+  );
   const [retrySeconds, setRetrySeconds] = useState(0);
   const attempt = useRef<{ business: string; key: string } | null>(null);
   const [changed, setChanged] = useState<{
     signature: string;
     quote: Quote;
     previousTotal: number;
-    previousItems?: Quote["items"];
+    previousItems: Quote["items"];
   } | null>(null);
   const input = quoteInput(form, lines);
   const signature = JSON.stringify(input);
@@ -56,7 +65,7 @@ export function useCheckout(open: boolean) {
   const quoteQuery = useCheckoutQuote(
     input,
     open &&
-      step === "review" &&
+      step !== "details" &&
       !pending &&
       !verificationRequired &&
       !result &&
@@ -65,6 +74,17 @@ export function useCheckout(open: boolean) {
   );
   const changedQuote = changed?.signature === signature ? changed.quote : null;
   const quote = changedQuote ?? quoteQuery.data;
+  // Amounts shown while changing payment never authorize a submission.
+  if (
+    paymentPreview &&
+    (paymentPreview.lines !== lines || (open && (!quoteQuery.pending || quote)))
+  ) {
+    setPaymentPreview(null);
+  }
+  // Keep the editable form in place until this request has something to show.
+  if (step === "checking" && open && !shop.isFetching && !quoteQuery.pending) {
+    setStep(input && !shop.isError ? "review" : "details");
+  }
   useEffect(() => {
     if (retrySeconds <= 0) return;
     const timer = setTimeout(() => setRetrySeconds((n) => Math.max(0, n - 1)), 1000);
@@ -80,6 +100,10 @@ export function useCheckout(open: boolean) {
   }, [pending]);
   function update<K extends keyof CheckoutForm>(key: K, value: CheckoutForm[K]) {
     if (pendingRef.current) return;
+    if (step === "checking") setStep("details");
+    if (key === "paymentMethod" && value !== form.paymentMethod && quote?.canSubmit) {
+      setPaymentPreview({ quote, lines });
+    }
     setForm((current) => ({ ...current, [key]: value }));
     setError(null);
   }
@@ -102,7 +126,7 @@ export function useCheckout(open: boolean) {
       const key =
         attempt.current?.business === business ? attempt.current.key : crypto.randomUUID();
       attempt.current = { business, key };
-      request = { body, key, purchased: lines.map((l) => ({ ...l })) };
+      request = { body, key, purchased: lines.map((l) => ({ ...l })), quote, signature };
       pendingRef.current = request;
       setPending(request);
     }
@@ -132,12 +156,13 @@ export function useCheckout(open: boolean) {
         setOrderVerificationRequired(false);
         pendingRef.current = null;
         setPending(null);
-        if (rejected.quote)
+        // A retry resends the original order even if the cart was edited while closed.
+        if (rejected.quote && request.signature === signature)
           setChanged({
-            signature,
+            signature: request.signature,
             quote: rejected.quote,
             previousTotal: request.body.expectedTotalVnd,
-            previousItems: quote?.items,
+            previousItems: request.quote.items,
           });
         else setChanged(null);
       }
@@ -175,6 +200,11 @@ export function useCheckout(open: boolean) {
     validDetails,
     hasItems: lines.length > 0,
     quote,
+    displayQuote:
+      pending?.quote ??
+      quote ??
+      paymentPreview?.quote ??
+      (shop.isError ? undefined : quoteQuery.preview),
     quoteQuery,
     changed: changedQuote !== null,
     previousQuote: changedQuote ? changed : null,

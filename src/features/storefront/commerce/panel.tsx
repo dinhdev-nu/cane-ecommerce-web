@@ -23,7 +23,9 @@ export function PanelHeader({
 }) {
   return (
     <div className={styles.heading}>
-      <p className={styles.kicker}>{kicker}</p>
+      <p className={styles.kicker} data-panel-kicker="">
+        {kicker}
+      </p>
       <h2 id={id}>{children}</h2>
       <button
         type="button"

@@ -179,4 +179,9 @@ a {
     transition-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
   }
+  /* Even a fraction of a millisecond delays the order anchor by one paint. */
+  .storefront-dialog:not([data-motion="menu"]),
+  .storefront-dialog:not([data-motion="menu"]) * {
+    transition-property: none;
+  }
 }

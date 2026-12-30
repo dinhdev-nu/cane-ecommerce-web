@@ -1,5 +1,5 @@
 "use client";
-import { useId, useRef, useState, type KeyboardEvent } from "react";
+import { useId, useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
 import { useLocale } from "@/components/storefront/locale";
 import { PanelIcon } from "@/components/storefront/ui/panel-icon";
 import {
@@ -117,6 +117,12 @@ export function OrderDetail({
   const id = useId(),
     tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const sending = cancel.state === "sending";
+  const cancelForm = useRef<HTMLFormElement>(null);
+  const hasError = cancel.state === "error";
+  useLayoutEffect(() => {
+    const viewport = cancelForm.current?.closest("[data-panel-scroll]");
+    if (viewport && confirming) viewport.scrollTop = viewport.scrollHeight;
+  }, [confirming, hasError]);
   function keyboard(event: KeyboardEvent<HTMLButtonElement>, index: number) {
     const next =
       event.key === "ArrowRight"
@@ -154,14 +160,13 @@ export function OrderDetail({
       {refreshing ? copy.refreshing : copy.refresh}
     </button>
   );
-  const error =
-    cancel.state === "error" ? (
-      <Notice inline role="alert">
-        {cancellation.errors[cancel.error]}
-      </Notice>
-    ) : null;
+  const error = hasError ? (
+    <Notice inline role="alert">
+      {cancellation.errors[cancel.error]}
+    </Notice>
+  ) : null;
   return (
-    <div className={styles.detail} data-confirming={confirming || undefined}>
+    <div className={styles.detail} data-panel-flow="" data-confirming={confirming || undefined}>
       <OrderStatusRow order={order} fulfillment={fulfillment} />
       {order.cancelKind && <Notice icon="info">{copy.closed[order.cancelKind]}</Notice>}
       <div className={panel.choices + " " + styles.tabs} role="tablist" aria-label={copy.tabList}>
@@ -198,6 +203,7 @@ export function OrderDetail({
           tabIndex={0}
           className={styles.tab}
           data-section={["items", "payment", "timeline"][i]}
+          data-panel-flow=""
         >
           {tab === i && content}
         </section>
@@ -210,7 +216,9 @@ export function OrderDetail({
       {requested && <Notice icon="clock">{cancellation.requested}</Notice>}
       {confirming ? (
         <form
+          ref={cancelForm}
           className={styles.cancel}
+          data-panel-flow=""
           onSubmit={(e) => {
             e.preventDefault();
             void cancelOrder(reason);

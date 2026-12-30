@@ -31,9 +31,11 @@ export function CheckoutDetails({
     data?.storeName && data.address && data.openingHours && data.pickupGuidance,
   );
   const delivery = form.fulfillmentMethod === "delivery";
+  const checking = checkout.step === "checking";
   const paused = data?.acceptingOrders === false;
   const unavailable = delivery && data?.deliveryEnabled === false;
   const canReview =
+    !checking &&
     validDetails &&
     hasItems &&
     !paused &&
@@ -93,9 +95,10 @@ export function CheckoutDetails({
   return (
     <form
       className={styles.details}
+      data-panel-flow=""
       onSubmit={(event) => {
         event.preventDefault();
-        if (canReview) checkout.setStep("review");
+        if (canReview) checkout.setStep("checking");
       }}
     >
       <fieldset className={panel.choices}>
@@ -122,8 +125,8 @@ export function CheckoutDetails({
           <Notice inline>{problem}</Notice>
         </div>
       )}
-      <div className={styles.fields}>
-        <div className={styles.pair}>
+      <div className={styles.fields} data-panel-flow="">
+        <div className={styles.pair} data-panel-flow="">
           {field(
             "recipient.name",
             details.name,
@@ -164,7 +167,7 @@ export function CheckoutDetails({
           />,
         )}
         {delivery ? (
-          <div className={styles.address}>
+          <div key="delivery" className={styles.address} data-panel-flow="" data-panel-choice="">
             {field(
               "address.wardCode",
               details.ward,
@@ -196,7 +199,7 @@ export function CheckoutDetails({
             )}
           </div>
         ) : (
-          <div className={styles.pickup}>
+          <div key="pickup" className={styles.pickup} data-panel-choice="">
             <PanelIcon name="pin" size={20} />
             <div>
               <p>
@@ -252,8 +255,8 @@ export function CheckoutDetails({
           {copy.backCart}
         </button>
       ) : (
-        <button type="submit" className={panel.primary} disabled={!canReview}>
-          {details.reviewOrder}
+        <button type="submit" className={panel.primary} disabled={!canReview} aria-live="polite">
+          {checking ? details.checking : details.reviewOrder}
         </button>
       )}
     </form>

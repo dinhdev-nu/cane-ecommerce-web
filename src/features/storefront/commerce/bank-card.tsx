@@ -54,7 +54,7 @@ function CopyRow({
 }) {
   const copy = commerceCopy[useLocale()];
   return (
-    <div className={styles.copy}>
+    <div className={styles.copy} data-panel-copy="">
       <div className={styles.row}>
         <div>
           <p>{label}</p>
@@ -105,7 +105,7 @@ export function BankCard({
   const locale = useLocale();
   const copy = commerceCopy[locale];
   return (
-    <div className={panel.card + " " + styles.bank}>
+    <div className={panel.card + " " + styles.bank} data-panel-flow="bank">
       <div className={styles.owner}>
         <div>
           {copy.bank}

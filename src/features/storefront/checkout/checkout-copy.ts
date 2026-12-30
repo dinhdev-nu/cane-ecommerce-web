@@ -69,6 +69,7 @@ const en = {
     outsideHours: "Orders placed outside opening hours are processed when the store opens.",
     emptyCart: "Your cart is empty. Add items before checkout.",
     reviewOrder: "REVIEW ORDER",
+    checking: "CALCULATING TOTAL…",
   },
   review: {
     backToDetails: "‹ Details",
@@ -79,6 +80,7 @@ const en = {
     pendingNotice:
       "The result is not confirmed yet. Keep this page open and retry the same request. Do not place a new order.",
     loadingQuote: "Checking items, delivery fee and total…",
+    cartChanged: "Your previous order was not placed. Review your updated cart before ordering.",
     quoteUnavailable: "Could not check your order. Your cart and details are kept.",
     retryQuote: "Retry quote",
     freeDelivery: (amount: string) => `Add ${amount} for free delivery.`,
@@ -176,6 +178,7 @@ export const checkoutCopy = {
       outsideHours: "Đơn ngoài giờ được xử lý khi cửa hàng mở cửa.",
       emptyCart: "Giỏ hàng trống. Thêm sản phẩm để tiếp tục.",
       reviewOrder: "XEM LẠI ĐƠN HÀNG",
+      checking: "ĐANG TÍNH TỔNG TIỀN…",
     },
     review: {
       backToDetails: "Chỉnh sửa",
@@ -185,6 +188,7 @@ export const checkoutCopy = {
       sendingNotice: "Đang gửi đơn hàng… Vui lòng giữ trang này mở.",
       pendingNotice: "Giữ trang này mở và\nthử gửi lại cùng yêu cầu sau ít phút. Đừng đặt đơn mới.",
       loadingQuote: "Đang kiểm tra sản phẩm, phí giao hàng và tổng tiền…",
+      cartChanged: "Đơn trước chưa được đặt. Giỏ hàng đã thay đổi, bạn kiểm tra lại nhé.",
       quoteUnavailable: "Giỏ hàng và thông tin của bạn vẫn được giữ lại.",
       retryQuote: "Thử tính lại",
       freeDelivery: (amount: string) => `Mua thêm ${amount} để được miễn phí giao hàng.`,

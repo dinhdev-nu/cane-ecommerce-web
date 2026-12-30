@@ -3,6 +3,7 @@ import {
   test,
   expect,
   openPanel,
+  revealProductCard,
   waitForPanelsClosed,
   waitForStorefront,
 } from "./helpers/storefront";
@@ -176,6 +177,51 @@ test("narrow checkout starts each step at the top and retains the address on edi
   await dialog.getByRole("button", { name: "‹ Details", exact: true }).click();
   await expect(dialog.getByLabel("STREET AND HOUSE NUMBER")).toHaveValue("MOCK house 12");
   await expect(viewport).toHaveJSProperty("scrollTop", 0);
+});
+
+test("changing payment retains the summary but only the new quote can be submitted", async ({
+  page,
+}) => {
+  const release = Promise.withResolvers<void>();
+  const submit = Promise.withResolvers<void>();
+  const requests: OrderRequest[] = [];
+  await page.route("**/api/v1/checkout/quote", async (route) => {
+    const body = route.request().postDataJSON() as QuoteInput;
+    const bank = body.paymentMethod === "bank_transfer";
+    if (bank) await release.promise;
+    await route.fulfill({ json: checkoutQuote(body, bank ? 14000 : 12000) });
+  });
+  await page.route("**/api/v1/orders", async (route) => {
+    requests.push(route.request().postDataJSON());
+    await submit.promise;
+    await route.fulfill({ status: 503, json: { error: { code: "SERVICE_UNAVAILABLE" } } });
+  });
+  try {
+    const dialog = await details(page);
+    const place = dialog.getByRole("button", { name: /^PLACE ORDER/ });
+    await expect(place).toContainText("27.000đ");
+    await dialog.getByRole("button", { name: "Bank transfer", exact: true }).click();
+    await expect(dialog.getByRole("button", { name: "CALCULATING TOTAL…" })).toBeDisabled();
+    await expect(dialog.getByText("27.000đ", { exact: true })).toBeVisible();
+    await expect(place).toHaveCount(0);
+    expect(requests).toHaveLength(0);
+    release.resolve();
+    await expect(place).toContainText("29.000đ");
+    const height = await dialog.evaluate((el) => el.clientHeight);
+    await place.click();
+    await expect(dialog.getByRole("button", { name: "SENDING ORDER…" })).toBeDisabled();
+    await expect(dialog.getByRole("button", { name: "Edit cart" })).toBeDisabled();
+    await expect(dialog.getByRole("button", { name: "Cash (COD)" })).toBeDisabled();
+    await expect(dialog.getByText("29.000đ", { exact: true })).toBeVisible();
+    await expect(dialog).toHaveJSProperty("clientHeight", height);
+    await expect.poll(() => requests.length).toBe(1);
+    expect(requests[0]).toMatchObject({ paymentMethod: "bank_transfer", expectedTotalVnd: 29000 });
+    submit.resolve();
+    await expect(dialog.getByRole("button", { name: "RETRY SAME REQUEST" })).toBeVisible();
+  } finally {
+    release.resolve();
+    submit.resolve();
+  }
 });
 
 test("quote item issues offer the matching correction and prevent ordering", async ({ page }) => {
@@ -554,6 +600,40 @@ test("ambiguous 503 locks edits, respects Retry-After and retries exactly the sa
   ).toBeNull();
 });
 
+test("an updated quote on retry cannot replace the quote for an edited cart", async ({ page }) => {
+  const writes: OrderRequest[] = [];
+  await page.route("**/api/v1/orders", (route) => {
+    const body = route.request().postDataJSON() as OrderRequest;
+    writes.push(body);
+    const error =
+      writes.length === 1
+        ? { code: "SERVICE_UNAVAILABLE" }
+        : { code: "QUOTE_CHANGED", quote: checkoutQuote(body, 14000) };
+    return route.fulfill({
+      status: writes.length === 1 ? 503 : 409,
+      json: { error: { ...error, message: "Retry", fieldErrors: {}, itemErrors: [] } },
+    });
+  });
+  const dialog = await details(page);
+  await dialog.getByRole("button", { name: /^PLACE ORDER/ }).click();
+  const retry = dialog.getByRole("button", { name: "RETRY SAME REQUEST" });
+  await expect(retry).toBeVisible();
+  await dialog.getByRole("button", { name: "Close checkout" }).click();
+  await waitForPanelsClosed(page);
+  const card = page.getByRole("article", { name: "Cane Juice · Bottle", exact: true });
+  await revealProductCard(card);
+  await card.getByRole("button", { name: "Add Cane Juice · Bottle to cart" }).click();
+  await expect(page.getByRole("button", { name: "Open cart, 2 items" })).toBeVisible();
+  await openCheckout(page);
+  await retry.click();
+  await expect(dialog.getByRole("alert")).toContainText("Your previous order was not placed");
+  await expect(dialog.getByRole("heading", { name: "Products (2)" })).toBeVisible();
+  await expect(dialog.getByRole("button", { name: /^CONFIRM NEW TOTAL/ })).toHaveCount(0);
+  await expect(dialog.getByRole("button", { name: /^PLACE ORDER.*39.000đ/ })).toBeEnabled();
+  expect(writes).toHaveLength(2);
+  expect(writes[1]).toEqual(writes[0]);
+});
+
 for (const reloadWhileSending of [false, true]) {
   test(`checkout verifies the previous order when reloaded ${reloadWhileSending ? "while sending" : "after losing the response"}`, async ({
     page,
@@ -673,7 +753,7 @@ test("a stale quote cannot replace the current address quote; unsupported delive
   });
   const dialog = await details(page);
   await received;
-  await dialog.getByRole("button", { name: "‹ Details", exact: true }).click();
+  await expect(dialog.getByRole("button", { name: "CALCULATING TOTAL…" })).toBeDisabled();
   await dialog.getByLabel("STREET AND HOUSE NUMBER", { exact: true }).fill("MOCK house 13");
   await dialog.getByRole("button", { name: "REVIEW ORDER", exact: true }).click();
   await expect(dialog.getByText("Delivery is unsupported.", { exact: true })).toBeVisible();

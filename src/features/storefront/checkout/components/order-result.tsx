@@ -56,7 +56,7 @@ export function OrderResult({
     </button>
   );
   return (
-    <div className={styles.result}>
+    <div className={styles.result} data-panel-flow="">
       {awaiting ? (
         <>
           <OrderStatusRow order={order} fulfillment={fulfillment} />
@@ -100,6 +100,7 @@ export function OrderResult({
         <>
           <div className={styles.confirmed}>
             <Image
+              data-panel-mascot={order.status === "confirmed" ? "" : undefined}
               src={juice.src}
               width={juice.width}
               height={juice.height}

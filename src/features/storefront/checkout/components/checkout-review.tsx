@@ -25,21 +25,21 @@ function OrderFeedback({ checkout }: { checkout: Checkout }) {
   const { error, pending, sending, changed } = checkout;
   const copy = checkoutCopy[locale];
   const message =
-    error && !(changed && error.code === "QUOTE_CHANGED")
-      ? orderErrorMessage(locale, error.code, !!pending)
-      : null;
+    error?.quote && !pending
+      ? changed
+        ? null
+        : copy.review.cartChanged
+      : error && orderErrorMessage(locale, error.code, !!pending);
   return (
     <>
-      {pending ? (
-        <Notice icon={sending ? "clock" : "warning"} title={sending ? undefined : copy.retryHelp}>
-          {sending ? (
-            copy.review.sendingNotice
-          ) : (
-            <>
-              {error?.code === "SERVICE_UNAVAILABLE" ? copy.interruption : message}{" "}
-              {copy.review.pendingNotice}
-            </>
-          )}
+      {sending ? (
+        <span className="sr-only" role="status">
+          {copy.review.sendingNotice}
+        </span>
+      ) : pending ? (
+        <Notice title={copy.retryHelp}>
+          {error?.code === "SERVICE_UNAVAILABLE" ? copy.interruption : message}{" "}
+          {copy.review.pendingNotice}
         </Notice>
       ) : (
         message && <Notice role="alert">{message}</Notice>
@@ -72,7 +72,7 @@ function ChangedPrice({ checkout }: { checkout: Checkout }) {
     copy = checkoutCopy[locale];
   if (!previous) return null;
   const differences = previous.quote.items.flatMap((line) => {
-    const before = previous.previousItems?.find((p) => p.sku === line.sku)?.unitPriceVnd;
+    const before = previous.previousItems.find((p) => p.sku === line.sku)?.unitPriceVnd;
     if (before == null || line.unitPriceVnd == null || line.unitPriceVnd === before) return [];
     return [
       {
@@ -145,8 +145,19 @@ export function CheckoutReview({
     common = commerceCopy[locale],
     review = copy.review;
   const catalog = useCartCatalog();
-  const { form, update, quote, pending, sending, changed, quoteQuery, shop, retrySeconds } =
-    checkout;
+  const {
+    form,
+    update,
+    displayQuote: quote,
+    pending,
+    sending,
+    changed,
+    quoteQuery,
+    shop,
+    retrySeconds,
+  } = checkout;
+  const retry = pending && !sending;
+  const checking = !pending && !checkout.quote && (quoteQuery.pending || shop.isFetching);
   const pickup = form.fulfillmentMethod === "pickup";
   const ward = shop.data?.deliveryZones.find((z) => z.wardCode === form.wardCode);
   const address = pickup ? shop.data?.address : [form.line1, ward?.name].filter(Boolean).join(", ");
@@ -155,28 +166,27 @@ export function CheckoutReview({
   const fixAddress = addressIssues.length > 0 && !pickup && !quote?.canSubmit;
   const back = () => checkout.setStep("details");
   const edit = (
-    <button className={panel.link} type="button" onClick={editCart}>
+    <button className={panel.link} type="button" disabled={sending} onClick={editCart}>
       {review.editCart}
     </button>
   );
-  const failed = quoteQuery.isError && !changed;
+  const failed = quoteQuery.isError && !changed && !checking && !pending;
   const total = quote?.totalVnd;
   const locked =
     sending ||
     retrySeconds > 0 ||
-    (!pending && (!quote?.canSubmit || !checkout.validDetails || shop.isError || shop.isFetching));
-  const submitLabel = sending
-    ? review.sending
-    : retrySeconds > 0
-      ? review.wait(retrySeconds)
-      : pending
-        ? review.retry
-        : changed
-          ? copy.confirm
-          : copy.place;
+    (!pending &&
+      (!checkout.quote?.canSubmit || !checkout.validDetails || shop.isError || shop.isFetching));
+  function submitLabel() {
+    if (sending) return review.sending;
+    if (checking && quote) return copy.details.checking;
+    if (retrySeconds > 0) return review.wait(retrySeconds);
+    if (pending) return review.retry;
+    return changed ? copy.confirm : copy.place;
+  }
   return (
-    <div className={pending ? styles.pending : styles.review}>
-      {!pending && (
+    <div className={retry ? styles.pending : styles.review} data-panel-flow="">
+      {!retry && (
         <>
           <div className={styles.receiver}>
             <div>
@@ -186,7 +196,7 @@ export function CheckoutReview({
               </p>
               <span>{address}</span>
             </div>
-            <button type="button" className={panel.link} onClick={back}>
+            <button type="button" className={panel.link} disabled={sending} onClick={back}>
               <PanelIcon name="edit" />
               {review.backToDetails}
             </button>
@@ -196,7 +206,7 @@ export function CheckoutReview({
               {checkoutMessage(locale, msg)}
             </Notice>
           ))}
-          <fieldset className={panel.choices}>
+          <fieldset className={panel.choices} disabled={sending}>
             <legend className="sr-only">{checkoutField(locale, "paymentMethod")}</legend>
             {(["cod", "bank_transfer"] as const).map((method) => (
               <button
@@ -229,7 +239,7 @@ export function CheckoutReview({
             </div>
           ) : (
             <>
-              <PanelNote className={styles.help}>
+              <PanelNote key={form.paymentMethod} className={styles.help} role="status">
                 {form.paymentMethod === "cod"
                   ? pickup
                     ? review.cashOnPickup
@@ -252,7 +262,7 @@ export function CheckoutReview({
                   </h3>
                   {edit}
                 </div>
-                {quoteQuery.pending && !changed && (
+                {checking && !quote && (
                   <PanelNote role="status" icon="clock">
                     {review.loadingQuote}
                   </PanelNote>
@@ -314,10 +324,11 @@ export function CheckoutReview({
           type="button"
           className={panel.primary}
           disabled={locked}
+          aria-live="polite"
           onClick={() => void checkout.submit()}
         >
           {pending && !sending && <PanelIcon name="refresh" size={20} />}
-          {submitLabel}
+          {submitLabel()}
           {!pending && !locked && total != null && (
             <>
               <span>·</span>

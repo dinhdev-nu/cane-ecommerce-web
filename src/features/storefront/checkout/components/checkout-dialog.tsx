@@ -4,12 +4,10 @@ import { commerceCopy } from "../../commerce-copy";
 import { checkoutCopy } from "../checkout-copy";
 import { PanelHeader, PanelNote, Notice } from "../../commerce/panel";
 import panel from "../../commerce/panel.module.css";
-import { useRef } from "react";
+import { useLayoutEffect, useRef } from "react";
 import { StorefrontDialog } from "@/components/storefront/ui/storefront-dialog";
-
 import { useStorefrontUI } from "@/features/storefront/ui-shell/storefront-ui-provider";
 import { useCheckout } from "../hooks/use-checkout";
-
 import { CheckoutDetails } from "./checkout-details";
 import { CheckoutRetryNotice } from "./checkout-retry-notice";
 import { CheckoutReview } from "./checkout-review";
@@ -29,23 +27,30 @@ export function CheckoutDialog({ onViewOrder }: { onViewOrder: (href: string) =>
   };
   const { shop, result, verificationRequired, pending, sending, step } = checkout;
   const bank = result?.order.status === "awaiting_payment";
-  const details = step === "details";
+  const details = step !== "review";
+  function currentView() {
+    if (result) return "result";
+    if (verificationRequired) return "verify";
+    if (details) return "details";
+    return pending && !sending ? "retry" : "review";
+  }
+  const view = currentView();
+  useLayoutEffect(() => {
+    const viewport = closeRef.current?.closest("[data-panel-scroll]");
+    if (viewport) viewport.scrollTop = 0;
+  }, [view]);
   const kicker = result
     ? "CANE   ·   " + (result.order.status === "confirmed" ? copy.confirmed : copy.accepted)
     : verificationRequired
       ? "CANE   ·   " + common.checkout
       : common.checkout + "   ·   " + copy.step + " " + (details ? 1 : 2) + " / 2";
-  const title = result
-    ? bank
-      ? copy.transfer
-      : copy.dialog.thankYou
-    : verificationRequired
-      ? copy.verifyTitle
-      : details
-        ? copy.receive
-        : pending && !sending
-          ? copy.retryTitle
-          : copy.check;
+  const title = {
+    result: bank ? copy.transfer : copy.dialog.thankYou,
+    verify: copy.verifyTitle,
+    details: copy.receive,
+    retry: copy.retryTitle,
+    review: copy.check,
+  }[view];
   return (
     <StorefrontDialog
       id="storefront-checkout"
@@ -69,6 +74,8 @@ export function CheckoutDialog({ onViewOrder }: { onViewOrder: (href: string) =>
       </PanelHeader>
       <div
         className={styles.body}
+        data-panel-step={view}
+        data-panel-flow=""
         onClickCapture={(event) => {
           // A repeated click can land on a different action after the panel resizes.
           if (
@@ -113,7 +120,7 @@ export function CheckoutDialog({ onViewOrder }: { onViewOrder: (href: string) =>
             {!details && !pending && shop.data && !shop.isError && !shop.data.acceptingOrders && (
               <Notice inline>{copy.paused}</Notice>
             )}
-            {checkout.step === "details" ? (
+            {details ? (
               <CheckoutDetails
                 checkout={checkout}
                 editCart={() => openPanel("cart")}

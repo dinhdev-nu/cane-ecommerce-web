@@ -61,10 +61,10 @@ export function CartDrawer() {
           {copy.estimate}: {lines.length && subtotal !== null ? formatVnd(subtotal) : "—"}
         </span>
       </header>
-      <div className={styles.scrollArea}>
+      <div className={styles.scrollArea} data-panel-flow="">
         <p className={styles.ready}>{lines.length ? copy.selection : copy.empty}</p>
         {lines.length === 0 ? (
-          <div className={styles.empty}>
+          <div className={styles.empty} data-cart-empty="">
             <Image
               src={sugarcane.src}
               width={sugarcane.width}
@@ -83,7 +83,7 @@ export function CartDrawer() {
             </Link>
           </div>
         ) : (
-          <ul className={styles.lines}>
+          <ul className={styles.lines} data-panel-flow="">
             {lines.map((line) => {
               const product = productsById.get(line.productId);
               if (!product) return null;
@@ -92,7 +92,7 @@ export function CartDrawer() {
               )?.priceVnd;
               const amount = lineAmount(price, line.quantity);
               return (
-                <li key={line.productId} className={styles.line}>
+                <li key={line.productId} className={styles.line} data-quantity={line.quantity}>
                   <Image src={product.image.src} width={46} height={68} alt="" />
                   <div>
                     <h3>{product.name}</h3>

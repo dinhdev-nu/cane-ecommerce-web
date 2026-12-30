@@ -116,7 +116,8 @@
 a.primary:hover {
   background: var(--cane-color-hero-green);
 }
-.panel :is(.primary, .button, .choices button):disabled {
+/* Locking the whole fieldset while submitting preserves the selected method. */
+.panel :is(.primary, .button, .choices button)[disabled] {
   background: var(--disabled-fill);
   border-color: transparent;
   color: var(--disabled-text);

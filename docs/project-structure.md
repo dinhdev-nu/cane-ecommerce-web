@@ -123,7 +123,7 @@ src/components/
 │       ├── transition/                    # Curtain, phân loại điều hướng và chờ route đích
 │       ├── scroll/                        # Smooth scroll và hàng đợi cuộn đến đích
 │       ├── reveal/                        # Chuẩn bị và reveal chữ
-│       ├── panels/                        # Motion vào và ra của panel
+│       ├── panels/                        # Mở, đóng panel và chuyển nội dung giỏ, checkout, đơn hàng
 │       ├── buttons/                       # Morph artwork của nút
 │       ├── eyes/                          # Điều khiển hướng nhìn
 │       ├── waves/                         # Sóng chuyển tiếp giữa các section

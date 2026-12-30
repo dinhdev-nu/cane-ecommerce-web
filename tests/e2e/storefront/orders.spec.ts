@@ -122,6 +122,38 @@ test("Vietnamese order tabs keep their position and report copy errors by the se
   await expect(bank.getByText("CANEABC123", { exact: true })).toBeVisible();
 });
 
+test("rapid tab changes keep focus and reduced motion cancels the active transition", async ({
+  page,
+}) => {
+  await page.route("**/api/v1/guest/order", (route) => route.fulfill({ json: guestOrder() }));
+  await page.goto("/en/orders/view#t=mock.private.token");
+  const dialog = page.locator("#storefront-order");
+  const tabs = dialog.getByRole("tab");
+  await expect(tabs.first()).toBeVisible();
+  const initial = await tabs.first().boundingBox();
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await tabs.first().focus();
+  const moving = await dialog.evaluate(async (root) => {
+    const next = () => new Promise(requestAnimationFrame);
+    for (const index of [1, 0, 1, 2]) {
+      root.querySelectorAll<HTMLButtonElement>('[role="tab"]')[index].click();
+      await next();
+    }
+    return root.querySelector('[role="tabpanel"]:not([hidden])')!.getAnimations().length;
+  });
+  expect(moving).toBeGreaterThan(0);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect(dialog.getByRole("tabpanel", { name: "Updates" })).toBeVisible();
+  await expect
+    .poll(() => dialog.evaluate((el) => el.getAnimations({ subtree: true }).length))
+    .toBe(0);
+  await tabs.last().press("ArrowLeft");
+  await expect(tabs.nth(1)).toBeFocused();
+  await expect(dialog.getByRole("tabpanel", { name: "Payment" })).toBeVisible();
+  expect(await tabs.first().boundingBox()).toEqual(initial);
+  expect(await dialog.evaluate((el) => el.getAnimations({ subtree: true }).length)).toBe(0);
+});
+
 test("long order content and cancellation feedback stay usable on a narrow screen", async ({
   page,
 }) => {
