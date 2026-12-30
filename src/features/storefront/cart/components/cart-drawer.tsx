@@ -31,7 +31,7 @@ export function CartDrawer() {
   const lines = useCartStore((state) => state.lines);
   const quantity = useCartQuantity();
   const productsById = useCartCatalog();
-  const { setQuantity, removeItem } = useCartActions();
+  const { setQuantity, removeItem, refresh } = useCartActions();
   const client = useQueryClient();
   const prices = usePrices(lines.length > 0);
   const { refetch } = prices;
@@ -47,7 +47,7 @@ export function CartDrawer() {
     <StorefrontDialog
       id="storefront-cart"
       labelId="cart-title"
-      open={activePanel === "cart"}
+      open={open}
       onClose={closePanel}
       motion="cart"
       onExited={() => panelExited("cart")}
@@ -167,6 +167,7 @@ export function CartDrawer() {
           className={styles.checkout}
           data-roll-trigger
           onClick={() => {
+            if (!refresh().length) return;
             // WP03 must request a server quote; this refresh never authorizes a price or order.
             void client.invalidateQueries({ queryKey: pricesKey });
             void client.invalidateQueries({ queryKey: shopKey });

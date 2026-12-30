@@ -4,6 +4,7 @@ import {
   expect,
   openPanel,
   revealProductCard,
+  seedCart,
   waitForPanelsClosed,
   waitForStorefront,
 } from "./helpers/storefront";
@@ -14,6 +15,7 @@ import {
 } from "../../fixtures/storefront/checkout-data";
 import type { OrderRequest, QuoteInput } from "../../../src/features/storefront/checkout/types";
 import { guestOrder } from "../../fixtures/storefront/order-data";
+import { mockPrices } from "../../fixtures/storefront/public-data";
 
 test.skip(
   Boolean(process.env.E2E_REAL_API),
@@ -411,8 +413,109 @@ for (const fulfillment of ["delivery", "pickup"] as const)
         .toBe(false);
       expect(new URL(page.url()).pathname).toBe(pathname);
       expect(await page.evaluate(() => scrollY)).toBe(backgroundScroll);
+
+      if (fulfillment === "delivery") {
+        await seedCart(page);
+        await openCheckout(page);
+        await expect(dialog.getByLabel("FULL NAME", { exact: true })).toHaveValue("");
+        await expect(dialog.getByText("CANEABC123", { exact: true })).toHaveCount(0);
+        expect(writes).toHaveLength(1);
+        // The same recipient, products and payment method now represent a new intent.
+        await reviewDetails(page, dialog, false);
+        if (payment === "bank_transfer")
+          await dialog.getByRole("button", { name: "Bank transfer", exact: true }).click();
+        await submit.click();
+        await expect(dialog.getByRole("link", { name: "VIEW ORDER" })).toBeVisible();
+        expect(writes).toHaveLength(2);
+        expect(writes[1].body).toEqual(writes[0].body);
+        expect(writes[1].key).not.toBe(writes[0].key);
+      }
     });
   }
+
+test("the backdrop and Escape cannot dismiss checkout during submission", async ({
+  page,
+}, info) => {
+  const release = Promise.withResolvers<void>();
+  await page.route("**/api/v1/orders", async (route) => {
+    await release.promise;
+    const request = route.request();
+    await route.fulfill({
+      status: 201,
+      json: checkoutResult(request.postDataJSON(), new URL(request.url()).origin),
+    });
+  });
+  const dialog = await details(page);
+  const tapOutside = (y: number) =>
+    info.project.use.hasTouch ? page.touchscreen.tap(6, y) : page.mouse.click(6, y);
+  try {
+    await dialog.getByRole("button", { name: "Bank transfer", exact: true }).click();
+    await dialog.getByRole("button", { name: /^PLACE ORDER/ }).click();
+    await expect(dialog.getByRole("button", { name: "Close checkout" })).toBeDisabled();
+    await page.keyboard.press("Escape");
+    await tapOutside(400);
+    await expect(dialog).toHaveAttribute("data-state", "open");
+  } finally {
+    release.resolve();
+  }
+  await expect(dialog.getByText("MOCK VietinBank", { exact: true })).toBeVisible();
+  // Use a distinct touch target so the browser doesn't group it as a double tap.
+  await tapOutside(170);
+  await waitForPanelsClosed(page);
+  await seedCart(page);
+  await openCheckout(page);
+  await expect(dialog.getByLabel("FULL NAME", { exact: true })).toHaveValue("");
+});
+
+test("the order link tab reflects purchases and new items from the checkout tab", async ({
+  page,
+  context,
+}) => {
+  const dialog = await details(page);
+  await page.route("**/api/v1/orders", (route) =>
+    route.fulfill({
+      status: 201,
+      json: checkoutResult(route.request().postDataJSON(), new URL(page.url()).origin),
+    }),
+  );
+  const other = await context.newPage();
+  await other.emulateMedia({ reducedMotion: "reduce" });
+  await other.route("**/api/v1/prices", (route) => route.fulfill({ json: mockPrices }));
+  await other.route("**/api/v1/shop", (route) => route.fulfill({ json: checkoutShop }));
+  await other.route("**/api/v1/guest/order", (route) => route.fulfill({ json: guestOrder() }));
+  await other.goto("/en/orders/view#t=mock.private.token");
+  await waitForStorefront(other, "/en/orders/view", { overlayOpen: true });
+  await page.bringToFront();
+  await dialog.getByRole("button", { name: /^PLACE ORDER/ }).click();
+  await expect(dialog.getByRole("heading", { name: "THANK YOU!" })).toBeVisible();
+  await other.bringToFront();
+  await other.getByRole("button", { name: "Close order" }).click();
+  await waitForPanelsClosed(other);
+  const cart = await openPanel(other, "cart");
+  await expect(cart.locator("[data-cart-empty]")).toBeVisible();
+  await expect(cart.getByRole("button", { name: "CHECKOUT", exact: true })).toHaveCount(0);
+  await page.bringToFront();
+  await page.keyboard.press("Escape");
+  await waitForPanelsClosed(page);
+  await seedCart(page);
+  await expect(cart.getByRole("button", { name: "CHECKOUT", exact: true })).toBeVisible();
+  await other.close();
+});
+
+test("a new submission checks the cart even before a storage notification arrives", async ({
+  page,
+}) => {
+  const { writes } = await recordOrders(page, (route) => route.abort());
+  const dialog = await details(page);
+  const place = dialog.getByRole("button", { name: /^PLACE ORDER/ });
+  await expect(place).toBeEnabled();
+  // A same-document write simulates the gap before another tab's event is delivered.
+  await page.evaluate(() => localStorage.removeItem("cane-storefront-cart"));
+  await place.click();
+  await expect(dialog.getByText(/Your cart is empty/)).toBeVisible();
+  await expect(dialog.getByLabel("FULL NAME", { exact: true })).toHaveValue("Guest Test");
+  expect(writes).toHaveLength(0);
+});
 
 test("only the most recent copy action can update bank feedback", async ({ page }) => {
   await page.addInitScript(() => {

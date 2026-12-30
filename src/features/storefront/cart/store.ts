@@ -1,7 +1,9 @@
 import type { CartAction, CartState } from "./types";
 import type { ProductId } from "../catalog/types";
 import { createStore } from "zustand/vanilla";
-import { createJSONStorage, persist, type StateStorage } from "zustand/middleware";
+import { createJSONStorage, persist } from "zustand/middleware";
+
+type CartStorage = Pick<Storage, "getItem" | "setItem" | "removeItem">;
 
 type CartFeedbackState = {
   productId: ProductId;
@@ -11,6 +13,7 @@ export type CartStoreState = {
   lines: CartState;
   feedback: CartFeedbackState;
   actions: {
+    refresh: () => CartState;
     addItem: (id: ProductId) => void;
     setQuantity: (id: ProductId, quantity: number) => void;
     removeItem: (id: ProductId) => void;
@@ -21,27 +24,36 @@ export type CartStoreState = {
 };
 
 /** Storage is optional: private browsing/quota errors must not disable the cart. */
-function safeStorage(storage?: StateStorage): StateStorage {
+function safeStorage(storage?: CartStorage): CartStorage {
+  let snapshot: string | null = null;
+  let unsaved = false;
   return {
     getItem: (key) => {
       try {
-        return (storage ?? localStorage).getItem(key);
+        if (!unsaved) snapshot = (storage ?? localStorage).getItem(key);
       } catch {
-        return null;
+        // A failed read is not a request to clear the cart.
       }
+      return snapshot;
     },
     setItem: (key, value) => {
+      // Feedback-only updates must not write an old cart over another tab's edits.
+      if (snapshot === value) return;
+      snapshot = value;
       try {
-        return (storage ?? localStorage).setItem(key, value);
+        (storage ?? localStorage).setItem(key, value);
+        unsaved = false;
       } catch {
-        /* Keep the in-memory cart. */
+        unsaved = true;
       }
     },
     removeItem: (key) => {
+      snapshot = null;
       try {
-        return (storage ?? localStorage).removeItem(key);
+        (storage ?? localStorage).removeItem(key);
+        unsaved = false;
       } catch {
-        /* Storage may be unavailable. */
+        unsaved = true;
       }
     },
   };
@@ -70,45 +82,48 @@ function restoreLines(value: unknown, productIds: ReadonlySet<ProductId>): CartS
 }
 
 /** One instance per provider/request. Only IDs and quantities cross reloads. */
-export function createCartStore(productIds: readonly ProductId[], storage?: StateStorage) {
+export function createCartStore(productIds: readonly ProductId[], storage?: CartStorage) {
   const knownIds = new Set(productIds);
   let sequence = 0;
-  return createStore<CartStoreState>()(
+  // localStorage is synchronous. A storage event from another tab may still be queued.
+  function refresh(): CartState {
+    void store.persist.rehydrate();
+    return store.getState().lines;
+  }
+  function currentLines(): CartState {
+    return store.persist.hasHydrated() ? refresh() : store.getState().lines;
+  }
+  const store = createStore<CartStoreState>()(
     persist(
       (set) => ({
         lines: createCartState(),
         feedback: null,
         actions: {
+          refresh,
           addItem: (productId) => {
             if (!knownIds.has(productId)) return;
-            set((state) => ({
-              lines: cartReducer(state.lines, { type: "add", productId }),
+            set({
+              lines: cartReducer(currentLines(), { type: "add", productId }),
               feedback: { productId, sequence: ++sequence },
-            }));
+            });
           },
           setQuantity: (productId, quantity) =>
-            set((state) => ({
-              lines: cartReducer(state.lines, {
-                type: "set-quantity",
-                productId,
-                quantity,
-              }),
-            })),
+            set({
+              lines: cartReducer(currentLines(), { type: "set-quantity", productId, quantity }),
+            }),
           removeItem: (productId) =>
-            set((state) => ({
-              lines: cartReducer(state.lines, { type: "remove", productId }),
-            })),
+            set({ lines: cartReducer(currentLines(), { type: "remove", productId }) }),
           clearCart: () => set({ lines: [], feedback: null }),
           consumePurchased: (purchased) =>
-            set((state) => ({
-              lines: state.lines.flatMap((line) => {
+            set({
+              lines: currentLines().flatMap((line) => {
                 const quantity =
                   line.quantity -
                   (purchased.find((item) => item.productId === line.productId)?.quantity ?? 0);
                 return quantity > 0 ? [{ ...line, quantity }] : [];
               }),
               feedback: null,
-            })),
+            }),
           dismissFeedback: (currentSequence) =>
             set((state) =>
               state.feedback?.sequence === currentSequence ? { feedback: null } : state,
@@ -121,13 +136,23 @@ export function createCartStore(productIds: readonly ProductId[], storage?: Stat
         storage: createJSONStorage(() => safeStorage(storage)),
         partialize: (state) => ({ lines: state.lines }),
         skipHydration: true,
-        merge: (saved, current) => ({
-          ...current,
-          lines: restoreLines(saved, knownIds),
-        }),
+        merge: (saved, current) => {
+          const lines = restoreLines(saved, knownIds);
+          if (
+            lines.length === current.lines.length &&
+            lines.every(
+              (line, i) =>
+                line.productId === current.lines[i].productId &&
+                line.quantity === current.lines[i].quantity,
+            )
+          )
+            return current;
+          return { ...current, lines, feedback: null };
+        },
       },
     ),
   );
+  return store;
 }
 
 export type CartStore = ReturnType<typeof createCartStore>;

@@ -19,8 +19,9 @@ export function CheckoutDialog({ onViewOrder }: { onViewOrder: (href: string) =>
   const locale = useLocale();
   const copy = checkoutCopy[locale];
   const common = commerceCopy[locale];
-  const { activePanel, closePanel, openPanel, panelExited } = useStorefrontUI();
-  const checkout = useCheckout(activePanel === "checkout");
+  const { activePanel, exitingPanels, closePanel, openPanel, panelExited } = useStorefrontUI();
+  const open = activePanel === "checkout";
+  const checkout = useCheckout(open, exitingPanels.includes("checkout"));
   const closeRef = useRef<HTMLButtonElement>(null);
   const close = () => {
     if (!checkout.sending) closePanel();
@@ -55,7 +56,7 @@ export function CheckoutDialog({ onViewOrder }: { onViewOrder: (href: string) =>
     <StorefrontDialog
       id="storefront-checkout"
       labelId="checkout-title"
-      open={activePanel === "checkout"}
+      open={open}
       onClose={close}
       motion="checkout"
       onExited={() => panelExited("checkout")}
@@ -88,14 +89,14 @@ export function CheckoutDialog({ onViewOrder }: { onViewOrder: (href: string) =>
           }
         }}
       >
-        {checkout.result ? (
+        {result ? (
           <OrderResult
-            result={checkout.result}
+            result={result}
             support={shop.data?.support}
             restart={checkout.restart}
             onViewOrder={onViewOrder}
           />
-        ) : checkout.verificationRequired ? (
+        ) : verificationRequired ? (
           <CheckoutVerificationNotice
             support={shop.data?.support}
             onOpenContact={close}

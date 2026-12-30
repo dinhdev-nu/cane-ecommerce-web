@@ -23,7 +23,33 @@ export function CartProvider({
     [products],
   );
   useEffect(() => {
-    void store.persist.rehydrate();
+    const { refresh } = store.getState().actions;
+    const key = store.persist.getOptions().name;
+    const listeners = new AbortController();
+    const options = { signal: listeners.signal };
+    window.addEventListener(
+      "storage",
+      (event) => {
+        if (event.key === key || event.key === null) refresh();
+      },
+      options,
+    );
+    document.addEventListener(
+      "visibilitychange",
+      () => {
+        if (!document.hidden) refresh();
+      },
+      options,
+    );
+    window.addEventListener(
+      "pageshow",
+      (event) => {
+        if (event.persisted) refresh();
+      },
+      options,
+    );
+    refresh();
+    return () => listeners.abort();
   }, [store]);
   return (
     <StoreContext value={store}>

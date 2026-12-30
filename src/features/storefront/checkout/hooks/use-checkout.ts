@@ -25,10 +25,10 @@ type PendingOrder = {
 };
 
 /** Mounted with the shared overlay: closing/reopening does not discard an ambiguous order request. */
-export function useCheckout(open: boolean) {
+export function useCheckout(open: boolean, exiting: boolean) {
   const locale = useLocale();
   const lines = useCartStore((s) => s.lines);
-  const { consumePurchased } = useCartActions();
+  const { consumePurchased, refresh } = useCartActions();
   const client = useQueryClient();
   const shop = useShop();
   const { refetch } = shop;
@@ -38,6 +38,8 @@ export function useCheckout(open: boolean) {
   const [form, setForm] = useState<CheckoutForm>(emptyForm);
   const [step, setStep] = useState<"details" | "checking" | "review">("details");
   const [result, setResult] = useState<OrderResult | null>(null);
+  // Keep the receipt through the exit animation, never into the next checkout.
+  if (result && !open && !exiting) setResult(null);
   const [error, setError] = useState<CheckoutError | null>(null);
   const [pending, setPending] = useState<PendingOrder | null>(null);
   const hasDetails =
@@ -82,7 +84,9 @@ export function useCheckout(open: boolean) {
     setPaymentPreview(null);
   }
   // Keep the editable form in place until this request has something to show.
-  if (step === "checking" && open && !shop.isFetching && !quoteQuery.pending) {
+  if (open && step === "review" && !pending && !lines.length) {
+    setStep("details");
+  } else if (step === "checking" && open && !shop.isFetching && !quoteQuery.pending) {
     setStep(input && !shop.isError ? "review" : "details");
   }
   useEffect(() => {
@@ -118,7 +122,8 @@ export function useCheckout(open: boolean) {
         quote.totalVnd === null ||
         !validDetails ||
         shop.isError ||
-        shop.isFetching
+        shop.isFetching ||
+        refresh() !== lines
       )
         return;
       const body = orderRequest(form, input, quote.totalVnd);
@@ -139,6 +144,8 @@ export function useCheckout(open: boolean) {
       consumePurchased(request.purchased);
       setOrderVerificationRequired(false);
       setResult(created);
+      attempt.current = null;
+      setStep("details");
       setForm(emptyForm());
       setChanged(null);
       pendingRef.current = null;
@@ -174,15 +181,6 @@ export function useCheckout(open: boolean) {
   function acknowledgeVerification() {
     if (!pendingRef.current) setOrderVerificationRequired(false);
   }
-  function restart() {
-    if (pendingRef.current) return;
-    setResult(null);
-    setError(null);
-    setChanged(null);
-    setForm(emptyForm());
-    setStep("details");
-    attempt.current = null;
-  }
   return {
     form,
     update,
@@ -209,6 +207,6 @@ export function useCheckout(open: boolean) {
     changed: changedQuote !== null,
     previousQuote: changedQuote ? changed : null,
     submit,
-    restart,
+    restart: () => setResult(null),
   };
 }
