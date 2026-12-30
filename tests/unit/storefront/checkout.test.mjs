@@ -152,7 +152,7 @@ test("pickup normalizes address to null; recipient and optional note stay outsid
 test("checkout catches malformed email domains in the page language before native validation", () => {
   const emailError = (email, locale) =>
     validateDetails({ ...emptyForm(), email }, locale)["recipient.email"];
-  assert.equal(emailError("a@b..com", "vi"), "Nhập email hợp lệ để nhận cập nhật đơn hàng.");
+  assert.equal(emailError("a@b..com", "vi"), "Nhập đủ địa chỉ email, ví dụ minhan@example.com.");
   assert.equal(emailError("a@-b.com", "en"), "Enter a valid email for order updates.");
   assert.equal(emailError("guest+order@cane-shop.example", "vi"), undefined);
 });
@@ -208,7 +208,7 @@ test("checkout errors use the active language for codes, text and item issues", 
     ],
     [
       "DELIVERY_NOT_SUPPORTED",
-      "Khu vực này chưa hỗ trợ giao hàng.",
+      "CANE chưa giao đến địa chỉ này.",
       "Delivery is not supported in this area.",
     ],
     [
@@ -252,6 +252,17 @@ test("checkout stock messages distinguish unknown, zero and positive availabilit
     assert.equal(checkoutItemMessage("en", { ...item, available }), en);
   }
   const unavailable = { ...item, code: "ITEM_UNAVAILABLE", available: 0 };
+  const requested = { quantity: 2, unitLabel: "Chai 300 ml" };
+  assert.equal(checkoutItemMessage("vi", item, requested), "Không đủ 2 chai.");
+  assert.equal(checkoutItemMessage("vi", { ...item, available: 0 }, requested), "Đã hết hàng.");
+  assert.equal(
+    checkoutItemMessage("en", item, { quantity: 2, unitLabel: "Bottle 300 ml" }),
+    "Not enough stock for 2 bottles.",
+  );
+  assert.equal(
+    checkoutItemMessage("en", item, { quantity: 3, unitLabel: "Pouch 100 g" }),
+    "Not enough stock for 3 pouches.",
+  );
   assert.equal(checkoutItemMessage("vi", unavailable), "Sản phẩm này hiện không có sẵn.");
   assert.equal(checkoutItemMessage("en", unavailable), "Item is unavailable.");
 });

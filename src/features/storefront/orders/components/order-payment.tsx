@@ -1,98 +1,62 @@
-"use client";
 import { useLocale } from "@/components/storefront/locale";
-import { useState } from "react";
+import { PanelIcon } from "@/components/storefront/ui/panel-icon";
+import { BankCard } from "../../commerce/bank-card";
+import { Totals } from "../../commerce/order-summary";
+import { Notice, PanelNote } from "../../commerce/panel";
+import panel from "../../commerce/panel.module.css";
+import { commerceCopy } from "../../commerce-copy";
 import { formatOrderTime } from "../order-labels";
 import { orderCopy } from "../order-copy";
-import { commerceCopy } from "../../commerce-copy";
-import { formatVnd } from "@/lib/money";
 import type { GuestOrder } from "../types";
 import styles from "./order-detail.module.css";
 
 export function OrderPayment({ data }: { data: GuestOrder }) {
-  const locale = useLocale();
-  const copy = orderCopy[locale].payment;
-  const common = commerceCopy[locale];
-  const [copied, setCopied] = useState("");
-  const bank = data.bankInstructions,
-    order = data.order;
-  async function copyToClipboard(value: string) {
-    try {
-      await navigator.clipboard.writeText(value);
-      setCopied(common.copied);
-    } catch {
-      setCopied(copy.copyManually);
-    }
-  }
-  if (order.status !== "awaiting_payment") return <p>{copy.status}</p>;
+  const locale = useLocale(),
+    copy = orderCopy[locale].payment,
+    common = commerceCopy[locale];
+  const { bankInstructions: bank, order } = data;
+  if (order.status !== "awaiting_payment") return <PanelNote>{copy.status}</PanelNote>;
+  const dates = [
+    [copy.reminder, order.paymentReminderAt],
+    [copy.deadline, order.expiresAt],
+  ] as const;
   return (
-    <div className={styles.stack}>
+    <>
       {bank ? (
-        <>
-          <p>
-            <small>{common.bank}</small>
-            <br />
-            {bank.bankName}
-          </p>
-          <p>
-            <small>{common.accountName}</small>
-            <br />
-            {bank.accountName}
-          </p>
-          <div className={styles.between}>
-            <p>
-              <small>{common.accountNumber}</small>
-              <br />
-              {bank.accountNo}
-            </p>
-            <button
-              type="button"
-              className={styles.button}
-              onClick={() => void copyToClipboard(bank.accountNo)}
-            >
-              {common.copyAccountNumber}
-            </button>
-          </div>
-          <div className={styles.between}>
-            <p>
-              <small>{common.transferContent}</small>
-              <br />
-              {bank.transferContent}
-            </p>
-            <button
-              type="button"
-              className={styles.button}
-              onClick={() => void copyToClipboard(bank.transferContent)}
-            >
-              {common.copyTransferContent}
-            </button>
-          </div>
-          <p>
-            {copy.amount} <strong>{formatVnd(bank.amountVnd)}</strong>
-          </p>
-        </>
+        <BankCard bank={bank} />
       ) : (
-        <p role="status">{copy.instructionsUnavailable}</p>
+        <>
+          <Totals
+            compact
+            amounts={order.totals}
+            fee={orderCopy[locale].details.fee[order.fulfillmentMethod]}
+          />
+          <Notice title={common.noBank}>{common.bankContact}</Notice>
+        </>
       )}
-      <p>
-        {order.bankConfirmationMode === "manual"
-          ? copy.manualConfirmation
-          : copy.awaitingConfirmation}
-      </p>
-      {order.paymentReminderAt ? (
-        <p>
-          {copy.reminder}{" "}
-          <time dateTime={order.paymentReminderAt}>
-            {formatOrderTime(order.paymentReminderAt, locale)}
-          </time>
-        </p>
-      ) : null}
-      {order.expiresAt ? (
-        <p>
-          {copy.deadline}{" "}
-          <time dateTime={order.expiresAt}>{formatOrderTime(order.expiresAt, locale)}</time>
-        </p>
-      ) : null}
-      {copied ? <p role="status">{copied}</p> : null}
-    </div>
+      {(bank || order.paymentReminderAt || order.expiresAt) && (
+        <div className={panel.note}>
+          <PanelIcon name="clock" />
+          <div>
+            {dates.map(
+              ([label, date]) =>
+                date && (
+                  <p key={label}>
+                    {label}{" "}
+                    <time className={styles.deadline} dateTime={date}>
+                      {formatOrderTime(date, locale)}
+                    </time>
+                    .
+                  </p>
+                ),
+            )}
+            {bank &&
+              (order.bankConfirmationMode === "manual"
+                ? copy.manualConfirmation
+                : copy.awaitingConfirmation)}
+          </div>
+        </div>
+      )}
+    </>
   );
 }

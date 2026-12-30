@@ -2,6 +2,7 @@
 import { useConfirmLocaleChange, useLocale } from "@/components/storefront/locale";
 import { shellCopy } from "@/components/storefront/shell-copy";
 import { localizedPath, storefrontPathname, type Locale } from "@/lib/storefront-locale";
+import { usePathname } from "next/navigation";
 import Link from "next/link";
 import { StorefrontDialog } from "../ui/storefront-dialog";
 import { useStorefrontUI } from "@/features/storefront/ui-shell/storefront-ui-provider";
@@ -10,6 +11,7 @@ import styles from "./menu-overlay.module.css";
 
 export function MenuOverlay() {
   const locale = useLocale();
+  const currentPath = storefrontPathname(usePathname());
   const confirmLocaleChange = useConfirmLocaleChange();
   const copy = shellCopy[locale];
   const { activePanel, closePanel, panelExited } = useStorefrontUI();
@@ -57,6 +59,7 @@ export function MenuOverlay() {
         {storefrontMenuLinks.map((link) => (
           <Link
             key={link.id}
+            aria-current={link.href === currentPath ? "page" : undefined}
             href={localizedPath(link.href, locale)}
             data-navigation-section={link.section}
             data-navigation-top={link.top || undefined}

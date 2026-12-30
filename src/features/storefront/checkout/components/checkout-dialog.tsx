@@ -2,13 +2,14 @@
 import { useLocale } from "@/components/storefront/locale";
 import { commerceCopy } from "../../commerce-copy";
 import { checkoutCopy } from "../checkout-copy";
-import Image from "next/image";
+import { PanelHeader, PanelNote, Notice } from "../../commerce/panel";
+import panel from "../../commerce/panel.module.css";
 import { useRef } from "react";
 import { StorefrontDialog } from "@/components/storefront/ui/storefront-dialog";
-import { storefrontAssets } from "@/config/storefront/assets";
+
 import { useStorefrontUI } from "@/features/storefront/ui-shell/storefront-ui-provider";
 import { useCheckout } from "../hooks/use-checkout";
-import { checkoutMessage } from "../messages";
+
 import { CheckoutDetails } from "./checkout-details";
 import { CheckoutRetryNotice } from "./checkout-retry-notice";
 import { CheckoutReview } from "./checkout-review";
@@ -26,7 +27,25 @@ export function CheckoutDialog({ onViewOrder }: { onViewOrder: (href: string) =>
   const close = () => {
     if (!checkout.sending) closePanel();
   };
-  const { shop } = checkout;
+  const { shop, result, verificationRequired, pending, sending, step } = checkout;
+  const bank = result?.order.status === "awaiting_payment";
+  const details = step === "details";
+  const kicker = result
+    ? "CANE   ·   " + (result.order.status === "confirmed" ? copy.confirmed : copy.accepted)
+    : verificationRequired
+      ? "CANE   ·   " + common.checkout
+      : common.checkout + "   ·   " + copy.step + " " + (details ? 1 : 2) + " / 2";
+  const title = result
+    ? bank
+      ? copy.transfer
+      : copy.dialog.thankYou
+    : verificationRequired
+      ? copy.verifyTitle
+      : details
+        ? copy.receive
+        : pending && !sending
+          ? copy.retryTitle
+          : copy.check;
   return (
     <StorefrontDialog
       id="storefront-checkout"
@@ -35,28 +54,21 @@ export function CheckoutDialog({ onViewOrder }: { onViewOrder: (href: string) =>
       onClose={close}
       motion="checkout"
       onExited={() => panelExited("checkout")}
-      className={`${styles.panel} storefront-copyable`}
+      className={`${panel.panel} storefront-copyable`}
       showScrollHint
     >
-      <p className={styles.kicker}>
-        CANE
-        {checkout.result || checkout.verificationRequired
-          ? ""
-          : ` · ${checkout.step === "details" ? "1" : "2"} / 2`}
-      </p>
-      <h2 id="checkout-title">{checkout.result ? copy.dialog.thankYou : common.checkout}</h2>
-      <button
-        ref={closeRef}
-        type="button"
-        className={styles.close}
-        aria-label={copy.dialog.close}
-        disabled={checkout.sending}
-        onClick={close}
+      <PanelHeader
+        id="checkout-title"
+        kicker={kicker}
+        buttonRef={closeRef}
+        closeLabel={copy.dialog.close}
+        disabled={sending}
+        onClose={close}
       >
-        <Image src={storefrontAssets.icons.close.src} alt="" width={30} height={30} />
-      </button>
+        {title}
+      </PanelHeader>
       <div
-        className={`${styles.body} ${styles.stack}`}
+        className={styles.body}
         onClickCapture={(event) => {
           // A repeated click can land on a different action after the panel resizes.
           if (
@@ -94,16 +106,19 @@ export function CheckoutDialog({ onViewOrder }: { onViewOrder: (href: string) =>
                 onRetry={() => void shop.refetch()}
               />
             ) : shop.isPending ? (
-              <p role="status">{copy.dialog.loadingShop}</p>
+              <PanelNote role="status" icon="clock">
+                {copy.dialog.loadingShop}
+              </PanelNote>
             ) : null}
-            {shop.data && !shop.isError && !shop.data.acceptingOrders ? (
-              <div role="status" className={styles.pausedNotice}>
-                <strong>{checkoutMessage(locale, "SHOP_NOT_ACCEPTING")}</strong>
-                <p>{copy.dialog.cartKept}</p>
-              </div>
-            ) : null}
+            {!details && !pending && shop.data && !shop.isError && !shop.data.acceptingOrders && (
+              <Notice inline>{copy.paused}</Notice>
+            )}
             {checkout.step === "details" ? (
-              <CheckoutDetails checkout={checkout} />
+              <CheckoutDetails
+                checkout={checkout}
+                editCart={() => openPanel("cart")}
+                close={close}
+              />
             ) : (
               <CheckoutReview checkout={checkout} editCart={() => openPanel("cart")} />
             )}

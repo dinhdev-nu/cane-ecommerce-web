@@ -139,6 +139,7 @@ src/features/
 │   ├── catalog/                           # Danh mục, product card, giá và reveal lưới
 │   │   ├── components/
 │   │   └── hooks/
+│   ├── commerce/                          # UI dùng chung cho giỏ, checkout và chi tiết đơn
 │   ├── cart/                              # Cart provider/store, tính tiền và feedback
 │   │   └── components/
 │   ├── checkout/                          # Form, báo giá, tạo đơn và khôi phục lần gửi

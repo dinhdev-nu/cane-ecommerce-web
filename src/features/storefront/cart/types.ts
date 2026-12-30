@@ -1,6 +1,6 @@
 import type { ProductId } from "../catalog/types";
 
-export type CartLine = { productId: ProductId; quantity: number };
+type CartLine = { productId: ProductId; quantity: number };
 export type CartState = readonly CartLine[];
 
 export type CartAction =

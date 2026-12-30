@@ -43,7 +43,12 @@ export function useCheckout(open: boolean) {
   const [sending, setSending] = useState(false);
   const [retrySeconds, setRetrySeconds] = useState(0);
   const attempt = useRef<{ business: string; key: string } | null>(null);
-  const [changed, setChanged] = useState<{ signature: string; quote: Quote } | null>(null);
+  const [changed, setChanged] = useState<{
+    signature: string;
+    quote: Quote;
+    previousTotal: number;
+    previousItems?: Quote["items"];
+  } | null>(null);
   const input = quoteInput(form, lines);
   const signature = JSON.stringify(input);
   const detailsErrors = validateDetails(form, locale);
@@ -127,7 +132,13 @@ export function useCheckout(open: boolean) {
         setOrderVerificationRequired(false);
         pendingRef.current = null;
         setPending(null);
-        if (rejected.quote) setChanged({ signature, quote: rejected.quote });
+        if (rejected.quote)
+          setChanged({
+            signature,
+            quote: rejected.quote,
+            previousTotal: request.body.expectedTotalVnd,
+            previousItems: quote?.items,
+          });
         else setChanged(null);
       }
     } finally {
@@ -166,6 +177,7 @@ export function useCheckout(open: boolean) {
     quote,
     quoteQuery,
     changed: changedQuote !== null,
+    previousQuote: changedQuote ? changed : null,
     submit,
     restart,
   };

@@ -9,6 +9,7 @@ import {
   revealProductCard,
 } from "./helpers/storefront";
 
+import { mockPrices } from "../../fixtures/storefront/public-data";
 const catalog = [
   { id: "cane-juice-bottle", name: "Cane Juice · Bottle", unit: "Bottle 300 ml" },
   { id: "cane-juice-cup", name: "Cane Juice · Cup", unit: "Cup 500 ml (with ice)" },
@@ -140,7 +141,10 @@ test("a version-1 cart restores all nine approved sale units", async ({ page }, 
   await expect(cart.getByRole("heading", { name: "YOUR CART 9", exact: true })).toBeVisible();
   await expect(cart.locator("li h3")).toHaveText(catalog.map(({ name }) => name));
   await expect(cart.locator("li p:first-of-type")).toHaveText(
-    catalog.map(({ unit }) => `${unit} · QTY 1`),
+    catalog.map(
+      ({ unit, id }) =>
+        `${unit} · 1 × ${mockPrices.items.find((item) => item.sku === id)!.priceVnd.toLocaleString("vi-VN")}đ`,
+    ),
   );
   await testInfo.attach("all-sale-units-cart", {
     body: await cart.screenshot(),

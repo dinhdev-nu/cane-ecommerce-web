@@ -13,12 +13,13 @@ for (const [vi, en, ...aliases] of [
     "Shop is not accepting new orders.",
   ],
   [
-    "Khu vực này chưa hỗ trợ giao hàng.",
+    "CANE chưa giao đến địa chỉ này.",
     "Delivery is not supported in this area.",
     "DELIVERY_NOT_SUPPORTED",
+    "Khu vực này chưa hỗ trợ giao hàng.",
     "Delivery is unavailable for this address.",
   ],
-  ["Khu vực này chưa hỗ trợ giao hàng.", "Delivery is unsupported."],
+  ["CANE chưa giao đến địa chỉ này.", "Delivery is unsupported."],
   ["Phương thức thanh toán này hiện không khả dụng.", "Payment method is unavailable."],
   ["Hiện chưa thể nhận tại cửa hàng.", "Pickup is unavailable."],
   [
@@ -100,7 +101,7 @@ export const validationCopy = {
   vi: {
     name: "Nhập họ tên, tối đa 100 ký tự.",
     phone: "Nhập số điện thoại hợp lệ (9–15 chữ số).",
-    email: "Nhập email hợp lệ để nhận cập nhật đơn hàng.",
+    email: "Nhập đủ địa chỉ email, ví dụ minhan@example.com.",
     ward: "Chọn phường hoặc xã giao hàng.",
     address: "Nhập địa chỉ giao hàng, tối đa 500 ký tự.",
     note: "Nhập tối đa 1000 ký tự.",
@@ -179,11 +180,27 @@ export function checkoutMessage(locale: Locale, message: string, itemCode?: stri
   return itemCode ? copy.checkItem : copy.checkField;
 }
 
-export function checkoutItemMessage(locale: Locale, { code, message, available }: ItemError) {
-  if (code !== "INSUFFICIENT_STOCK" || available === undefined)
-    return checkoutMessage(locale, message, code);
+export function checkoutItemMessage(
+  locale: Locale,
+  { code, message, available }: ItemError,
+  requested?: { quantity: number; unitLabel?: string },
+) {
+  if (code !== "INSUFFICIENT_STOCK") return checkoutMessage(locale, message, code);
   const copy = errorCopy[locale];
-  return available === 0 ? copy.outOfStock : copy.remainingStock(available);
+  if (available !== undefined)
+    return available === 0 ? copy.outOfStock : copy.remainingStock(available);
+  // The pack label includes its size. The requested quantity counts packs.
+  if (requested?.unitLabel) {
+    const unit = requested.unitLabel.split(/\s+\d/, 1)[0].toLowerCase();
+    return locale === "vi"
+      ? "Không đủ " + requested.quantity + " " + unit + "."
+      : "Not enough stock for " +
+          requested.quantity +
+          " " +
+          unit +
+          (requested.quantity === 1 ? "." : unit.endsWith("ch") ? "es." : "s.");
+  }
+  return checkoutMessage(locale, message, code);
 }
 
 const fields = new Map<string, Copy>([

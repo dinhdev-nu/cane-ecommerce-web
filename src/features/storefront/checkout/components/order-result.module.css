@@ -1,0 +1,166 @@
+.result {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--cane-spacing-12);
+}
+.fees,
+.delivery,
+.confirmed,
+.noBank > p {
+  display: flex;
+  align-items: center;
+  gap: var(--cane-spacing-8);
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.fees {
+  font-size: 17px;
+  line-height: 21px;
+}
+.fees strong,
+.noBank > p strong {
+  font: 700 17px/21px var(--number-font);
+  margin-left: 4px;
+}
+.confirmed {
+  min-height: 95px;
+  margin-bottom: -1px;
+  justify-content: flex-start;
+  flex-wrap: nowrap;
+  padding: 0 0 var(--cane-spacing-12) var(--cane-spacing-8);
+  gap: var(--cane-spacing-12);
+  border-bottom: var(--cane-border-control) solid var(--cane-color-border-subtle);
+}
+.confirmed > div {
+  padding-top: var(--cane-spacing-3);
+}
+.confirmed [data-status] {
+  min-height: 34px;
+  padding-inline: 13px;
+}
+.confirmed + div {
+  --reference-size: 21px;
+}
+.confirmed p {
+  margin-top: 10px;
+  font-size: 16px;
+  line-height: 21px;
+}
+.confirmed img {
+  flex: none;
+  width: 76px;
+  height: 82px;
+  padding-block: 3.5px 2px;
+  object-fit: cover;
+  object-position: right center;
+}
+.delivery {
+  margin-top: -1px;
+  padding-top: var(--cane-spacing-12);
+  border-top: var(--cane-border-control) solid var(--cane-color-border-subtle);
+}
+.delivery span + span {
+  padding: 5px var(--cane-spacing-12);
+  border-radius: var(--cane-radius-pill);
+  border: var(--cane-border-control) solid;
+  font-size: 17px;
+  line-height: 20px;
+}
+.delivery + div {
+  padding-block: 10px;
+}
+.manual {
+  white-space: pre-line;
+  margin-top: 2px;
+}
+.actions {
+  display: grid;
+  gap: 10px;
+  margin-top: var(--cane-spacing-6);
+}
+.actions > div {
+  margin-top: var(--cane-spacing-6);
+}
+.noBank {
+  padding-block: 17px 10px;
+  margin-bottom: 4px;
+}
+.noBank > p {
+  margin-top: var(--cane-spacing-12);
+  border-top: var(--cane-border-control) dashed var(--total-rule);
+  padding-top: var(--cane-spacing-12);
+  font-size: 19px;
+  line-height: 31px;
+}
+.noBank ~ div button {
+  min-width: 124px;
+}
+.noBank > p strong {
+  font-size: 27px;
+}
+.noBank + [role="status"] {
+  margin-top: 0;
+  margin-bottom: 2px;
+  padding-block: 13px;
+}
+@media (min-width: 64.0625rem) {
+  .result {
+    gap: 15px;
+  }
+  .result > dl {
+    margin-top: -2px;
+  }
+  .confirmed {
+    min-height: 110px;
+    padding: 0 0 15px var(--cane-spacing-12);
+    gap: 17px;
+  }
+  .confirmed > div {
+    padding-top: 1px;
+  }
+  .confirmed [data-status] {
+    font-size: 18px;
+  }
+  .confirmed + div {
+    --reference-size: 23px;
+  }
+  .confirmed img {
+    width: 87px;
+    height: 95px;
+    margin-top: -1px;
+    padding-block: 0;
+    object-position: 70% center;
+  }
+  .delivery {
+    padding-top: 15px;
+  }
+  .noBank ~ div button {
+    min-width: 135px;
+  }
+  .noBank + [role="status"] {
+    margin-top: 1px;
+    padding-block: 15px 16px;
+  }
+  .noBank {
+    padding-block: 19px 17px;
+    margin-bottom: 2px;
+  }
+  .noBank > p {
+    font-size: 21px;
+  }
+  .noBank > p strong {
+    font-size: 30px;
+  }
+  .fees {
+    margin-bottom: -2px;
+  }
+  .manual {
+    margin-top: 1px;
+  }
+  .delivery + div {
+    padding-block: var(--cane-spacing-12);
+  }
+  .actions {
+    margin-top: 5px;
+  }
+}

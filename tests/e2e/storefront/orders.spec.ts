@@ -49,11 +49,16 @@ test("private fragment reload, tabs, cancel and no persistent order token", asyn
   await expect(detail.getByText("Order placed", { exact: true })).toBeVisible();
   await detail.getByRole("button", { name: "Request cancel", exact: true }).click();
   const reason = detail.getByLabel("Reason (optional)");
-  await detail.getByRole("button", { name: "Keep order", exact: true }).focus();
-  await page.keyboard.press("Shift+Tab");
-  await expect(reason).toBeFocused();
+  await reason.focus();
   await reason.fill("Plans changed");
+  for (const link of await detail.getByRole("link").all()) {
+    await page.keyboard.press("Tab");
+    await expect(link).toBeFocused();
+  }
   await page.keyboard.press("Tab");
+  await expect(detail.getByRole("button", { name: "Refresh order" })).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(detail.getByRole("button", { name: "Keep order", exact: true })).toBeFocused();
   await page.keyboard.press("Tab");
   const send = detail.getByRole("button", { name: "Send cancellation request", exact: true });
   await expect(send).toBeFocused();
@@ -81,6 +86,76 @@ test("private fragment reload, tabs, cancel and no persistent order token", asyn
   await page.goto("/en/products");
   await waitForStorefront(page, "/en/products");
   await expect(page.getByRole("button", { name: /Open cart/ })).toBeVisible();
+});
+
+test("Vietnamese order tabs keep their position and report copy errors by the selected value", async ({
+  page,
+}) => {
+  const data = guestOrder();
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, "clipboard", {
+      value: {
+        async writeText(value: string) {
+          if (value !== "0338825982") throw new Error("Copy blocked");
+        },
+      },
+    });
+  });
+  await page.route("**/api/v1/guest/order", (route) => route.fulfill({ json: data }));
+  await page.goto("/orders/view#t=mock.private.token");
+  await waitForStorefront(page, "/orders/view", { overlayOpen: true });
+  const detail = page.locator("#storefront-order");
+  const tab = detail.getByRole("tab", { name: "Thanh toán" });
+  await expect(tab).toBeVisible();
+  const before = await tab.boundingBox();
+  await tab.click();
+  const bank = detail.getByRole("tabpanel", { name: "Thanh toán" });
+  await bank.getByRole("button", { name: "Sao chép số tài khoản" }).click();
+  await expect(bank.getByText("Đã sao chép.")).toBeVisible();
+  await bank.getByRole("button", { name: "Sao chép nội dung chuyển khoản" }).click();
+  await expect(bank.getByRole("status").filter({ hasText: "mã đơn" })).toBeVisible();
+  await expect(bank.getByText("Đã sao chép.")).toHaveCount(0);
+  await bank.getByRole("button", { name: "Sao chép số tài khoản" }).click();
+  await expect(bank.getByText("Đã sao chép.")).toBeVisible();
+  await expect(bank.getByRole("status")).toHaveCount(1);
+  expect(await tab.boundingBox()).toEqual(before);
+  await expect(bank.getByText("CANEABC123", { exact: true })).toBeVisible();
+});
+
+test("long order content and cancellation feedback stay usable on a narrow screen", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  const data = guestOrder(false);
+  data.order.items = Array.from({ length: 9 }, (_, i) => ({
+    ...data.order.items[0],
+    name: "TênSảnPhẩm".repeat(10) + i,
+  }));
+  data.order.totals = { subtotalVnd: 108000, shippingFeeVnd: 15000, totalVnd: 123000 };
+  data.order.addressSummary = "ĐịaChỉ".repeat(30);
+  data.support = null;
+  await page.route("**/api/v1/guest/order", (route) => route.fulfill({ json: data }));
+  await page.route("**/api/v1/guest/order/cancel-request", (route) =>
+    route.fulfill({ status: 409, json: { error: { code: "STATE_CONFLICT" } } }),
+  );
+  await page.goto("/orders/view#t=mock.narrow.token");
+  await waitForStorefront(page, "/orders/view", { overlayOpen: true });
+  const detail = page.locator("#storefront-order");
+  const viewport = detail.locator(":scope>div").first();
+  await expect(detail.getByRole("listitem")).toHaveCount(9);
+  await expect(detail.getByText("Chưa có thông tin liên hệ.")).toBeVisible();
+  expect(await viewport.evaluate((e) => e.scrollWidth - e.clientWidth)).toBe(0);
+  await detail.getByRole("button", { name: "Yêu cầu hủy đơn" }).click();
+  const reason = detail.getByLabel("Lý do (không bắt buộc)");
+  const draft = "Lý do dài ".repeat(100);
+  await reason.fill(draft);
+  await detail.getByRole("button", { name: "Gửi yêu cầu hủy" }).click();
+  await expect(detail.getByRole("alert")).toContainText("Đơn đã thay đổi");
+  await expect(reason).toHaveValue(draft);
+  await detail.getByRole("button", { name: "Tải lại" }).click();
+  await expect(detail.getByRole("alert")).toHaveCount(0);
+  await expect(reason).toHaveValue(draft);
+  expect(await viewport.evaluate((e) => e.scrollWidth - e.clientWidth)).toBe(0);
 });
 
 test("invalid links share one state and network failures offer explicit retry", async ({

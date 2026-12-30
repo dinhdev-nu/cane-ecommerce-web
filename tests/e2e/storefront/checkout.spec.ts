@@ -68,8 +68,6 @@ async function reviewDetails(page: Page, dialog: Locator, pickup: boolean) {
   if (pickup) await pickupButton.click();
   await pickupButton.focus();
   await page.keyboard.press("Tab");
-  await expect(dialog.getByRole("link", { name: /personal data policy/ })).toBeFocused();
-  await page.keyboard.press("Tab");
   const name = dialog.getByLabel("FULL NAME", { exact: true });
   await expect(name).toBeFocused();
   await name.fill("Guest Test");
@@ -82,6 +80,8 @@ async function reviewDetails(page: Page, dialog: Locator, pickup: boolean) {
   const review = dialog.getByRole("button", { name: "REVIEW ORDER", exact: true });
   await expect(review).toBeEnabled();
   await dialog.getByLabel("NOTE (OPTIONAL)", { exact: true }).focus();
+  await page.keyboard.press("Tab");
+  await expect(dialog.getByRole("link", { name: /personal data policy/ })).toBeFocused();
   await page.keyboard.press("Tab");
   await expect(review).toBeFocused();
   await review.press("Enter");
@@ -136,6 +136,7 @@ test("store status keeps its spacing and only reports delivery as unavailable wh
     const loading = checkout.getByText("Loading store information…", { exact: true });
     const unavailable = checkout.getByText(/Delivery is currently unavailable/);
     await expect(loading).toBeVisible();
+    await expect(loading.locator('svg[aria-hidden="true"]')).toBeVisible();
     await expect(unavailable).toHaveCount(0);
     await expectVerticalGap(loading, delivery, 13.6);
 
@@ -146,8 +147,9 @@ test("store status keeps its spacing and only reports delivery as unavailable wh
     );
     const retry = checkout.getByRole("button", { name: "Retry store information", exact: true });
     await expect(error).toBeVisible();
+    await expect(checkout.getByRole("alert").getByText("!", { exact: true })).toBeVisible();
     await expect(unavailable).toHaveCount(0);
-    await expectVerticalGap(error, retry, 8);
+    await expectVerticalGap(checkout.getByRole("alert"), retry, 8);
     await expectVerticalGap(retry, delivery, 13.6);
 
     recovered = true;
@@ -163,6 +165,47 @@ test("store status keeps its spacing and only reports delivery as unavailable wh
   }
 });
 
+test("narrow checkout starts each step at the top and retains the address on edit", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  const dialog = await details(page);
+  const viewport = dialog.locator(":scope > div").first();
+  await expect(dialog.getByRole("button", { name: /^PLACE ORDER/ })).toBeEnabled();
+  await expect(viewport).toHaveJSProperty("scrollTop", 0);
+  await dialog.getByRole("button", { name: "‹ Details", exact: true }).click();
+  await expect(dialog.getByLabel("STREET AND HOUSE NUMBER")).toHaveValue("MOCK house 12");
+  await expect(viewport).toHaveJSProperty("scrollTop", 0);
+});
+
+test("quote item issues offer the matching correction and prevent ordering", async ({ page }) => {
+  let issue = "OUTSIDE_NEAR_AREA";
+  await page.route("**/api/v1/checkout/quote", (route) => {
+    const quote = checkoutQuote(route.request().postDataJSON());
+    return route.fulfill({
+      json: {
+        ...quote,
+        canSubmit: false,
+        itemErrors: [{ sku: quote.items[0].sku, code: issue, message: "Check this item." }],
+      },
+    });
+  });
+  const dialog = await details(page);
+  const item = dialog.getByRole("listitem");
+  const place = dialog.getByRole("button", { name: "PLACE ORDER", exact: true });
+  await expect(item.getByRole("alert")).toContainText("supported delivery ward");
+  await expect(place).toBeDisabled();
+  await item.getByRole("button", { name: "EDIT ADDRESS" }).click();
+  await expect(dialog.getByLabel("STREET AND HOUSE NUMBER")).toHaveValue("MOCK house 12");
+  issue = "INSUFFICIENT_STOCK";
+  await dialog.getByLabel("WARD", { exact: true }).selectOption("19753");
+  await dialog.getByRole("button", { name: "REVIEW ORDER" }).click();
+  await expect(item.getByRole("alert")).toContainText("Not enough stock for 1 bottle.");
+  await expect(place).toBeDisabled();
+  await item.getByRole("button", { name: "Edit quantity" }).click();
+  await expect(page.locator("#storefront-cart")).toBeVisible();
+});
+
 test("quote retry groups its message and recovers the quote", async ({ page }) => {
   let recovered = false;
   await page.route("**/api/v1/checkout/quote", (route) =>
@@ -174,21 +217,23 @@ test("quote retry groups its message and recovers the quote", async ({ page }) =
   );
 
   const checkout = await details(page);
-  const error = checkout.getByText("Could not check your order. Your cart and details are kept.", {
-    exact: true,
-  });
+  const error = checkout
+    .getByRole("alert")
+    .filter({ hasText: "Could not check your order. Your cart and details are kept." });
   const retry = checkout.getByRole("button", { name: "Retry quote", exact: true });
   const paymentHelp = checkout.getByText("Pay in cash when your order arrives.", { exact: true });
   const place = checkout.getByRole("button", { name: /^PLACE ORDER/ });
   await expect(error).toBeVisible();
   await expect(place).toBeDisabled();
-  await expectVerticalGap(error, retry, 8);
-  await expectVerticalGap(retry, paymentHelp, 13.6);
+  await expectVerticalGap(error, retry, 17);
+  await expect(checkout.getByRole("button", { name: "Edit cart", exact: true })).toBeEnabled();
+  await expect(paymentHelp).not.toBeVisible();
 
   recovered = true;
   await retry.click();
   await expect(error).toHaveCount(0);
   await expect(place).toBeEnabled();
+  await expect(paymentHelp).toBeVisible();
 });
 
 test("panel scroll hints show their fade before scrolling, even with keyboard focus", async ({
@@ -261,7 +306,11 @@ for (const fulfillment of ["delivery", "pickup"] as const)
       const submit = dialog.getByRole("button", { name: /^PLACE ORDER/ });
       await expect(submit).toBeEnabled();
       await submit.dblclick();
-      await expect(dialog.getByRole("heading", { name: "THANK YOU!" })).toBeVisible();
+      await expect(
+        dialog.getByRole("heading", {
+          name: payment === "bank_transfer" ? "BANK TRANSFER" : "THANK YOU!",
+        }),
+      ).toBeVisible();
       expect(writes).toHaveLength(1);
       expect(writes[0].key).toMatch(/^[a-f0-9-]{36}$/);
       expect(writes[0].body.address).toEqual(
@@ -318,6 +367,46 @@ for (const fulfillment of ["delivery", "pickup"] as const)
       expect(await page.evaluate(() => scrollY)).toBe(backgroundScroll);
     });
   }
+
+test("only the most recent copy action can update bank feedback", async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, "clipboard", {
+      value: {
+        async writeText(value: string) {
+          if (value === "0338825982") {
+            await new Promise<void>((resolve) => {
+              window.addEventListener("finish-account-copy", () => resolve(), { once: true });
+            });
+          } else if (value === "CANEABC123") {
+            throw new Error("Copy blocked");
+          }
+        },
+      },
+    });
+  });
+  await page.route("**/api/v1/orders", (route) =>
+    route.fulfill({
+      status: 201,
+      json: checkoutResult(route.request().postDataJSON(), new URL(route.request().url()).origin),
+    }),
+  );
+  const dialog = await details(page);
+  await dialog.getByRole("button", { name: "Bank transfer", exact: true }).click();
+  await dialog.getByRole("button", { name: /^PLACE ORDER/ }).click();
+  await dialog.getByRole("button", { name: "Copy account number" }).click();
+  await expect(dialog.getByText("Copied.")).toHaveCount(0);
+  await dialog.getByRole("button", { name: "Copy transfer content" }).click();
+  const failure = dialog.getByRole("status").filter({ hasText: /reference/ });
+  await expect(failure).toBeVisible();
+  await page.evaluate(async () => {
+    window.dispatchEvent(new Event("finish-account-copy"));
+    await new Promise<void>((resolve) =>
+      requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
+    );
+  });
+  await expect(failure).toBeVisible();
+  await expect(dialog.getByText("Copied.")).toHaveCount(0);
+});
 
 test("a language change warns before losing checkout details even after closing checkout", async ({
   page,
@@ -414,7 +503,7 @@ test("QUOTE_CHANGED needs explicit confirmation and reuses the original idempote
   const dialog = await details(page);
   await dialog.getByRole("button", { name: /^PLACE ORDER/ }).click();
   await expect(dialog.getByRole("button", { name: /^CONFIRM NEW TOTAL.*29.000đ/ })).toBeEnabled();
-  await expect(dialog.getByText(/^The total has changed\./)).toBeVisible();
+  await expect(dialog.getByText(/Previous total 27.000đ/)).toBeVisible();
   await expect(dialog.getByText("Please confirm the updated total.")).toHaveCount(0);
   await expect(dialog.getByText("Support reference: quote-reference")).toBeVisible();
   expect(
@@ -448,8 +537,8 @@ test("ambiguous 503 locks edits, respects Retry-After and retries exactly the sa
   const dialog = await details(page, true);
   await dialog.getByRole("button", { name: /^PLACE ORDER/ }).click();
   await expect(dialog.getByRole("button", { name: /^WAIT/ })).toBeDisabled();
-  await expect(dialog.getByRole("button", { name: "‹ Details", exact: true })).toBeDisabled();
-  await expect(dialog.getByRole("button", { name: "Edit cart", exact: true })).toBeDisabled();
+  await expect(dialog.getByRole("button", { name: "‹ Details", exact: true })).toHaveCount(0);
+  await expect(dialog.getByRole("button", { name: "Edit cart", exact: true })).toHaveCount(0);
   await expect(dialog.getByText(/mock-request/)).toBeVisible();
   expect(orders.size).toBe(1);
   await dialog.getByRole("button", { name: "Close checkout", exact: true }).click();
@@ -589,8 +678,10 @@ test("a stale quote cannot replace the current address quote; unsupported delive
   await dialog.getByRole("button", { name: "REVIEW ORDER", exact: true }).click();
   await expect(dialog.getByText("Delivery is unsupported.", { exact: true })).toBeVisible();
   releaseOld!();
-  await expect(dialog.getByRole("button", { name: "PLACE ORDER · —", exact: true })).toBeDisabled();
+  await expect(dialog.getByRole("button", { name: /^PLACE ORDER/ })).toHaveCount(0);
   await expect(dialog.getByText("99.000đ", { exact: true })).toHaveCount(0);
+  await dialog.getByRole("button", { name: "EDIT ADDRESS" }).click();
+  await expect(dialog.getByLabel("STREET AND HOUSE NUMBER")).toHaveValue("MOCK house 13");
   expect(await page.evaluate(() => localStorage.getItem("cane-storefront-cart"))).toContain(
     '"quantity":1',
   );

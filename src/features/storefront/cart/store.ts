@@ -3,7 +3,7 @@ import type { ProductId } from "../catalog/types";
 import { createStore } from "zustand/vanilla";
 import { createJSONStorage, persist, type StateStorage } from "zustand/middleware";
 
-export type CartFeedbackState = {
+type CartFeedbackState = {
   productId: ProductId;
   sequence: number;
 } | null;

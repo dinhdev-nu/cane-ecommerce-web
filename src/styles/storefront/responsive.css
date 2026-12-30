@@ -103,15 +103,12 @@
   --cane-fab-size: 3.5rem;
   --cane-fab-gap: 1rem;
   --cane-cart-width: min(26rem, calc(100vw - 2 * var(--cane-fab-gap)));
-  --cane-cart-padding: clamp(0.75rem, 3svh, 1.125rem);
-  --cane-cart-action-gap: clamp(0.5rem, 3svh, 0.9594rem);
+  --cane-cart-padding: 18px;
   --cane-cart-top-clearance: calc(
     max(var(--cane-header-y), env(safe-area-inset-top)) + var(--cane-menu-height) + 1rem
   );
   --cane-cart-control: 2.75rem;
-  --cane-checkout-height: fit-content;
-  --cane-checkout-padding: 1.5rem;
-  --cane-checkout-tracking: 0.125rem;
+  --cane-checkout-padding: 18px;
   --cane-catalog-columns: 1;
   --cane-catalog-gap: clamp(1.5rem, 3vw, 2rem);
   --cane-catalog-width: min(29rem, calc(100% - 2 * var(--cane-gutter)));
@@ -167,25 +164,16 @@
     --cane-menu-caption-size: max(0.8125rem, 0.9vw);
     --cane-menu-caption-gap: 1.5vw;
     --cane-menu-caption-tracking: 0.2em;
-    --cane-panel-radius: 18.43px;
-    --cane-fab-size: 62.98px;
-    --cane-fab-gap: 24.576px;
-    --cane-cart-width: 307.39px;
-    --cane-cart-padding: 21.5px;
-    --cane-cart-action-gap: 15.35px;
+    --cane-panel-radius: var(--cane-radius-18-43);
+    --cane-fab-size: var(--cane-size-cart);
+    --cane-fab-gap: var(--cane-spacing-24-576);
+    --cane-cart-width: 368px;
+    --cane-cart-padding: 19px;
     --cane-cart-top-clearance: 1rem;
-    --cane-cart-control: 30.71px;
-    --cane-checkout-height: 447.338px;
-    --cane-checkout-padding: 27.65px;
-    --cane-checkout-tracking: 4.301px;
+    --cane-cart-control: 44px;
+    --cane-checkout-padding: 28px;
     --cane-catalog-columns: 3;
     --cane-catalog-gap: 2.02cqw;
     --cane-catalog-width: 94.95%;
-  }
-}
-/* Input capability is independent of viewport width, including touch laptops. */
-@media (pointer: coarse) {
-  :root {
-    --cane-cart-control: 2.75rem;
   }
 }

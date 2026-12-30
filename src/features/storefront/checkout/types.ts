@@ -1,4 +1,4 @@
-export type PaymentMethod = "cod" | "bank_transfer";
+type PaymentMethod = "cod" | "bank_transfer";
 export type QuoteInput = {
   items: { sku: string; quantity: number }[];
   fulfillmentMethod: "delivery" | "pickup";

@@ -1,0 +1,127 @@
+.digits {
+  margin-inline: 0.2em;
+}
+.bank,
+.copy {
+  font-size: 16px;
+  line-height: 20px;
+}
+.row,
+.owner,
+.amount,
+.done {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--cane-spacing-8);
+}
+.owner {
+  align-items: flex-start;
+  min-height: 54px;
+}
+.owner > div:last-child {
+  text-align: right;
+}
+.owner strong,
+.copy strong,
+.amount strong {
+  display: block;
+  font: 700 18px/24px var(--number-font);
+  margin-top: 1px;
+}
+.owner > div,
+.row > div {
+  min-width: 0;
+}
+.row button {
+  font-size: 17px;
+  padding-inline: 11px;
+  min-width: 91px;
+  flex: none;
+}
+.row p {
+  margin-block: -2px 2px;
+}
+.copy strong {
+  font-size: var(--reference-size, 20px);
+}
+.copy .row {
+  min-height: 46px;
+}
+.copy > :not(.row) {
+  margin-top: var(--cane-spacing-6);
+}
+.copy:has(+ .amount) > :not(.row) {
+  margin-block: 7px -1px;
+}
+.bank .copy {
+  border-top: var(--cane-border-control) solid var(--cane-color-border-subtle);
+  padding: var(--cane-spacing-8) 0 9px;
+}
+.amount {
+  flex-wrap: wrap;
+  gap: 4px var(--cane-spacing-8);
+  font-size: 19px;
+  border-top: var(--cane-border-control) dashed var(--total-rule);
+  min-height: 45px;
+  padding-top: 13px;
+}
+.amount strong {
+  max-width: 100%;
+  margin-inline-start: auto;
+  font-size: 27px;
+  line-height: 30px;
+  color: inherit;
+  text-align: right;
+}
+.done {
+  justify-content: flex-start;
+  font-size: 16px;
+  line-height: 21px;
+}
+.touch {
+  display: none;
+}
+@media (max-width: 64rem), (pointer: coarse) {
+  .desktop {
+    display: none;
+  }
+  .touch {
+    display: inline;
+  }
+}
+@media (min-width: 64.0625rem) {
+  .owner {
+    margin-top: -4px;
+    min-height: 56px;
+  }
+  .owner strong {
+    margin-top: var(--cane-spacing-3);
+    font-size: 19px;
+  }
+  .copy strong {
+    font-size: var(--reference-size, 22px);
+    line-height: 26px;
+  }
+  .copy .row {
+    min-height: 48px;
+  }
+  .row button {
+    min-width: 95px;
+  }
+  .bank .copy {
+    padding-block: 7px 11px;
+  }
+  .copy > :not(.row),
+  .copy:has(+ .amount) > :not(.row) {
+    margin-block: 9px -1px;
+  }
+  .amount {
+    font-size: 21px;
+    min-height: 44px;
+    padding-top: 11px;
+  }
+  .amount strong {
+    font-size: 30px;
+  }
+}

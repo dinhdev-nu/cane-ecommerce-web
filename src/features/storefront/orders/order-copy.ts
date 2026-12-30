@@ -1,6 +1,10 @@
 import type { Locale } from "@/lib/storefront-locale";
 
 const en = {
+  lookup: "LOOKUP",
+  orderNumber: "ORDER NO.",
+  cancelTitle: "REQUEST CANCEL",
+  loadTitle: "Order unavailable",
   dialog: {
     title: "YOUR ORDER",
     close: "Close order",
@@ -48,12 +52,8 @@ const en = {
     },
   },
   payment: {
-    copyManually: "Select the text and copy it manually.",
     status:
       "The payment badge shows the current status. Contact CANE if you need help with a payment or refund.",
-    amount: "AMOUNT:",
-    instructionsUnavailable:
-      "Bank instructions are unavailable. Contact CANE before transferring money.",
     manualConfirmation:
       "CANE will check and confirm your transfer. The reminder time does not automatically cancel your order.",
     awaitingConfirmation:
@@ -66,63 +66,63 @@ const en = {
 export const orderCopy = {
   en,
   vi: {
+    lookup: "TRA CỨU",
+    orderNumber: "MÃ ĐƠN",
+    cancelTitle: "YÊU CẦU HỦY",
+    loadTitle: "Không tải được đơn hàng",
+
     dialog: {
-      title: "ĐƠN HÀNG CỦA BẠN",
+      title: "ĐƠN HÀNG",
       close: "Đóng đơn hàng",
     },
     session: {
       invalidLink:
         "Liên kết xem đơn không hợp lệ, đã hết hạn hoặc đã được thay thế. Hãy liên hệ CANE để nhận liên kết mới.",
-      loadFailed: "Không thể tải đơn hàng. Đơn hàng của bạn vẫn được giữ nguyên.",
+      loadFailed: "Kiểm tra kết nối rồi thử lại.\nNếu vẫn gặp lỗi, hãy liên hệ CANE.",
       retry: "Thử lại",
-      supportUnavailable: "Hiện chưa có thông tin hỗ trợ. Vui lòng thử lại sau.",
+      supportUnavailable: "Chưa có thông tin liên hệ.",
       loading: "Đang tải đơn hàng của bạn…",
     },
     details: {
       tabList: "Thông tin đơn hàng",
       tabs: ["Chi tiết", "Thanh toán", "Cập nhật"],
       pickup: "Nhận tại cửa hàng",
-      deliveryIssue: "Việc giao hàng đang gặp trục trặc. Hãy liên hệ CANE để được hỗ trợ.",
+      deliveryIssue: "Giao hàng gặp sự cố",
       closed: {
         delivery_failed: "Đơn hàng đã đóng do giao hàng không thành công.",
         before_handover: "Đơn hàng đã bị hủy trước khi bàn giao.",
       },
       fee: { pickup: "Phí nhận tại cửa hàng", delivery: "Phí giao hàng" },
-      destination: { pickup: "NHẬN TẠI CỬA HÀNG", delivery: "GIAO ĐẾN" },
+      destination: { pickup: "Nhận tại cửa hàng", delivery: "Giao đến" },
       noUpdates: "Chưa có cập nhật công khai nào.",
-      supportUnavailable: "Hiện chưa có thông tin hỗ trợ. Hãy thử lại sau.",
-      automaticUpdates:
-        "Khi bạn mở màn hình này, thông tin đơn hàng sẽ tự động cập nhật trong tối đa 5 phút.",
-      manualUpdates: "Tải lại để xem cập nhật mới nhất.",
+      supportUnavailable: "Chưa có thông tin liên hệ.",
+      automaticUpdates: "Tự cập nhật tối đa 5 phút khi mở đơn.",
+      manualUpdates: "Tải lại để xem thông tin mới nhất.",
       refreshing: "Đang tải lại…",
-      refresh: "Tải lại đơn hàng",
+      refresh: "Tải lại",
     },
     cancellation: {
       request: "Yêu cầu hủy đơn",
       requested: "Đã gửi yêu cầu hủy. CANE sẽ xem xét yêu cầu của bạn. Đơn hàng vẫn chưa bị hủy.",
-      confirmation: "CANE sẽ xem xét yêu cầu của bạn. Đơn hàng sẽ không bị hủy ngay.",
+      confirmation: "CANE sẽ liên hệ để xử lý. Đơn chưa bị hủy khi bạn gửi yêu cầu.",
       reason: "Lý do (không bắt buộc)",
       keep: "Giữ đơn hàng",
       sending: "Đang gửi…",
       send: "Gửi yêu cầu hủy",
       errors: {
-        conflict: "Đơn hàng đã thay đổi. Hãy tải lại thông tin đơn hàng trước khi thử lại.",
+        conflict: "Đơn đã thay đổi. Yêu cầu hủy chưa được gửi.",
         unconfirmed:
           "Chưa thể xác nhận yêu cầu của bạn. Hãy tải lại đơn hàng trước khi thử lại vì yêu cầu có thể đã được ghi nhận.",
       },
     },
     payment: {
-      copyManually: "Hãy chọn văn bản và sao chép thủ công.",
       status:
         "Nhãn thanh toán cho biết trạng thái hiện tại. Hãy liên hệ CANE nếu bạn cần hỗ trợ về thanh toán hoặc hoàn tiền.",
-      amount: "SỐ TIỀN:",
-      instructionsUnavailable:
-        "Hiện chưa có hướng dẫn chuyển khoản. Hãy liên hệ CANE trước khi chuyển tiền.",
       manualConfirmation:
-        "CANE sẽ kiểm tra và xác nhận khoản tiền bạn đã chuyển. Đơn hàng sẽ không tự động bị hủy khi đến giờ nhắc thanh toán.",
+        "CANE sẽ kiểm tra và xác nhận chuyển khoản.\nĐơn không tự hủy khi đến giờ nhắc.",
       awaitingConfirmation:
         "Thanh toán đang chờ xác nhận. Hãy tải lại trang để xem trạng thái mới nhất.",
-      reminder: "Giờ nhắc thanh toán:",
+      reminder: "Nhắc thanh toán lúc",
       deadline: "Hạn thanh toán:",
     },
   },
