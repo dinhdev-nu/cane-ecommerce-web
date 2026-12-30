@@ -1,6 +1,7 @@
 import { useLocale } from "@/components/storefront/locale";
 import { PanelIcon } from "@/components/storefront/ui/panel-icon";
 import { BankCard } from "../../commerce/bank-card";
+import { isAwaitingTransfer } from "../../commerce/bank-transfer";
 import { Totals } from "../../commerce/order-summary";
 import { Notice, PanelNote } from "../../commerce/panel";
 import panel from "../../commerce/panel.module.css";
@@ -15,7 +16,7 @@ export function OrderPayment({ data }: { data: GuestOrder }) {
     copy = orderCopy[locale].payment,
     common = commerceCopy[locale];
   const { bankInstructions: bank, order } = data;
-  if (order.status !== "awaiting_payment") return <PanelNote>{copy.status}</PanelNote>;
+  if (!isAwaitingTransfer(order)) return <PanelNote>{copy.status}</PanelNote>;
   const dates = [
     [copy.reminder, order.paymentReminderAt],
     [copy.deadline, order.expiresAt],

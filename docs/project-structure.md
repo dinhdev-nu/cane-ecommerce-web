@@ -139,7 +139,8 @@ src/features/
 │   ├── catalog/                           # Danh mục, product card, giá và reveal lưới
 │   │   ├── components/
 │   │   └── hooks/
-│   ├── commerce/                          # UI dùng chung cho giỏ, checkout và chi tiết đơn
+│   ├── commerce/                          # UI chung cho giỏ, checkout, đơn hàng và VietQR theo đơn
+│   │   └── hooks/                         # Vòng đời ảnh QR trên trình duyệt
 │   ├── cart/                              # Cart provider/store, tính tiền và feedback
 │   │   └── components/
 │   ├── checkout/                          # Form, báo giá, tạo đơn và khôi phục lần gửi

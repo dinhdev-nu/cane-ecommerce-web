@@ -42,7 +42,10 @@ test("private fragment reload, tabs, cancel and no persistent order token", asyn
   await detail.getByRole("tab", { name: "Payment", exact: true }).click();
   await expect(page.getByRole("button", { name: /Open cart/ })).toHaveCount(0);
   await expect(
-    detail.getByRole("tabpanel", { name: "Payment", exact: true }).getByText(/MOCK VietinBank/),
+    detail
+      .getByRole("tabpanel", { name: "Payment", exact: true })
+      .getByText(/MOCK VietinBank/)
+      .filter({ visible: true }),
   ).toBeVisible();
   await detail.getByRole("tab", { name: "Payment", exact: true }).press("ArrowRight");
   await expect(detail.getByRole("tab", { name: "Updates" })).toBeFocused();
@@ -110,6 +113,20 @@ test("Vietnamese order tabs keep their position and report copy errors by the se
   const before = await tab.boundingBox();
   await tab.click();
   const bank = detail.getByRole("tabpanel", { name: "Thanh toán" });
+  const qr = bank.getByRole("img", { name: "Mã QR chuyển khoản cho đơn CANEABC123" });
+  await expect(qr).toBeVisible();
+  const amount = bank.getByText("Số tiền cần chuyển");
+  const position = await amount.boundingBox();
+  const [download] = await Promise.all([
+    page.waitForEvent("download"),
+    bank.getByRole("link", { name: "Tải mã QR" }).click(),
+  ]);
+  expect(download.suggestedFilename()).toBe("CANEABC123-QR.png");
+  await download.delete();
+  await bank.getByRole("button", { name: "Xem số tài khoản" }).press("Enter");
+  await expect(qr).not.toBeVisible();
+  await expect(bank.getByRole("button", { name: "Xem mã QR" })).toBeFocused();
+  expect(await amount.boundingBox()).toEqual(position);
   await bank.getByRole("button", { name: "Sao chép số tài khoản" }).click();
   await expect(bank.getByText("Đã sao chép.")).toBeVisible();
   await bank.getByRole("button", { name: "Sao chép nội dung chuyển khoản" }).click();
@@ -119,7 +136,48 @@ test("Vietnamese order tabs keep their position and report copy errors by the se
   await expect(bank.getByText("Đã sao chép.")).toBeVisible();
   await expect(bank.getByRole("status")).toHaveCount(1);
   expect(await tab.boundingBox()).toEqual(before);
-  await expect(bank.getByText("CANEABC123", { exact: true })).toBeVisible();
+  await expect(
+    bank.getByText("CANEABC123", { exact: true }).filter({ visible: true }),
+  ).toBeVisible();
+  await bank.getByRole("button", { name: "Xem mã QR" }).click();
+  await expect(qr).toBeVisible();
+  await expect(bank.getByRole("status")).toHaveCount(0);
+});
+
+test("bank details survive an unsupported code and disappear once payment is confirmed", async ({
+  page,
+}) => {
+  const data = guestOrder();
+  data.bankInstructions!.bankCode = "UNKNOWN";
+  await page.route("**/api/v1/guest/order", (route) => route.fulfill({ json: data }));
+  await page.goto("/orders/view#t=mock.private.token");
+  await waitForStorefront(page, "/orders/view", { overlayOpen: true });
+  const detail = page.locator("#storefront-order");
+  await detail.getByRole("tab", { name: "Thanh toán" }).click();
+  const bank = detail.getByRole("tabpanel", { name: "Thanh toán" });
+  await expect(bank.getByText(/Chưa có mã QR/)).toBeVisible();
+  await expect(bank.getByRole("button", { name: "Sao chép số tài khoản" })).toBeVisible();
+  await expect(bank.getByRole("link", { name: "Tải mã QR" })).toHaveCount(0);
+
+  data.bankInstructions!.bankCode = "VietinBank";
+  const refresh = detail.getByRole("button", { name: "Tải lại", exact: true });
+  await refresh.click();
+  const qr = bank.getByRole("img", { name: /Mã QR chuyển khoản/ });
+  await expect(qr).toBeVisible();
+  const src = await qr.getAttribute("src");
+  await refresh.click();
+  await expect(refresh).toBeEnabled();
+  await expect(qr).toHaveAttribute("src", src!);
+
+  data.order.status = "confirmed";
+  data.order.paymentStatus = "paid";
+  data.order.paymentReminderAt = null;
+  data.bankInstructions = null;
+  await refresh.click();
+  await expect(detail.getByText("Đã thanh toán", { exact: true })).toBeVisible();
+  await expect(qr).toHaveCount(0);
+  await expect(bank.getByRole("link", { name: "Tải mã QR" })).toHaveCount(0);
+  await expect(bank.getByRole("button", { name: "Xem số tài khoản" })).toHaveCount(0);
 });
 
 test("rapid tab changes keep focus and reduced motion cancels the active transition", async ({

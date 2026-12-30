@@ -1,0 +1,131 @@
+.digits {
+  margin-inline: 0.2em;
+}
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--cane-spacing-8);
+  min-height: 46px;
+  font-size: 16px;
+  line-height: 20px;
+}
+.row > div {
+  min-width: 0;
+}
+.row button {
+  font-size: 17px;
+  padding-inline: 11px;
+  min-width: 91px;
+  flex: none;
+}
+.row button[data-copied],
+.row button[data-copied]:hover {
+  background: var(--cane-color-green);
+  color: var(--cane-color-cream);
+}
+.row p {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  column-gap: 17px;
+  overflow-x: clip;
+  margin-bottom: 1px;
+}
+.row b {
+  display: inline-flex;
+  align-items: center;
+  position: relative;
+  font: 700 16px/20px var(--number-font);
+  color: var(--cane-color-ink);
+}
+.row b::before {
+  content: "";
+  /* Clip the separator when the bank name wraps onto a new line. */
+  position: absolute;
+  right: calc(100% + 7px);
+  background: var(--cane-color-green);
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+}
+.row strong {
+  display: block;
+  width: fit-content;
+  font: 700 var(--reference-size, 20px)/1.18 var(--number-font);
+}
+.single > [role="status"] {
+  margin-top: var(--cane-spacing-6);
+}
+.stacked {
+  container: copy-field / inline-size;
+  border-bottom: var(--cane-border-control) solid var(--cane-color-border-subtle);
+}
+.stacked .row {
+  min-height: 64px;
+  padding-bottom: var(--cane-spacing-3);
+}
+.stacked:first-child .row {
+  min-height: 65px;
+  padding-bottom: 0;
+}
+.stacked > [role="status"] {
+  padding-bottom: var(--cane-spacing-6);
+}
+.touch {
+  display: none;
+}
+@media (max-width: 64rem), (pointer: coarse) {
+  .desktop {
+    display: none;
+  }
+  .touch {
+    display: inline;
+  }
+}
+@media (min-width: 64.0625rem) {
+  .row {
+    min-height: 48px;
+  }
+  .row button {
+    min-width: 95px;
+  }
+  .row b {
+    font-size: 17px;
+  }
+  .row strong {
+    font-size: var(--reference-size, 22px);
+  }
+  .stacked .row {
+    min-height: 66px;
+  }
+  .stacked:first-child .row {
+    min-height: 70px;
+    padding-bottom: 1px;
+  }
+  .stacked > [role="status"] {
+    padding-bottom: var(--cane-spacing-8);
+  }
+}
+@container copy-field (max-width: 278px) {
+  .row p {
+    display: grid;
+    gap: 1px;
+  }
+  .stacked .row,
+  .stacked:first-child .row {
+    padding-block: var(--cane-spacing-6);
+  }
+  .stacked:first-child .row {
+    min-height: 78px;
+  }
+}
+@container copy-field (max-width: 246px) {
+  .row {
+    gap: 4px;
+  }
+  .row button {
+    min-width: 84px;
+    padding-inline: 7px;
+  }
+}

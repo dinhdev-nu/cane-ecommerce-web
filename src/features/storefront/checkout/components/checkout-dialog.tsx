@@ -1,6 +1,7 @@
 "use client";
 import { useLocale } from "@/components/storefront/locale";
 import { commerceCopy } from "../../commerce-copy";
+import { isAwaitingTransfer } from "../../commerce/bank-transfer";
 import { checkoutCopy } from "../checkout-copy";
 import { PanelHeader, PanelNote, Notice } from "../../commerce/panel";
 import panel from "../../commerce/panel.module.css";
@@ -27,7 +28,7 @@ export function CheckoutDialog({ onViewOrder }: { onViewOrder: (href: string) =>
     if (!checkout.sending) closePanel();
   };
   const { shop, result, verificationRequired, pending, sending, step } = checkout;
-  const bank = result?.order.status === "awaiting_payment";
+  const bank = result && isAwaitingTransfer(result.order);
   const details = step !== "review";
   function currentView() {
     if (result) return "result";

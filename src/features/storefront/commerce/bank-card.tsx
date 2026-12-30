@@ -1,140 +1,127 @@
-import { useRef, useState } from "react";
+import Image from "next/image";
+import { useState } from "react";
 import { useLocale } from "@/components/storefront/locale";
 import { PanelIcon } from "@/components/storefront/ui/panel-icon";
 import { commerceCopy, displayAmount } from "../commerce-copy";
-import type { OrderResult } from "../checkout/types";
-import { Notice } from "./panel";
+import { transferPayload, type BankInstructions } from "./bank-transfer";
+import { CopyFields } from "./copy-fields";
+import { useTransferQr } from "./hooks/use-transfer-qr";
+import { Notice, PanelNote } from "./panel";
 import panel from "./panel.module.css";
 import styles from "./bank-card.module.css";
 
-type CopyField = {
-  label: string;
-  value: string;
-  action: string;
-  account?: boolean;
-};
+type BankProps = { bank: BankInstructions; reference?: boolean };
 
-type CopyResult = "done" | "error";
-
-export function CopyFields({ fields }: { fields: CopyField[] }) {
-  const latest = useRef(0);
-  const [feedback, setFeedback] = useState<{ value: string; result: CopyResult } | null>(null);
-  async function copy(value: string) {
-    const attempt = ++latest.current;
-    setFeedback(null);
-    let result: CopyResult;
-    try {
-      await navigator.clipboard.writeText(value);
-      result = "done";
-    } catch {
-      result = "error";
-    }
-    // A delayed result must not replace feedback for the last button pressed.
-    if (attempt === latest.current) setFeedback({ value, result });
-  }
-
-  return fields.map((field) => (
-    <CopyRow
-      key={field.action}
-      field={field}
-      result={feedback?.value === field.value ? feedback.result : null}
-      onCopy={copy}
-    />
-  ));
+export function BankCard(props: BankProps) {
+  const payload = transferPayload(props.bank);
+  // Polling can replace the DTO without changing the transfer. Only reset the
+  // image, manual entry and clipboard feedback when the destination changes.
+  return <TransferCard key={payload ?? props.bank.transferContent} {...props} payload={payload} />;
 }
 
-function CopyRow({
-  field: { label, value, action, account },
-  result,
-  onCopy,
-}: {
-  field: CopyField;
-  result: CopyResult | null;
-  onCopy: (value: string) => Promise<void>;
-}) {
-  const copy = commerceCopy[useLocale()];
-  return (
-    <div className={styles.copy} data-panel-copy="">
-      <div className={styles.row}>
-        <div>
-          <p>{label}</p>
-          <strong>
-            {account && /^\d{10}$/.test(value) ? (
-              <>
-                {value.slice(0, 4)}
-                <span className={styles.digits}>{value.slice(4, 7)}</span>
-                {value.slice(7)}
-              </>
-            ) : (
-              value
-            )}
-          </strong>
-        </div>
-        <button
-          className={panel.button}
-          aria-label={action}
-          type="button"
-          onClick={() => void onCopy(value)}
-        >
-          <PanelIcon name="copy" />
-          {copy.copy}
-        </button>
-      </div>
-      {result === "done" && (
-        <p role="status" className={styles.done}>
-          <PanelIcon name="check" />
-          {copy.copied}
-        </p>
-      )}
-      {result === "error" && (
-        <Notice inline>
-          <span className={styles.desktop}>{account ? copy.accountFail : copy.contentFail}</span>
-          <span className={styles.touch}>{account ? copy.accountTouch : copy.contentTouch}</span>
-        </Notice>
-      )}
-    </div>
-  );
-}
-export function BankCard({
-  bank,
-  reference = false,
-}: {
-  bank: NonNullable<OrderResult["bankInstructions"]>;
-  reference?: boolean;
-}) {
+function TransferCard({ bank, reference, payload }: BankProps & { payload: string | null }) {
   const locale = useLocale();
   const copy = commerceCopy[locale];
+  const { card, image, onError } = useTransferQr(payload);
+  const [manual, setManual] = useState(false);
+  const [saveHelp, setSaveHelp] = useState(false);
+  const unavailable = image === null;
+  const showDetails = manual || unavailable;
+
   return (
-    <div className={panel.card + " " + styles.bank} data-panel-flow="bank">
-      <div className={styles.owner}>
-        <div>
-          {copy.bank}
-          <strong>{bank.bankName}</strong>
+    <>
+      <div className={panel.card + " " + styles.bank} ref={card} data-panel-flow="bank">
+        <div className={styles.body} data-panel-transfer={showDetails ? "manual" : "qr"}>
+          <div className={styles.details} inert={!showDetails} data-panel-flow="">
+            <CopyFields
+              key={showDetails ? "active" : "inactive"}
+              fields={[
+                {
+                  label: copy.accountNumber,
+                  bankName: bank.bankName,
+                  value: bank.accountNo,
+                  action: copy.copyAccountNumber,
+                },
+                {
+                  label: reference ? copy.reference : copy.transferContent,
+                  value: bank.transferContent,
+                  action: copy.copyTransferContent,
+                },
+              ]}
+            />
+            <div className={styles.owner}>
+              <p>{copy.accountName}</p>
+              <strong>{bank.accountName}</strong>
+            </div>
+          </div>
+          {!unavailable && (
+            <div className={styles.qr} inert={showDetails}>
+              {image ? (
+                <Image
+                  unoptimized
+                  src={image}
+                  alt={copy.qrLabel(bank.transferContent)}
+                  width={189}
+                  height={189}
+                  onError={onError}
+                />
+              ) : (
+                <span className={styles.loading} aria-live="polite">
+                  {copy.qrLoading}
+                </span>
+              )}
+              <div className={styles.info}>
+                <div>
+                  <p>{bank.bankName}</p>
+                  <strong>{bank.accountName}</strong>
+                </div>
+                <div>
+                  <p>{reference ? copy.orderNumber : copy.transferContent}</p>
+                  <strong>{bank.transferContent}</strong>
+                </div>
+                <a
+                  className={panel.button}
+                  download={`${bank.transferContent}-QR.png`}
+                  href={image}
+                  aria-disabled={!image}
+                  onClick={(event) => {
+                    if (!("download" in event.currentTarget)) {
+                      event.preventDefault();
+                      setSaveHelp(true);
+                    }
+                  }}
+                >
+                  <PanelIcon name="download" />
+                  {copy.saveQr}
+                </a>
+              </div>
+            </div>
+          )}
+          {!unavailable && (
+            <button
+              type="button"
+              className={styles.toggle}
+              onClick={() => {
+                setManual(!manual);
+                setSaveHelp(false);
+              }}
+            >
+              <PanelIcon name={manual ? "qr" : "bank"} />
+              {manual ? copy.viewQr : copy.bankDetails}
+            </button>
+          )}
         </div>
-        <div>
-          {copy.accountName}
-          <strong>{bank.accountName}</strong>
-        </div>
+        {saveHelp && !showDetails && (
+          <Notice inline icon="info">
+            {copy.saveUnavailable}
+          </Notice>
+        )}
+        <p className={styles.amount}>
+          {copy.bankTotal}
+          <strong>{displayAmount(bank.amountVnd, locale)}</strong>
+        </p>
       </div>
-      <CopyFields
-        fields={[
-          {
-            label: copy.accountNumber,
-            value: bank.accountNo,
-            account: true,
-            action: copy.copyAccountNumber,
-          },
-          {
-            label: reference ? copy.reference : copy.transferContent,
-            value: bank.transferContent,
-            action: copy.copyTransferContent,
-          },
-        ]}
-      />
-      <p className={styles.amount}>
-        {copy.bankTotal}
-        <strong>{displayAmount(bank.amountVnd, locale)}</strong>
-      </p>
-    </div>
+      {unavailable && <PanelNote role="status">{copy.qrUnavailable}</PanelNote>}
+    </>
   );
 }

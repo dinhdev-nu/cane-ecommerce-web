@@ -217,6 +217,11 @@ export function animatePanelContent(dialog: HTMLDialogElement) {
       if (kind === "copy") uncover(next.bank, next.bankHeight - old.bankHeight);
       const prompt = changes.find(({ attributeName }) => attributeName === "data-error")?.target;
       if (prompt instanceof Element) reveal(prompt, 0, -2);
+      const transfer = changes.find(
+        ({ attributeName }) => attributeName === "data-panel-transfer",
+      )?.target;
+      if (transfer instanceof Element)
+        reveal(transfer.querySelector(":scope > div:not([inert])"), 0, 3);
       for (const el of added) {
         if (el.matches("[data-cart-empty]")) reveal(el, 0, 2);
         if (!prompt && el.matches("[role=alert], [role=status]")) {
@@ -233,6 +238,7 @@ export function animatePanelContent(dialog: HTMLDialogElement) {
     attributeFilter: [
       "aria-selected",
       "data-panel-step",
+      "data-panel-transfer",
       "data-confirming",
       "aria-pressed",
       "data-quantity",

@@ -6,7 +6,9 @@ import { storefrontAssets } from "@/config/storefront/assets";
 import { localizedPath } from "@/lib/storefront-locale";
 import { commerceCopy, displayAmount } from "../../commerce-copy";
 import { ContactLinks, OrderStatusRow, StatusBadge, Totals } from "../../commerce/order-summary";
-import { BankCard, CopyFields } from "../../commerce/bank-card";
+import { BankCard } from "../../commerce/bank-card";
+import { isAwaitingTransfer } from "../../commerce/bank-transfer";
+import { CopyFields } from "../../commerce/copy-fields";
 import { Notice } from "../../commerce/panel";
 import panel from "../../commerce/panel.module.css";
 import { checkoutCopy } from "../checkout-copy";
@@ -37,7 +39,7 @@ export function OrderResult({
   const pickup = order.fulfillmentMethod === "pickup";
   const fee = pickup ? copy.pickupFee : copy.deliveryFee;
   const fulfillment = pickup ? copy.pickup : common.delivery;
-  const awaiting = order.status === "awaiting_payment";
+  const awaiting = isAwaitingTransfer(order);
   const reference = (
     <CopyFields
       fields={[

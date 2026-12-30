@@ -371,7 +371,16 @@ for (const fulfillment of ["delivery", "pickup"] as const)
         "/en/orders/view#t=mock.private.token",
       );
       if (payment === "bank_transfer") {
-        await expect(dialog.getByText("MOCK VietinBank", { exact: true })).toBeVisible();
+        await expect(
+          dialog.getByText("MOCK VietinBank", { exact: true }).filter({ visible: true }),
+        ).toBeVisible();
+        const qr = dialog.getByRole("img", { name: "Bank transfer QR for order CANEABC123" });
+        await expect(qr).toBeVisible();
+        await expect(qr).toHaveAttribute("src", /^blob:/);
+        await expect(dialog.getByRole("link", { name: "Save QR" })).toHaveAttribute(
+          "download",
+          "CANEABC123-QR.png",
+        );
         await expect(dialog.getByText(/not automatically cancelled/)).toBeVisible();
       } else await expect(dialog.getByText("Confirmed", { exact: true })).toBeVisible();
       expect(await page.evaluate(() => localStorage.getItem("cane-storefront-cart"))).toBe(
@@ -458,7 +467,9 @@ test("the backdrop and Escape cannot dismiss checkout during submission", async 
   } finally {
     release.resolve();
   }
-  await expect(dialog.getByText("MOCK VietinBank", { exact: true })).toBeVisible();
+  await expect(
+    dialog.getByText("MOCK VietinBank", { exact: true }).filter({ visible: true }),
+  ).toBeVisible();
   // Use a distinct touch target so the browser doesn't group it as a double tap.
   await tapOutside(170);
   await waitForPanelsClosed(page);
@@ -542,6 +553,7 @@ test("only the most recent copy action can update bank feedback", async ({ page 
   const dialog = await details(page);
   await dialog.getByRole("button", { name: "Bank transfer", exact: true }).click();
   await dialog.getByRole("button", { name: /^PLACE ORDER/ }).click();
+  await dialog.getByRole("button", { name: "Bank details" }).click();
   await dialog.getByRole("button", { name: "Copy account number" }).click();
   await expect(dialog.getByText("Copied.")).toHaveCount(0);
   await dialog.getByRole("button", { name: "Copy transfer content" }).click();
