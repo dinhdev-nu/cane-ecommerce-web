@@ -48,7 +48,11 @@ for (const fulfillment of ["delivery", "pickup"] as const)
       expect(result.order.paymentStatus).toBe("unpaid");
       expect(result.order.totalVnd).toBe(fulfillment === "pickup" ? 12000 : 27000);
       expect(result.order.status).toBe(payment === "cod" ? "confirmed" : "awaiting_payment");
-      await expect(dialog.getByRole("heading", { name: "THANK YOU!" })).toBeVisible();
+      await expect(
+        dialog.getByRole("heading", {
+          name: payment === "bank_transfer" ? "BANK TRANSFER" : "THANK YOU!",
+        }),
+      ).toBeVisible();
       await expect(dialog.getByRole("link", { name: "VIEW ORDER", exact: true })).toHaveAttribute(
         "href",
         /^\/en\/orders\/view#t=/,

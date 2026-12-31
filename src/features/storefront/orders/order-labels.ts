@@ -53,18 +53,26 @@ export function orderUnitLabel(unit: string, locale: Locale) {
 }
 
 // The guest API supplies public timeline labels as English text, without event IDs.
+const preparing = "Preparing order";
+const cancelled = "Order cancelled";
+const deliveryClosed = "Delivery closed";
 const timelineVi = new Map([
   ["Order placed", "Đã đặt hàng"],
-  ["Preparing order", "Đang chuẩn bị đơn hàng"],
+  [preparing, "Đang chuẩn bị đơn hàng"],
   ["Order shipped", "Đã gửi hàng"],
   ["Ready for pickup", orderLabels.vi.ready_for_pickup],
   ["Order completed", "Đã hoàn tất đơn hàng"],
-  ["Order cancelled", "Đã hủy đơn hàng"],
-  ["Delivery closed", "Đã đóng đơn do giao hàng không thành công"],
+  [cancelled, "Đã hủy đơn hàng"],
+  [deliveryClosed, "Đã đóng đơn do giao hàng không thành công"],
   ["Cancellation requested", "Đã yêu cầu hủy đơn"],
   ["Refund recorded", "Đã ghi nhận hoàn tiền"],
   ["Payment recorded", "Đã ghi nhận thanh toán"],
 ]);
+
+export function timelineMarker(label: string, status: GuestOrder["order"]["status"]) {
+  if (label === cancelled || label === deliveryClosed) return "dot";
+  return label === preparing && status === "preparing" ? "clock" : "check";
+}
 
 export function timelineLabel(label: string, locale: Locale) {
   return locale === "vi" ? (timelineVi.get(label) ?? label) : label;
@@ -84,6 +92,6 @@ const vietnamTime = new Intl.DateTimeFormat("vi-VN", {
 export function formatOrderTime(value: string, locale: Locale) {
   const date = new Date(value);
   return locale === "vi"
-    ? vietnamTime.format(date)
+    ? vietnamTime.format(date).replace(/^(\d+:\d+),? /, "$1 · ")
     : date.toLocaleString(locale, { timeZone: orderTimeZone });
 }

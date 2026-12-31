@@ -123,7 +123,7 @@ src/components/
 │       ├── transition/                    # Curtain, phân loại điều hướng và chờ route đích
 │       ├── scroll/                        # Smooth scroll và hàng đợi cuộn đến đích
 │       ├── reveal/                        # Chuẩn bị và reveal chữ
-│       ├── panels/                        # Motion vào và ra của panel
+│       ├── panels/                        # Mở, đóng panel và chuyển nội dung giỏ, checkout, đơn hàng
 │       ├── buttons/                       # Morph artwork của nút
 │       ├── eyes/                          # Điều khiển hướng nhìn
 │       ├── waves/                         # Sóng chuyển tiếp giữa các section
@@ -139,6 +139,8 @@ src/features/
 │   ├── catalog/                           # Danh mục, product card, giá và reveal lưới
 │   │   ├── components/
 │   │   └── hooks/
+│   ├── commerce/                          # UI chung cho giỏ, checkout, đơn hàng và VietQR theo đơn
+│   │   └── hooks/                         # Vòng đời ảnh QR trên trình duyệt
 │   ├── cart/                              # Cart provider/store, tính tiền và feedback
 │   │   └── components/
 │   ├── checkout/                          # Form, báo giá, tạo đơn và khôi phục lần gửi
@@ -190,7 +192,7 @@ Giữ chiều phụ thuộc từ route và shell xuống feature, rồi tới tr
 - `motion/transition/` điều phối curtain và readiness của route đích. Next.js có thể giữ DOM route cũ ở trạng thái ẩn. Chờ đúng `main[data-page-path]` đang hiện và có marker ready trước khi nhả gate. Chờ curtain hoàn tất trước khi chạy entrance. Điều hướng anchor cùng trang và Back/Forward giữ hành vi riêng.
 - `motion/scene/motion-prepaint.tsx` chuẩn bị gate trước paint. Giữ trạng thái tĩnh đầy đủ khi reduced motion hoặc chưa có JavaScript và giữ đường thoát khi chunk/ảnh lỗi. Đăng ký callback trong context `useGSAP` hoặc `matchMedia` tương ứng. Dọn tween, listener, observer, RAF và timer khi context kết thúc.
 - Intro chạy một lần theo document. Track, nhịp phát và geometry nằm trong `src/lib/motion/`, còn controller và readiness nằm trong `motion/intro/`. `lib/motion/document-transition.ts` hỗ trợ tiếp nối curtain qua document khi rời global 404. Khi sửa animation chữ, giữ accessible label và trả DOM chữ về dạng ban đầu lúc reveal xong. Khi sửa loop, giữ cơ chế tạm dừng ngoài viewport hoặc khi tab ẩn.
-- `features/storefront/ui-shell/` sở hữu panel đang mở hoặc đang exit. Giữ scroll lock qua lúc exit, rồi bàn giao đích cuộn cho `motion/scroll/`. Feature Catalog giữ reveal/pulse của product card và Cart giữ feedback thêm hàng.
+- `features/storefront/ui-shell/` sở hữu panel đang mở hoặc đang exit và tham chiếu đến nền chung. `useStorefrontDialog` chuyển thao tác chạm nền và phím Esc cho panel đang mở quyết định có thể đóng hay không. Giữ scroll lock qua lúc exit, rồi bàn giao đích cuộn cho `motion/scroll/`. Feature Catalog giữ reveal/pulse của product card và Cart giữ feedback thêm hàng.
 - CSS quyết định bố cục. Dùng chung các mốc `48rem` và `64.0625rem` từ `responsive.css` và `lib/motion/media.ts`. `ResponsiveArtwork` phục vụ ảnh trong flow. `Artwork` và `Artboard` giữ nhóm tọa độ Figma. Animate lớp trong để giữ vị trí thiết kế của lớp ngoài. [Tài nguyên thiết kế và motion](design-assets.md)
 - Pure Goodness của Landing dùng một bố cục flow cho mọi kích thước; CSS Module cạnh section giữ vị trí ảnh và mốc `64.0625rem`. `pure-goodness-motion.tsx` chỉ sở hữu parallax ảnh của section, còn reveal từng dòng chữ dùng controller chung.
 

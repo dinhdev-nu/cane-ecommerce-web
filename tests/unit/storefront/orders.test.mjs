@@ -21,7 +21,7 @@ const { tokenFromFragment, sessionFromFragment, canPoll, canRequestCancel } =
   await import("../../../src/features/storefront/orders/session.ts");
 const { parseGuestOrder, parseCancelResult } =
   await import("../../../src/features/storefront/orders/schema.ts");
-const { formatOrderTime, orderItemName, orderUnitLabel, timelineLabel } =
+const { formatOrderTime, orderItemName, orderUnitLabel, timelineLabel, timelineMarker } =
   await import("../../../src/features/storefront/orders/order-labels.ts");
 const { guestRequest, GuestApiError } = await import("../../../src/services/http/guest-client.ts");
 const { guestOrder } = await import("../../fixtures/storefront/order-data.ts");
@@ -42,6 +42,20 @@ test("order copy preserves saved sizes and unknown labels when localizing known 
   }
 });
 
+test("history distinguishes active preparation and closure from recorded milestones", () => {
+  assert.equal(timelineMarker("Preparing order", "preparing"), "clock");
+  assert.equal(timelineMarker("Preparing order", "shipping"), "check");
+  assert.equal(timelineMarker("Preparing order", "cancelled"), "check");
+  for (const label of ["Order cancelled", "Delivery closed"]) {
+    assert.equal(timelineMarker(label, "cancelled"), "dot");
+    assert.notEqual(timelineLabel(label, "vi"), label);
+    assert.equal(timelineLabel(label, "en"), label);
+  }
+  assert.equal(timelineMarker("Cancellation requested", "preparing"), "check");
+  assert.equal(timelineMarker("Refund recorded", "cancelled"), "check");
+  assert.equal(timelineMarker("Order completed", "completed"), "check");
+});
+
 test("VI and EN use Vietnam midnight even on a device in Los Angeles", (t) => {
   const original = process.env.TZ;
   t.after(() => {
@@ -51,8 +65,8 @@ test("VI and EN use Vietnam midnight even on a device in Los Angeles", (t) => {
   process.env.TZ = "America/Los_Angeles";
   const before = "2026-12-31T16:59:59Z";
   const midnight = "2026-12-31T17:00:00Z";
-  assert.equal(formatOrderTime(before, "vi"), "23:59 31/12/2026");
-  assert.equal(formatOrderTime(midnight, "vi"), "00:00 01/01/2027");
+  assert.equal(formatOrderTime(before, "vi"), "23:59 · 31/12/2026");
+  assert.equal(formatOrderTime(midnight, "vi"), "00:00 · 01/01/2027");
   assert.match(formatOrderTime(before, "en"), /^12\/31\/2026, 11:59:59\sPM$/);
   assert.match(formatOrderTime(midnight, "en"), /^1\/1\/2027, 12:00:00\sAM$/);
 });

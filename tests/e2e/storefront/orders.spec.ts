@@ -42,18 +42,26 @@ test("private fragment reload, tabs, cancel and no persistent order token", asyn
   await detail.getByRole("tab", { name: "Payment", exact: true }).click();
   await expect(page.getByRole("button", { name: /Open cart/ })).toHaveCount(0);
   await expect(
-    detail.getByRole("tabpanel", { name: "Payment", exact: true }).getByText(/MOCK VietinBank/),
+    detail
+      .getByRole("tabpanel", { name: "Payment", exact: true })
+      .getByText(/MOCK VietinBank/)
+      .filter({ visible: true }),
   ).toBeVisible();
   await detail.getByRole("tab", { name: "Payment", exact: true }).press("ArrowRight");
   await expect(detail.getByRole("tab", { name: "Updates" })).toBeFocused();
   await expect(detail.getByText("Order placed", { exact: true })).toBeVisible();
   await detail.getByRole("button", { name: "Request cancel", exact: true }).click();
   const reason = detail.getByLabel("Reason (optional)");
-  await detail.getByRole("button", { name: "Keep order", exact: true }).focus();
-  await page.keyboard.press("Shift+Tab");
-  await expect(reason).toBeFocused();
+  await reason.focus();
   await reason.fill("Plans changed");
+  for (const link of await detail.getByRole("link").all()) {
+    await page.keyboard.press("Tab");
+    await expect(link).toBeFocused();
+  }
   await page.keyboard.press("Tab");
+  await expect(detail.getByRole("button", { name: "Refresh order" })).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(detail.getByRole("button", { name: "Keep order", exact: true })).toBeFocused();
   await page.keyboard.press("Tab");
   const send = detail.getByRole("button", { name: "Send cancellation request", exact: true });
   await expect(send).toBeFocused();
@@ -81,6 +89,163 @@ test("private fragment reload, tabs, cancel and no persistent order token", asyn
   await page.goto("/en/products");
   await waitForStorefront(page, "/en/products");
   await expect(page.getByRole("button", { name: /Open cart/ })).toBeVisible();
+});
+
+test("Vietnamese order tabs keep their position and report copy errors by the selected value", async ({
+  page,
+}) => {
+  const data = guestOrder();
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, "clipboard", {
+      value: {
+        async writeText(value: string) {
+          if (value !== "0338825982") throw new Error("Copy blocked");
+        },
+      },
+    });
+  });
+  await page.route("**/api/v1/guest/order", (route) => route.fulfill({ json: data }));
+  await page.goto("/orders/view#t=mock.private.token");
+  await waitForStorefront(page, "/orders/view", { overlayOpen: true });
+  const detail = page.locator("#storefront-order");
+  const tab = detail.getByRole("tab", { name: "Thanh toán" });
+  await expect(tab).toBeVisible();
+  const before = await tab.boundingBox();
+  await tab.click();
+  const bank = detail.getByRole("tabpanel", { name: "Thanh toán" });
+  const qr = bank.getByRole("img", { name: "Mã QR chuyển khoản cho đơn CANEABC123" });
+  await expect(qr).toBeVisible();
+  const amount = bank.getByText("Số tiền cần chuyển");
+  const position = await amount.boundingBox();
+  const [download] = await Promise.all([
+    page.waitForEvent("download"),
+    bank.getByRole("link", { name: "Tải mã QR" }).click(),
+  ]);
+  expect(download.suggestedFilename()).toBe("CANEABC123-QR.png");
+  await download.delete();
+  await bank.getByRole("button", { name: "Xem số tài khoản" }).press("Enter");
+  await expect(qr).not.toBeVisible();
+  await expect(bank.getByRole("button", { name: "Xem mã QR" })).toBeFocused();
+  expect(await amount.boundingBox()).toEqual(position);
+  await bank.getByRole("button", { name: "Sao chép số tài khoản" }).click();
+  await expect(bank.getByText("Đã sao chép.")).toBeVisible();
+  await bank.getByRole("button", { name: "Sao chép nội dung chuyển khoản" }).click();
+  await expect(bank.getByRole("status").filter({ hasText: "mã đơn" })).toBeVisible();
+  await expect(bank.getByText("Đã sao chép.")).toHaveCount(0);
+  await bank.getByRole("button", { name: "Sao chép số tài khoản" }).click();
+  await expect(bank.getByText("Đã sao chép.")).toBeVisible();
+  await expect(bank.getByRole("status")).toHaveCount(1);
+  expect(await tab.boundingBox()).toEqual(before);
+  await expect(
+    bank.getByText("CANEABC123", { exact: true }).filter({ visible: true }),
+  ).toBeVisible();
+  await bank.getByRole("button", { name: "Xem mã QR" }).click();
+  await expect(qr).toBeVisible();
+  await expect(bank.getByRole("status")).toHaveCount(0);
+});
+
+test("bank details survive an unsupported code and disappear once payment is confirmed", async ({
+  page,
+}) => {
+  const data = guestOrder();
+  data.bankInstructions!.bankCode = "UNKNOWN";
+  await page.route("**/api/v1/guest/order", (route) => route.fulfill({ json: data }));
+  await page.goto("/orders/view#t=mock.private.token");
+  await waitForStorefront(page, "/orders/view", { overlayOpen: true });
+  const detail = page.locator("#storefront-order");
+  await detail.getByRole("tab", { name: "Thanh toán" }).click();
+  const bank = detail.getByRole("tabpanel", { name: "Thanh toán" });
+  await expect(bank.getByText(/Chưa có mã QR/)).toBeVisible();
+  await expect(bank.getByRole("button", { name: "Sao chép số tài khoản" })).toBeVisible();
+  await expect(bank.getByRole("link", { name: "Tải mã QR" })).toHaveCount(0);
+
+  data.bankInstructions!.bankCode = "VietinBank";
+  const refresh = detail.getByRole("button", { name: "Tải lại", exact: true });
+  await refresh.click();
+  const qr = bank.getByRole("img", { name: /Mã QR chuyển khoản/ });
+  await expect(qr).toBeVisible();
+  const src = await qr.getAttribute("src");
+  await refresh.click();
+  await expect(refresh).toBeEnabled();
+  await expect(qr).toHaveAttribute("src", src!);
+
+  data.order.status = "confirmed";
+  data.order.paymentStatus = "paid";
+  data.order.paymentReminderAt = null;
+  data.bankInstructions = null;
+  await refresh.click();
+  await expect(detail.getByText("Đã thanh toán", { exact: true })).toBeVisible();
+  await expect(qr).toHaveCount(0);
+  await expect(bank.getByRole("link", { name: "Tải mã QR" })).toHaveCount(0);
+  await expect(bank.getByRole("button", { name: "Xem số tài khoản" })).toHaveCount(0);
+});
+
+test("rapid tab changes keep focus and reduced motion cancels the active transition", async ({
+  page,
+}) => {
+  await page.route("**/api/v1/guest/order", (route) => route.fulfill({ json: guestOrder() }));
+  await page.goto("/en/orders/view#t=mock.private.token");
+  const dialog = page.locator("#storefront-order");
+  const tabs = dialog.getByRole("tab");
+  await expect(tabs.first()).toBeVisible();
+  const initial = await tabs.first().boundingBox();
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await tabs.first().focus();
+  const moving = await dialog.evaluate(async (root) => {
+    const next = () => new Promise(requestAnimationFrame);
+    for (const index of [1, 0, 1, 2]) {
+      root.querySelectorAll<HTMLButtonElement>('[role="tab"]')[index].click();
+      await next();
+    }
+    return root.querySelector('[role="tabpanel"]:not([hidden])')!.getAnimations().length;
+  });
+  expect(moving).toBeGreaterThan(0);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect(dialog.getByRole("tabpanel", { name: "Updates" })).toBeVisible();
+  await expect
+    .poll(() => dialog.evaluate((el) => el.getAnimations({ subtree: true }).length))
+    .toBe(0);
+  await tabs.last().press("ArrowLeft");
+  await expect(tabs.nth(1)).toBeFocused();
+  await expect(dialog.getByRole("tabpanel", { name: "Payment" })).toBeVisible();
+  expect(await tabs.first().boundingBox()).toEqual(initial);
+  expect(await dialog.evaluate((el) => el.getAnimations({ subtree: true }).length)).toBe(0);
+});
+
+test("long order content and cancellation feedback stay usable on a narrow screen", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  const data = guestOrder(false);
+  data.order.items = Array.from({ length: 9 }, (_, i) => ({
+    ...data.order.items[0],
+    name: "TênSảnPhẩm".repeat(10) + i,
+  }));
+  data.order.totals = { subtotalVnd: 108000, shippingFeeVnd: 15000, totalVnd: 123000 };
+  data.order.addressSummary = "ĐịaChỉ".repeat(30);
+  data.support = null;
+  await page.route("**/api/v1/guest/order", (route) => route.fulfill({ json: data }));
+  await page.route("**/api/v1/guest/order/cancel-request", (route) =>
+    route.fulfill({ status: 409, json: { error: { code: "STATE_CONFLICT" } } }),
+  );
+  await page.goto("/orders/view#t=mock.narrow.token");
+  await waitForStorefront(page, "/orders/view", { overlayOpen: true });
+  const detail = page.locator("#storefront-order");
+  const viewport = detail.locator(":scope>div").first();
+  await expect(detail.getByRole("listitem")).toHaveCount(9);
+  await expect(detail.getByText("Chưa có thông tin liên hệ.")).toBeVisible();
+  expect(await viewport.evaluate((e) => e.scrollWidth - e.clientWidth)).toBe(0);
+  await detail.getByRole("button", { name: "Yêu cầu hủy đơn" }).click();
+  const reason = detail.getByLabel("Lý do (không bắt buộc)");
+  const draft = "Lý do dài ".repeat(100);
+  await reason.fill(draft);
+  await detail.getByRole("button", { name: "Gửi yêu cầu hủy" }).click();
+  await expect(detail.getByRole("alert")).toContainText("Đơn đã thay đổi");
+  await expect(reason).toHaveValue(draft);
+  await detail.getByRole("button", { name: "Tải lại" }).click();
+  await expect(detail.getByRole("alert")).toHaveCount(0);
+  await expect(reason).toHaveValue(draft);
+  expect(await viewport.evaluate((e) => e.scrollWidth - e.clientWidth)).toBe(0);
 });
 
 test("invalid links share one state and network failures offer explicit retry", async ({

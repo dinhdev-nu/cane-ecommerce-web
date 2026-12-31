@@ -18,6 +18,7 @@ export type StorefrontPanel = "menu" | "cart" | "checkout" | "order";
 type StorefrontUI = {
   activePanel: StorefrontPanel | null;
   exitingPanels: StorefrontPanel[];
+  backdropRef: RefObject<HTMLDivElement | null>;
   lastInputWasTouch: RefObject<boolean>;
   openPanel: (panel: StorefrontPanel) => void;
   closePanel: () => void;
@@ -27,6 +28,7 @@ const UIContext = createContext<StorefrontUI | null>(null);
 
 export function StorefrontUIProvider({ children }: { children: ReactNode }) {
   const pathname = usePathname();
+  const backdropRef = useRef<HTMLDivElement>(null);
   const lastInputWasTouch = useRef(false);
   useEffect(() => {
     const listeners = new AbortController();
@@ -112,7 +114,15 @@ export function StorefrontUIProvider({ children }: { children: ReactNode }) {
     );
   }, []);
   const value = useMemo(
-    () => ({ activePanel, exitingPanels, lastInputWasTouch, openPanel, closePanel, panelExited }),
+    () => ({
+      activePanel,
+      exitingPanels,
+      backdropRef,
+      lastInputWasTouch,
+      openPanel,
+      closePanel,
+      panelExited,
+    }),
     [activePanel, exitingPanels, openPanel, closePanel, panelExited],
   );
 

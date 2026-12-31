@@ -47,6 +47,16 @@ test("nine-line cart and VND remain inside the viewport across storefront breakp
     await page.keyboard.press("Escape");
     await waitForPanelsClosed(page);
   }
+  for (const width of [568, 768, 1024]) {
+    await page.setViewportSize({ width, height: 360 });
+    const cart = await openPanel(page, "cart");
+    await expect(cart.getByRole("listitem").first()).toBeInViewport({ ratio: 0.98 });
+    await expect(cart.getByRole("button", { name: "CHECKOUT", exact: true })).toBeInViewport({
+      ratio: 1,
+    });
+    await page.keyboard.press("Escape");
+    await waitForPanelsClosed(page);
+  }
 });
 
 test("safe maximum price is exact and overflowing quantity never becomes a partial total", async ({
@@ -83,6 +93,48 @@ test("safe maximum price is exact and overflowing quantity never becomes a parti
   await expect(cart.locator("[data-cart-total]")).toHaveText("ESTIMATE: —");
   await expect(cart.locator("li").first()).toContainText("9.007.199.254.740.991đ each · —");
 });
+test("cart distinguishes loading, missing prices and a pending retry", async ({ page }) => {
+  const first = Promise.withResolvers<void>();
+  const retry = Promise.withResolvers<void>();
+  let retrying = false;
+  await page.route("**/api/v1/prices", async (route) => {
+    if (retrying) {
+      await retry.promise;
+      return route.fulfill({ json: mockPrices });
+    }
+    await first.promise;
+    return route.fulfill({ json: { ...mockPrices, items: mockPrices.items.slice(1) } });
+  });
+  try {
+    await page.goto("/en/products");
+    await waitForStorefront(page, "/en/products");
+    await seedCart(page);
+    const cart = await openPanel(page, "cart");
+    const status = cart.getByRole("status");
+    const button = cart.getByRole("button", { name: "Retry prices" });
+    const expectLoading = async () => {
+      await expect(status).toHaveText("Loading prices…");
+      await expect(status.locator('svg[aria-hidden="true"]')).toBeVisible();
+      await expect(button).toHaveCount(0);
+      await expect(cart.locator("[data-cart-total]")).toHaveText("ESTIMATE: —");
+      await expect(cart.locator("[data-cart-line-price]")).toHaveText("—");
+    };
+    await expectLoading();
+    first.resolve();
+    await expect(status).toContainText("entire estimate is unavailable");
+    await expect(button).toBeEnabled();
+    retrying = true;
+    await button.click();
+    await expectLoading();
+    retry.resolve();
+    await expect(cart.locator("[data-cart-total]")).toHaveText("ESTIMATE: 12.000đ");
+    await expect(status).toHaveCount(0);
+  } finally {
+    first.resolve();
+    retry.resolve();
+  }
+});
+
 test("one shared price request, failed refresh invalidates old totals, retry preserves cart", async ({
   page,
 }) => {
@@ -156,10 +208,11 @@ test("missing SKU makes the whole total unknown; paused shop and all availabilit
   await cart.getByRole("button", { name: "CHECKOUT", exact: true }).click();
   const checkout = page.locator("#storefront-checkout");
   await expect(checkout).toContainText("CANE is not accepting new orders right now.");
-  await expect(checkout.getByRole("link", { name: /personal data policy/ })).toHaveAttribute(
-    "href",
-    "/en/privacy",
-  );
+  const policy = checkout.getByRole("link", { name: "personal data policy", exact: true });
+  await expect(policy).toHaveAttribute("href", "/en/privacy");
+  await expect(policy).toHaveAttribute("target", "_blank");
+  await expect(policy).toHaveAccessibleDescription("Opens in a new tab");
+  await expect(policy.locator('svg[aria-hidden="true"]')).toBeVisible();
 });
 
 test("contact preserves the message with a shop API failure", async ({ page }) => {

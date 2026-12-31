@@ -1,192 +1,264 @@
 "use client";
-import { useLocale } from "@/components/storefront/locale";
-import { commerceCopy } from "../../commerce-copy";
-import { checkoutCopy } from "../checkout-copy";
-import { localizedPath } from "@/lib/storefront-locale";
+import Link from "next/link";
 import { useState, type ReactNode } from "react";
+import { useLocale } from "@/components/storefront/locale";
+import { PanelIcon } from "@/components/storefront/ui/panel-icon";
+import { localizedPath } from "@/lib/storefront-locale";
+import { commerceCopy } from "../../commerce-copy";
+import { Notice, PanelNote, WarningIcon } from "../../commerce/panel";
+import panel from "../../commerce/panel.module.css";
+import { checkoutCopy } from "../checkout-copy";
 import { checkoutMessage } from "../messages";
 import type { useCheckout } from "../hooks/use-checkout";
 import styles from "./checkout-dialog.module.css";
 
-export function CheckoutDetails({ checkout }: { checkout: ReturnType<typeof useCheckout> }) {
-  const locale = useLocale();
-  const copy = checkoutCopy[locale];
-  const common = commerceCopy[locale];
+export function CheckoutDetails({
+  checkout,
+  editCart,
+  close,
+}: {
+  checkout: ReturnType<typeof useCheckout>;
+  editCart: () => void;
+  close: () => void;
+}) {
+  const locale = useLocale(),
+    copy = checkoutCopy[locale],
+    details = copy.details;
   const { form, update, shop, validDetails, detailsErrors, error, hasItems } = checkout;
   const [touched, setTouched] = useState<Record<string, boolean>>({});
   const data = shop.isError ? undefined : shop.data;
-  const deliveryEnabled = data?.deliveryEnabled;
   const pickup = Boolean(
     data?.storeName && data.address && data.openingHours && data.pickupGuidance,
   );
-  const field = (key: string, label: string, child: ReactNode) => {
-    const serverError = error?.fields[key];
-    const message = serverError
-      ? checkoutMessage(locale, serverError)
-      : touched[key]
-        ? detailsErrors[key]
-        : undefined;
+  const delivery = form.fulfillmentMethod === "delivery";
+  const checking = checkout.step === "checking";
+  const paused = data?.acceptingOrders === false;
+  const unavailable = delivery && data?.deliveryEnabled === false;
+  const canReview =
+    !checking &&
+    validDetails &&
+    hasItems &&
+    !paused &&
+    !shop.isFetching &&
+    !!data &&
+    (delivery ? data.deliveryEnabled : pickup);
+  const problem = !hasItems
+    ? details.emptyCart
+    : paused
+      ? copy.paused
+      : unavailable
+        ? details.deliveryUnavailable
+        : null;
+  function message(key: string) {
+    const server = error?.fields[key];
+    return server ? checkoutMessage(locale, server) : touched[key] ? detailsErrors[key] : undefined;
+  }
+  function field(key: string, label: string, control: ReactNode) {
+    const text = message(key);
     return (
-      <label
-        className={styles.field}
-        onBlur={() => setTouched((previous) => ({ ...previous, [key]: true }))}
-      >
-        <span id={`checkout-label-${key}`}>{label}</span>
-        {child}
-        {message ? (
-          <small id={`error-${key}`} role="alert">
-            {message}
+      <div className={styles.control}>
+        <div className={panel.field} data-invalid={text ? true : undefined}>
+          <label onBlur={() => setTouched((prev) => ({ ...prev, [key]: true }))}>
+            <span id={"checkout-label-" + key}>{label}</span>
+            {control}
+          </label>
+          {key === "address.wardCode" && <PanelIcon name="chevron" size={20} />}
+          {text && <WarningIcon />}
+        </div>
+        {text && (
+          <small id={"error-" + key} role="alert">
+            {text}
           </small>
-        ) : null}
-      </label>
+        )}
+      </div>
     );
-  };
-  const invalid = (key: string) => ({
-    "aria-labelledby": `checkout-label-${key}`,
-    "aria-invalid": Boolean((touched[key] && detailsErrors[key]) || error?.fields[key]),
-    "aria-describedby":
-      (touched[key] && detailsErrors[key]) || error?.fields[key] ? `error-${key}` : undefined,
-  });
+  }
+  function attrs(key: string) {
+    const invalid = !!message(key);
+    return {
+      "aria-labelledby": "checkout-label-" + key,
+      "aria-invalid": invalid,
+      "aria-describedby": invalid ? "error-" + key : undefined,
+    };
+  }
+  const privacy = (
+    <a
+      href={localizedPath("/privacy", locale)}
+      target="_blank"
+      rel="noopener"
+      aria-describedby="checkout-privacy-target"
+    >
+      <span>{details.privacyLink}</span>
+      <PanelIcon name="arrowUpRight" />
+    </a>
+  );
   return (
     <form
-      className={styles.stack}
+      className={styles.details}
+      data-panel-flow=""
       onSubmit={(event) => {
         event.preventDefault();
-        if (validDetails) checkout.setStep("review");
+        if (canReview) checkout.setStep("checking");
       }}
     >
-      <fieldset className={styles.choices}>
-        <legend className={styles.visuallyHidden}>{copy.details.fulfillmentMethod}</legend>
+      <fieldset className={panel.choices}>
+        <legend className="sr-only">{details.fulfillmentMethod}</legend>
         <button
           type="button"
-          aria-pressed={form.fulfillmentMethod === "delivery"}
-          disabled={!deliveryEnabled}
+          aria-pressed={delivery}
+          disabled={!data?.deliveryEnabled}
           onClick={() => update("fulfillmentMethod", "delivery")}
         >
-          {common.delivery}
+          {commerceCopy[locale].delivery}
         </button>
         <button
           type="button"
-          aria-pressed={form.fulfillmentMethod === "pickup"}
+          aria-pressed={!delivery}
           disabled={!pickup}
           onClick={() => update("fulfillmentMethod", "pickup")}
         >
           {copy.pickup}
         </button>
       </fieldset>
-      <p className={styles.supporting} lang={locale}>
-        {copy.details.privacyIntro}{" "}
-        <a href={localizedPath("/privacy", locale)} target="_blank" rel="noopener">
-          {copy.details.privacyLink}
-        </a>{" "}
-        {copy.details.privacyOutro}
-      </p>
-      <div className={styles.columns}>
+      {problem && (
+        <div className={styles.problem}>
+          <Notice inline>{problem}</Notice>
+        </div>
+      )}
+      <div className={styles.fields} data-panel-flow="">
+        <div className={styles.pair} data-panel-flow="">
+          {field(
+            "recipient.name",
+            details.name,
+            <input
+              autoComplete="name"
+              placeholder={copy.enterName}
+              value={form.name}
+              onChange={(e) => update("name", e.target.value)}
+              required
+              {...attrs("recipient.name")}
+            />,
+          )}
+          {field(
+            "recipient.phone",
+            details.phone,
+            <input
+              autoComplete="tel"
+              type="tel"
+              placeholder={copy.enterPhone}
+              value={form.phone}
+              onChange={(e) => update("phone", e.target.value)}
+              required
+              {...attrs("recipient.phone")}
+            />,
+          )}
+        </div>
         {field(
-          "recipient.name",
-          copy.details.name,
+          "recipient.email",
+          details.email,
           <input
-            autoComplete="name"
-            value={form.name}
-            onChange={(e) => update("name", e.target.value)}
+            autoComplete="email"
+            type="email"
+            placeholder={locale === "vi" ? "ten@example.com" : "name@example.com"}
+            value={form.email}
+            onChange={(e) => update("email", e.target.value)}
             required
-            {...invalid("recipient.name")}
+            {...attrs("recipient.email")}
           />,
         )}
+        {delivery ? (
+          <div key="delivery" className={styles.address} data-panel-flow="" data-panel-choice="">
+            {field(
+              "address.wardCode",
+              details.ward,
+              <select
+                value={form.wardCode}
+                onChange={(e) => update("wardCode", e.target.value)}
+                required
+                {...attrs("address.wardCode")}
+              >
+                <option value="">{details.selectWard}</option>
+                {data?.deliveryZones.map((zone) => (
+                  <option key={zone.wardCode} value={zone.wardCode}>
+                    {zone.name}
+                  </option>
+                ))}
+              </select>,
+            )}
+            {field(
+              "address.line1",
+              details.streetAddress,
+              <input
+                autoComplete="street-address"
+                placeholder={copy.enterStreet}
+                value={form.line1}
+                onChange={(e) => update("line1", e.target.value)}
+                required
+                {...attrs("address.line1")}
+              />,
+            )}
+          </div>
+        ) : (
+          <div key="pickup" className={styles.pickup} data-panel-choice="">
+            <PanelIcon name="pin" size={20} />
+            <div>
+              <p>
+                {details.pickupAt} {data?.storeName}
+              </p>
+              <strong>{data?.address}</strong>
+              <p>{data?.pickupGuidance}</p>
+              <div className={panel.row}>
+                <span>
+                  <PanelIcon name="clock" />
+                  {copy.opening}
+                </span>
+                <span>{data?.openingHours}</span>
+              </div>
+            </div>
+          </div>
+        )}
         {field(
-          "recipient.phone",
-          copy.details.phone,
-          <input
-            type="tel"
-            autoComplete="tel"
-            value={form.phone}
-            onChange={(e) => update("phone", e.target.value)}
-            required
-            {...invalid("recipient.phone")}
+          "note",
+          details.note,
+          <textarea
+            rows={1}
+            placeholder={copy.enterNote}
+            value={form.note}
+            onChange={(e) => update("note", e.target.value)}
+            {...attrs("note")}
           />,
         )}
       </div>
-      {field(
-        "recipient.email",
-        copy.details.email,
-        <input
-          type="email"
-          autoComplete="email"
-          value={form.email}
-          onChange={(e) => update("email", e.target.value)}
-          required
-          {...invalid("recipient.email")}
-        />,
-      )}
-      {form.fulfillmentMethod === "delivery" ? (
-        <>
-          {deliveryEnabled === false ? (
-            <p role="status">{copy.details.deliveryUnavailable}</p>
-          ) : null}
-          {field(
-            "address.wardCode",
-            copy.details.ward,
-            <select
-              value={form.wardCode}
-              onChange={(e) => update("wardCode", e.target.value)}
-              required
-              {...invalid("address.wardCode")}
-            >
-              <option value="">{copy.details.selectWard}</option>
-              {data?.deliveryZones.map((zone) => (
-                <option key={zone.wardCode} value={zone.wardCode}>
-                  {zone.name}
-                </option>
-              ))}
-            </select>,
-          )}
-          {field(
-            "address.line1",
-            copy.details.streetAddress,
-            <input
-              autoComplete="street-address"
-              value={form.line1}
-              onChange={(e) => update("line1", e.target.value)}
-              required
-              {...invalid("address.line1")}
-            />,
-          )}
-        </>
+      {!problem && <PanelNote icon="clock">{details.outsideHours}</PanelNote>}
+      <p className={styles.privacy}>
+        {details.privacyIntro}{" "}
+        {locale === "vi" ? (
+          <>
+            <br />
+            {details.privacyOutro} {privacy}
+          </>
+        ) : (
+          <>
+            {privacy} {details.privacyOutro}
+          </>
+        )}
+        <span id="checkout-privacy-target" hidden>
+          {details.privacyNewTab}
+        </span>
+      </p>
+      {!hasItems ? (
+        <Link href={localizedPath("/products", locale)} onClick={close} className={panel.primary}>
+          {copy.emptyAction}
+        </Link>
+      ) : paused ? (
+        <button type="button" className={panel.primary} onClick={editCart}>
+          {copy.backCart}
+        </button>
       ) : (
-        <div className={styles.notice}>
-          <strong>
-            {copy.details.pickupAt} {data?.storeName}
-          </strong>
-          <p>{data?.address}</p>
-          <p>{data?.openingHours}</p>
-          <p>{data?.pickupGuidance}</p>
-        </div>
+        <button type="submit" className={panel.primary} disabled={!canReview} aria-live="polite">
+          {checking ? details.checking : details.reviewOrder}
+        </button>
       )}
-      {field(
-        "note",
-        copy.details.note,
-        <textarea
-          rows={2}
-          value={form.note}
-          onChange={(e) => update("note", e.target.value)}
-          {...invalid("note")}
-        />,
-      )}
-      <p className={styles.supporting}>{copy.details.outsideHours}</p>
-      {!hasItems ? <p role="status">{copy.details.emptyCart}</p> : null}
-      <button
-        className={styles.primary}
-        type="submit"
-        disabled={
-          !validDetails ||
-          !hasItems ||
-          !data ||
-          shop.isFetching ||
-          (form.fulfillmentMethod === "delivery" ? !deliveryEnabled : !pickup)
-        }
-      >
-        {copy.details.reviewOrder}
-      </button>
     </form>
   );
 }

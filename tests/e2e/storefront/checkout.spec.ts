@@ -3,6 +3,8 @@ import {
   test,
   expect,
   openPanel,
+  revealProductCard,
+  seedCart,
   waitForPanelsClosed,
   waitForStorefront,
 } from "./helpers/storefront";
@@ -13,6 +15,7 @@ import {
 } from "../../fixtures/storefront/checkout-data";
 import type { OrderRequest, QuoteInput } from "../../../src/features/storefront/checkout/types";
 import { guestOrder } from "../../fixtures/storefront/order-data";
+import { mockPrices } from "../../fixtures/storefront/public-data";
 
 test.skip(
   Boolean(process.env.E2E_REAL_API),
@@ -68,8 +71,6 @@ async function reviewDetails(page: Page, dialog: Locator, pickup: boolean) {
   if (pickup) await pickupButton.click();
   await pickupButton.focus();
   await page.keyboard.press("Tab");
-  await expect(dialog.getByRole("link", { name: /personal data policy/ })).toBeFocused();
-  await page.keyboard.press("Tab");
   const name = dialog.getByLabel("FULL NAME", { exact: true });
   await expect(name).toBeFocused();
   await name.fill("Guest Test");
@@ -82,6 +83,8 @@ async function reviewDetails(page: Page, dialog: Locator, pickup: boolean) {
   const review = dialog.getByRole("button", { name: "REVIEW ORDER", exact: true });
   await expect(review).toBeEnabled();
   await dialog.getByLabel("NOTE (OPTIONAL)", { exact: true }).focus();
+  await page.keyboard.press("Tab");
+  await expect(dialog.getByRole("link", { name: /personal data policy/ })).toBeFocused();
   await page.keyboard.press("Tab");
   await expect(review).toBeFocused();
   await review.press("Enter");
@@ -136,6 +139,7 @@ test("store status keeps its spacing and only reports delivery as unavailable wh
     const loading = checkout.getByText("Loading store information…", { exact: true });
     const unavailable = checkout.getByText(/Delivery is currently unavailable/);
     await expect(loading).toBeVisible();
+    await expect(loading.locator('svg[aria-hidden="true"]')).toBeVisible();
     await expect(unavailable).toHaveCount(0);
     await expectVerticalGap(loading, delivery, 13.6);
 
@@ -146,8 +150,9 @@ test("store status keeps its spacing and only reports delivery as unavailable wh
     );
     const retry = checkout.getByRole("button", { name: "Retry store information", exact: true });
     await expect(error).toBeVisible();
+    await expect(checkout.getByRole("alert").getByText("!", { exact: true })).toBeVisible();
     await expect(unavailable).toHaveCount(0);
-    await expectVerticalGap(error, retry, 8);
+    await expectVerticalGap(checkout.getByRole("alert"), retry, 8);
     await expectVerticalGap(retry, delivery, 13.6);
 
     recovered = true;
@@ -163,6 +168,92 @@ test("store status keeps its spacing and only reports delivery as unavailable wh
   }
 });
 
+test("narrow checkout starts each step at the top and retains the address on edit", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  const dialog = await details(page);
+  const viewport = dialog.locator(":scope > div").first();
+  await expect(dialog.getByRole("button", { name: /^PLACE ORDER/ })).toBeEnabled();
+  await expect(viewport).toHaveJSProperty("scrollTop", 0);
+  await dialog.getByRole("button", { name: "‹ Details", exact: true }).click();
+  await expect(dialog.getByLabel("STREET AND HOUSE NUMBER")).toHaveValue("MOCK house 12");
+  await expect(viewport).toHaveJSProperty("scrollTop", 0);
+});
+
+test("changing payment retains the summary but only the new quote can be submitted", async ({
+  page,
+}) => {
+  const release = Promise.withResolvers<void>();
+  const submit = Promise.withResolvers<void>();
+  const requests: OrderRequest[] = [];
+  await page.route("**/api/v1/checkout/quote", async (route) => {
+    const body = route.request().postDataJSON() as QuoteInput;
+    const bank = body.paymentMethod === "bank_transfer";
+    if (bank) await release.promise;
+    await route.fulfill({ json: checkoutQuote(body, bank ? 14000 : 12000) });
+  });
+  await page.route("**/api/v1/orders", async (route) => {
+    requests.push(route.request().postDataJSON());
+    await submit.promise;
+    await route.fulfill({ status: 503, json: { error: { code: "SERVICE_UNAVAILABLE" } } });
+  });
+  try {
+    const dialog = await details(page);
+    const place = dialog.getByRole("button", { name: /^PLACE ORDER/ });
+    await expect(place).toContainText("27.000đ");
+    await dialog.getByRole("button", { name: "Bank transfer", exact: true }).click();
+    await expect(dialog.getByRole("button", { name: "CALCULATING TOTAL…" })).toBeDisabled();
+    await expect(dialog.getByText("27.000đ", { exact: true })).toBeVisible();
+    await expect(place).toHaveCount(0);
+    expect(requests).toHaveLength(0);
+    release.resolve();
+    await expect(place).toContainText("29.000đ");
+    const height = await dialog.evaluate((el) => el.clientHeight);
+    await place.click();
+    await expect(dialog.getByRole("button", { name: "SENDING ORDER…" })).toBeDisabled();
+    await expect(dialog.getByRole("button", { name: "Edit cart" })).toBeDisabled();
+    await expect(dialog.getByRole("button", { name: "Cash (COD)" })).toBeDisabled();
+    await expect(dialog.getByText("29.000đ", { exact: true })).toBeVisible();
+    await expect(dialog).toHaveJSProperty("clientHeight", height);
+    await expect.poll(() => requests.length).toBe(1);
+    expect(requests[0]).toMatchObject({ paymentMethod: "bank_transfer", expectedTotalVnd: 29000 });
+    submit.resolve();
+    await expect(dialog.getByRole("button", { name: "RETRY SAME REQUEST" })).toBeVisible();
+  } finally {
+    release.resolve();
+    submit.resolve();
+  }
+});
+
+test("quote item issues offer the matching correction and prevent ordering", async ({ page }) => {
+  let issue = "OUTSIDE_NEAR_AREA";
+  await page.route("**/api/v1/checkout/quote", (route) => {
+    const quote = checkoutQuote(route.request().postDataJSON());
+    return route.fulfill({
+      json: {
+        ...quote,
+        canSubmit: false,
+        itemErrors: [{ sku: quote.items[0].sku, code: issue, message: "Check this item." }],
+      },
+    });
+  });
+  const dialog = await details(page);
+  const item = dialog.getByRole("listitem");
+  const place = dialog.getByRole("button", { name: "PLACE ORDER", exact: true });
+  await expect(item.getByRole("alert")).toContainText("supported delivery ward");
+  await expect(place).toBeDisabled();
+  await item.getByRole("button", { name: "EDIT ADDRESS" }).click();
+  await expect(dialog.getByLabel("STREET AND HOUSE NUMBER")).toHaveValue("MOCK house 12");
+  issue = "INSUFFICIENT_STOCK";
+  await dialog.getByLabel("WARD", { exact: true }).selectOption("19753");
+  await dialog.getByRole("button", { name: "REVIEW ORDER" }).click();
+  await expect(item.getByRole("alert")).toContainText("Not enough stock for 1 bottle.");
+  await expect(place).toBeDisabled();
+  await item.getByRole("button", { name: "Edit quantity" }).click();
+  await expect(page.locator("#storefront-cart")).toBeVisible();
+});
+
 test("quote retry groups its message and recovers the quote", async ({ page }) => {
   let recovered = false;
   await page.route("**/api/v1/checkout/quote", (route) =>
@@ -174,21 +265,23 @@ test("quote retry groups its message and recovers the quote", async ({ page }) =
   );
 
   const checkout = await details(page);
-  const error = checkout.getByText("Could not check your order. Your cart and details are kept.", {
-    exact: true,
-  });
+  const error = checkout
+    .getByRole("alert")
+    .filter({ hasText: "Could not check your order. Your cart and details are kept." });
   const retry = checkout.getByRole("button", { name: "Retry quote", exact: true });
   const paymentHelp = checkout.getByText("Pay in cash when your order arrives.", { exact: true });
   const place = checkout.getByRole("button", { name: /^PLACE ORDER/ });
   await expect(error).toBeVisible();
   await expect(place).toBeDisabled();
-  await expectVerticalGap(error, retry, 8);
-  await expectVerticalGap(retry, paymentHelp, 13.6);
+  await expectVerticalGap(error, retry, 17);
+  await expect(checkout.getByRole("button", { name: "Edit cart", exact: true })).toBeEnabled();
+  await expect(paymentHelp).not.toBeVisible();
 
   recovered = true;
   await retry.click();
   await expect(error).toHaveCount(0);
   await expect(place).toBeEnabled();
+  await expect(paymentHelp).toBeVisible();
 });
 
 test("panel scroll hints show their fade before scrolling, even with keyboard focus", async ({
@@ -261,7 +354,11 @@ for (const fulfillment of ["delivery", "pickup"] as const)
       const submit = dialog.getByRole("button", { name: /^PLACE ORDER/ });
       await expect(submit).toBeEnabled();
       await submit.dblclick();
-      await expect(dialog.getByRole("heading", { name: "THANK YOU!" })).toBeVisible();
+      await expect(
+        dialog.getByRole("heading", {
+          name: payment === "bank_transfer" ? "BANK TRANSFER" : "THANK YOU!",
+        }),
+      ).toBeVisible();
       expect(writes).toHaveLength(1);
       expect(writes[0].key).toMatch(/^[a-f0-9-]{36}$/);
       expect(writes[0].body.address).toEqual(
@@ -274,7 +371,16 @@ for (const fulfillment of ["delivery", "pickup"] as const)
         "/en/orders/view#t=mock.private.token",
       );
       if (payment === "bank_transfer") {
-        await expect(dialog.getByText("MOCK VietinBank", { exact: true })).toBeVisible();
+        await expect(
+          dialog.getByText("MOCK VietinBank", { exact: true }).filter({ visible: true }),
+        ).toBeVisible();
+        const qr = dialog.getByRole("img", { name: "Bank transfer QR for order CANEABC123" });
+        await expect(qr).toBeVisible();
+        await expect(qr).toHaveAttribute("src", /^blob:/);
+        await expect(dialog.getByRole("link", { name: "Save QR" })).toHaveAttribute(
+          "download",
+          "CANEABC123-QR.png",
+        );
         await expect(dialog.getByText(/not automatically cancelled/)).toBeVisible();
       } else await expect(dialog.getByText("Confirmed", { exact: true })).toBeVisible();
       expect(await page.evaluate(() => localStorage.getItem("cane-storefront-cart"))).toBe(
@@ -316,8 +422,152 @@ for (const fulfillment of ["delivery", "pickup"] as const)
         .toBe(false);
       expect(new URL(page.url()).pathname).toBe(pathname);
       expect(await page.evaluate(() => scrollY)).toBe(backgroundScroll);
+
+      if (fulfillment === "delivery") {
+        await seedCart(page);
+        await openCheckout(page);
+        await expect(dialog.getByLabel("FULL NAME", { exact: true })).toHaveValue("");
+        await expect(dialog.getByText("CANEABC123", { exact: true })).toHaveCount(0);
+        expect(writes).toHaveLength(1);
+        // The same recipient, products and payment method now represent a new intent.
+        await reviewDetails(page, dialog, false);
+        if (payment === "bank_transfer")
+          await dialog.getByRole("button", { name: "Bank transfer", exact: true }).click();
+        await submit.click();
+        await expect(dialog.getByRole("link", { name: "VIEW ORDER" })).toBeVisible();
+        expect(writes).toHaveLength(2);
+        expect(writes[1].body).toEqual(writes[0].body);
+        expect(writes[1].key).not.toBe(writes[0].key);
+      }
     });
   }
+
+test("the backdrop and Escape cannot dismiss checkout during submission", async ({
+  page,
+}, info) => {
+  const release = Promise.withResolvers<void>();
+  await page.route("**/api/v1/orders", async (route) => {
+    await release.promise;
+    const request = route.request();
+    await route.fulfill({
+      status: 201,
+      json: checkoutResult(request.postDataJSON(), new URL(request.url()).origin),
+    });
+  });
+  const dialog = await details(page);
+  const tapOutside = (y: number) =>
+    info.project.use.hasTouch ? page.touchscreen.tap(6, y) : page.mouse.click(6, y);
+  try {
+    await dialog.getByRole("button", { name: "Bank transfer", exact: true }).click();
+    await dialog.getByRole("button", { name: /^PLACE ORDER/ }).click();
+    await expect(dialog.getByRole("button", { name: "Close checkout" })).toBeDisabled();
+    await page.keyboard.press("Escape");
+    await tapOutside(400);
+    await expect(dialog).toHaveAttribute("data-state", "open");
+  } finally {
+    release.resolve();
+  }
+  await expect(
+    dialog.getByText("MOCK VietinBank", { exact: true }).filter({ visible: true }),
+  ).toBeVisible();
+  // Use a distinct touch target so the browser doesn't group it as a double tap.
+  await tapOutside(170);
+  await waitForPanelsClosed(page);
+  await seedCart(page);
+  await openCheckout(page);
+  await expect(dialog.getByLabel("FULL NAME", { exact: true })).toHaveValue("");
+});
+
+test("the order link tab reflects purchases and new items from the checkout tab", async ({
+  page,
+  context,
+}) => {
+  const dialog = await details(page);
+  await page.route("**/api/v1/orders", (route) =>
+    route.fulfill({
+      status: 201,
+      json: checkoutResult(route.request().postDataJSON(), new URL(page.url()).origin),
+    }),
+  );
+  const other = await context.newPage();
+  await other.emulateMedia({ reducedMotion: "reduce" });
+  await other.route("**/api/v1/prices", (route) => route.fulfill({ json: mockPrices }));
+  await other.route("**/api/v1/shop", (route) => route.fulfill({ json: checkoutShop }));
+  await other.route("**/api/v1/guest/order", (route) => route.fulfill({ json: guestOrder() }));
+  await other.goto("/en/orders/view#t=mock.private.token");
+  await waitForStorefront(other, "/en/orders/view", { overlayOpen: true });
+  await page.bringToFront();
+  await dialog.getByRole("button", { name: /^PLACE ORDER/ }).click();
+  await expect(dialog.getByRole("heading", { name: "THANK YOU!" })).toBeVisible();
+  await other.bringToFront();
+  await other.getByRole("button", { name: "Close order" }).click();
+  await waitForPanelsClosed(other);
+  const cart = await openPanel(other, "cart");
+  await expect(cart.locator("[data-cart-empty]")).toBeVisible();
+  await expect(cart.getByRole("button", { name: "CHECKOUT", exact: true })).toHaveCount(0);
+  await page.bringToFront();
+  await page.keyboard.press("Escape");
+  await waitForPanelsClosed(page);
+  await seedCart(page);
+  await expect(cart.getByRole("button", { name: "CHECKOUT", exact: true })).toBeVisible();
+  await other.close();
+});
+
+test("a new submission checks the cart even before a storage notification arrives", async ({
+  page,
+}) => {
+  const { writes } = await recordOrders(page, (route) => route.abort());
+  const dialog = await details(page);
+  const place = dialog.getByRole("button", { name: /^PLACE ORDER/ });
+  await expect(place).toBeEnabled();
+  // A same-document write simulates the gap before another tab's event is delivered.
+  await page.evaluate(() => localStorage.removeItem("cane-storefront-cart"));
+  await place.click();
+  await expect(dialog.getByText(/Your cart is empty/)).toBeVisible();
+  await expect(dialog.getByLabel("FULL NAME", { exact: true })).toHaveValue("Guest Test");
+  expect(writes).toHaveLength(0);
+});
+
+test("only the most recent copy action can update bank feedback", async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, "clipboard", {
+      value: {
+        async writeText(value: string) {
+          if (value === "0338825982") {
+            await new Promise<void>((resolve) => {
+              window.addEventListener("finish-account-copy", () => resolve(), { once: true });
+            });
+          } else if (value === "CANEABC123") {
+            throw new Error("Copy blocked");
+          }
+        },
+      },
+    });
+  });
+  await page.route("**/api/v1/orders", (route) =>
+    route.fulfill({
+      status: 201,
+      json: checkoutResult(route.request().postDataJSON(), new URL(route.request().url()).origin),
+    }),
+  );
+  const dialog = await details(page);
+  await dialog.getByRole("button", { name: "Bank transfer", exact: true }).click();
+  await dialog.getByRole("button", { name: /^PLACE ORDER/ }).click();
+  await dialog.getByRole("button", { name: "Bank details" }).click();
+  await dialog.getByRole("button", { name: "Copy account number" }).click();
+  await expect(dialog.getByText("Copied.")).toHaveCount(0);
+  await dialog.getByRole("button", { name: "Copy transfer content" }).click();
+  const failure = dialog.getByRole("status").filter({ hasText: /reference/ });
+  await expect(failure).toBeVisible();
+  await page.evaluate(async () => {
+    window.dispatchEvent(new Event("finish-account-copy"));
+    await new Promise<void>((resolve) =>
+      requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
+    );
+  });
+  await expect(failure).toBeVisible();
+  await expect(dialog.getByText("Copied.")).toHaveCount(0);
+});
 
 test("a language change warns before losing checkout details even after closing checkout", async ({
   page,
@@ -414,7 +664,7 @@ test("QUOTE_CHANGED needs explicit confirmation and reuses the original idempote
   const dialog = await details(page);
   await dialog.getByRole("button", { name: /^PLACE ORDER/ }).click();
   await expect(dialog.getByRole("button", { name: /^CONFIRM NEW TOTAL.*29.000đ/ })).toBeEnabled();
-  await expect(dialog.getByText(/^The total has changed\./)).toBeVisible();
+  await expect(dialog.getByText(/Previous total 27.000đ/)).toBeVisible();
   await expect(dialog.getByText("Please confirm the updated total.")).toHaveCount(0);
   await expect(dialog.getByText("Support reference: quote-reference")).toBeVisible();
   expect(
@@ -448,8 +698,8 @@ test("ambiguous 503 locks edits, respects Retry-After and retries exactly the sa
   const dialog = await details(page, true);
   await dialog.getByRole("button", { name: /^PLACE ORDER/ }).click();
   await expect(dialog.getByRole("button", { name: /^WAIT/ })).toBeDisabled();
-  await expect(dialog.getByRole("button", { name: "‹ Details", exact: true })).toBeDisabled();
-  await expect(dialog.getByRole("button", { name: "Edit cart", exact: true })).toBeDisabled();
+  await expect(dialog.getByRole("button", { name: "‹ Details", exact: true })).toHaveCount(0);
+  await expect(dialog.getByRole("button", { name: "Edit cart", exact: true })).toHaveCount(0);
   await expect(dialog.getByText(/mock-request/)).toBeVisible();
   expect(orders.size).toBe(1);
   await dialog.getByRole("button", { name: "Close checkout", exact: true }).click();
@@ -463,6 +713,40 @@ test("ambiguous 503 locks edits, respects Retry-After and retries exactly the sa
   expect(
     await page.evaluate((key) => sessionStorage.getItem(key), orderVerificationKey),
   ).toBeNull();
+});
+
+test("an updated quote on retry cannot replace the quote for an edited cart", async ({ page }) => {
+  const writes: OrderRequest[] = [];
+  await page.route("**/api/v1/orders", (route) => {
+    const body = route.request().postDataJSON() as OrderRequest;
+    writes.push(body);
+    const error =
+      writes.length === 1
+        ? { code: "SERVICE_UNAVAILABLE" }
+        : { code: "QUOTE_CHANGED", quote: checkoutQuote(body, 14000) };
+    return route.fulfill({
+      status: writes.length === 1 ? 503 : 409,
+      json: { error: { ...error, message: "Retry", fieldErrors: {}, itemErrors: [] } },
+    });
+  });
+  const dialog = await details(page);
+  await dialog.getByRole("button", { name: /^PLACE ORDER/ }).click();
+  const retry = dialog.getByRole("button", { name: "RETRY SAME REQUEST" });
+  await expect(retry).toBeVisible();
+  await dialog.getByRole("button", { name: "Close checkout" }).click();
+  await waitForPanelsClosed(page);
+  const card = page.getByRole("article", { name: "Cane Juice · Bottle", exact: true });
+  await revealProductCard(card);
+  await card.getByRole("button", { name: "Add Cane Juice · Bottle to cart" }).click();
+  await expect(page.getByRole("button", { name: "Open cart, 2 items" })).toBeVisible();
+  await openCheckout(page);
+  await retry.click();
+  await expect(dialog.getByRole("alert")).toContainText("Your previous order was not placed");
+  await expect(dialog.getByRole("heading", { name: "Products (2)" })).toBeVisible();
+  await expect(dialog.getByRole("button", { name: /^CONFIRM NEW TOTAL/ })).toHaveCount(0);
+  await expect(dialog.getByRole("button", { name: /^PLACE ORDER.*39.000đ/ })).toBeEnabled();
+  expect(writes).toHaveLength(2);
+  expect(writes[1]).toEqual(writes[0]);
 });
 
 for (const reloadWhileSending of [false, true]) {
@@ -584,13 +868,15 @@ test("a stale quote cannot replace the current address quote; unsupported delive
   });
   const dialog = await details(page);
   await received;
-  await dialog.getByRole("button", { name: "‹ Details", exact: true }).click();
+  await expect(dialog.getByRole("button", { name: "CALCULATING TOTAL…" })).toBeDisabled();
   await dialog.getByLabel("STREET AND HOUSE NUMBER", { exact: true }).fill("MOCK house 13");
   await dialog.getByRole("button", { name: "REVIEW ORDER", exact: true }).click();
   await expect(dialog.getByText("Delivery is unsupported.", { exact: true })).toBeVisible();
   releaseOld!();
-  await expect(dialog.getByRole("button", { name: "PLACE ORDER · —", exact: true })).toBeDisabled();
+  await expect(dialog.getByRole("button", { name: /^PLACE ORDER/ })).toHaveCount(0);
   await expect(dialog.getByText("99.000đ", { exact: true })).toHaveCount(0);
+  await dialog.getByRole("button", { name: "EDIT ADDRESS" }).click();
+  await expect(dialog.getByLabel("STREET AND HOUSE NUMBER")).toHaveValue("MOCK house 13");
   expect(await page.evaluate(() => localStorage.getItem("cane-storefront-cart"))).toContain(
     '"quantity":1',
   );

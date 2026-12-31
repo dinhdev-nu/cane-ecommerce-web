@@ -44,6 +44,7 @@ html {
 }
 .storefront-dialog {
   z-index: 60;
+  box-shadow: 0 var(--cane-spacing-15-36) 46.08px rgb(27 27 27 / 25%);
   will-change: transform, opacity;
 }
 .storefront-dialog[data-state="closed"] {
@@ -177,5 +178,10 @@ a {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
+  }
+  /* Even a fraction of a millisecond delays the order anchor by one paint. */
+  .storefront-dialog:not([data-motion="menu"]),
+  .storefront-dialog:not([data-motion="menu"]) * {
+    transition-property: none;
   }
 }

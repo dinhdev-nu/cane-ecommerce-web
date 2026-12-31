@@ -1,6 +1,7 @@
 "use client";
 import { useLocale } from "@/components/storefront/locale";
 import { shellCopy } from "@/components/storefront/shell-copy";
+import { PanelIcon } from "./panel-icon";
 
 import { useLayoutEffect, useRef, type ReactNode } from "react";
 import styles from "./panel-scroll-hint.module.css";
@@ -42,7 +43,7 @@ export function ScrollablePanelContent({
 
   return (
     <>
-      <div ref={scrollRef} className={styles.viewport}>
+      <div ref={scrollRef} className={styles.viewport} data-panel-scroll="">
         <div ref={contentRef} className={styles.content}>
           {children}
         </div>
@@ -50,15 +51,7 @@ export function ScrollablePanelContent({
       <div ref={hintRef} className={styles.hint} aria-hidden="true">
         <span>
           {copy.scrollForMore}
-          <svg viewBox="0 0 16 16" fill="none">
-            <path
-              d="m4 6 4 4 4-4"
-              stroke="currentColor"
-              strokeWidth="1.5"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          </svg>
+          <PanelIcon name="chevron" />
         </span>
       </div>
     </>

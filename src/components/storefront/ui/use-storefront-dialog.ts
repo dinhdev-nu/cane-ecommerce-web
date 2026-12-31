@@ -33,14 +33,14 @@ function revealDialogControl(target: HTMLElement, dialog: HTMLDialogElement) {
   }
 }
 
-/** Keyboard scope is independent of the panel's GSAP presentation. */
+/** Only the active dialog owns dismissal and keyboard handling. */
 export function useStorefrontDialog(
   ref: RefObject<HTMLDialogElement | null>,
   open: boolean,
   onClose: () => void,
 ) {
   const pathname = usePathname();
-  const { lastInputWasTouch } = useStorefrontUI();
+  const { activePanel, backdropRef, lastInputWasTouch } = useStorefrontUI();
   const requestClose = useEffectEvent(onClose);
   const previousFocus = useRef<Element | null>(null);
   const focusFrame = useRef<number | null>(null);
@@ -59,6 +59,14 @@ export function useStorefrontDialog(
       touchTitle.setAttribute("data-dialog-touch-title", "");
     }
     const listeners = new AbortController();
+    backdropRef.current?.addEventListener(
+      "click",
+      (event) => {
+        // Checkout can shrink under a repeated click as it changes steps.
+        if (activePanel !== "checkout" || event.detail < 2) requestClose();
+      },
+      { signal: listeners.signal },
+    );
     const controls = () =>
       Array.from(
         doc.querySelectorAll<HTMLElement>(
@@ -112,7 +120,7 @@ export function useStorefrontDialog(
       touchTitle?.removeAttribute("data-dialog-touch-title");
       touchTitle?.removeAttribute("tabindex");
     };
-  }, [ref, open, lastInputWasTouch]);
+  }, [ref, open, activePanel, backdropRef, lastInputWasTouch]);
   useEffect(() => {
     const dialog = ref.current;
     if (!open || !dialog) return;

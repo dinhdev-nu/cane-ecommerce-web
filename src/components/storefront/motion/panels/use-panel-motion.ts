@@ -4,6 +4,7 @@ import { useCallback, useLayoutEffect, useRef, type RefObject } from "react";
 import { gsap } from "gsap";
 import { useGSAP } from "@gsap/react";
 import { panelMotionPresets, type PanelMotionVariant } from "@/lib/motion/panel-presets";
+import { animatePanelContent } from "./panel-content-motion";
 
 gsap.registerPlugin(useGSAP);
 type PanelController = { setOpen: (open: boolean) => void };
@@ -44,6 +45,7 @@ export function usePanelMotion(
           const visible = { opacity: 1, scale: 1, y: 0 };
           gsap.set(dialog, { transformOrigin: preset.origin });
           let tween: gsap.core.Tween | null = null;
+          let stopContent: (() => void) | undefined;
           // Keep one owned tween, without appending every open/close to the
           // long-lived media context. Cleanup restores this controller's pose.
           const setOpen = contextSafe((nextOpen: boolean) =>
@@ -56,6 +58,9 @@ export function usePanelMotion(
                   gsap.set(dialog, reduced ? visible : hidden);
                   dialog.show();
                 }
+                if (!reduced && variant !== "menu" && !stopContent) {
+                  stopContent = animatePanelContent(dialog);
+                }
                 if (reduced) gsap.set(dialog, visible);
                 else
                   tween = gsap.to(dialog, {
@@ -64,7 +69,11 @@ export function usePanelMotion(
                     delay: entering ? preset.delay : 0,
                     ease: preset.enterEase,
                   });
-              } else if (dialog.open) {
+              } else {
+                stopContent?.();
+                stopContent = undefined;
+                // Route cleanup can already have closed the native dialog.
+                if (!dialog.open) return;
                 dialog.inert = true;
                 if (reduced) finishExit();
                 else
@@ -84,6 +93,7 @@ export function usePanelMotion(
           target.setOpen(latest.current.open);
           return () => {
             tween?.kill();
+            stopContent?.();
             if (originalStyle === null) dialog.removeAttribute("style");
             else dialog.setAttribute("style", originalStyle);
             if (controller.current === target) controller.current = null;

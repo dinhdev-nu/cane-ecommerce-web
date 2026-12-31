@@ -1,6 +1,6 @@
 import type { OrderResult } from "../checkout/types";
 
-export type OrderStatus = OrderResult["order"]["status"];
+type OrderStatus = OrderResult["order"]["status"];
 export type GuestOrder = {
   order: {
     orderNumber: string;

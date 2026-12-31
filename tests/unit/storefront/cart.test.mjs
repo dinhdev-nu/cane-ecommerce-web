@@ -140,3 +140,44 @@ test("stale feedback cleanup cannot remove the latest add announcement", () => {
   store.getState().actions.dismissFeedback(old);
   assert.equal(store.getState().feedback.sequence, old + 1);
 });
+
+test("two carts pull the latest lines without persisting feedback or replacing unchanged lines", () => {
+  const storage = memoryStorage();
+  const a = createCartStore(["cane-tea", "cane-candy"], storage);
+  const b = createCartStore(["cane-tea", "cane-candy"], storage);
+  const first = a.getState().actions;
+  const second = b.getState().actions;
+  first.refresh();
+  second.refresh();
+  first.addItem("cane-tea");
+  const purchased = a.getState().lines;
+  const feedback = a.getState().feedback;
+  assert.equal(first.refresh(), purchased);
+  assert.equal(a.getState().feedback, feedback);
+  // Simulate changes between a submit and its response, before storage events arrive.
+  second.addItem("cane-tea");
+  second.addItem("cane-candy");
+  first.dismissFeedback(feedback.sequence);
+  first.consumePurchased(purchased);
+  assert.deepEqual(second.refresh(), [
+    { productId: "cane-tea", quantity: 1 },
+    { productId: "cane-candy", quantity: 1 },
+  ]);
+  assert.equal(b.getState().feedback, null);
+  storage.removeItem();
+  assert.deepEqual(first.refresh(), []);
+});
+
+test("refresh never replaces in-memory edits with stale storage after a failed write", () => {
+  const storage = memoryStorage();
+  const cart = createCartStore(["cane-tea"], storage);
+  const { addItem, refresh } = cart.getState().actions;
+  refresh();
+  addItem("cane-tea");
+  storage.setItem = () => {
+    throw new Error("quota");
+  };
+  addItem("cane-tea");
+  assert.deepEqual(refresh(), [{ productId: "cane-tea", quantity: 2 }]);
+  assert.equal(JSON.parse(storage.getItem()).state.lines[0].quantity, 1);
+});

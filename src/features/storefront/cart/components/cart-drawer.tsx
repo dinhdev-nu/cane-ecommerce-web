@@ -7,9 +7,11 @@ import Image from "next/image";
 import Link from "next/link";
 import { storefrontAssets } from "@/config/storefront/assets";
 import { StorefrontDialog } from "@/components/storefront/ui/storefront-dialog";
+import { PanelIcon } from "@/components/storefront/ui/panel-icon";
+import { PanelNote, WarningIcon } from "../../commerce/panel";
 import { RollingLabel } from "@/components/storefront/ui/rolling-label";
 import { useStorefrontUI } from "@/features/storefront/ui-shell/storefront-ui-provider";
-import { commerceCopy } from "../../commerce-copy";
+import { commerceCopy, displayAmount } from "../../commerce-copy";
 import { cartCopy } from "../cart-copy";
 import { useCartStore, useCartQuantity, useCartCatalog, useCartActions } from "../cart-provider";
 import styles from "./cart.module.css";
@@ -19,6 +21,8 @@ import { shopKey } from "../../shop/api";
 import { cartSubtotal } from "../pricing";
 import { formatVnd, lineAmount } from "@/lib/money";
 
+const sugarcane = storefrontAssets.images["contact-sugarcane"];
+
 export function CartDrawer() {
   const locale = useLocale();
   const copy = cartCopy[locale];
@@ -27,7 +31,7 @@ export function CartDrawer() {
   const lines = useCartStore((state) => state.lines);
   const quantity = useCartQuantity();
   const productsById = useCartCatalog();
-  const { setQuantity, removeItem } = useCartActions();
+  const { setQuantity, removeItem, refresh } = useCartActions();
   const client = useQueryClient();
   const prices = usePrices(lines.length > 0);
   const { refetch } = prices;
@@ -37,11 +41,13 @@ export function CartDrawer() {
   }, [open, refetch]);
   const usablePrices = prices.isError ? undefined : prices.data;
   const subtotal = cartSubtotal(lines, usablePrices);
+  const loadingPrices = prices.isPending || prices.isFetching;
+  const missingPrice = loadingPrices ? "—" : common.priceUnavailable;
   return (
     <StorefrontDialog
       id="storefront-cart"
       labelId="cart-title"
-      open={activePanel === "cart"}
+      open={open}
       onClose={closePanel}
       motion="cart"
       onExited={() => panelExited("cart")}
@@ -55,18 +61,29 @@ export function CartDrawer() {
           {copy.estimate}: {lines.length && subtotal !== null ? formatVnd(subtotal) : "—"}
         </span>
       </header>
-      <div className={styles.scrollArea}>
+      <div className={styles.scrollArea} data-panel-flow="">
         <p className={styles.ready}>{lines.length ? copy.selection : copy.empty}</p>
         {lines.length === 0 ? (
-          <Link
-            href={localizedPath("/products", locale)}
-            onClick={closePanel}
-            className={styles.browse}
-          >
-            {copy.browse}
-          </Link>
+          <div className={styles.empty} data-cart-empty="">
+            <Image
+              src={sugarcane.src}
+              width={sugarcane.width}
+              height={sugarcane.height}
+              sizes="132px"
+              alt=""
+            />
+            <h3>{copy.emptyTitle}</h3>
+            <p>{copy.suggestion}</p>
+            <Link
+              href={localizedPath("/products", locale)}
+              onClick={closePanel}
+              className={styles.browse}
+            >
+              {copy.browse}
+            </Link>
+          </div>
         ) : (
-          <ul className={styles.lines}>
+          <ul className={styles.lines} data-panel-flow="">
             {lines.map((line) => {
               const product = productsById.get(line.productId);
               if (!product) return null;
@@ -75,18 +92,23 @@ export function CartDrawer() {
               )?.priceVnd;
               const amount = lineAmount(price, line.quantity);
               return (
-                <li key={line.productId} className={styles.line}>
+                <li key={line.productId} className={styles.line} data-quantity={line.quantity}>
+                  <Image src={product.image.src} width={46} height={68} alt="" />
                   <div>
                     <h3>{product.name}</h3>
                     <p>
-                      {product.unitLabel} · {copy.quantity} {line.quantity}
+                      {product.unitLabel} ·{" "}
+                      {price === undefined || amount === null
+                        ? copy.quantity + " " + line.quantity
+                        : line.quantity + " × " + displayAmount(price, locale)}
                     </p>
-                    <p data-cart-line-price>
+                    <span data-cart-line-price>
                       {price === undefined
-                        ? common.priceUnavailable
-                        : copy.unitPrice(formatVnd(price))}{" "}
-                      · {amount === null ? "—" : formatVnd(amount)}
-                    </p>
+                        ? missingPrice
+                        : amount === null
+                          ? copy.unitPrice(displayAmount(price, locale)) + " · —"
+                          : displayAmount(amount, locale)}
+                    </span>
                   </div>
                   <div className={styles.controls}>
                     <button
@@ -94,14 +116,20 @@ export function CartDrawer() {
                       aria-label={copy.decrease(product.name)}
                       onClick={() => setQuantity(line.productId, line.quantity - 1)}
                     >
-                      <Image src={storefrontAssets.icons.minus.src} alt="" width={17} height={17} />
+                      <span
+                        aria-hidden="true"
+                        style={{ maskImage: "url(" + storefrontAssets.icons.minus.src + ")" }}
+                      />
                     </button>
                     <button
                       type="button"
                       aria-label={copy.remove(product.name)}
                       onClick={() => removeItem(line.productId)}
                     >
-                      <Image src={storefrontAssets.icons.trash.src} alt="" width={17} height={17} />
+                      <span
+                        aria-hidden="true"
+                        style={{ maskImage: "url(" + storefrontAssets.icons.trash.src + ")" }}
+                      />
                     </button>
                   </div>
                 </li>
@@ -110,22 +138,27 @@ export function CartDrawer() {
           </ul>
         )}
         {lines.length > 0 ? (
-          <p className={styles.pending}>
-            {subtotal === null ? (
-              <>
-                {copy.estimateUnavailable}{" "}
-                <button
-                  type="button"
-                  disabled={prices.isFetching}
-                  onClick={() => void refetch({ cancelRefetch: false })}
-                >
-                  {copy.retryPrices}
-                </button>
-              </>
-            ) : (
-              copy.estimateNote
+          <>
+            {subtotal === null && (
+              <div role="status" className={styles.priceStatus}>
+                {loadingPrices ? (
+                  <PanelNote icon="clock">{copy.loadingPrices}</PanelNote>
+                ) : (
+                  <>
+                    <span>
+                      <WarningIcon />
+                      {copy.estimateUnavailable}
+                    </span>
+                    <button type="button" onClick={() => void refetch({ cancelRefetch: false })}>
+                      <PanelIcon name="refresh" />
+                      {copy.retryPrices}
+                    </button>
+                  </>
+                )}
+              </div>
             )}
-          </p>
+            <PanelNote className={styles.estimateNote}>{copy.estimateNote}</PanelNote>
+          </>
         ) : null}
       </div>
       {lines.length > 0 ? (
@@ -134,6 +167,7 @@ export function CartDrawer() {
           className={styles.checkout}
           data-roll-trigger
           onClick={() => {
+            if (!refresh().length) return;
             // WP03 must request a server quote; this refresh never authorizes a price or order.
             void client.invalidateQueries({ queryKey: pricesKey });
             void client.invalidateQueries({ queryKey: shopKey });

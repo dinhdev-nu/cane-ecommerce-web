@@ -32,6 +32,8 @@ const { checkoutError } = await import("../../../src/features/storefront/checkou
 const { publicPost, PublicWriteError } = await import("../../../src/services/http/public-write.ts");
 const { createCartStore } = await import("../../../src/features/storefront/cart/store.ts");
 const { checkoutQuote } = await import("../../fixtures/storefront/checkout-data.ts");
+const { isAwaitingTransfer, transferPayload } =
+  await import("../../../src/features/storefront/commerce/bank-transfer.ts");
 hook.deregister();
 const quote = {
   canSubmit: true,
@@ -122,6 +124,53 @@ test("order result preserves replay states and blocks mismatched bank instructio
     }),
   );
 });
+test("transfer instructions are only actionable while waiting for an unpaid order", () => {
+  const waiting = { status: "awaiting_payment", paymentStatus: "unpaid" };
+  assert.equal(isAwaitingTransfer(waiting), true);
+  for (const paymentStatus of ["paid", "refunded", "refund_pending"])
+    assert.equal(isAwaitingTransfer({ ...waiting, paymentStatus }), false);
+  for (const status of ["confirmed", "cancelled", "completed"])
+    assert.equal(isAwaitingTransfer({ ...waiting, status }), false);
+});
+
+test("the VietQR account transfer contains only the order snapshot and a valid CRC", () => {
+  const bank = {
+    bankCode: "VietinBank",
+    bankName: "VietinBank (mock)",
+    accountNo: "0000000000",
+    accountName: "CANE DEMO",
+    amountVnd: 74000,
+    transferContent: "CANEXYZ789",
+  };
+  const expected =
+    "00020101021238540010A00000072701240006970415011000000000000208QRIBFTTA53037045405740005802VN62140810CANEXYZ7896304D2F9";
+  for (const bankCode of ["VietinBank", " icb ", "970415"])
+    assert.equal(transferPayload({ ...bank, bankCode }), expected);
+  const another = {
+    ...bank,
+    bankCode: "970403",
+    accountNo: "0011012345678",
+    amountVnd: 50000,
+    transferContent: "CANEABC123",
+  };
+  assert.match(
+    transferPayload(another),
+    /0006970403011300110123456780208QRIBFTTA53037045405500005802VN62140810CANEABC1236304[0-9A-F]{4}$/,
+  );
+  for (const invalid of [
+    { bankCode: "UNKNOWN" },
+    { bankCode: "97041" },
+    { accountNo: "012-34" },
+    { accountNo: "1".repeat(20) },
+    { accountNo: "" },
+    { amountVnd: 0 },
+    { amountVnd: 12.5 },
+    { amountVnd: 10_000_000_000_000 },
+    { transferContent: "other" },
+  ])
+    assert.equal(transferPayload({ ...bank, ...invalid }), null);
+});
+
 test("pickup normalizes address to null; recipient and optional note stay outside quote input", () => {
   const form = {
     ...emptyForm(),
@@ -152,7 +201,7 @@ test("pickup normalizes address to null; recipient and optional note stay outsid
 test("checkout catches malformed email domains in the page language before native validation", () => {
   const emailError = (email, locale) =>
     validateDetails({ ...emptyForm(), email }, locale)["recipient.email"];
-  assert.equal(emailError("a@b..com", "vi"), "Nhập email hợp lệ để nhận cập nhật đơn hàng.");
+  assert.equal(emailError("a@b..com", "vi"), "Nhập đủ địa chỉ email, ví dụ minhan@example.com.");
   assert.equal(emailError("a@-b.com", "en"), "Enter a valid email for order updates.");
   assert.equal(emailError("guest+order@cane-shop.example", "vi"), undefined);
 });
@@ -208,7 +257,7 @@ test("checkout errors use the active language for codes, text and item issues", 
     ],
     [
       "DELIVERY_NOT_SUPPORTED",
-      "Khu vực này chưa hỗ trợ giao hàng.",
+      "CANE chưa giao đến địa chỉ này.",
       "Delivery is not supported in this area.",
     ],
     [
@@ -252,6 +301,17 @@ test("checkout stock messages distinguish unknown, zero and positive availabilit
     assert.equal(checkoutItemMessage("en", { ...item, available }), en);
   }
   const unavailable = { ...item, code: "ITEM_UNAVAILABLE", available: 0 };
+  const requested = { quantity: 2, unitLabel: "Chai 300 ml" };
+  assert.equal(checkoutItemMessage("vi", item, requested), "Không đủ 2 chai.");
+  assert.equal(checkoutItemMessage("vi", { ...item, available: 0 }, requested), "Đã hết hàng.");
+  assert.equal(
+    checkoutItemMessage("en", item, { quantity: 2, unitLabel: "Bottle 300 ml" }),
+    "Not enough stock for 2 bottles.",
+  );
+  assert.equal(
+    checkoutItemMessage("en", item, { quantity: 3, unitLabel: "Pouch 100 g" }),
+    "Not enough stock for 3 pouches.",
+  );
   assert.equal(checkoutItemMessage("vi", unavailable), "Sản phẩm này hiện không có sẵn.");
   assert.equal(checkoutItemMessage("en", unavailable), "Item is unavailable.");
 });

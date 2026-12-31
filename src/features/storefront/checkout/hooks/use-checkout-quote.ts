@@ -31,7 +31,8 @@ export function useCheckoutQuote(input: QuoteInput | null, enabled: boolean) {
       clearTimeout(timer);
     };
   }, [signature, enabled, debounced?.signature]);
-  const current = enabled && input !== null && debounced?.signature === signature;
+  const matches = input !== null && debounced?.signature === signature;
+  const current = enabled && matches;
   const query = useQuery({
     queryKey: ["storefront", "quote", session, debounced?.revision ?? "pending"],
     queryFn: ({ signal }) => getQuote(debounced!.input, signal),
@@ -45,6 +46,8 @@ export function useCheckoutQuote(input: QuoteInput | null, enabled: boolean) {
   }, [enabled, current, client, session]);
   return {
     ...query,
+    // Retain the matching rows during a refresh or exit, never across edits.
+    preview: matches && !query.isError ? query.data : undefined,
     data: current && !query.isError && !query.isFetching ? query.data : undefined,
     pending: enabled && input !== null && (!current || query.isPending || query.isFetching),
   };
