@@ -9,7 +9,6 @@ import {
   normalizeMotionPathname,
   pageTransitionTiming as timing,
   transitionWavePath,
-  type WavePoints,
 } from "@/lib/motion/transition-config";
 import {
   getTransitionAnchor,
@@ -17,7 +16,8 @@ import {
   shouldCancelQueuedTransition,
   type TransitionDestination,
 } from "./transition-navigation";
-import { holdRouteMotion, releaseRouteMotion } from "./route-motion";
+import { holdRouteMotion, releaseRouteMotion, startPageEntrance } from "./route-motion";
+import { animateCurtain } from "./curtain-waves";
 import { getReadyDestinationPage } from "./page-readiness";
 import { getPageCriticalImages } from "../scene/page-images";
 import { rememberDocumentTransition } from "@/lib/motion/document-transition";
@@ -58,6 +58,7 @@ export function usePageTransition(ref: RefObject<HTMLDivElement | null>) {
       let timeline: gsap.core.Timeline | null = null;
       let pending: PendingNavigation | null = null;
       let timeout = 0;
+      let revealAt = 0;
       let navigationTimeout = 0;
       let readyFrame = 0;
       let observer: MutationObserver | null = null;
@@ -122,42 +123,19 @@ export function usePageTransition(ref: RefObject<HTMLDivElement | null>) {
           }
           root.dataset.transitionStage = "revealing";
           timeline = gsap.timeline({ onComplete: () => reset({ completed: true }) });
-          [...waves].reverse().forEach((wave, index) => {
-            const points: WavePoints = { left: 101, right: 101, center: 101 };
-            const draw = () => wave.setAttribute("d", transitionWavePath(points, "top"));
-            draw();
-            timeline!
-              .to(
-                points,
-                {
-                  left: -1,
-                  right: -1,
-                  duration: timing.revealSides,
-                  ease: "power2.inOut",
-                },
-                index * timing.stagger,
-              )
-              .to(
-                points,
-                {
-                  center: -1,
-                  duration: timing.revealCenter,
-                  ease: "power4.inOut",
-                  onUpdate: draw,
-                },
-                index * timing.stagger,
-              );
-          });
+          animateCurtain(timeline, waves, "reveal", timing.reveal);
           timeline.to(
             label,
             {
-              scale: 1.3,
+              scale: 1.1,
+              y: -8,
               autoAlpha: 0,
               duration: timing.labelExit,
-              ease: "power2.in",
+              ease: "power1.in",
             },
             0,
           );
+          timeline.call(startPageEntrance, [], timing.entrance);
         }),
       );
 
@@ -177,24 +155,30 @@ export function usePageTransition(ref: RefObject<HTMLDivElement | null>) {
             uncover();
         };
         // Two frames allow the new Activity to become visible after commit.
+        const afterCover = () => {
+          if (disposed || activeSequence !== sequence || !pending) return;
+          // Hold the centered label while the route loads, starting at full cover.
+          if (pending.animated && performance.now() < revealAt) {
+            readyFrame = requestAnimationFrame(afterCover);
+            return;
+          }
+          if (isDestinationPageReady(expectedPath)) uncover();
+          else {
+            observer = new MutationObserver(check);
+            observer.observe(document.body, {
+              childList: true,
+              subtree: true,
+              attributes: true,
+              attributeFilter: ["style", "hidden", "data-page-path", "data-motion-ready"],
+            });
+            imageReadyCheck = check;
+            document.addEventListener("load", check, true);
+            document.addEventListener("error", check, true);
+            check();
+          }
+        };
         readyFrame = requestAnimationFrame(() => {
-          readyFrame = requestAnimationFrame(() => {
-            if (disposed || activeSequence !== sequence || !pending) return;
-            if (isDestinationPageReady(expectedPath)) uncover();
-            else {
-              observer = new MutationObserver(check);
-              observer.observe(document.body, {
-                childList: true,
-                subtree: true,
-                attributes: true,
-                attributeFilter: ["style", "hidden", "data-page-path", "data-motion-ready"],
-              });
-              imageReadyCheck = check;
-              document.addEventListener("load", check, true);
-              document.addEventListener("error", check, true);
-              check();
-            }
-          });
+          readyFrame = requestAnimationFrame(afterCover);
         });
         // Bound artwork waiting, never route waiting: an old main is not a fallback.
         timeout = window.setTimeout(() => {
@@ -207,6 +191,7 @@ export function usePageTransition(ref: RefObject<HTMLDivElement | null>) {
         context.ignore(() => {
           if (disposed || !pending) return;
           pending.pushed = true;
+          revealAt = performance.now() + timing.minimumHoldMs;
           root.dataset.transitionStage = "waiting";
           window.clearTimeout(navigationTimeout);
           if (document.querySelector("main[data-storefront-not-found]")) {
@@ -244,38 +229,20 @@ export function usePageTransition(ref: RefObject<HTMLDivElement | null>) {
           root.style.visibility = "visible";
           root.dataset.transitionStage = "covering";
           timeline = gsap.timeline({ onComplete: () => navigate() });
-          waves.forEach((wave, index) => {
-            const points: WavePoints = { left: 101, right: 101, center: 101 };
-            const draw = () => wave.setAttribute("d", transitionWavePath(points, "bottom"));
-            timeline!
-              .to(
-                points,
-                {
-                  center: -1,
-                  duration: timing.coverCenter,
-                  ease: "power2.out",
-                  onUpdate: draw,
-                },
-                index * timing.stagger,
-              )
-              .to(
-                points,
-                {
-                  left: -1,
-                  right: -1,
-                  duration: timing.coverSides,
-                  ease: "power3.inOut",
-                  onUpdate: draw,
-                },
-                index * timing.stagger,
-              );
-          });
-          timeline.fromTo(
-            label,
-            { scale: 0.7, autoAlpha: 0, y: 30 },
-            { scale: 1, autoAlpha: 1, y: 0, duration: timing.labelEnter, ease: "back.out(2)" },
-            timing.coverSides + 2 * timing.stagger - timing.labelExit,
-          );
+          animateCurtain(timeline, waves, "cover", timing.cover);
+          timeline
+            .fromTo(
+              label,
+              { scale: 0.75, y: 24 },
+              { scale: 1, y: 0, duration: timing.labelEnter, ease: "back.out(1.55)" },
+              timing.labelStart,
+            )
+            .fromTo(
+              label,
+              { autoAlpha: 0 },
+              { autoAlpha: 1, duration: timing.labelEnter, ease: "power1.out" },
+              timing.labelStart,
+            );
           navigationTimeout = window.setTimeout(() => {
             // A throttled renderer must not drop the user's click before push.
             if (pending && !pending.pushed) timeline?.progress(1);
@@ -284,6 +251,16 @@ export function usePageTransition(ref: RefObject<HTMLDivElement | null>) {
       );
 
       const onClick = (event: MouseEvent) => {
+        // Pointer hits land on the curtain. Also guard keyboard activation behind it.
+        if (
+          pending?.animated &&
+          event.target instanceof Element &&
+          event.target.closest("button")
+        ) {
+          event.preventDefault();
+          event.stopPropagation();
+          return;
+        }
         const anchor = getTransitionAnchor(event);
         const navigation = anchor
           ? getStorefrontNavigation(anchor.href, window.location.href, {
@@ -299,13 +276,9 @@ export function usePageTransition(ref: RefObject<HTMLDivElement | null>) {
           return;
         }
         event.preventDefault();
-        // Before commit, keep the first accepted choice. After commit/reveal,
-        // a fresh choice may start another transaction without stale callbacks.
-        if (pending && root.dataset.transitionStage !== "revealing") return;
-        if (navigation.kind === "scroll") {
-          if (pending) reset();
-          requestNavigationScroll(navigation.destination);
-        } else cover(navigation.destination);
+        if (pending) return;
+        if (navigation.kind === "scroll") requestNavigationScroll(navigation.destination);
+        else cover(navigation.destination);
       };
 
       const target: TransitionController = {
@@ -331,6 +304,8 @@ export function usePageTransition(ref: RefObject<HTMLDivElement | null>) {
             ? { targetId: document.documentElement.dataset.storefrontScrollTarget }
             : {}),
         };
+        // The covering label is already visible during the document handoff.
+        revealAt = timing.minimumHoldMs;
         waves.forEach((wave) =>
           wave.setAttribute("d", transitionWavePath({ left: -1, right: -1, center: -1 }, "bottom")),
         );

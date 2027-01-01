@@ -1,3 +1,4 @@
+import { initialIntroTiming as timing } from "../../../src/lib/motion/intro-config.ts";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { readFileSync } from "node:fs";
@@ -44,9 +45,8 @@ test("portrait, desktop and tall viewports start and finish beyond the actual sc
 });
 
 test("the shared exit uses CRAV's cubic fade and shrink and finishes during curtain reveal", () => {
-  const start = 2.84,
-    curtainDuration = 3.6 - start;
-  const duration = (0.75 * curtainDuration) / 1.34;
+  const { exit: start, liftDuration: duration } = timing;
+  const curtainDuration = timing.duration - start;
   assert.deepEqual(getIntroExitPose(start - 1, start, duration), {
     progress: 0,
     opacity: 1,
@@ -56,6 +56,10 @@ test("the shared exit uses CRAV's cubic fade and shrink and finishes during curt
   assert.ok(Math.abs(middle.progress - 0.125) < 1e-10);
   assert.ok(Math.abs(middle.opacity - 0.875) < 1e-10);
   assert.ok(Math.abs(middle.scale - 0.9875) < 1e-10);
-  assert.deepEqual(getIntroExitPose(3.6, start, duration), { progress: 1, opacity: 0, scale: 0.9 });
+  assert.deepEqual(getIntroExitPose(timing.duration, start, duration), {
+    progress: 1,
+    opacity: 0,
+    scale: 0.9,
+  });
   assert.ok(duration / curtainDuration < 0.6);
 });

@@ -11,6 +11,11 @@ test("intro waits for each shell region to hydrate and restores its original ine
     matches: (selector) => selector === "header",
     querySelector: () => null,
   };
+  const cart = {
+    inert: false,
+    dataset: {},
+    matches: (selector) => selector === "[data-cart-trigger]",
+  };
   const main = { inert: false, dataset: {}, matches: () => false, querySelector: () => null };
   // A section header can contain a hydrated child without being hydrated itself.
   const sectionHeader = {
@@ -27,7 +32,10 @@ test("intro waits for each shell region to hydrate and restores its original ine
   };
   let notify;
   let disconnected = false;
-  globalThis.document = { body: {}, querySelectorAll: () => [header, main, sectionHeader, footer] };
+  globalThis.document = {
+    body: {},
+    querySelectorAll: () => [header, main, sectionHeader, footer, cart],
+  };
   globalThis.MutationObserver = class {
     constructor(callback) {
       notify = callback;
@@ -39,6 +47,7 @@ test("intro waits for each shell region to hydrate and restores its original ine
   };
   try {
     const unlock = lockIntroInteraction();
+    assert.equal(cart.inert, true);
     assert.equal(
       header.inert,
       false,
@@ -61,6 +70,7 @@ test("intro waits for each shell region to hydrate and restores its original ine
       [false, false, false, true],
     );
     assert.equal(disconnected, true);
+    assert.equal(cart.inert, false);
   } finally {
     globalThis.document = previousDocument;
     globalThis.MutationObserver = previousObserver;

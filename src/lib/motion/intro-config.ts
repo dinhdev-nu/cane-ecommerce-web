@@ -1,4 +1,3 @@
-import markup from "./intro-markup.json";
 import type { MotionEase, MotionTrack } from "./keyframe-track";
 
 export type IntroFrame = {
@@ -16,14 +15,9 @@ export type IntroDesign = {
   easings: MotionEase[];
   cluster: IntroFrame;
   products: (IntroFrame & { states: IntroFrame[] })[];
-  status: IntroFrame;
-  captions: (IntroFrame & { text: string; fontSize: number; letterSpacing: number })[];
-  progress: IntroFrame;
   fill: IntroFrame;
 };
 
-/** Small SSR schema, generated with the tracks by the Figma importer. */
-export const initialIntroMarkup = markup;
 export const initialIntroViewport = {
   compositionScale: 0.85,
   originX: 768,
@@ -31,20 +25,22 @@ export const initialIntroViewport = {
   dropDistance: 800,
   exitDistance: 1000,
 } as const;
-// Preserve CRAV's exit/curtain proportions within Cane's shorter document intro.
-const revealScale = (3.6 - 2.84) / (1.1 + 2 * 0.12);
+const hopStart = 1.75;
+const exit = hopStart + 0.45;
+const duration = exit + 0.8;
+const revealScale = (duration - exit) / (1.1 + 2 * 0.12);
 export const initialIntroTiming = {
-  duration: 3.6,
-  dropEnd: 2.24,
+  duration,
+  dropEnd: 1.65,
   sourceDropEnd: 2.52,
-  hopStart: 2.34,
+  captionChange: 1.55,
+  hopStart,
   sourceSettled: 2.86,
-  exit: 2.84,
+  exit,
+  entrance: duration - 0.45,
   liftDuration: 0.75 * revealScale,
   sourceLiftDuration: 0.75,
-  curtainSides: 0.8 * revealScale,
-  curtainCenter: 1.1 * revealScale,
-  curtainStagger: 0.12 * revealScale,
+  reveal: { sides: 0.8 * revealScale, center: 1.1 * revealScale, stagger: 0.12 * revealScale },
   assetTimeout: 2500,
   pageAssetTimeout: 6000,
   failOpen: 10000,

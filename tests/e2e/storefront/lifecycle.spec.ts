@@ -14,6 +14,29 @@ import {
   waitForStorefront,
 } from "./helpers/storefront";
 
+test("the intro holds at 94% before the hop while visible images are decoding", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    const original = HTMLImageElement.prototype.decode;
+    const gate = new Promise<void>((resolve) => {
+      document.addEventListener("test:images-ready", () => resolve(), { once: true });
+    });
+    HTMLImageElement.prototype.decode = function () {
+      return this.closest("main") ? gate.then(() => original.call(this)) : original.call(this);
+    };
+  });
+  await page.goto("/", { waitUntil: "domcontentloaded" });
+  const intro = page.locator('[data-initial-intro-stage="waiting"]');
+  await expect(intro.locator("[data-intro-progress]")).toHaveAttribute("aria-valuenow", "94");
+  await expect(intro.getByText("ĐANG PHA VỊ NGON…")).toHaveCSS("opacity", "1");
+  await expect(page.locator("[data-cart-trigger]")).toHaveAttribute("inert", "");
+  await page.evaluate(() => document.dispatchEvent(new Event("test:images-ready")));
+  await waitForStorefront(page, "/");
+  await expect(page.locator("[data-cart-trigger]")).not.toHaveAttribute("inert");
+  await expect(page.locator("[data-intro-progress]")).toHaveAttribute("aria-valuenow", "100");
+});
+
 test("cold intro, route reuse and browser history release the correct page", async ({ page }) => {
   await page.goto("/en");
   await waitForStorefront(page, "/en");

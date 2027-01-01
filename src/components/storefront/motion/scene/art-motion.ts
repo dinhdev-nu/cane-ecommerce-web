@@ -98,18 +98,14 @@ export function createArtMotion(
         y: 100,
         rotation: -5,
         duration: 1.5,
-        delay: 0.5,
+        delay: 0.2,
         ease: "back.out(1.5)",
         onComplete: () => {
           entered.add(element);
           delete element.dataset.entranceActive;
         },
       });
-    timeline.to(
-      element,
-      { y: -15, duration: 2.5, repeat: -1, yoyo: true, ease: "sine.inOut" },
-      alreadyEntered ? 0 : 2,
-    );
+    timeline.to(element, { y: -15, duration: 2.5, repeat: -1, yoyo: true, ease: "sine.inOut" });
     const resume = () => {
       if (!entered.has(element)) element.dataset.entranceActive = "true";
       timeline.resume();

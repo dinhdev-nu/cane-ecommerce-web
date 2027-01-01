@@ -114,8 +114,23 @@ a {
   html[data-initial-intro="pending"] {
     overflow: hidden;
   }
-  html[data-initial-intro="pending"] header {
+  html[data-initial-intro="pending"] :is(header[data-motion-ready], [data-cart-trigger]) {
     pointer-events: none;
+    opacity: 0;
+    translate: 0 -8px;
+  }
+  html[data-initial-intro="pending"] [data-cart-trigger] {
+    translate: 0 9px;
+  }
+  html[data-initial-intro="pending"][data-page-entrance]
+    :is(header[data-motion-ready], [data-cart-trigger]) {
+    animation: intro-controls 440ms cubic-bezier(0.33, 1, 0.68, 1) 10ms forwards;
+  }
+  @keyframes intro-controls {
+    to {
+      opacity: 1;
+      translate: 0 0;
+    }
   }
   [data-reveal-pending] {
     opacity: 0;

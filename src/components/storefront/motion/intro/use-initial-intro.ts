@@ -20,10 +20,9 @@ export function useInitialIntro(ref: RefObject<HTMLDivElement | null>) {
         completeReloadScroll();
         return;
       }
-      let unlock = () => {};
       const release = () => {
+        if (html.dataset.initialIntro !== "pending") return;
         completeReloadScroll();
-        unlock();
         delete html.dataset.initialIntro;
         root.style.display = "none";
         releaseRouteMotion();
@@ -39,14 +38,24 @@ export function useInitialIntro(ref: RefObject<HTMLDivElement | null>) {
         let disposed = false;
         let cleanup: (() => void) | undefined;
         // Interaction protection must start before the conditional chunk request.
-        unlock = lockIntroInteraction();
+        const unlock = lockIntroInteraction();
+        const dispose = () => {
+          if (disposed) return;
+          disposed = true;
+          document.removeEventListener(MOTION_RELEASE_EVENT, onRelease);
+          cleanup?.();
+          unlock();
+        };
+        const finish = () => {
+          if (disposed) return;
+          dispose();
+          release();
+        };
+        // The prepaint watchdog can release while this chunk is still in flight.
         const onRelease = () => {
           if (html.dataset.initialIntro === "pending") return;
           completeReloadScroll();
-          // The prepaint watchdog can release while this chunk is still in flight.
-          disposed = true;
-          cleanup?.();
-          unlock();
+          dispose();
         };
         document.addEventListener(MOTION_RELEASE_EVENT, onRelease);
         const safe = (callback: () => void) => contextSafe(callback) as () => void;
@@ -55,18 +64,13 @@ export function useInitialIntro(ref: RefObject<HTMLDivElement | null>) {
           .then(({ createInitialIntro }) => {
             if (disposed || html.dataset.initialIntro !== "pending") return;
             safe(() => {
-              cleanup = createInitialIntro(root, safe, unlock);
+              cleanup = createInitialIntro(root, safe, finish);
             })();
           })
-          .catch(() => {
-            if (!disposed) release();
-          });
+          .catch(finish);
         return () => {
-          cleanup?.();
-          unlock();
-          disposed = true;
-          document.removeEventListener(MOTION_RELEASE_EVENT, onRelease);
-          if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) release();
+          if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) finish();
+          else dispose();
         };
       });
       return () => media.revert();

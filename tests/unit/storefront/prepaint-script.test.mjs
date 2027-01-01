@@ -301,7 +301,21 @@ test("the watchdog uncovers a handoff if the destination bundle never hydrates",
   assert.equal(result.attributes.has("data-storefront-handoff"), false);
   assert.equal(result.attributes.has("data-route-motion-hold"), false);
   assert.equal(result.attributes.has("data-storefront-scroll-target"), false);
-  assert.ok(result.events.includes("storefront:route-motion-release"));
+  assert.deepEqual(result.events, ["storefront:route-motion-release"]);
+});
+
+test("the watchdog releases a missing intro bundle but never releases a later route", () => {
+  const stalled = prepaint();
+  stalled.watchdog();
+  assert.equal(stalled.attributes.has("data-initial-intro"), false);
+  assert.deepEqual(stalled.events, ["storefront:route-motion-release"]);
+
+  const completed = prepaint();
+  completed.attributes.delete("data-initial-intro");
+  completed.attributes.set("data-route-motion-hold", "/products");
+  completed.watchdog();
+  assert.deepEqual(completed.events, []);
+  assert.equal(completed.attributes.get("data-route-motion-hold"), "/products");
 });
 
 test("a clean section destination survives the document boundary without adding a fragment", () => {
