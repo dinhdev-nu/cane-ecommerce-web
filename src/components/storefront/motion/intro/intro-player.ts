@@ -4,6 +4,7 @@ import {
   initialIntroViewport as viewport,
   type IntroFrame,
 } from "@/lib/motion/intro-config";
+import type { IntroPlaybackState } from "@/lib/motion/intro-playback";
 import { getIntroHopPose } from "@/lib/motion/intro-hop";
 import {
   getIntroExitPose,
@@ -16,10 +17,50 @@ import { getIntroContactFrame, getIntroContactInset } from "@/lib/motion/intro-c
 import { getIntroFrameMatrix } from "@/lib/motion/intro-transform";
 import { createIntroContactBlend, getIntroJellyMatrix } from "@/lib/motion/intro-jelly";
 
+function clamp(value: number) {
+  return Math.max(0, Math.min(1, value));
+}
+
+function createIntroStatus(root: HTMLElement) {
+  const captions = root.querySelectorAll<HTMLElement>("[data-intro-caption]");
+  const progress = root.querySelector<HTMLElement>("[data-intro-progress]")!;
+  const fill = root.querySelector<HTMLElement>("[data-intro-progress-fill]")!;
+  const show = (caption: HTMLElement, enter: number, leave: number) => {
+    caption.style.opacity = String(enter * (1 - leave));
+    caption.style.transform = `translateY(${(1 - enter) * 17 - leave * 15}px)`;
+  };
+  return ({ time, delayed, readiness }: IntroPlaybackState, baseFill: number) => {
+    const ready = readiness !== "pending";
+    if (readiness === "fallback") {
+      const fallback = captions[2].parentElement!.dataset.introFallback!;
+      if (captions[2].textContent !== fallback) captions[2].textContent = fallback;
+    }
+    const change = delayed ? initialIntroTiming.hopStart : initialIntroTiming.captionChange;
+    const fade = delayed ? 0.055 : 0.09;
+    show(captions[0], 1, clamp((time - 0.61) / 0.09));
+    show(captions[1], clamp((time - 0.7) / 0.1), ready ? clamp((time - change) / fade) : 0);
+    show(
+      captions[2],
+      ready ? clamp((time - change - fade) / (delayed ? 0.075 : 0.095)) : 0,
+      clamp((time - initialIntroTiming.exit - 0.04) / 0.095),
+    );
+
+    // Reserve the last 6% for the actual handoff, including the timeout path.
+    const end = initialIntroTiming.hopStart + (delayed ? 0.1 : 0);
+    const beat = ready ? clamp(1 + (time - end) / (delayed ? 0.1 : 0.15)) : 0;
+    const fraction = 0.94 * baseFill + 0.06 * beat * beat * (3 - 2 * beat);
+    fill.style.transform = `scaleX(${fraction})`;
+    progress.style.opacity = String(clamp(1 - (time - end) / 0.16));
+    const percent = String(Math.floor(fraction * 100 + 1e-6));
+    if (progress.ariaValueNow !== percent) progress.ariaValueNow = percent;
+  };
+}
+
 export function createIntroRenderer(root: HTMLElement) {
-  const frames = [design.cluster, design.status, ...design.products, ...design.captions];
+  const renderStatus = createIntroStatus(root);
+  const frames = [design.cluster, ...design.products];
   const targets = new Map(
-    [...root.querySelectorAll<HTMLElement | SVGElement>("[data-intro-node]")].map((element) => [
+    [...root.querySelectorAll<HTMLElement>("[data-intro-node]")].map((element) => [
       element.dataset.introNode,
       element,
     ]),
@@ -30,22 +71,7 @@ export function createIntroRenderer(root: HTMLElement) {
     time: number,
     fallback = 0,
   ) => sampleMotionTrack(frame.tracks[property], time, design.easings, fallback);
-  const progress = root.querySelector<HTMLElement>("[data-intro-progress]")!;
-  const fill = root.querySelector<HTMLElement>("[data-intro-progress-fill]")!;
   const hop = root.querySelector<HTMLElement>("[data-intro-hop]")!;
-  const attributes = new WeakMap<Element, Record<string, string>>();
-  const setAttribute = (
-    element: HTMLElement | SVGElement,
-    name: "opacity" | "transform",
-    value: string,
-  ) => {
-    const previous = attributes.get(element) ?? {};
-    if (previous[name] === value) return;
-    if (element instanceof SVGElement) element.setAttribute(name, value);
-    else element.style[name] = value;
-    previous[name] = value;
-    attributes.set(element, previous);
-  };
   const contacts = design.products.map((product) => ({
     product,
     element: root.querySelector<HTMLElement>(`[data-intro-contact="${product.id}"]`)!,
@@ -65,8 +91,10 @@ export function createIntroRenderer(root: HTMLElement) {
       },
     ]),
   );
+  let lastTime = -1;
   let exitTravel = 0;
   const resize = (top: number, designScale: number) => {
+    lastTime = -1;
     const scale = designScale * viewport.compositionScale;
     const offset =
       top +
@@ -99,21 +127,21 @@ export function createIntroRenderer(root: HTMLElement) {
       },
       inset,
     );
-  const render = (
-    time: number,
-    options = { playbackTime: 0, waiting: 0, holdBlend: 0, ready: true },
-  ) => {
-    const pose = getIntroHopPose(
-      options.playbackTime,
-      initialIntroTiming.hopStart,
-      initialIntroTiming.exit,
-    );
-    setAttribute(
-      hop,
-      "transform",
-      `translateY(${pose.y}px) rotate(${pose.rotation}deg) scale(${pose.scaleX},${pose.scaleY})`,
-    );
+  const render = (time: number, state: IntroPlaybackState) => {
+    // Only the cluster breathes while waiting for the page.
+    const changed = time !== lastTime;
+    lastTime = time;
+    if (changed) {
+      const pose = getIntroHopPose(
+        state.time,
+        initialIntroTiming.hopStart,
+        initialIntroTiming.exit,
+      );
+      hop.style.transform = `translateY(${pose.y}px) rotate(${pose.rotation}deg) scale(${pose.scaleX},${pose.scaleY})`;
+      renderStatus(state, sample(design.fill, "scaleX", time));
+    }
     for (const frame of frames) {
+      if (!changed && frame !== design.cluster) continue;
       const element = targets.get(frame.id);
       if (!element) continue;
       const fall = falls.get(frame);
@@ -122,14 +150,10 @@ export function createIntroRenderer(root: HTMLElement) {
         : 1;
       const exit =
         frame === design.cluster
-          ? getIntroExitPose(
-              options.playbackTime,
-              initialIntroTiming.exit,
-              initialIntroTiming.liftDuration,
-            )
+          ? getIntroExitPose(state.time, initialIntroTiming.exit, initialIntroTiming.liftDuration)
           : null;
       const opacity = exit ? exit.opacity : Math.min(sample(frame, "opacity", time, 1), fraction);
-      setAttribute(element, "opacity", String(opacity));
+      element.style.opacity = String(opacity);
       if (opacity <= 0) continue;
       const values = exit
         ? getIntroFrameMatrix(frame, {
@@ -148,15 +172,16 @@ export function createIntroRenderer(root: HTMLElement) {
         values[5] += ((values[1] * frame.width + values[3] * frame.height) / 2) * (1 - scale);
         for (let i = 0; i < 4; i++) values[i] *= scale;
       }
-      if (frame === design.cluster && options.waiting > 0) {
+      if (frame === design.cluster && state.waiting > 0) {
         values[5] -=
           1.6 *
-          (1 - Math.cos((options.waiting * Math.PI * 2) / 1.6)) *
-          (1 - Math.exp(-options.waiting * 4)) *
-          options.holdBlend;
+          (1 - Math.cos((state.waiting * Math.PI * 2) / 1.6)) *
+          (1 - Math.exp(-state.waiting * 4)) *
+          clamp(1 - (state.time - initialIntroTiming.hopStart) / 0.25);
       }
-      setAttribute(element, "transform", `matrix(${values.join(",")})`);
+      element.style.transform = `matrix(${values.join(",")})`;
     }
+    if (!changed) return;
     for (const { product, element, insets, blend } of contacts) {
       if (sample(product, "opacity", time, 1) <= 0) continue;
       const contact = getIntroContactFrame(product.states, time);
@@ -165,14 +190,8 @@ export function createIntroRenderer(root: HTMLElement) {
       const from = matrix(pose.from, time, insets.get(pose.from));
       const to = pose.mix > 0 ? matrix(pose.to, time, insets.get(pose.to)) : from;
       const values = getIntroJellyMatrix(from, to, pose.mix, product.width, product.height);
-      setAttribute(element, "transform", `matrix(${values.join(",")})`);
+      element.style.transform = `matrix(${values.join(",")})`;
     }
-    const fraction = Math.min(options.ready ? 1 : 0.94, sample(design.fill, "scaleX", time));
-    fill.style.transform = `scaleX(${fraction})`;
-    progress.style.opacity = String(sample(design.progress, "opacity", time, 1));
-    progress.style.transform = `translateY(${(sample(design.progress, "y", time) / design.progress.height) * 100}%)`;
-    progress.setAttribute("aria-valuenow", String(Math.round(fraction * 100)));
-    root.dataset.introTime = time.toFixed(3);
   };
   return { render, resize };
 }

@@ -1,25 +1,28 @@
+import type { IntroReadiness } from "@/lib/motion/intro-playback";
 import { getPageCriticalImages } from "../scene/page-images";
 
-/** Discover streamed/hydrated content early; never wait for below-the-fold artwork. */
-export function watchIntroPageReadiness(timeout: number, onReady: (ready: boolean) => void) {
+/** One deadline covers streaming, decoding and any responsive image changes. */
+export function watchIntroPageReadiness(timeout: number, onReady: (state: IntroReadiness) => void) {
   let disposed = false;
+  let pending = true;
   let generation = 0;
-  let timer = 0;
   let page: HTMLElement | undefined;
   const observer = new MutationObserver(() => discover());
+  const timer = window.setTimeout(() => {
+    stop();
+    if (pending) onReady("fallback");
+  }, timeout);
   const decode = () => {
     if (!page || disposed) return;
     const current = ++generation;
-    window.clearTimeout(timer);
-    onReady(false);
-    const complete = () => {
-      if (disposed || current !== generation) return;
-      window.clearTimeout(timer);
-      onReady(true);
-    };
-    timer = window.setTimeout(complete, timeout);
+    pending = true;
+    onReady("pending");
     void Promise.allSettled(getPageCriticalImages(page).map((image) => image.decode())).then(
-      complete,
+      (results) => {
+        if (disposed || current !== generation) return;
+        pending = false;
+        onReady(results.some((result) => result.status === "rejected") ? "fallback" : "ready");
+      },
     );
   };
   const discover = () => {
@@ -31,6 +34,12 @@ export function watchIntroPageReadiness(timeout: number, onReady: (ready: boolea
     observer.disconnect();
     decode();
   };
+  const stop = () => {
+    disposed = true;
+    observer.disconnect();
+    window.clearTimeout(timer);
+    window.removeEventListener("resize", decode);
+  };
   observer.observe(document.body, {
     childList: true,
     subtree: true,
@@ -39,11 +48,5 @@ export function watchIntroPageReadiness(timeout: number, onReady: (ready: boolea
   });
   window.addEventListener("resize", decode);
   discover();
-  return () => {
-    disposed = true;
-    generation++;
-    observer.disconnect();
-    window.clearTimeout(timer);
-    window.removeEventListener("resize", decode);
-  };
+  return stop;
 }

@@ -4,58 +4,58 @@ import { readFileSync } from "node:fs";
 import { createIntroPlayback, getIntroSourceTime } from "../../../src/lib/motion/intro-playback.ts";
 import { sampleMotionTrack } from "../../../src/lib/motion/keyframe-track.ts";
 
-const revealScale = (3.6 - 2.84) / 1.34;
-const timing = {
-  duration: 3.6,
-  exit: 2.84,
-  dropEnd: 2.24,
-  sourceDropEnd: 2.52,
-  hopStart: 2.34,
-  sourceSettled: 2.86,
-  liftDuration: 0.75 * revealScale,
-  sourceLiftDuration: 0.75,
-};
+import { initialIntroTiming as timing } from "../../../src/lib/motion/intro-config.ts";
 
-test("ready pages keep the nominal 3.6-second intro and complete the curtain", () => {
+test("ready pages finish in 3s with a 450ms hop and an 800ms curtain reveal", () => {
   const playback = createIntroPlayback(timing);
   let state,
     elapsed = 0;
   do {
-    state = playback.advance(1 / 120, true);
+    state = playback.advance(1 / 120, "ready");
     elapsed += 1 / 120;
   } while (!state.finished);
+  assert.equal(timing.hopStart, 1.75);
+  assert.equal(timing.exit, 2.2);
+  assert.equal(timing.duration, 3);
   assert.ok(Math.abs(elapsed - timing.duration) < 0.02);
   assert.equal(state.time, timing.duration);
+  assert.equal(state.delayed, false);
   assert.equal(state.revealStarted, true);
+  assert.ok(timing.entrance > timing.exit && timing.entrance < timing.duration);
+  assert.ok(
+    Math.abs(timing.exit + timing.reveal.center + 2 * timing.reveal.stagger - elapsed) < 0.02,
+  );
 });
 
-test("pending assets slow the falling scene before it reaches the reveal", () => {
+test("pending images leave all drops at full speed, then hold before the hop", () => {
   const fast = createIntroPlayback(timing),
     slow = createIntroPlayback(timing);
-  let normal, pending;
-  for (let i = 0; i < 120; i++) {
-    normal = fast.advance(1 / 60, true);
-    pending = slow.advance(1 / 60, false);
+  for (let i = 0; i < 360; i++) {
+    const ready = fast.advance(1 / 60, "ready");
+    const pending = slow.advance(1 / 60, "pending");
+    assert.equal(pending.time, Math.min(ready.time, timing.hopStart));
+    assert.equal(pending.revealStarted, false);
   }
-  assert.ok(pending.time < normal.time - 0.1);
-  assert.ok(pending.speed > 0.55 && pending.speed < 0.95);
-  assert.equal(pending.revealStarted, false);
+  const held = slow.advance(0, "pending");
+  assert.ok(held.waiting > 4);
+  assert.equal(held.readiness, "pending");
+  const resumed = slow.advance(1 / 60, "ready");
+  assert.equal(resumed.delayed, true);
+  assert.equal(resumed.time, timing.hopStart + 1 / 60);
+  assert.equal(resumed.revealStarted, false);
+  assert.equal(resumed.readiness, "ready");
 });
 
-test("a late page waits behind a covered curtain and resumes without rewinding", () => {
-  const playback = createIntroPlayback(timing);
-  let state;
-  for (let i = 0; i < 360; i++) state = playback.advance(1 / 60, false);
-  assert.equal(state.time, timing.exit);
-  assert.ok(state.waiting > 1);
-  assert.equal(state.revealStarted, false);
-  const priorSpeed = state.speed;
-  const next = playback.advance(1 / 60, true);
-  assert.ok(next.time > state.time);
-  assert.ok(next.speed - priorSpeed < 0.05);
-  assert.equal(next.revealStarted, true);
-  for (let i = 0; i < 120; i++) state = playback.advance(1 / 60, true);
-  assert.equal(state.finished, true);
+test("fallback stays distinct from ready and a late resize cannot restart a committed intro", () => {
+  for (const readiness of ["fallback", "ready"]) {
+    const playback = createIntroPlayback(timing);
+    for (let i = 0; i < 120; i++) playback.advance(1 / 60, "pending");
+    playback.advance(1 / 60, readiness);
+    let state;
+    for (let i = 0; i < 100; i++) state = playback.advance(1 / 60, "pending");
+    assert.equal(state.readiness, readiness);
+    assert.equal(state.finished, true);
+  }
 });
 
 test("retiming keeps every phase ordered and velocity continuous at joins", () => {
@@ -106,6 +106,6 @@ test("retiming reaches the complete archived upward exit before the curtain fini
 
 test("background resumes and bad deltas cannot skip impacts or reverse the scene", () => {
   const playback = createIntroPlayback(timing);
-  assert.equal(playback.advance(-10, true).time, 0);
-  assert.ok(playback.advance(10, true).time <= 0.05);
+  assert.equal(playback.advance(-10, "ready").time, 0);
+  assert.ok(playback.advance(10, "ready").time <= 0.05);
 });

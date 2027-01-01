@@ -5,22 +5,24 @@
     var(--cane-fab-gap) + var(--cane-fab-size) + 1.75rem + env(safe-area-inset-right) +
       var(--scrollbar-gap, 0px)
   );
-  bottom: calc(
-    var(--cane-fab-gap) + (var(--cane-fab-size) - 47px) / 2 + env(safe-area-inset-bottom)
-  );
+  bottom: calc(var(--cane-fab-gap) + env(safe-area-inset-bottom));
+  display: flex;
+  align-items: center;
+  height: var(--cane-fab-size);
   pointer-events: none;
 }
 
 .toast {
   display: grid;
   place-items: center;
-  width: 132px;
-  height: 47px;
+  width: 108px;
+  height: 37.8px;
   background: var(--cane-color-green);
   color: var(--cane-color-cream);
-  border-radius: 30px;
-  font-size: 16.9px;
-  line-height: 19px;
+  border-radius: var(--cane-radius-pill);
+  font-size: 13.8px;
+  line-height: 16.2px;
+  white-space: nowrap;
   animation: feedback 1.7s ease-out forwards;
 }
 

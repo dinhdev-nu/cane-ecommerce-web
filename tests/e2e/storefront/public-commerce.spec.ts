@@ -243,9 +243,11 @@ test("privacy releases the intro and the footer groups Zalo with the social icon
       },
     }),
   );
-  await page.goto("/en/privacy");
-  // Seeing readiness during the intro distinguishes the normal reveal from the fail-open.
-  await expect(page.locator('[data-intro-page-ready="true"]')).toHaveCount(1);
+  await page.goto("/en/privacy", { waitUntil: "domcontentloaded" });
+  // The watchdog skips the reveal. Failed images use a different final caption.
+  await page.locator('[data-initial-intro-stage="revealing"]').waitFor();
+  await expect(page.locator("[data-intro-progress]")).toHaveAttribute("aria-valuenow", "100");
+  await expect(page.locator("[data-intro-caption]").last()).toHaveText("READY, SET, CANE!");
   const policy = await waitForStorefront(page, "/en/privacy");
   await expect(policy.getByRole("heading", { level: 1 })).toHaveText("Personal Data Policy");
   await expect(policy.getByRole("link", { name: "0338825982" })).toHaveAttribute(

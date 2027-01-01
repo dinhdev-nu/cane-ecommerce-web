@@ -53,7 +53,7 @@ export function getIntroSourceTime(
       0,
     );
   }
-  // The products are settled here; only captions/progress and the separate hop move.
+  // Keep the source poses settled throughout the independent hop.
   const span = timing.exit - timing.hopStart;
   return retimeSpan((time - timing.hopStart) / span, timing.sourceSettled, sourceExit, span, 0, 1);
 }
@@ -74,29 +74,48 @@ function retimeSpan(
   );
 }
 
-/** One monotonic scene clock. Pending assets slow the whole scene, never rewind it. */
-export function createIntroPlayback(timing: Pick<IntroPlaybackTiming, "duration" | "exit">) {
+export type IntroReadiness = "pending" | "ready" | "fallback";
+
+export type IntroPlaybackState = {
+  time: number;
+  waiting: number;
+  delayed: boolean;
+  readiness: IntroReadiness;
+  revealStarted: boolean;
+  finished: boolean;
+};
+
+/** Hold at the settled pose. Once the final caption is cued a resize cannot rewind the intro. */
+export function createIntroPlayback(
+  timing: Pick<IntroPlaybackTiming, "duration" | "hopStart" | "exit"> & { captionChange: number },
+) {
   let time = 0;
-  let speed = 1;
   let waiting = 0;
-  let revealStarted = false;
+  let delayed = false;
+  let committed: IntroReadiness = "pending";
   return {
-    advance(delta: number, ready: boolean) {
+    advance(delta: number, readiness: IntroReadiness): IntroPlaybackState {
       // A background-tab resume must not jump over an impact or through a curtain.
       const step = Math.min(0.05, Math.max(0, delta));
-      if (!revealStarted && time >= timing.exit && ready) revealStarted = true;
-      const fraction = Math.min(1, time / timing.exit);
-      const target = ready || revealStarted ? 1 : 1 - 0.45 * fraction * fraction;
-      speed += (target - speed) * (1 - Math.exp(-step / 0.22));
-      const next = time + step * speed;
-      if (!revealStarted && next >= timing.exit) {
-        time = timing.exit;
-        if (ready) revealStarted = true;
-        else waiting += step;
+      const next = time + step;
+      if (committed === "pending" && next >= timing.captionChange) {
+        if (readiness === "pending") delayed = true;
+        else committed = readiness;
+      }
+      if (committed === "pending" && next >= timing.hopStart) {
+        waiting += next - timing.hopStart;
+        time = timing.hopStart;
       } else {
         time = Math.min(timing.duration, next);
       }
-      return { time, speed, waiting, revealStarted, finished: time >= timing.duration };
+      return {
+        time,
+        waiting,
+        delayed,
+        readiness: committed,
+        revealStarted: time >= timing.exit,
+        finished: time >= timing.duration,
+      };
     },
   };
 }

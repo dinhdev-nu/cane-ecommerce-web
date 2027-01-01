@@ -5,6 +5,7 @@ import { useGSAP } from "@gsap/react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { storefrontMotionMedia } from "@/lib/motion/media";
+import { afterRouteTransition } from "../transition/route-motion";
 import styles from "./sticker-surface.module.css";
 
 gsap.registerPlugin(useGSAP, ScrollTrigger);
@@ -56,7 +57,19 @@ export function StickerSurface({
           const previousFilter = front.style.filter;
           const previousX = light.getAttribute("x") ?? "80";
           const previousY = light.getAttribute("y") ?? "40";
-          front.style.filter = `url(#${id})`;
+          // WebKit can repaint offscreen SVG lighting on every frame of the curtain.
+          // Warm it just before the sticker enters view and remove it when it leaves.
+          const visibility = new IntersectionObserver(
+            ([entry]) => {
+              front.style.filter = entry.isIntersecting ? `url(#${id})` : previousFilter;
+            },
+            { rootMargin: "64px 0px" },
+          );
+          const cancelWait = afterRouteTransition(
+            element,
+            () => visibility.observe(element),
+            "reveal",
+          );
           const move = (event: PointerEvent) => {
             if (event.pointerType !== "mouse") return;
             const bounds = element.getBoundingClientRect();
@@ -66,6 +79,8 @@ export function StickerSurface({
           };
           trigger.addEventListener("pointermove", move);
           return () => {
+            cancelWait();
+            visibility.disconnect();
             front.style.filter = previousFilter;
             light.setAttribute("x", previousX);
             light.setAttribute("y", previousY);

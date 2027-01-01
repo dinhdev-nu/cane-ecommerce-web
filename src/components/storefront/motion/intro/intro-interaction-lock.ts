@@ -4,11 +4,12 @@ export function lockIntroInteraction() {
   const lock = () => {
     document
       .querySelectorAll<HTMLElement>(
-        "header[data-motion-ready='true'], main[data-page-path], footer",
+        "header[data-motion-ready='true'], main[data-page-path], footer, [data-cart-trigger]",
       )
       .forEach((element) => {
         const hydrated =
           element.dataset.motionReady === "true" ||
+          element.matches("[data-cart-trigger]") ||
           (element.matches("footer") &&
             element.querySelector("[data-motion-scope][data-motion-ready='true']"));
         if (!hydrated || content.has(element)) return;

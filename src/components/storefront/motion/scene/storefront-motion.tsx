@@ -62,6 +62,7 @@ export function StorefrontMotion({ children }: { children: ReactNode }) {
             playback.release();
             if (page) delete page.dataset.routeMotionPending;
           }),
+          "reveal",
         );
         return () => {
           disposed = true;

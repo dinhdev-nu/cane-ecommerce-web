@@ -2,10 +2,8 @@
 import { useLocale } from "@/components/storefront/locale";
 
 import { useRef } from "react";
-import {
-  initialIntroMarkup as design,
-  initialIntroViewport as viewport,
-} from "@/lib/motion/intro-config";
+import { initialIntroViewport as viewport } from "@/lib/motion/intro-config";
+import design from "@/lib/motion/intro-markup.json";
 import { transitionWavePath } from "@/lib/motion/transition-config";
 import { introCopy } from "./intro-copy";
 import { useInitialIntro } from "./use-initial-intro";
@@ -77,29 +75,13 @@ export function InitialIntro() {
               </div>
             </div>
           </div>
-          <svg
-            className={styles.captions}
-            width={design.width}
-            height={design.height}
-            viewBox={`0 0 ${design.width} ${design.height}`}
-          >
-            <g data-intro-node={design.status.id} className={styles.label}>
-              {design.captions.map((caption, index) => (
-                <g key={caption.id} data-intro-node={caption.id} opacity="0">
-                  <text
-                    x={caption.width / 2}
-                    y="0"
-                    textAnchor="middle"
-                    dominantBaseline="hanging"
-                    fontSize={caption.fontSize}
-                    letterSpacing={`${caption.letterSpacing}em`}
-                  >
-                    {copy.captions[index]}
-                  </text>
-                </g>
-              ))}
-            </g>
-          </svg>
+          <div className={styles.captions} data-intro-fallback={copy.fallback}>
+            {copy.captions.map((text) => (
+              <span key={text} data-intro-caption>
+                {text}
+              </span>
+            ))}
+          </div>
         </div>
       </div>
       <div

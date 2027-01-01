@@ -31,7 +31,7 @@ setTimeout(function(){
     caneHtml.removeAttribute('data-storefront-scroll-target');
     document.dispatchEvent(new Event('storefront:route-motion-release'));
   }
-  if(!document.querySelector('[data-initial-intro-ready]')) {
+  if(caneHtml.hasAttribute('data-initial-intro')&&!document.querySelector('[data-initial-intro-ready]')) {
     caneHtml.removeAttribute('data-initial-intro');
     document.dispatchEvent(new Event('storefront:route-motion-release'));
   }

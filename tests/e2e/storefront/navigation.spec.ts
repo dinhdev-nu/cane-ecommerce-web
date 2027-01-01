@@ -167,13 +167,23 @@ test("the first route choice survives another click during cover", async ({ page
     .getByRole("link", { name: "PRODUCTS", exact: true })
     .click();
   await expect(page.locator('[data-transition-stage="covering"]')).toHaveCount(1);
-  // The curtain allows pointer events through; exercise the second real link
-  // without scrolling it into view and changing the first click's timing.
+  // Send a second activation directly to the link behind the curtain.
   await page
     .getByRole("contentinfo")
     .getByRole("link", { name: "CONTACT", exact: true })
     .dispatchEvent("click", { button: 0 });
+  const cartBlocked = await page.waitForFunction(() => {
+    const curtain = document.querySelector('[data-transition-stage="revealing"]');
+    if (!curtain || !document.documentElement.dataset.pageEntrance) return;
+    const cart = document.querySelector<HTMLElement>("[data-cart-trigger]")!;
+    const { x, y, width, height } = cart.getBoundingClientRect();
+    const hit = document.elementFromPoint(x + width / 2, y + height / 2);
+    cart.click();
+    return { covered: curtain.contains(hit) };
+  });
+  expect(await cartBlocked.jsonValue()).toEqual({ covered: true });
   await waitForStorefront(page, "/en/products");
+  await expect(page.locator("[data-cart-trigger]")).toHaveAttribute("aria-expanded", "false");
   await expect(
     page
       .getByRole("navigation", { name: "Main navigation", exact: true })

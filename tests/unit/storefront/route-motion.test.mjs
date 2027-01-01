@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {
   afterRouteTransition,
+  startPageEntrance,
   holdRouteMotion,
   releaseRouteMotion,
   isVisualMotionLocked,
@@ -67,6 +68,28 @@ test("incoming motion starts once after release, including repeated cancellation
   releaseRouteMotion();
   releaseRouteMotion();
   assert.equal(starts, 1);
+});
+
+test("the entrance cue starts only visual work, including late subscribers", (t) => {
+  const root = documentFixture(t);
+  const page = root("/products");
+  const seen = [];
+  holdRouteMotion("/products");
+  afterRouteTransition(page, () => seen.push("dialog"));
+  afterRouteTransition(page, () => seen.push("art"), "reveal");
+  const cancel = afterRouteTransition(page, () => seen.push("stale"), "reveal");
+  cancel();
+  startPageEntrance();
+  afterRouteTransition(page, () => seen.push("text"), "reveal");
+  assert.deepEqual(seen, ["art", "text"]);
+  assert.equal(isVisualMotionLocked(), true);
+  releaseRouteMotion();
+  assert.deepEqual(seen, ["art", "text", "dialog"]);
+  holdRouteMotion("/products");
+  afterRouteTransition(page, () => seen.push("reduced"), "reveal");
+  assert.equal(seen.length, 3);
+  releaseRouteMotion();
+  assert.equal(seen.at(-1), "reduced");
 });
 
 test("Activity cleanup cancels a deferred callback before its DOM is hidden", (t) => {
